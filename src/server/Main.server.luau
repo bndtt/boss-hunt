@@ -431,8 +431,10 @@ do
 	WorldBoss.live = world
 
 	local function tell(event: WorldBoss.Event)
-		for player, record in records do
-			local earned = event.earned ~= nil and event.earned[player.UserId] == true
+		-- everyone hears of it, also those whose save is still being read: they were greeted with the boss as well
+		for _, player in Players:GetPlayers() do
+			local record = records[player]
+			local earned = record ~= nil and event.earned ~= nil and event.earned[player.UserId] == true
 			if event.phase == "fallen" then
 				remotes.World:FireClient(player, { phase = "fallen", id = event.id, key = event.key, earned = earned })
 			elseif event.phase == "left" then
@@ -441,7 +443,7 @@ do
 				remotes.World:FireClient(player, WorldBoss.message(world, os.clock(), player.UserId))
 			end
 			-- after the news that it fell, so the client shows the fall before the soul
-			if earned then
+			if record and earned then
 				pay(record)
 				Session.earnWorld(ctx, record.profile, event.id)
 				sendState(player, record)
@@ -463,7 +465,7 @@ do
 	remotes.WorldStrike.OnServerInvoke = function(player: Player, key: unknown, heldSeconds: unknown)
 		local record = getRecord(player)
 		if not record then
-			return false, "bad"
+			return false, "busy"
 		end
 		local now = os.clock()
 		local hold = record.hold
