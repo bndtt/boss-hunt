@@ -377,8 +377,20 @@ function methods:Clone()
 	return copy
 end
 function methods:GetAttribute(name) return raw[self].attributes[name] end
-function methods:SetAttribute(name, value) raw[self].attributes[name] = value end
-function methods:GetAttributeChangedSignal() return signal() end
+function methods:SetAttribute(name, value)
+	local data = raw[self]
+	local before = data.attributes[name]
+	data.attributes[name] = value
+	local listeners = data.signals[`attribute {name}`]
+	if before ~= value and listeners then
+		listeners:Fire()
+	end
+end
+function methods:GetAttributeChangedSignal(name)
+	local signals, key = raw[self].signals, `attribute {name}`
+	signals[key] = signals[key] or signal()
+	return signals[key]
+end
 function methods:PivotTo(cf) self.CFrame = cf end
 function methods:GetPivot() return self.CFrame end
 function methods:Emit() end
@@ -418,6 +430,8 @@ end
 
 -- ---------------------------------------------------------------- services
 local workspace = new("Workspace")
+-- the clock servers and clients share
+workspace.GetServerTimeNow = function() return 1_800_000_000 + now end
 local camera = new("Camera")
 camera.FieldOfView, camera.CameraType = 70, Enum.CameraType.Custom
 workspace.CurrentCamera = camera

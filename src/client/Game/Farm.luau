@@ -93,10 +93,8 @@ end
 
 -- Only for a gamepad: a finger or a mouse just taps the creature, and nothing else would tell of the button.
 function Farm.setKey(id: string?, text: string?)
-	if id == keyId and text == keyText then
-		return
-	end
-	if keyId then
+	-- repeated for the same one too: its tag is made anew when it earns more
+	if keyId and keyId ~= id then
 		showKey(keyId, false)
 	end
 	keyId, keyText = id, text
