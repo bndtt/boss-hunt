@@ -586,6 +586,10 @@ function SoulOpening.play(q: Request)
 		Vfx.shards(VOID, { count = 22 + rarity * 5, color = Color3.fromRGB(72, 74, 128), color2 = tierColor, speed = 44 + rarity * 5, gravity = 26, size = 0.85, life = 1.1, spread = 1.6, material = Enum.Material.Glass })
 		Vfx.shards(VOID, { shape = "spark", count = 22 + rarity * 5, color = tierColor, color2 = WHITE, speed = 90, gravity = 0, drag = 4, size = 1.9, life = 0.5 })
 		Vfx.ring(CFrame.new(VOID + V(0, 0, 1)) * CFrame.Angles(math.rad(90), 0, 0), 1, 24 + rarity * 2, 0.5, WHITE, "ringFat", 0.4)
+		-- a trick may cover the screen; the silhouette comes out from behind it
+		if trick and trick.burst then
+			Clock.wait(trick.burst(tierColor))
+		end
 
 		local pet = Creatures.build(catch.species, { rarity = rarity, size = 1 })
 		self.creature = pet

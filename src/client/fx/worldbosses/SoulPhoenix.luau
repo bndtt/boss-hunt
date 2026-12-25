@@ -76,10 +76,12 @@ function SoulPhoenix.new(crystal: any): any
 		Vfx.shards(at - UP * 2.2, { shape = "petal", count = 8 + tier * 2, color = ASH, color2 = STONE, material = Enum.Material.SmoothPlastic, speed = 13 + 2 * tier, up = 5, gravity = 16, size = 0.36, life = 0.9, flat = true, spread = 2.4 })
 	end
 
-	function trick.burst(now: Color3)
+	-- answers how long the flames hide everything
+	function trick.burst(now: Color3): number
 		Snd.play("rush", 0.55, 0.9, Tune.get("phoenixBlaze") + 0.6)
 		Snd.play("boom", 0.6, 0.6)
 		blaze(now)
+		return Tune.get("phoenixBlaze") * 0.5
 	end
 
 	function trick.step(dt: number, _apart: number)
