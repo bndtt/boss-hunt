@@ -8,11 +8,6 @@ for i = 3, #arguments, 2 do
 	texts[arguments[i]] = arguments[i + 1]
 end
 local open = arguments[2] ~= "closed"
-if open then
-	local text, n = texts["shared/Layout"]:gsub('"Lava" }', `"Lava", "{id}" }`, 1)
-	assert(n == 1, "Layout.REGIONS is written differently")
-	texts["shared/Layout"] = text
-end
 for path, text in texts do
 	Roblox.source(path, text)
 end
@@ -25,6 +20,9 @@ function Roblox.CFrame.Angles(x: number, y: number, z: number)
 	return Roblox.CFrame.fromMatrix(V(0, 0, 0), V(cy * cz, cx * sz + sx * sy * cz, sx * sz - cx * sy * cz), V(-cy * sz, cx * cz - sx * sy * sz, sx * cz + cx * sy * sz))
 end
 
+if open then
+	Roblox.require("shared/NewRegions").apply(Roblox.require("shared/Config"))
+end
 local Mesh = Roblox.require("client/fx/Mesh")
 local look = Roblox.require(`client/fx/regions/{id}`)
 if not open then
@@ -38,8 +36,13 @@ end
 
 local Layout = Roblox.require("shared/Layout")
 Roblox.require("shared/World").build()
+-- regions load by distance; here all of them are wanted at once
+local Tune = Roblox.require("shared/Tune")
+Tune.set("regionScenery", 20000)
+Tune.set("regionNear", 20000)
+Roblox.task.spawn(Roblox.require, "client/fx/Preload")
 Roblox.task.spawn(Roblox.require, "client/fx/Scenery")
-Roblox.run(60)
+Roblox.run(120)
 assert(#Roblox.errors == 0, Roblox.errors[1])
 local segs: { [string]: number } = {}
 for _, piece in Mesh.get(look.asset).pieces do
@@ -89,6 +92,10 @@ end
 name(look.cliffs)
 name(look.far)
 name(look.flat or {})
+if look.water then
+	named[look.water.fish] = true -- swims beside the player, see fx/Water
+	segs[look.water.fish] = 1
+end
 name({ look.ledge, look.lamp, look.stairs, look.behind and look.behind.seg })
 for seg in segs do
 	assert(named[seg], `{seg} is never placed`)

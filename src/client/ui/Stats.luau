@@ -67,9 +67,9 @@ local function musicSwitch(parent: Frame)
 		slash.Visible = not Music.isOn()
 	end
 	button = Kit.button(parent, {
-		Position = UDim2.fromOffset(6, 154),
+		Position = UDim2.fromOffset(8, 154),
 		Size = UDim2.fromOffset(46, 46),
-		Reach = { 6, 7, 7 },
+		Reach = { 8, 8, 8 },
 		Tone = "night",
 		Frame = 0.8,
 		ZIndex = 4,
