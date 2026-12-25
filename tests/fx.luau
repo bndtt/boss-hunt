@@ -508,6 +508,30 @@ test("scenery comes with its region, once, and phones clear it again", function(
 	Mesh.ready = ready
 end)
 
+test("a soul from a region that is not loaded waits before it takes the camera", function()
+	local get = Mesh.get
+	local there = false
+	Mesh.get = function(name, later)
+		while name == "SoulPyramid" and not there do
+			task.wait()
+		end
+		return get(name, later)
+	end
+	local catch = { id = "far", species = "SandColossus", rarity = 1, size = 1, absorb = 1, gold = 1, retire = 0.5 }
+	local before = mark()
+	local thread = task.spawn(Fx.openSoul, { character = character, from = at.Position, catch = catch })
+	Roblox.run(2)
+	equal(Stage.active, false, "a show while waiting")
+	there = true
+	Roblox.run(0.5)
+	equal(Stage.active, true, "the show, once loaded")
+	Mesh.get = get
+	assert(thread)
+	Fx.abort()
+	Roblox.run(6)
+	same(before, "cut off")
+end)
+
 test("a jump waits for a region that is not there, and no longer than allowed", function()
 	stand(Layout.SPAWN.Position.Z)
 	equal(Regions.ready("Lava"), false, "not placed yet")
