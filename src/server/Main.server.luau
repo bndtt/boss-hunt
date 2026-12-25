@@ -468,16 +468,19 @@ do
 			return false, "busy"
 		end
 		local now = os.clock()
-		local hold = record.hold
-		record.hold = nil
+		local serverHeld = Rules.serverHeld(record.hold, world.id, now)
 		local ok, result, event = WorldBoss.strike(world, now, {
 			who = player.UserId,
 			key = key,
 			held = heldSeconds,
-			serverHeld = if hold and hold.species == world.id then now - hold.at else nil,
+			serverHeld = serverHeld,
 			distance = distance(player),
 			pending = record.profile.pending ~= nil,
 		})
+		-- one that came a little early is asked again, and keeps its timing
+		if ok or result ~= "busy" then
+			record.hold = nil
+		end
 		if event then
 			tell(event)
 		end

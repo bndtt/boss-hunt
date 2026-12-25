@@ -254,11 +254,13 @@ function WorldBosses.strike(id: string, heldSeconds: number)
 	end
 	striking = true
 	Flow.perform(function(alive: Flow.Alive): (() -> ())?
-		local early = current.readyAt - os.clock()
-		if early > 0 then
-			task.wait(early)
-		end
+		-- asked at once even when early: that is when the server notes how long the press lasted
+		local giveUp = os.clock() + EARLY + 1
 		local ok, result = Net.worldStrike(id, heldSeconds)
+		while not ok and result == "busy" and alive() and os.clock() < giveUp do
+			task.wait(math.max(0.1, current.readyAt - os.clock()))
+			ok, result = Net.worldStrike(id, heldSeconds)
+		end
 		if not alive() then
 			return nil
 		end
