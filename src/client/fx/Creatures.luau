@@ -28,6 +28,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 	PearlCrab = { height = 8.9, radius = 4.8, burst = Color3.fromRGB(110, 245, 230) },
 	LanternFish = { height = 11.7, radius = 4.2, long = 17, burst = Color3.fromRGB(255, 176, 70) },
+	SeaHorse = { height = 14, radius = 4.4, span = 6.2, burst = Color3.fromRGB(125, 255, 224) },
 }
 Creatures.info = INFO
 
@@ -293,6 +294,22 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		-- a slow gape, then a snap shut
 		p.jaw = A(-3 - 15 * math.max(0, sin(t * 0.8)) ^ 3 * (1 - w) - w * 2 * sin(t * 3))
 		return sin(t * 1.5) * 0.35 + 0.15, 0
+	end,
+	SeaHorse = function(t, w, p)
+		-- it swims upright: the back fin whirs, the wings row, and the wound tail follows
+		local row = sin(t * (1.6 + w * 3.4))
+		p.body = A(sin(t * 1.2) * 2 - w * 13, sin(t * 0.8) * 4, sin(t * 0.9) * 2 + w * row * 2)
+		p.neck = A(sin(t * 1.2 + 0.6) * 4 + w * 6, sin(t * 0.6) * 8 * (1 - w), 0)
+		-- a proud toss of the head now and then
+		local toss = math.max(0, sin(t * 0.7)) ^ 8 * (1 - w)
+		p.head = A(sin(t * 1.2 + 1.2) * 4 + toss * 16 + w * 5, sin(t * 0.6 + 0.4) * 12 * (1 - w), sin(t * 0.75) * 4)
+		p.earR, p.earL = A(0, sin(t * 2.4) * 10, 0), A(0, -sin(t * 2.4 + 0.5) * 10, 0)
+		p.wingR, p.wingL = A(0, -row * (10 + w * 14), row * (10 + w * 12)), A(0, row * (10 + w * 14), -row * (10 + w * 12))
+		p.sail = A(0, sin(t * 9) * (6 + w * 8), 0)
+		p.tailA = A(sin(t * 1.2 - 0.7) * 5 - w * (8 - row * 6), 0, sin(t * 0.9 - 0.6) * 4)
+		p.tailB = A(sin(t * 1.2 - 1.4) * 6 - w * (6 - row * 7), 0, sin(t * 0.9 - 1.2) * 5)
+		p.pearl = A(0, t * 30 % 360, 0)
+		return sin(t * 1.6) * 0.3 + 0.3 + w * (0.4 + row * 0.25), 0
 	end,
 }
 

@@ -1,6 +1,6 @@
 # sea1: the Underwater Palace's first three creatures
 
-**Done:** `PearlCrab` (8.9 studs, carries a palace pavilion with a glowing pearl), `LanternFish` (11.7, an angler with a palace lantern and three small glowing fish circling it), `SeaHorse` (13.4, an upright war steed with its tail wound around a pearl). Each has its model, idle and walk or swim. No region is opened and nothing spawns them yet.
+**Done:** `PearlCrab` (8.9 studs, carries a palace pavilion with a glowing pearl), `LanternFish` (11.7, an angler with a palace lantern and three small glowing fish circling it), `SeaHorse` (14, an upright war steed with its tail wound around a pearl). Each has its model, idle and walk or swim. No region is opened and nothing spawns them yet.
 
 ## Files
 - New: `assets/blender/creatures_underwater1.py`, `src/client/fx/meshes/{PearlCrab,PearlCrab_2,LanternFish,SeaHorse*}.luau`, `assets/preview/{PearlCrab,LanternFish,SeaHorse}.png`
