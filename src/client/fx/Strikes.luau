@@ -262,7 +262,7 @@ local function jadeSaber(ctx)
 
 	if ctx.full then
 		-- The dragon answers the cut: it erupts from the ground and coils up around the prey.
-		local far = math.max(30, h * 2.1)
+		local far = math.max(30, h * 1.45)
 		local eye0 = G - F * far * 0.55 + R * far * 0.9 + UP * h * 0.2
 		local eye1 = G + F * far * 0.75 + R * far * 0.75 + UP * h * 0.62
 		Stage.dolly(eye0, eye1, M, M + UP * h * 0.14, 1.05, 72, 62, Ease.both)
@@ -426,7 +426,7 @@ local function sunSpear(ctx)
 	Stage.lines(0)
 
 	-- Pinned. One held breath with the spear buried in it.
-	local far = math.max(24, h * 1.6)
+	local far = math.max(24, h * 1.35)
 	c.extra = function(p)
 		p.head = CFrame.Angles(math.rad(26), 0, 0)
 	end
@@ -450,7 +450,7 @@ local function sunSpear(ctx)
 	-- The sun comes down.
 	spear.model.Parent = nil
 	local wide = G + F * far * 0.95 + R * far * 0.8 + UP * h * 0.35
-	Stage.dolly(wide, wide + (wide - G).Unit * far * 0.22, M + UP * h * 0.25, M + UP * h * 0.5, 0.9, 78, 66, Ease.out5)
+	Stage.dolly(wide, wide + (wide - G).Unit * 5, M + UP * h * 0.25, M + UP * h * 0.5, 0.9, 78, 66, Ease.out5)
 	for i, w in { 1, 0.62 } do
 		Vfx.play("beam", 0.85, { color = if i == 1 then sun else WHITE }, function(a)
 			local s = (r + 3) * w * (if a < 0.12 then Ease.out(a / 0.12) else 1 - Ease.inn((a - 0.12) / 0.88))
@@ -695,7 +695,7 @@ local function jinguBang(ctx)
 	c.extra = function(p)
 		p.head = CFrame.Angles(math.rad(42), 0, 0)
 	end
-	local far = math.max(34, h * 2.0)
+	local far = math.max(34, h * 1.45)
 	local beats = if ctx.full then 3 else 1
 	for i = 1, beats do
 		local s0, s1 = staff.scale, 0.72 + (full - 0.72) * (i / beats) ^ 1.5
@@ -748,7 +748,7 @@ local function jinguBang(ctx)
 	Stage.lines(0)
 	impact(ctx, gold, red)
 	Stage.grade({ c = 0.14, s = 0.2, tint = Color3.fromRGB(255, 242, 214) }, 0.2)
-	local eye = G + F * far * 1.15 + R * far * 0.85 + UP * h * 0.5
+	local eye = G + F * far * 0.95 + R * far * 0.8 + UP * h * 0.5
 	Stage.dolly(low, eye, G + UP * h * 0.6, G + UP * need * 0.42, 0.9, 88, 66, Ease.out5)
 	for i = 1, if ctx.full then 4 else 2 do
 		Clock.later((i - 1) * 0.08, function()
