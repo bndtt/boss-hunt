@@ -1,5 +1,7 @@
 --!strict
 -- ABSORB or FARM. Buttons sit at the screen edges so the floating creature stays in view.
+local UserInputService = game:GetService("UserInputService")
+
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
@@ -25,10 +27,26 @@ local row: Frame? = nil
 local catchShown: any = nil
 local waiter: thread? = nil
 local armedAt = 0
+local farmButton: TextButton? = nil
+
+local function onGamepad(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+end
+
+local function tooEarly(): boolean
+	if os.clock() >= armedAt then
+		return false
+	end
+	-- a finger tapping the soul open is not on a button, but A always is: it has to stop before it counts
+	if onGamepad() then
+		armedAt = os.clock() + ARM_SECONDS
+	end
+	return true
+end
 
 function Choice.pick(mode: string, replaceId: string?)
 	local thread = waiter
-	if not thread or os.clock() < armedAt then
+	if not thread or tooEarly() then
 		return
 	end
 	waiter = nil
@@ -66,7 +84,8 @@ local function residentCard(
 	resident: any,
 	onSelect: () -> ()
 ): (TextButton, UIStroke)
-	local card = Kit.button(parent, { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(94, 130) }, onSelect)
+	-- the button under it is the one that does something, so a gamepad passes this one by
+	local card = Kit.button(parent, { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(94, 130), Selectable = false }, onSelect)
 	local stroke = Kit.outline(card, Theme.red, 4)
 	local picture = Kit.box(card, { Position = UDim2.fromScale(0.08, 0.02), Size = UDim2.fromScale(0.84, 0.54) })
 	Fx.picture(picture, resident.species, resident.rarity, resident.size)
@@ -96,6 +115,18 @@ local function residentCard(
 	return card, stroke
 end
 
+-- From the second page to the first; on the first there is nothing to go back to.
+function Choice.back()
+	if not row or not main then
+		return
+	end
+	row:Destroy()
+	row = nil
+	armedAt = os.clock() + 0.25
+	main.Visible = true
+	Modal.focus(farmButton)
+end
+
 -- The second page, for a full farm, or for a world boss that already lives there: who lives there, and a button under each to absorb it for half its power. The new
 -- creature then moves in.
 function Choice.showReplace()
@@ -113,7 +144,7 @@ function Choice.showReplace()
 	if main then
 		main.Visible = false
 	end
-	armedAt = os.clock() + 0.25
+	armedAt = os.clock() + if onGamepad() then ARM_SECONDS else 0.25
 
 	local page = Kit.box(parent, { Size = UDim2.fromScale(1, 1) })
 	row = page
@@ -185,14 +216,7 @@ function Choice.showReplace()
 		Reach = { 12, 10, 10 },
 		Tone = "red",
 		ZIndex = 7,
-	}, function()
-		page:Destroy()
-		row = nil
-		if main then
-			main.Visible = true
-			Modal.focus(main:FindFirstChildWhichIsA("TextButton", true))
-		end
-	end)
+	}, Choice.back)
 	Icons.make(back, "cross", { Position = UDim2.fromScale(0.27, 0.27), Size = UDim2.fromScale(0.46, 0.46) }, Theme.white)
 
 	Kit.pop(panel)
@@ -212,7 +236,7 @@ function Choice.close()
 	if root then
 		root:Destroy()
 	end
-	root, main, row, catchShown = nil, nil, nil, nil
+	root, main, row, catchShown, farmButton = nil, nil, nil, nil, nil
 	local thread = waiter
 	waiter = nil
 	if thread then
@@ -246,7 +270,7 @@ function Choice.show(catch: any, withCard: boolean)
 
 	local right = sideHolder(mainFrame, true, 172, 188, 0.45)
 	local farm = bigButton(right, "gold", Color3.fromRGB(255, 240, 160), "FARM", function()
-		if os.clock() < armedAt then
+		if tooEarly() then
 			return
 		end
 		if isFull() then
@@ -255,6 +279,7 @@ function Choice.show(catch: any, withCard: boolean)
 			Choice.pick("farm", nil)
 		end
 	end)
+	farmButton = farm
 	Icons.make(farm, "home", { Position = UDim2.fromScale(0.08, 0.05), Size = UDim2.fromScale(0.56, 0.51) })
 	local picture = Kit.box(farm, { Position = UDim2.fromScale(0.52, 0.16), Size = UDim2.fromScale(0.42, 0.41), ZIndex = 2 })
 	Fx.picture(picture, catch.species, catch.rarity, catch.size)

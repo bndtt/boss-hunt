@@ -1,5 +1,6 @@
 --!strict
--- Tap or hold on a creature (or E / gamepad X) to strike. Tap your own resident to retire it, or a plaza spot to use it.
+-- Tap or hold on a creature (or E / gamepad X or R2) to strike. Tap your own resident to retire it, or a plaza spot to use it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -19,6 +20,7 @@ local Modal = require(ui.Modal)
 local TimingBar = require(ui.TimingBar)
 local Shop = require(ui.Shop)
 local Stats = require(ui.Stats)
+local Choice = require(ui.Choice)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
 local WelcomeBack = require(ui.WelcomeBack)
@@ -201,6 +203,11 @@ local function inputBegan(input: InputObject, processed: boolean)
 		WelcomeBack.close()
 		Book.close()
 		Stats.close()
+		Choice.back()
+		if not Modal.isOpen() then
+			-- the HUD, reached with the button that turns Roblox's selection on: the stick is for walking again
+			Modal.focus(nil)
+		end
 		return
 	end
 	if key == Enum.KeyCode.T and not processed and Stats.isOpen() then
@@ -224,7 +231,8 @@ local function inputBegan(input: InputObject, processed: boolean)
 			end
 		end
 	elseif key == Enum.KeyCode.T or key == Enum.KeyCode.DPadUp then
-		if not hold then
+		-- with a HUD button selected the D-pad moves between those
+		if not hold and not (key == Enum.KeyCode.DPadUp and GuiService.SelectedObject) then
 			Sfx.play("click")
 			Stats.open()
 		end
@@ -309,7 +317,8 @@ local function keyName(): string?
 	if preferred == Enum.PreferredInput.KeyboardAndMouse then
 		return "E"
 	elseif preferred == Enum.PreferredInput.Gamepad then
-		return "X"
+		-- on a PlayStation controller this button is the square, and its cross is another one
+		return if UserInputService:GetStringForKeyCode(Enum.KeyCode.ButtonX) == "ButtonSquare" then "□" else "X"
 	end
 	return nil
 end
