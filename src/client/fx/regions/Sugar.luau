@@ -22,5 +22,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "sugarpalace", back = 206, up = -1, scale = 1.25 },
 	gate = { asset = "SugarGate", lit = rgb(255, 120, 170) },
-	mood = { sky = "paper", ambient = rgb(134, 116, 128), outdoor = rgb(148, 128, 140), air = rgb(236, 170, 194), decay = rgb(236, 180, 196), haze = 2.2, density = 0.28, clock = 9.2, brightness = 1.6 },
+	mood = { sky = "paper", ambient = rgb(124, 106, 120), outdoor = rgb(134, 116, 130), air = rgb(240, 150, 180), decay = rgb(214, 130, 170), haze = 2.8, density = 0.34, clock = 9.2, brightness = 1.2 },
 }
