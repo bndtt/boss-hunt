@@ -45,7 +45,7 @@ Power lock: Underwater 15M, Heaven 750M. The weapon damage stayed at its start v
 | Power at the end | 373K | 16.1M | 766M | 36.1B |
 
 - With taps the region is open as soon as the boss before it falls, also for the slowest tenth. With perfect hits, which need fewer fights, one more fight is missing (0:06), as in Desert and Lava.
-- World bosses add time, not power: about one minute per region, while the player needs only 1 or 2 fights fewer.
+- World bosses add time, not power: about one minute per region, while the player needs only 2 fights fewer.
 
 ## Weak spots
 
