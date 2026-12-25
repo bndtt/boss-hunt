@@ -1,0 +1,454 @@
+-- sh tests/attack.sh
+-- Runs the real server scripts and plays a cheater against them: any call, any argument, any order.
+-- What was tried and what is left is in docs/security_review.md.
+local Roblox = require("./roblox")
+local arguments = { ... }
+for i = 1, #arguments, 2 do
+	Roblox.source(arguments[i], arguments[i + 1])
+end
+
+local probe = {}
+Roblox.source("server/Probe", "return { game = game, os = os, Instance = Instance }")
+Roblox.source("shared/World", { build = function() end })
+probe = Roblox.require("server/Probe")
+local realClock = os.clock
+local clock = probe.os.clock
+probe.os.time = function(): number
+	return 1_800_000_000 + math.floor(clock())
+end
+
+local function signal(): any
+	local list = {}
+	return {
+		Connect = function(_, f)
+			table.insert(list, f)
+			return { Disconnect = function() end }
+		end,
+		Fire = function(_, ...)
+			for _, f in table.clone(list) do
+				Roblox.task.spawn(f, ...)
+			end
+		end,
+	}
+end
+
+-- everything the server sent, by remote and player, when a test asks for it
+local sent: { [string]: number } = {}
+local lastState: { [any]: any } = {}
+probe.Instance.new = function(class: string): any
+	local made = Roblox.new(class)
+	if class == "RemoteEvent" then
+		made.OnServerEvent = signal()
+		made.FireClient = function(self, player, first)
+			sent[self.Name] = (sent[self.Name] or 0) + 1
+			if self.Name == "State" and not first.partial then
+				lastState[player] = first
+			end
+		end
+		made.FireAllClients = function() end
+	end
+	return made
+end
+
+local studio = false
+local players = Roblox.new("Players")
+players.PlayerAdded, players.PlayerRemoving = signal(), signal()
+local original = probe.game.GetService
+local services = {
+	Players = players,
+	HttpService = { JSONEncode = function() return "[]" end, GenerateGUID = function() return "server" end },
+	RunService = { IsStudio = function() return studio end },
+}
+probe.game.GetService = function(self, name)
+	return services[name] or original(self, name)
+end
+probe.game.JobId = "job"
+probe.game.CreatorType = Roblox.Enum.CreatorType.User
+probe.game.CreatorId = 999
+probe.game.BindToClose = function() end
+
+local Config = Roblox.require("shared/Config")
+local Rules = Roblox.require("shared/Rules")
+local Layout = Roblox.require("shared/Layout")
+local WorldBoss = Roblox.require("server/WorldBoss")
+-- a script gives no value back, which the module loader cannot remember: loaded once here
+pcall(Roblox.require, "server/Main")
+pcall(Roblox.require, "server/Dev")
+local net = original(probe.game, "ReplicatedStorage").BossHunt.Net
+
+local passed, failed = 0, 0
+local function test(name: string, body: () -> ())
+	Roblox.errors = {}
+	local ok, problem = xpcall(body, debug.traceback)
+	if ok and #Roblox.errors > 0 then
+		ok, problem = false, Roblox.errors[1]
+	end
+	if ok then
+		passed += 1
+	else
+		failed += 1
+		print(`FAIL {name}: {problem}`)
+	end
+end
+local function equal(actual: any, expected: any, label: string?)
+	if actual ~= expected then
+		error(`{label or "value"}: expected {expected}, got {actual}`, 2)
+	end
+end
+
+local V = Roblox.Vector3
+local nextId = 0
+local function join(id: number?): any
+	nextId += 1
+	local player = Roblox.new("Player")
+	player.Name = `Player{nextId}`
+	player.UserId = id or nextId
+	player.CharacterAdded = signal()
+	local character, humanoid, root = Roblox.new("Model"), Roblox.new("Humanoid"), Roblox.new("Part")
+	humanoid.Health = 100
+	root.Name = "HumanoidRootPart"
+	humanoid.Parent, root.Parent = character, character
+	player.Character = character
+	player.Parent = players
+	players.PlayerAdded:Fire(player)
+	Roblox.run(0.2)
+	return player
+end
+local function leave(player: any)
+	players.PlayerRemoving:Fire(player)
+	player.Parent = nil
+end
+local function stand(player: any, at: any)
+	player.Character.HumanoidRootPart.Position = at
+end
+local function ask(player: any, name: string, ...: any): (any, any)
+	return net[name].OnServerInvoke(player, ...)
+end
+local function hold(player: any, species: any)
+	net.Hold.OnServerEvent:Fire(player, species)
+end
+local function state(player: any): any
+	Roblox.run(1)
+	return assert(ask(player, "GetState"), "no state")
+end
+-- Where an honest player stands to strike this creature.
+local function near(species: string): any
+	local region, step = Rules.place(Config, species)
+	if step then
+		return Layout.herd(region.id, step) + V.new(20, 3, 10)
+	end
+	return Layout.boss(region.id).Position + V.new(0, 3, 30)
+end
+local function win(player: any, species: string): any
+	stand(player, near(species))
+	Roblox.run(12)
+	hold(player, species)
+	Roblox.run(0.6)
+	local ok, result = ask(player, "Strike", species, 0.6)
+	assert(ok, `strike at {species}: {result}`)
+	assert(result.win, `{species} was not beaten`)
+	return result
+end
+-- A player who has beaten the whole Forest, by giving the server cheap creatures for a moment.
+local function veteran(): any
+	local player = join()
+	local saved = {}
+	for _, species in Config.species do
+		saved[species.id] = species.hp
+		species.hp = 1
+	end
+	local forest = Config.regions[1]
+	for _, species in forest.species do
+		win(player, species)
+		assert(ask(player, "Choose", lastState[player].pending.id, "absorb"))
+	end
+	for _, species in Config.species do
+		species.hp = saved[species.id]
+	end
+	return player
+end
+
+local long = string.rep("x", 200_000)
+local ODD: { any } = {
+	0 / 0, math.huge, -math.huge, -1, 0, 1e308, -1e308, 0.6, true, false, "", "WildBoar", "NineTails", "JadeSaber",
+	"__index", "Nobody", "weapon", "slot", "absorb", "farm", "1", long, {}, { 1, 2, 3 }, { id = "1" }, { [1.5] = "x" },
+	V.new(0 / 0, 0, 0),
+}
+
+test("the server is up", function()
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "GetState", "WorldStrike", "Dev" } do
+		assert(net[name].OnServerInvoke, `{name} is not answered`)
+	end
+end)
+
+test("odd arguments never error and never change anything", function()
+	local player = join()
+	local before = state(player)
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "WorldStrike", "Dev" } do
+		local ok = ask(player, name)
+		equal(ok, false, name)
+		for _, a in ODD do
+			for _, b in ODD do
+				-- the one honest pair in the list
+				local ok2, reason = ask(player, name, a, b, a)
+				if name == "Equip" and a == "JadeSaber" or name == "Strike" and a == "WildBoar" and ok2 then
+					continue
+				end
+				equal(ok2, false, `{name} {type(a)} {type(b)}`)
+				equal(type(reason), "string", name)
+			end
+			Roblox.run(1 / 30)
+		end
+	end
+	for _, a in ODD do
+		hold(player, a)
+	end
+	hold(player, nil)
+	local after = state(player)
+	equal(after.power, before.power)
+	equal(after.gold, before.gold)
+	equal(after.slots, before.slots)
+	equal(#after.residents, 0)
+	equal(after.pending, nil)
+	leave(player)
+end)
+
+test("nothing answers before loading and after leaving", function()
+	local stranger = Roblox.new("Player")
+	stranger.UserId = 5000
+	local function all(who: any)
+		equal(ask(who, "Strike", "JellySpirit", 0), false)
+		equal(ask(who, "Choose", "1", "absorb"), false)
+		equal(ask(who, "Retire", "1"), false)
+		equal(ask(who, "Buy", "slot"), false)
+		equal(ask(who, "Equip", "JadeSaber"), false)
+		equal(ask(who, "WorldStrike", "world1", 0), false)
+		equal(ask(who, "GetState"), nil)
+		hold(who, "JellySpirit")
+	end
+	all(stranger)
+	local player = join()
+	leave(player)
+	all(player)
+end)
+
+test("a hold that disagrees with the server's clock is a tap", function()
+	local player = join()
+	stand(player, near("JellySpirit"))
+	for _, case in { { 0, 0.6 }, { 0.2, 0.6 }, { 1.5, 0.6 }, { 0.6, math.huge }, { 0.6, 1e308 } } do
+		Roblox.run(5)
+		hold(player, "WildBoar")
+		stand(player, near("WildBoar"))
+		Roblox.run(case[1])
+		local ok, result = ask(player, "Strike", "WildBoar", case[2])
+		assert(ok, result)
+		equal(result.quality, "tap", `{case[1]} {case[2]}`)
+	end
+	-- one press is good for one strike
+	Roblox.run(5)
+	hold(player, "WildBoar")
+	Roblox.run(0.6)
+	equal((select(2, ask(player, "Strike", "WildBoar", 0.6)) :: any).quality, "perfect")
+	Roblox.run(0.8)
+	equal((select(2, ask(player, "Strike", "WildBoar", 0.6)) :: any).quality, "tap")
+	leave(player)
+end)
+
+test("a catch is chosen once, a resident retired once, and only one's own", function()
+	local one, two = join(), join()
+	local first = win(one, "JellySpirit").catch
+	equal(ask(one, "Strike", "JellySpirit", 0), false, "with a soul waiting")
+	equal(ask(two, "Choose", first.id, "absorb"), false, "somebody else's")
+	assert(ask(one, "Choose", first.id, "farm"))
+	equal(ask(one, "Choose", first.id, "farm"), false)
+	equal(ask(one, "Choose", first.id, "absorb"), false)
+	equal(ask(two, "Retire", first.id), false)
+	for _ = 1, 2 do
+		assert(ask(one, "Choose", win(one, "JellySpirit").catch.id, "farm"))
+	end
+	local last = win(one, "JellySpirit").catch
+	equal(select(2, ask(one, "Choose", last.id, "farm")), "full")
+	equal(select(2, ask(one, "Choose", last.id, "farm", "99")), "bad")
+	equal(select(2, ask(one, "Choose", last.id, "farm", last.id)), "bad")
+	assert(ask(one, "Choose", last.id, "farm", first.id))
+	equal(#state(one).residents, 3)
+	equal(ask(one, "Retire", first.id), false)
+	assert(ask(one, "Retire", last.id))
+	equal(ask(one, "Retire", last.id), false)
+	leave(one)
+	leave(two)
+end)
+
+test("nothing is bought for free, twice, or from a boss", function()
+	local player = join()
+	for _, weapon in Config.weapons do
+		if weapon.id ~= "JadeSaber" then
+			equal(ask(player, "Buy", "weapon", weapon.id), false, weapon.id)
+			equal(ask(player, "Equip", weapon.id), false, weapon.id)
+		end
+	end
+	equal(select(2, ask(player, "Buy", "weapon", "JadeSaber")), "owned")
+	equal(select(2, ask(player, "Buy", "slot")), "poor")
+	leave(player)
+end)
+
+test("a normal player cannot use the dev menu", function()
+	local player = join()
+	player:SetAttribute("Dev", true)
+	equal(ask(player, "Dev", "species.JellySpirit.hp", 1), false)
+	equal(ask(player, "Dev", "world.now", 1), false)
+	equal(Rules.species(Config, "JellySpirit").hp, 100)
+	leave(player)
+	local owner = join(999)
+	equal(ask(owner, "Dev", "world.now", 1), false, "calling a boss is for Studio")
+	leave(owner)
+end)
+
+test("a creature cannot be struck from the other end of the map", function()
+	local player = join()
+	stand(player, V.new(0, 4, 300))
+	equal(select(2, ask(player, "Strike", "JellySpirit", 0)), "far", "from the village")
+	stand(player, near("Scarab"))
+	equal(select(2, ask(player, "Strike", "JellySpirit", 0)), "far", "from the Desert")
+	stand(player, V.new(0 / 0, 0 / 0, 0 / 0))
+	equal(select(2, ask(player, "Strike", "JellySpirit", 0)), "far", "from nowhere")
+	stand(player, near("JellySpirit"))
+	player.Character.Humanoid.Health = 0
+	equal(select(2, ask(player, "Strike", "JellySpirit", 0)), "far", "dead")
+	player.Character.Humanoid.Health = 100
+	assert(ask(player, "Strike", "JellySpirit", 0))
+	leave(player)
+end)
+
+test("honest reach is never refused, 300 ms late", function()
+	local player = join()
+	-- the tap reach, the widest creature there is, and what a runner covers while the position is on its way
+	local widest = 24
+	local far = 70 + widest + 16 * 0.6
+	for _, region in Config.regions do
+		for step, species in region.species do
+			local centre, half = Layout.herd(region.id, step)
+			for _, side in { 1, -1 } do
+				stand(player, V.new(0, centre.Y + 30, centre.Z + side * (half.Z + far)))
+				assert(select(2, ask(player, "Strike", species, 0)) ~= "far", `{species} {side}`)
+				Roblox.run(4)
+			end
+		end
+		stand(player, Layout.boss(region.id).Position + V.new(0, 4, far))
+		assert(select(2, ask(player, "Strike", region.boss, 0)) ~= "far", region.boss)
+	end
+	leave(player)
+end)
+
+test("a boss is not beaten again before it can be back", function()
+	local player = veteran()
+	local king = Rules.species(Config, "ForestKing")
+	local hp = king.hp
+	king.hp = 1
+	win(player, "ForestKing")
+	assert(ask(player, "Choose", lastState[player].pending.id, "absorb"))
+	Roblox.run(Config.timing.winCooldown + 0.1)
+	equal(select(2, ask(player, "Strike", "ForestKing", 0)), "busy", "too early")
+	Roblox.run(Config.timing.bossCooldown - Config.timing.winCooldown)
+	assert(ask(player, "Strike", "ForestKing", 0), "the honest time")
+	king.hp = hp
+	leave(player)
+end)
+
+local function callBoss(): any
+	local live = WorldBoss.live
+	if live.phase == "here" then
+		live.endsAt = -math.huge
+		Roblox.run(0.5)
+	end
+	assert(WorldBoss.ring(live, 0), "it can be called")
+	Roblox.run(1)
+	equal(live.phase, "here")
+	return live
+end
+
+test("the world boss is struck from near, in its time, and at its pace", function()
+	local player = join()
+	equal(select(2, ask(player, "WorldStrike", "world1", 0)), "gone")
+	local live = callBoss()
+	local at = Layout.WORLD_BOSS.Position
+	stand(player, at + V.new(0, 0, -400))
+	equal(select(2, ask(player, "WorldStrike", live.key, 0)), "far")
+	stand(player, V.new(0 / 0, 0 / 0, 0 / 0))
+	equal(select(2, ask(player, "WorldStrike", live.key, 0)), "far", "a position that is no number")
+	stand(player, at + V.new(0, 4, -40))
+	local landed = 0
+	for _ = 1, 90 do
+		if ask(player, "WorldStrike", live.key, 0) then
+			landed += 1
+		end
+		Roblox.run(1 / 30)
+	end
+	assert(landed <= 2, `{landed} strikes in 3 seconds`)
+	local key = live.key
+	live.endsAt = -math.huge
+	Roblox.run(0.5)
+	equal(select(2, ask(player, "WorldStrike", key, 0)), "gone")
+	leave(player)
+end)
+
+test("a flood of requests is cut down, and stops costing the others", function()
+	local cheater, honest = join(), join()
+	sent.State = 0
+	local from = realClock()
+	for _ = 1, 10 do
+		for _ = 1, 500 do
+			ask(cheater, "Equip", "JadeSaber")
+			ask(cheater, "GetState")
+			hold(cheater, "JellySpirit")
+		end
+		Roblox.run(0.1)
+	end
+	print(`  15000 requests took {math.floor((realClock() - from) * 1000)} ms and sent {sent.State} States`)
+	assert(sent.State < 150, `{sent.State} full States in one second`)
+	assert(ask(honest, "Equip", "JadeSaber"), "the others are served")
+	Roblox.run(5)
+	assert(ask(cheater, "Equip", "JadeSaber"), "and the flood is forgiven")
+	leave(cheater)
+	leave(honest)
+end)
+
+test("an honest burst after a frozen connection gets through", function()
+	local player = join()
+	for index = 1, 40 do
+		assert(ask(player, "Equip", "JadeSaber"), `call {index}`)
+	end
+	leave(player)
+end)
+
+test("coming and going leaves nothing behind", function()
+	-- the same instance each time: the stand-in for Roblox never lets go of one, which would drown what the server keeps
+	local player = join(4242)
+	leave(player)
+	local function visit(count: number)
+		for _ = 1, count do
+			player.CharacterAdded = signal()
+			player.Parent = players
+			players.PlayerAdded:Fire(player)
+			Roblox.run(0.1)
+			ask(player, "Strike", "JellySpirit", 0)
+			leave(player)
+		end
+		-- the autosave of a closed session wakes once more
+		Roblox.run(70)
+		lastState = {}
+		collectgarbage()
+		collectgarbage()
+	end
+	visit(50)
+	local before = gcinfo()
+	visit(300)
+	local grown = gcinfo() - before
+	print(`  300 visits by one player left {grown} KB`)
+	assert(grown < 300, `{grown} KB`)
+end)
+
+print(`attack: {passed} passed, {failed} failed`)
+if failed > 0 then
+	error("attack tests failed", 0)
+end
