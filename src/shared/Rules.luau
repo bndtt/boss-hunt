@@ -351,7 +351,7 @@ export type Goal = { region: string, species: string?, value: number, max: numbe
 function Rules.goal(cfg: any, who: any): Goal?
 	local locked = Rules.powerLock(cfg, who)
 	if locked then
-		return { region = locked.id, species = nil, value = who.power, max = locked.power, hint = "no" }
+		return { region = locked.id, species = nil, value = who.power, max = locked.power, hint = "no" :: Hint }
 	end
 	local region = Rules.currentRegion(cfg, who.seals)
 	local speciesId = Rules.nextGoal(cfg, region.id, who.seals)
