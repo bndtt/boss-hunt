@@ -170,7 +170,7 @@ local function celebrate(mood: string)
 		ringAt(onTrack(1), 120 * scale, Theme.gold, 0.45)
 		bump(parts.goal, 1.16)
 		for index, speed in { 1.5, 1.9, 2.4 } do
-			task.delay((index - 1) * 0.08, Sfx.play, "perfect", speed)
+			task.delay((index - 1) * 0.08, Sfx.play, "perfect", speed, "ready", index > 1)
 		end
 	else
 		flash(Theme.gold, 0.4)
@@ -266,7 +266,7 @@ local function advance(run: Run, dt: number)
 	if bar then
 		if not run.filling then
 			run.filling = true
-			Sfx.play("absorb", 1.5)
+			Sfx.play("absorb", 1.5, "bar_fill")
 		end
 		local value = bar.from + (bar.to - bar.from) * ease(filled)
 		parts.setBar(value)

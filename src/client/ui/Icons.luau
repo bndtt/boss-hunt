@@ -128,8 +128,8 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 		for _, y in { 0.31, 0.5, 0.69 } do
 			bar(holder, 0.32, y, 0.11, 0.09, Theme.gold)
 			bar(holder, 0.59, y, 0.32, 0.07, Theme.dim)
-\t\tend
-\tend,
+		end
+	end,
 	music = function(holder, color)
 		local c = color or Theme.white
 		bar(holder, 0.62, 0.2, 0.62, 0.17, c, -10)

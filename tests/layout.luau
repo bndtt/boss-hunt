@@ -17,6 +17,9 @@ local function picture(parent: any)
 	view.Size = { 1, 0, 1, 0 }
 	view.Parent = parent
 end
+local silent = function() return false end
+Roblox.source("client/fx/OwnSound", { hit = silent, play = function() end, has = silent, step = function() end, volume = function() return 1 end, name = function() end })
+Roblox.source("client/Game/Music", { available = function() return true end, hush = function() end, start = function() end, isOn = silent, setOn = function() end })
 Roblox.source("client/ui/Art", { set = nothing })
 Roblox.source("client/ui/Sfx", { play = nothing })
 Roblox.source("client/Game/Net", quiet)

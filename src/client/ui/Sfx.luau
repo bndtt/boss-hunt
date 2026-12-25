@@ -1,5 +1,6 @@
 --!strict
 local SoundService = game:GetService("SoundService")
+local OwnSound = require(script.Parent.Parent.fx.OwnSound)
 
 local Sfx = {}
 
@@ -20,10 +21,24 @@ local SPECS: { [string]: Spec } = {
 	appear = { file = "action_jump_land.mp3", speed = 1.5, volume = 0.3 },
 }
 
+-- Which of our own sounds each one becomes once it is uploaded, unless the caller names another.
+local OWN: { [string]: string } = {
+	click = "click", press = "press", deny = "deny", good = "bar_good", perfect = "bar_perfect", coin = "coin", buy = "buy",
+	absorb = "absorb_done", tick = "tick", appear = "appear",
+}
+
 local sounds: { [string]: Sound } = {}
 
--- speed multiplies the sound's own.
-function Sfx.play(name: string, speed: number?)
+-- speed multiplies the sound's own. `moment` names our own sound for this place, which then plays at its own pitch.
+-- `covered`: that sound is already played elsewhere, so once it is uploaded nothing plays here.
+function Sfx.play(name: string, speed: number?, moment: string?, covered: boolean?)
+	local own = moment or OWN[name]
+	if OwnSound.has(own) then
+		if not covered then
+			OwnSound.play(own, if moment then 1 else speed)
+		end
+		return
+	end
 	local spec = SPECS[name]
 	if not spec then
 		return
@@ -34,10 +49,10 @@ function Sfx.play(name: string, speed: number?)
 			sound = Instance.new("Sound")
 			sound.Name = `BossHunt_{name}`
 			sound.SoundId = `rbxasset://sounds/{spec.file}`
-			sound.Volume = spec.volume
 			sound.Parent = SoundService
 			sounds[name] = sound
 		end
+		sound.Volume = spec.volume * OwnSound.volume(own)
 		sound.PlaybackSpeed = spec.speed * (speed or 1)
 		SoundService:PlayLocalSound(sound)
 	end)

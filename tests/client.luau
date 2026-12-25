@@ -22,6 +22,9 @@ local function fake(known: any?): any
 		end,
 	})
 end
+local silent = function() return false end
+Roblox.source("client/fx/OwnSound", { hit = silent, play = function() end, has = silent, step = function() end, volume = function() return 1 end, name = function() end })
+Roblox.source("client/Game/Music", { available = function() return true end, hush = function() end, start = function() end, isOn = silent, setOn = function() end })
 local function use(path: string, stubs: { [string]: any }): any
 	for name, stub in stubs do
 		Roblox.source(name, stub)

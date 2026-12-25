@@ -65,13 +65,13 @@ function Reward.show(weaponId: string)
 	local equip = Kit.button(panel, { Position = UDim2.fromOffset(120, 190), Size = UDim2.fromOffset(98, 58), Tone = "jade" }, function()
 		Reward.close()
 		if Net.equip(weaponId) then
-			Sfx.play("buy")
+			Sfx.play("buy", 1, "equip")
 		end
 	end)
 	Icons.make(equip, "check", { Position = UDim2.fromScale(0.3, 0.16), Size = UDim2.fromScale(0.4, 0.68) })
 
 	Kit.pop(panel)
-	Sfx.play("perfect")
+	Sfx.play("perfect", 1, "reward")
 	Modal.focus(equip, Tune.get("padCardWait"))
 end
 

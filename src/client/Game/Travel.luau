@@ -71,7 +71,7 @@ local function jump(destination: CFrame, rise: number?)
 		local back = Tune.get("travelCameraDistance")
 		camera.CFrame = CFrame.lookAt(focus - destination.LookVector * back + Vector3.new(0, if rise then -rise else back * 0.45, 0), focus)
 	end
-	Sfx.play("appear")
+	Sfx.play("appear", 1, "travel")
 end
 
 function Travel.home()

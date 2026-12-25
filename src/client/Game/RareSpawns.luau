@@ -47,7 +47,7 @@ end
 local function place(entry: Out)
 	entry.placed = true
 	Targets.addRare(entry.rare, entry.position)
-	Sfx.play("perfect")
+	Sfx.play("perfect", 1, "rare_spawn", true)
 	-- right after joining the beam waits for its models, and the rare may be gone before it is there
 	task.spawn(function()
 		local remove = Fx.rareBeam(entry.position, entry.rare.rarity)

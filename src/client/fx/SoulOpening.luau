@@ -137,7 +137,7 @@ function Reveal:fold()
 	clearText()
 	local c, color = self.creature, self.color
 	c:flood(WHITE, 0.1)
-	Snd.play("whoosh", 0.7, 0.7)
+	Snd.at("soul_fold", "whoosh", 0.7, 0.7)
 	local g0 = c.grow
 	local orb = Vfx.shape("core", CFrame.new(self.at), 0.1, { asset = self.soul, color = color })
 	Clock.run(0.24, function(a)
@@ -168,7 +168,7 @@ function Reveal:absorb()
 	Stage.dolly(chest + look * reach - UP * 1.2 + feet.RightVector * 3, chest + look * (reach * 0.72) + UP * 0.4 - feet.RightVector * 1.5, chest + UP * (1.6 + big), chest + UP * 0.8, Tune.get("absorbSeconds") + 0.35, 64, 54, Ease.both)
 	Stage.flash(color:Lerp(WHITE, 0.5), 0.02, 0.25)
 	rig:pose({ Waist = { 16, 0, 0 }, Neck = { 22, 0, 0 }, RightShoulder = { 26, 0, 74 }, RightElbow = { 22 }, LeftShoulder = { 26, 0, -74 }, LeftElbow = { 22 }, RightHip = { -14, 0, 5 }, RightKnee = { -26 }, LeftHip = { 6, 0, -5 }, LeftKnee = { -38 } }, 0.35, Ease.both)
-	Snd.play("rush", 0.8, 0.35, 1.5)
+	Snd.at("absorb_pour", "rush", 0.8, 0.35, 1.5)
 
 	-- However big the soul is, it pours in as one smooth ribbon.
 	local r0 = 0.45 + 0.42 * big
@@ -205,7 +205,7 @@ function Reveal:absorb()
 		if a - poured > 0.1 then
 			poured = a
 			Vfx.shards(from, { count = 4, color = color, color2 = WHITE, speed = 9 + 3 * big, gravity = 0, size = 0.28 + 0.07 * big, life = 0.5, home = function() return heart end })
-			Snd.play("tick", 0.8 + a * 1.4, 0.35, 1)
+			Snd.at("absorb_drop", "tick", 0.8 + a * 1.4, 0.35, 1, 0.9 + a * 0.4)
 		end
 	end)
 	core:Destroy()
@@ -216,7 +216,7 @@ function Reveal:absorb()
 
 	local heart = root.Position + UP * 0.6
 	rig:pose({ Waist = { -14, 0, 0 }, Neck = { 10, 0, 0 }, RightShoulder = { -22, 0, 34 }, RightElbow = { 68 }, LeftShoulder = { -22, 0, -34 }, LeftElbow = { 68 }, RightHip = { 14, 0, 10 }, RightKnee = { -22 }, LeftHip = { 14, 0, -10 }, LeftKnee = { -22 } }, 0.08)
-	Snd.play("boom", 1.25, 0.5)
+	Snd.at("absorb_done", "boom", 1.25, 0.5)
 	Stage.flash(color:Lerp(WHITE, 0.6), 0.02, 0.3)
 	Stage.shake(0.45 + 0.1 * big)
 	Stage.punch(14)
@@ -255,7 +255,7 @@ function Reveal:toFarm(cf: CFrame)
 	local eye = (cf * CFrame.new(d * 0.45, h * 0.3 + 2, -d)).Position
 	Stage.dolly(eye + UP * h * 0.35, eye, G + UP * h * 1.1, G + UP * h * 0.5, 0.6, 72, 62, Ease.inn)
 	Stage.flash(color:Lerp(WHITE, 0.5), 0.02, 0.2)
-	Snd.play("rush", 1.2, 0.35, 0.6)
+	Snd.at("farm_fall", "rush", 1.2, 0.35, 0.6)
 	local start = G + UP * (h + 46) + cf.RightVector * 22
 	local orb = Vfx.shape("core", CFrame.new(start), 1, { asset = self.soul, color = color })
 	local tail, stop = Vfx.stream(CFrame.new(start), "fire", 160, color, 1 + r * 0.12)
@@ -267,7 +267,7 @@ function Reveal:toFarm(cf: CFrame)
 	stop()
 	orb:Destroy()
 
-	Snd.play("boom", 1 - 0.12 * catch.size, 0.7)
+	Snd.at("farm_land", "boom", 1 - 0.12 * catch.size, 0.7, nil, 1.1 - 0.08 * catch.size)
 	Stage.flash(WHITE, 0.02, 0.2)
 	Stage.shake(0.4 + 0.2 * catch.size)
 	Stage.punch(12)
@@ -316,7 +316,7 @@ function SoulOpening.play(q: Request)
 		local orb = Vfx.shape("core", CFrame.new(soulAt), 0.3, { asset = self.soul, color = WHITE })
 		local cam0, fov0 = workspace.CurrentCamera.CFrame, workspace.CurrentCamera.FieldOfView
 		local dirIn = (cam0.Position - soulAt).Unit
-		Snd.play("whoosh", 0.55, 0.8)
+		Snd.at("soul_dive", "whoosh", 0.55, 0.8)
 		Stage.lines(0.7)
 		Stage.shot(function(t)
 			local a = Ease.inn(math.clamp(t / 0.34, 0, 1))
@@ -546,7 +546,7 @@ function SoulOpening.play(q: Request)
 			local k = tier / 7
 			local wind = 0.17 + 0.045 * tier
 			local cracked = open
-			Snd.play("tick", 0.6 + tier * 0.16, 0.5, 1)
+			Snd.at("soul_squeeze", "tick", 0.6 + tier * 0.16, 0.5, 1, 0.9 + tier * 0.05)
 			if trick then
 				trick.wind(tier, wind)
 			end
@@ -568,8 +568,8 @@ function SoulOpening.play(q: Request)
 			starGoal = (tier - 1) / 6 * 0.7
 			open = 0.12 + 0.075 * tier
 			energy = k
-			Snd.play("thump", 0.55 + tier * 0.11, 0.9)
-			if tier >= 4 then
+			local ours = Snd.at(`tap_{tier}`, "thump", 0.55 + tier * 0.11, 0.9)
+			if tier >= 4 and not ours then
 				Snd.play("boom", 1.9 - tier * 0.13, 0.25 + 0.06 * tier)
 			end
 			Stage.shake(0.28 + 0.1 * tier)
@@ -617,7 +617,7 @@ function SoulOpening.play(q: Request)
 				return CFrame.lookAt(VOID + d * (1 + len), VOID) * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(0, 0, 0), V(w, len + 0.01, w), 0.35 + 0.35 * a
 			end)
 		end
-		Snd.play("rush", 1.1 + rarity * 0.1, 0.3, leak)
+		local rush = Snd.at("soul_leak", "rush", 1.1 + rarity * 0.1, 0.3, leak)
 		Clock.run(leak, function(a)
 			tremble = 0.6 + a * 0.9
 			open = 0.2 + 0.075 * rarity + 0.22 * a
@@ -633,7 +633,10 @@ function SoulOpening.play(q: Request)
 			crystalAlive = false
 			crystal.model.Parent = nil
 		end)
-		Snd.play("boom", 1.15 - 0.07 * rarity, 0.85)
+		if rush then
+			rush:Destroy()
+		end
+		Snd.at(if rarity >= 5 then "soul_open_rare" else "soul_open", "boom", 1.15 - 0.07 * rarity, 0.85)
 		Stage.shake(0.55 + 0.09 * rarity)
 		Stage.punch(12 + rarity * 2)
 		energy = 1
@@ -674,7 +677,7 @@ function SoulOpening.play(q: Request)
 		Stage.flash(WHITE, 0.03, 0.3)
 		wall:Destroy()
 		pet:flood(nil)
-		Snd.play("thump", 1.3, 0.8)
+		Snd.at("soul_reveal", "thump", 1.3, 0.8)
 		Vfx.star(VOID + V(0, 1, 3), 15 + rarity, 0.5, tierColor, 8)
 		Vfx.shards(VOID, { shape = "petal", count = 14 + rarity * 5, color = tierColor, color2 = WHITE, speed = 20, up = 9, gravity = 5, drag = 1.6, size = 0.55, life = 2.2 })
 		label(Palette.names[rarity], 0.15, 0.085, tierColor, 0)
@@ -692,7 +695,7 @@ function SoulOpening.play(q: Request)
 				pet.shake = 0.05 * a
 			end)
 			pet.shake = 0
-			Snd.play("boom", 1.15 - 0.17 * step, 0.55 + 0.1 * step)
+			Snd.at("soul_grow", "boom", 1.15 - 0.17 * step, 0.55 + 0.1 * step, nil, 1.3 - 0.15 * step)
 			Stage.shake(0.35 + 0.2 * step)
 			Stage.punch(8 + step * 3)
 			Vfx.ring(CFrame.new(ground + UP * 0.1), 2, 8 + step, 0.5, tierColor, "ringFat", 1)

@@ -25,6 +25,9 @@ end
 local function resident(index: number): any
 	return { id = `r{index}`, species = "WildBoar", rarity = 1, size = 1, gold = 5, absorb = 40, retire = 20 }
 end
+local silent = function() return false end
+Roblox.source("client/fx/OwnSound", { hit = silent, play = function() end, has = silent, step = function() end, volume = function() return 1 end, name = function() end })
+Roblox.source("client/Game/Music", { available = function() return true end, hush = function() end, start = function() end, isOn = silent, setOn = function() end })
 Roblox.source("client/ui/Art", { set = nothing })
 Roblox.source("client/ui/Sfx", { play = nothing })
 Roblox.source("client/ui/Popup", quiet)

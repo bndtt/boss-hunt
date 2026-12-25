@@ -69,6 +69,7 @@ local function musicSwitch(parent: Frame)
 	button = Kit.button(parent, {
 		Position = UDim2.fromOffset(6, 154),
 		Size = UDim2.fromOffset(46, 46),
+		Reach = { 6, 7, 7 },
 		Tone = "night",
 		Frame = 0.8,
 		ZIndex = 4,
