@@ -333,6 +333,7 @@ function methods:GetPlayers() return self:GetChildren() end
 local workspace = new("Workspace")
 local camera = new("Camera")
 camera.FieldOfView, camera.CameraType = 70, Enum.CameraType.Custom
+camera.ViewportSize = { X = 800, Y = 370 }
 workspace.CurrentCamera = camera
 function methods:BulkMoveTo(parts, cfs)
 	for i, p in parts do

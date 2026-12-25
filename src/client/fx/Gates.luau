@@ -307,7 +307,22 @@ function Gates.update(state: any)
 end
 
 -- Every frame would be wasted on it from far away, so it only stirs while the player can see it.
-Clock.each(function()
+local statuesAt = 0
+Clock.each(function(dt)
+	statuesAt += dt
+	if statuesAt >= 0.5 then
+		statuesAt = 0
+		-- five whole creatures no bigger than a hand: from afar they cost as much as a herd and cannot be made out
+		local from, within = workspace.CurrentCamera.CFrame.Position, Tune.get("powerStatues")
+		for _, gate in gates do
+			local home = if (gate.cf.Position - from).Magnitude <= within then gate.puppet.model else nil
+			for _, socket in gate.sockets do
+				if socket.statue.model.Parent ~= home then
+					socket.statue.model.Parent = home
+				end
+			end
+		end
+	end
 	for _, exit in exits do
 		if exit.veil.Parent and near(exit) then
 			for i, sheet in exit.sheets do

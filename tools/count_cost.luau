@@ -136,7 +136,7 @@ local function list(name: string, roots: { any })
 	local seen = 0
 	for _, root in roots do
 		for _, d in root:GetDescendants() do
-			if d:IsA("BasePart") and (d.Transparency or 0) < 1 then
+			if d:IsA("BasePart") and (d.Transparency or 0) < 1 and d.LocalTransparencyModifier ~= 1 then
 				local p = d.CFrame.Position
 				local s = d.Size
 				seen += 1

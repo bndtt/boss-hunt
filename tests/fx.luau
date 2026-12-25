@@ -13,7 +13,7 @@ local frame = function()
 end
 Roblox.source("client/ui/Theme", setmetatable({ rarity = {} }, { __index = function() return {} end }))
 Roblox.source("client/ui/Kit", setmetatable({}, { __index = function() return frame end }))
-Roblox.source("client/ui/Modal", { apply = function() end })
+Roblox.source("client/ui/Modal", { apply = function() end, isOpen = function() return false end })
 
 Roblox.source("client/ui/Art", { set = function() end })
 Roblox.source("client/ui/Icons", { make = frame })

@@ -202,10 +202,16 @@ function Fx.rareBeam(position: Vector3, rarity: number): () -> ()
 	return function() end
 end
 
+local function call(creature: any, method: string, argument: any)
+	creature[method](creature, argument)
+end
+
 function Fx.creature(creature: any, method: string, argument: any)
-	quick(`Creature:{method}`, function()
-		return creature[method](creature, argument)
-	end)
+	-- called for every walking creature in every frame, so it makes nothing that has to be cleaned up again
+	local ok, problem = pcall(call, creature, method, argument)
+	if not ok then
+		warnOnce(`Creature:{method}`, problem)
+	end
 end
 
 function Fx.height(creature: any): number
