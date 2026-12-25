@@ -9,7 +9,7 @@ Shared files
 - `fx/Weapons.luau`: colours, motion, `carry()` in place of the `CARRY` lookup. `fx/Picture.luau`: `SPAN` and `FLAT`.
 - `fx/SoulOpening.luau`: segments `c1`..`c6` and `orb`. Other shells have no such segments.
 - `fx/Palette.luau`: six creature ids. `fx/Preload.client.luau`: a second list after `FxReady`, so nobody waits for it.
-- `shared/Tune.luau`: `talonOpen`, `tridentWater`, `anchorChain`, `anchorLean`. `tests/fx.luau`: one test for the fist.
+- `shared/Tune.luau`: `talonOpen`, `tridentWater`, `anchorChain`, `anchorLean`. `tests/fx.luau`: one test for the fist, one for carrying.
 
 Add when the region opens (left out: the shop's columns are counted from `Config.weapons`, so today's shop would change)
 ```
@@ -24,4 +24,4 @@ Look at in Studio
 - Anchor stock against the hero's arm. The beam passes through a hanging arm, as the scythe's shaft does.
 
 Not checked
-- Nothing was seen in Studio. Speed on phones was not measured: the trident has 14,800 triangles, the anchor 12,900.
+- Nothing was seen in Studio. Speed on phones was not measured: the trident has 14,800 triangles, the anchor 12,700.
