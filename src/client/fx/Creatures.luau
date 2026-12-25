@@ -97,6 +97,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	CaneFlamingo = { height = 21, radius = 3.6, long = 15, burst = Color3.fromRGB(255, 130, 190) },
 	CookieShogun = { height = 26, radius = 6.4, span = 9.8, burst = Color3.fromRGB(255, 196, 120) },
 	BirthdayBehemoth = { height = 60, radius = 18, long = 40, span = 23, burst = Color3.fromRGB(255, 140, 190) },
+	EggRaptor = { height = 11.6, radius = 2.8, long = 17, burst = Color3.fromRGB(255, 150, 100) },
+	MossAnkylo = { height = 9.4, radius = 4.8, long = 21, span = 6.3, burst = Color3.fromRGB(190, 230, 90) },
+	AmberPtero = { height = 12, radius = 4, long = 14.4, span = 13, burst = Color3.fromRGB(255, 190, 70) },
+	BloomTops = { height = 17.4, radius = 5, long = 26.6, burst = Color3.fromRGB(255, 130, 180) },
+	Cloudneck = { height = 27, radius = 5.2, long = 30, burst = Color3.fromRGB(170, 150, 255) },
+	FossilTyrant = { height = 55, radius = 16, long = 70, burst = Color3.fromRGB(255, 176, 60) },
 }
 Creatures.info = INFO
 
@@ -205,6 +211,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	CaneFlamingo = { leg = 8.2, swing = 19, bend = -1 },
 	CookieShogun = { leg = 7, swing = 20 },
 	BirthdayBehemoth = { leg = 12.5, swing = 9 },
+	EggRaptor = { leg = 4.3, swing = 24 },
+	MossAnkylo = { leg = 3, swing = 16 },
+	AmberPtero = { stride = 17 },
+	BloomTops = { leg = 7, swing = 17 },
+	Cloudneck = { leg = 8.2, swing = 16 },
+	FossilTyrant = { leg = 29, swing = 12 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },

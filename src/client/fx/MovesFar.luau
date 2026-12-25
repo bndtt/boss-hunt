@@ -236,5 +236,110 @@ return function(kit: any): { [string]: Move }
 			p.spark = T(0, -(t * 1.6 % 3) + 1.5, 0) * A(0, t * 14 % 360, 0)
 			return 0, 0
 		end,
+		EggRaptor = function(t, w, p, g)
+			-- creeps up, forgets why, remembers
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("EggRaptor", TWO, w, g, p)
+			local hunt = math.max(0, sin(t * 0.7)) ^ 4 * calm
+			p.body = A(w * -5 + sin(t * 1.4) * 1.5 * calm - hunt * 7, w * s * 5 + sin(t * 0.6) * 6 * calm, w * sin(g) * 4)
+			p.neck = A(w * sin(g * 2) * 5 + sin(t * 1.4 + 0.5) * 3 - hunt * 6, sin(t * 0.6 + 0.3) * 10 * calm, 0)
+			p.head = A(-w * sin(g * 2) * 4 + hunt * 11 + sin(t * 1.1) * 3, sin(t * 0.9) * 22 * calm, math.max(0, sin(t * 0.53)) ^ 8 * 20 * calm)
+			p.jaw = A(-3 - math.max(0, sin(t * 2.3)) ^ 3 * 15)
+			p.cap = T(0, w * math.abs(sin(g)) * 0.2, 0) * A(sin(t * 1.3) * 2, sin(t * 0.7) * 8, sin(t * 1.1) * 4 + w * sin(g - 0.5) * 6)
+			p.pants = A(sin(t * 1.2) * 1, 0, w * sin(g - 0.4) * 5)
+			p.tailA, p.tailB = A(sin(t * 1.1) * 4 + w * 3, sin(t * 0.9) * 10 - w * s * 9, 0), A(sin(t * 1.1 - 0.7) * 6, sin(t * 0.9 - 0.7) * 15 - w * sin(g - 0.7) * 12, 0)
+			p.armR, p.armL = A(sin(t * 1.6) * 4 + w * sin(g * 2) * 4, 0, 0), A(sin(t * 1.6 + 0.3) * 4 + w * sin(g * 2) * 4, 0, 0)
+			p.loot = T(0, sin(t * 1.6) * 0.06 + w * math.abs(sin(g)) * 0.15, 0) * A(0, 0, sin(t * 1.3) * 5)
+			p.chips = T(0, sin(t * 0.8) * 0.3, 0) * A(0, t * 17 % 360, 0)
+			return bob, 0
+		end,
+		MossAnkylo = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("MossAnkylo", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 1.2 + sin(t * 0.7) * 0.6 * calm, s * 3, s * 3)
+			p.shell = T(0, sin(t * 0.7) * 0.06, 0) * A(0, 0, -s * 1.5)
+			p.neck = A(sin(t * 0.6) * 4, sin(t * 0.4) * 13 * calm, 0)
+			p.head = A(sin(t * 0.6 + 0.6) * 5 - w * 3, sin(t * 0.4 + 0.5) * 14 * calm, sin(t * 0.5) * 5)
+			p.jaw = A(-1 - math.abs(sin(t * 2.4)) * 7, 0, sin(t * 2.4) * 3)
+			-- the club swings low and slow; now and then it is lifted as a reminder
+			local lift = math.max(0, sin(t * 0.5)) ^ 6 * calm
+			p.tailA = A(lift * 14 + sin(t * 0.8) * 2, sin(t * 0.7) * 14 * calm - s * 8, 0)
+			p.tailB = A(lift * 12 + sin(t * 0.8 - 0.5) * 2, sin(t * 0.7 - 0.6) * 17 * calm - w * sin(g - 0.7) * 10, 0)
+			p.club = A(-lift * 8, sin(t * 0.7 - 1.2) * 11 * calm, sin(t * 0.6) * 6)
+			p.garden = A(sin(t * 1.2) * 2, 0, sin(t * 0.9) * 2 - s * 2)
+			p.flies = T(0, sin(t * 0.8) * 0.9, 0) * A(0, t * 21 % 360, 0)
+			return bob, 0
+		end,
+		AmberPtero = function(t, w, p, g)
+			-- wings high, so that the light falls through the amber
+			local calm = 1 - w
+			local beat, late = calm * sin(t * 1.7) + w * sin(g * 2), calm * sin(t * 1.7 - 0.8) + w * sin(g * 2 - 0.8)
+			p.body = A(-w * 9 + sin(t * 0.9) * 4, sin(t * 0.5) * 9 * calm, sin(t * 0.7) * 6 + w * sin(g) * 6)
+			p.wingAR, p.wingAL = A(0, 0, 20 + beat * 17), A(0, 0, -20 - beat * 17)
+			p.wingBR, p.wingBL = A(0, 0, 8 + late * 21), A(0, 0, -8 - late * 21)
+			p.neck = A(sin(t * 0.9 + 0.5) * 6 + w * 9 - beat * 3, sin(t * 0.55) * 12 * calm, 0)
+			p.head = A(-sin(t * 0.9 + 0.5) * 5 + beat * 3, sin(t * 0.55 + 0.6) * 20 * calm, sin(t * 0.8) * 8)
+			p.jaw = A(-2 - math.max(0, sin(t * 1.2)) ^ 4 * 16)
+			p.tail = A(sin(t * 1.3) * 9 + w * 6, sin(t * 1.0) * 12, 0)
+			p.footR, p.footL = A(sin(t * 1.1) * 4 - w * 9, 0, 0), A(sin(t * 1.1) * 4 - w * 9, 0, 0)
+			p.lamp = A(sin(t * 1.1 - 0.4) * 9 - w * 16, sin(t * 0.7) * 20, sin(t * 0.9) * 8)
+			return 1.2 + sin(t * 1.7 - 1.4) * 0.6 * calm - beat * 0.7 * w, 0
+		end,
+		BloomTops = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("BloomTops", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 1.3 + sin(t * 0.8) * 0.8 * calm, 0, s * 2.6)
+			-- shakes his head at the bees, and the petals ripple
+			local no = math.max(0, sin(t * 0.5)) ^ 5 * calm
+			p.neck = A(sin(t * 0.6) * 3 - w * 3, sin(t * 0.4) * 9 * calm + no * sin(t * 5) * 7, 0)
+			p.head = A(sin(t * 0.6 + 0.7) * 4 + w * sin(g * 2 - 0.5) * 3, sin(t * 0.4 + 0.4) * 11 * calm + no * sin(t * 5 - 0.5) * 6, sin(t * 0.5) * 4)
+			p.frill = A(sin(t * 0.9) * 3 - no * 4 - w * 3, 0, no * sin(t * 5 - 1.2) * 5)
+			p.jaw = A(-1 - math.abs(sin(t * 1.9)) * 6, 0, sin(t * 1.9) * 2)
+			p.tailA, p.tailB = A(sin(t * 0.9) * 4, sin(t * 0.8) * 12 - s * 6, 0), A(sin(t * 0.9 - 0.7) * 6, sin(t * 0.8 - 0.7) * 17 - w * sin(g - 0.7) * 9, 0)
+			p.garland = A(sin(t * 1.0) * 1.5, 0, s * 2)
+			p.bees = T(0, sin(t * 1.9) * 0.7, 0) * A(0, sin(t * 0.7) * 24, sin(t * 1.3) * 4)
+			return bob, 0
+		end,
+		Cloudneck = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Cloudneck", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 1.2 + sin(t * 0.7) * 0.7 * calm, 0, s * 2.4)
+			p.neckA = A(sin(t * 0.5) * 3 + w * sin(g * 2 - 0.5) * 2 - w * 3, sin(t * 0.35) * 7 * calm, -s * 2 + sin(t * 0.4) * 2)
+			p.neckB = A(sin(t * 0.5 - 0.6) * 4 + w * sin(g * 2 - 1) * 2, sin(t * 0.35 - 0.4) * 9 * calm, sin(t * 0.4 - 0.6) * 3)
+			-- looks up every so often. Yes, still raining
+			local up = math.max(0, sin(t * 0.42)) ^ 6 * calm
+			p.head = A(up * 21 - sin(t * 0.5 - 1.1) * 4, sin(t * 0.35 - 0.8) * 15 * calm * (1 - up), sin(t * 0.6) * 4)
+			p.jaw = A(-1 - math.abs(sin(t * 1.7)) * 8, 0, sin(t * 1.7) * 3)
+			p.hat = T(0, up * 0.05, 0) * A(sin(t * 0.9) * 1.5 - up * 5, 0, sin(t * 0.7) * 2)
+			p.scarf = A(sin(t * 1.2) * 4 - w * 6, sin(t * 0.8) * 8, sin(t * 1.0) * 4)
+			p.tailA, p.tailB = A(sin(t * 0.7) * 4, sin(t * 0.6) * 12 - s * 5, 0), A(sin(t * 0.7 - 0.7) * 6, sin(t * 0.6 - 0.7) * 17 - w * sin(g - 0.7) * 8, 0)
+			p.woods = A(sin(t * 0.9) * 1, 0, sin(t * 0.7) * 1 - s)
+			p.cloud = T(sin(t * 0.35) * 0.9 * calm, sin(t * 0.6) * 0.3, 0)
+			p.rain = T(sin(t * 0.35) * 0.9 * calm, 0.6 - t * 6 % 1.3, 0)
+			return bob, 0
+		end,
+		FossilTyrant = function(t, w, p, g)
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("FossilTyrant", TWO, w, g, p)
+			p.hips = A(sin(t * 0.6) * 0.8 * calm + w * sin(g * 2) * 1.2 - w * 1.5, w * s * 3, w * sin(g) * 2.6)
+			p.ribs = A(sin(t * 0.8) * 1.2, sin(t * 0.35) * 3 * calm - w * s * 2, -w * sin(g) * 1.4)
+			-- it still beats
+			local pulse = math.max(0, sin(t * 2.2)) ^ 8
+			p.heart = T(0, pulse * 0.35 + sin(t * 0.8) * 0.2, -pulse * 0.3) * A(0, sin(t * 0.5) * 9, 0)
+			local roar = math.max(0, sin(t * 0.4)) ^ 7 * calm
+			p.neck = A(sin(t * 0.8 + 0.5) * 2 + roar * 12 + w * sin(g * 2 - 0.5) * 2, sin(t * 0.35 + 0.3) * 8 * calm, 0)
+			p.skull = A(-sin(t * 0.8 + 0.5) * 2 + roar * 7 - w * sin(g * 2 - 0.5) * 2, sin(t * 0.35 + 0.7) * 12 * calm * (1 - roar), sin(t * 0.5) * 3 + roar * sin(t * 8) * 1.5)
+			p.jaw = A(-2 - roar * 24 - math.max(0, sin(t * 1.1)) ^ 3 * 5)
+			p.bird = T(0, math.max(0, sin(t * 0.9)) ^ 6 * 0.9 + roar * 2.2, 0) * A(0, sin(t * 0.8) * 30, 0)
+			p.tailA = A(sin(t * 0.6) * 2 - roar * 5, sin(t * 0.5) * 6 * calm - w * s * 4, 0)
+			p.tailB = A(sin(t * 0.6 - 0.6) * 3, sin(t * 0.5 - 0.6) * 9 * calm - w * sin(g - 0.6) * 5, 0)
+			p.tailC = A(sin(t * 0.6 - 1.2) * 4, sin(t * 0.5 - 1.2) * 13 * calm - w * sin(g - 1.2) * 7, 0)
+			-- if only he could reach
+			local scratch = math.max(0, sin(t * 0.5 + 2)) ^ 3 * calm
+			p.armR, p.clawR = A(scratch * 16 + sin(t * 1.0) * 3, 0, 0), A(scratch * (10 + sin(t * 7) * 8), 0, 0)
+			p.armL, p.clawL = A(sin(t * 1.0 + 1.4) * 5, 0, 0), A(sin(t * 1.3) * 9, 0, 0)
+			p.dust = T(0, sin(t * 0.5) * 1.5, 0) * A(0, t * 9 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end
