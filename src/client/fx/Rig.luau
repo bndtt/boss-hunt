@@ -1,6 +1,7 @@
 -- Poses a player's own avatar from code. Angles are degrees around the joint's x, y, z.
 local RunService = game:GetService("RunService")
 local Clock = require(script.Parent.Clock)
+local Weapons = require(script.Parent.Weapons)
 
 local Rig = {}
 Rig.__index = Rig
@@ -34,6 +35,10 @@ function Rig.new(character: Model)
 		end
 	end
 	self.root = character:FindFirstChild("HumanoidRootPart")
+	local weapon = Weapons.held(character)
+	if weapon then
+		weapon.posed = true
+	end
 	self.hip = if humanoid and self.root then humanoid.HipHeight + self.root.Size.Y / 2 + (if r6 then R6_LEGS else 0) else 3
 	self.wasAnchored = self.root.Anchored
 	self.root.Anchored = true
@@ -85,6 +90,10 @@ function Rig:show(visible: boolean)
 end
 
 function Rig:release()
+	local weapon = Weapons.held(self.character)
+	if weapon then
+		weapon.posed = false
+	end
 	self:show(true)
 	self:pose({}, 0.18)
 	local root, anchored = self.root, self.wasAnchored

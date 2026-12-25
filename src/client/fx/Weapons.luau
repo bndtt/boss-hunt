@@ -37,6 +37,8 @@ end
 
 local GRIP = CFrame.fromMatrix(Vector3.new(0, -0.15, 0), Vector3.xAxis, -Vector3.zAxis, Vector3.yAxis)
 Weapons.GRIP = GRIP
+-- How a weapon is carried while no scene poses the hunter. The scythe's blade would hang into the ground.
+local CARRY = { DragonScythe = CFrame.Angles(math.rad(98), 0, 0) }
 
 function Weapons.handCFrame(character: Model): CFrame?
 	local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
@@ -120,7 +122,7 @@ RunService:BindToRenderStep("BossHuntWeapons", Enum.RenderPriority.Camera.Value 
 			if not p.away then
 				local cf = Weapons.handCFrame(p.character)
 				if cf then
-					p.cf = cf * (p.turn or CFrame.identity)
+					p.cf = cf * (if p.posed then CFrame.identity else CARRY[p.kind] or CFrame.identity)
 					p:apply()
 				end
 			end
