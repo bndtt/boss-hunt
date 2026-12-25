@@ -2,12 +2,12 @@
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 _src = (pathlib.Path(__file__).parent / 'scenery.py').read_text(); exec(compile(_src[:_src.index("S = Asset('Scenery')")], 'scenery.py', 'exec'))
 exec(compile(_src[_src.index('def roof('):_src.index("S.seg('lantern'")], 'roof', 'exec'))
-from parts import spike
+from parts import spike, dragon_head
 S = Asset('UnderwaterScenery'); rnd = random.Random(21); TAU = math.tau
 pearl = lambda p, n: mix(mix(rgb('#8f9cc8'), rgb('#fff6f0'), .5 + .5 * n[1]), rgb('#ffc4dc'), .3 + .3 * n[0])
 reef = lambda p, n: mix(mix(rgb('#1d3f66'), rgb('#6fa6b8'), .5 + .5 * n[1] + .12 * n[0]), rgb('#e88aa0'), .5 * smooth(.6, .95, n[1]))
 jade = two('#15566a', '#62e0cc'); lacq = two('#a03a56', '#ff9a94'); stone = lambda p, n: mix(mix(rgb('#4a6c92'), rgb('#cfe6ea'), .5 + .45 * n[1] + .15 * n[0]), rgb('#4fb39a'), smooth(.55, .9, n[1]) * .6)
-CYAN, TEAL, LAMP = '#2fd0e8', '#12a8b8', '#ffe2b8'
+CYAN, TEAL, LAMP = '#2fd0e8', '#12a8b8', '#ffd2a0'
 def seg(n): S.seg(n, (0, 0, 0)); return n
 def polar(a, r, y=0): return (math.cos(a) * r, y, math.sin(a) * r)
 
@@ -16,30 +16,30 @@ def coral(nm, base, H, r0, col, tip, depth=3, seed=1, spread=.62, kids=3, flat=1
     r = random.Random(seed)
     def grow(p, d, L, rad, k, tw):
         q = p + d * L; mid = (p + q) / 2 + Vector((r.uniform(-.1, .1), 0, r.uniform(-.1, .1))) * L
-        S.add(nm, tube([p, mid, q], [rad, rad * .85, rad * .7], col, 6, 4))
+        S.add(nm, tube([p - d * rad * .6, mid, q], [rad, rad * .85, rad * .74], col, 6, 3, up=(.3, 0, 1)))
         if k == 0: S.add(nm, ball(q, rad * 1.15, tip, sub=1, hard=80)); return
         for i in range(kids):
             a = tw + i / kids * TAU + r.uniform(-.3, .3); s = Vector((math.cos(a), 0, math.sin(a) * flat)) * spread * r.uniform(.8, 1.2)
             grow(q, (d + s).normalized(), L * r.uniform(.68, .82), rad * .68, k - 1, a + 1)
     grow(Vector(base), Vector((0, 1, 0)), H, r0, depth, r.uniform(0, 6))
-def scallop(nm, at, R_, m, col, ribs=9, mat='m', cup=.32, seg_=S):
+def scallop(nm, at, R_, m, col, ribs=9, mat='m', cup=.32, seg_=S, fine=4, rows_=7):
     """One half of a scallop shell: hinge at `at`, opening along the local +y, hollow towards -z."""
-    bm = bmesh.new(); at = Vector(at); N = ribs * 4; rows = []
+    bm = bmesh.new(); at = Vector(at); N = ribs * fine; rows = []; Q = rows_ - 1
     for th in (0, 1):
         lay = []
-        for i in range(8):
-            t = i / 7; row = []
+        for i in range(rows_):
+            t = i / Q; row = []
             for j in range(N + 1):
-                u = j / N; a = math.radians(-78 + 156 * u); k = R_ * t * (1 + .05 * math.cos(u * ribs * TAU) * t) * (.8 + .2 * math.cos(a)); d = cup * R_ * math.sin(min(1, t * 1.02) * math.pi * .62) + .05 * R_ * t * math.cos(u * ribs * TAU) - th * .07 * R_ * (1.1 - t * .6)
+                u = j / N; a = math.radians(-78 + 156 * u); w = abs(math.sin(u * ribs * math.pi)) ** .7; k = R_ * t * (.93 + .09 * w * t ** 3) * (.8 + .2 * math.cos(a)); d = cup * R_ * math.sin(min(1, t * 1.02) * math.pi * .62) + .06 * R_ * t * w - th * .07 * R_ * (1.1 - t * .6)
                 row.append(bm.verts.new(B(at + m @ Vector((math.sin(a) * k, math.cos(a) * k * 1.05, d)))))
             lay.append(row)
         rows.append(lay)
     for L in rows:
         for a, b in zip(L, L[1:]):
             for j in range(N): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
-    for j in range(N): bm.faces.new((rows[0][7][j], rows[0][7][j + 1], rows[1][7][j + 1], rows[1][7][j]))
+    for j in range(N): bm.faces.new((rows[0][Q][j], rows[0][Q][j + 1], rows[1][Q][j + 1], rows[1][Q][j]))
     for j in (0, N):
-        for i in range(7): bm.faces.new((rows[0][i][j], rows[0][i + 1][j], rows[1][i + 1][j], rows[1][i][j]))
+        for i in range(Q): bm.faces.new((rows[0][i][j], rows[0][i + 1][j], rows[1][i + 1][j], rows[1][i][j]))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); seg_.add(nm, Shape(bm, col, 70), mat)
     for q in (-1, 1): seg_.add(nm, box(at + m @ Vector((q * R_ * .2, R_ * .02, R_ * .02)), (R_ * .36, R_ * .16, R_ * .16), col, m, R_ * .03), mat)
 def shellcol(lo, hi, at, R_): at = Vector(at); lo, hi = rgb(lo), rgb(hi); return lambda p, n: mix(lo, hi, smooth(.1, 1, (Vector(p) - at).length / R_) + .15 * n[1])
@@ -48,7 +48,7 @@ def star5(nm, at, r, col, m=None, sg=S):
 
 # ---- step 1: the coral garden
 seg('coralA'); coral('coralA', (0, -.4, 0), 4.6, 1.15, two('#c23a68', '#ff9aa8'), '#ffe0d8', 3, 4)
-seg('coralB'); coral('coralB', (0, -.4, 0), 3.6, .85, two('#7a3ab8', '#e29aff'), '#ffe2ff', 4, 9, .6, 2, .22); coral('coralB', (2.4, -.4, .8), 2.2, .55, two('#7a3ab8', '#e29aff'), '#ffe2ff', 3, 3, .6, 2, .3)
+seg('coralB'); coral('coralB', (0, -.4, 0), 3.6, .85, two('#7a3ab8', '#e29aff'), '#ffe2ff', 4, 9, .6, 2, .22); coral('coralB', (2.4, -.4, .8), 2.2, .55, two('#7a3ab8', '#e29aff'), '#ffe2ff', 2, 3, .6, 2, .3)
 seg('sponge')
 for x, z, h, r_ in ((0, 0, 9.5, 1.5), (2.5, .6, 6.6, 1.2), (-2.3, .9, 7.6, 1.3), (.7, -2.2, 4.8, 1.1), (-1.6, -1.9, 3.6, 1)): S.add('sponge', lathe([(r_ * .6, -.5), (r_ * .75, h * .4), (r_, h * .85), (r_ * 1.15, h), (r_ * .8, h), (r_ * .55, h * .84), (.02, h * .8)], grad('#c2571c', '#ffd45a', 0, 8), 9, (x, 0, z), rot(z * 4, 0, -x * 4), hard=50))
 seg('brain'); S.add('brain', lathe([(3.5, -.5), (4.1, 1.2), (3.6, 2.9), (2.2, 4.1), (.02, 4.5)], lambda p, n: mix(rgb('#c84a74'), rgb('#ffc2a8'), .5 + .5 * math.sin(math.atan2(p[2], p[0]) * 9 + math.sin(p[1] * 2.4) * 2.2)), 36, hard=70, wob=lambda a, h: 1 + .045 * math.sin(a * 9 + math.sin(h * 2.4) * 2.2))); coral('brain', (4.2, -.2, 1), 1.3, .4, two('#d8742a', '#ffd070'), '#fff2c8', 2, 5)
@@ -62,30 +62,30 @@ for nm, H, n, sd in (('kelp1', 27, 3, 1), ('kelp2', 18, 3, 6)):
     seg(nm); r = random.Random(sd); kc = lambda p, n: mix(rgb('#1f5a34'), rgb('#c2d850'), .15 + .55 * smooth(0, 26, p[1]) + .3 * n[1])
     for s in range(n):
         x, z, h = math.cos(s * 2.1) * 1.6, math.sin(s * 2.1) * 1.6, H * (1 - .2 * s); ph = r.uniform(0, 6); at = lambda t: Vector((x + math.sin(t * 6 + ph) * 1.1 * t ** .5, h * t - .4, z + math.cos(t * 5 + ph) * .8 * t))
-        S.add(nm, tube([at(i / 7) for i in range(8)], [.42, .3, .1], kc, 6, 14)); k = int(h / 1.75)
+        S.add(nm, tube([at(i / 7) for i in range(8)], [.5, .36, .12], kc, 5, 11)); k = int(h / 1.7)
         for i in range(1, k + 1):
-            p = at(i / k * .98); a = i * 2.3 + ph; d = Vector((math.cos(a), 0, math.sin(a))); L = 3.4 * (1 - .4 * i / k); S.add(nm, tube([p, p + d * L * .5 + Vector((0, L * .42, 0)), p + d * L + Vector((0, L * .25, 0))], [.18, .75, .02], kc, 4, 5, .22))
+            p = at(i / k * .98); a = i * 2.3 + ph; d = Vector((math.cos(a), 0, math.sin(a))); L = 4.6 * (1 - .35 * i / k); S.add(nm, tube([p, p + d * L * .45 + Vector((0, L * .3, 0)), p + d * L * .7 + Vector((0, L * .8, 0)), p + d * L * .62 + Vector((0, L * 1.25, 0))], [.2, .95, .8, .02], kc, 4, 5, .16))
     S.add(nm, rock((0, .4, 0), (6, 2.4, 6), reef, sd))
 seg('rockU'); [S.add('rockU', rock(c, s, reef, i + 3)) for i, (c, s) in enumerate((((0, 2.2, 0), (8, 6, 7)), ((4, 1.2, 1.6), (4.6, 3.6, 4.6)), ((-3.6, 1, -1.8), (4, 3, 4))))]; coral('rockU', (.4, 4.8, .2), 1.6, .42, two('#c23a68', '#ff9aa8'), '#ffe0d8', 2, 2); star5('rockU', (-1.2, 3.0, -3.4), 1.1, two('#e0582a', '#ffc05a'), rot(-30, 0, 0))
 seg('seafern')
 for i in range(6):
-    a = i / 6 * TAU + .3; d = Vector(polar(a, 1)); sd_ = Vector((-d.z, 0, d.x)); P = [Vector((0, 0, 0)), d * .9 + Vector((0, 1.7, 0)), d * 2.3 + Vector((0, 2.3, 0))]; fc = lambda p, n: mix(rgb('#1c5a48'), rgb('#7ae0a8'), smooth(.2, 2.4, p[1])); S.add('seafern', tube(P, [.14, .1, .02], fc, 4, 6))
-    for j in range(1, 5): c = catmull(P, 5)[j]; [S.add('seafern', spike(c, c + sd_ * q * (.95 - j * .13) + d * .4 + Vector((0, .1, 0)), .2, fc, (0, .1, 0), .3, 4, 3)) for q in (1, -1)]
+    a = i / 6 * TAU + .3; d = Vector(polar(a, 1)); sd_ = Vector((-d.z, 0, d.x)); P = [Vector((0, 0, 0)), d * .9 + Vector((0, 1.7, 0)), d * 2.3 + Vector((0, 2.3, 0))]; fc = lambda p, n: mix(rgb('#1c5a48'), rgb('#7ae0a8'), smooth(.2, 2.4, p[1])); S.add('seafern', tube(P, [.14, .1, .02], fc, 3, 4))
+    for j in range(1, 4): c = catmull(P, 4)[j]; [S.add('seafern', spike(c, c + sd_ * q * (.95 - j * .13) + d * .4 + Vector((0, .1, 0)), .2, fc, (0, .1, 0), .3, 3, 2)) for q in (1, -1)]
 # ---- step 3: the pearl shoals
-seg('clam'); scallop('clam', (0, 1.2, 3.2), 7.4, rot(-84, 0, 0), shellcol('#7a5aa8', '#ffd0e4', (0, 1.2, 3.2), 8)); scallop('clam', (0, 1.6, 3.4), 7.4, rot(8, 0, 0), shellcol('#7a5aa8', '#ffd0e4', (0, 1.6, 3.4), 8)); S.add('clam', ball((0, 2.7, -.6), (3.6, 1.0, 2.8), two('#d86a90', '#ffb8c8'), sub=2)); S.add('clam', ball((0, 4.2, -.8), 1.75, '#ffe9dc'), 'g')
+seg('clam'); scallop('clam', (0, 1.2, 3.2), 7.4, rot(-84, 0, 0), shellcol('#7a5aa8', '#ffd0e4', (0, 1.2, 3.2), 8), 8, rows_=5); scallop('clam', (0, 1.6, 3.4), 7.4, rot(8, 0, 0), shellcol('#7a5aa8', '#ffd0e4', (0, 1.6, 3.4), 8), 8, rows_=5); S.add('clam', ball((0, 2.7, -.6), (3.6, 1.0, 2.8), two('#d86a90', '#ffb8c8'), sub=2)); S.add('clam', ball((0, 4.2, -.8), 1.75, '#ffe9dc'), 'g')
 seg('conch'); prof = [(.1, 0), (2.5, .4)]
 for i in range(8): k = (1 - i / 8.4) ** 1.05; prof += [(3.1 * k, 1.1 + i * 1.75), (2.35 * k, 2.3 + i * 1.75)]
 S.add('conch', lathe(prof + [(.02, 16)], lambda p, n: mix(mix(rgb('#a87ac8'), rgb('#fff4e6'), .5 + .5 * n[1]), rgb('#ff9ab4'), .35 + .35 * math.sin(p[1] * 3.59)), 14, (0, -.6, 0), rot(5, 0, 7), hard=60)); S.add('conch', rock((.4, .1, 0), (6.5, 1.8, 6), reef, 4))
 seg('fanshell'); scallop('fanshell', (0, -.6, 0), 10.5, rot(-7, 0, 0), shellcol('#e0688c', '#fff0e0', (0, -.6, 0), 11), 11, cup=.18); S.add('fanshell', rock((0, .2, .6), (7, 2.2, 4.6), reef, 9))
 seg('pearls')
 for x, z, k in ((0, 0, .75), (1.1, .5, .5), (-.8, .8, .42), (.4, -1, .36)): S.add('pearls', ball((x, k * .85, z), k, pearl, sub=2))
-seg('shellS'); scallop('shellS', (0, .1, .9), 1.7, rot(-60, 20, 0), shellcol('#d06a9a', '#fff0e8', (0, .1, .9), 1.8), 6)
+seg('shellS'); scallop('shellS', (0, .1, .9), 1.7, rot(-60, 20, 0), shellcol('#d06a9a', '#fff0e8', (0, .1, .9), 1.8), 6, fine=2, rows_=4)
 # ---- step 4: the drowned court
 def column(nm, h, whole):
     S.add(nm, box((0, .7, 0), (5.4, 1.8, 5.4), stone, None, .3)); S.add(nm, lathe([(2.1, 1.5), (1.85, 2.2), (1.7, h)], stone, 16, hard=25, wob=lambda a, y: 1 + .05 * math.cos(a * 8)))
     S.add(nm, ring(1.95, .32, gold, (0, 2.3, 0), None, 16, 5))
     # a carved sea dragon's body winds round it
-    S.add(nm, tube([(math.cos(i * .8) * 1.95, 2.6 + i * (h - 4) / 16, math.sin(i * .8) * 1.95) for i in range(17)], [.05, .5, .55, .5, .3], jade, 6, 48, 1))
+    S.add(nm, tube([(math.cos(i * .8) * 1.95, 2.6 + i * (h - 4) / 16, math.sin(i * .8) * 1.95) for i in range(17)], [.05, .5, .55, .5, .3], jade, 5, 32, 1))
     if whole: S.add(nm, lathe([(1.8, h - .4), (2.9, h + .9), (2.9, h + 1.5)], gold, 14, hard=25)); S.add(nm, box((0, h + 2, 0), (6, 1.3, 6), stone, None, .3))
     else: S.add(nm, rock((.3, h, 0), (3.6, 2.4, 3.6), stone, 5))
 seg('columnU'); column('columnU', 16, True)
@@ -121,7 +121,7 @@ for nm, sd in (('cliffU1', 1), ('cliffU2', 2)):
 seg('ledgeU'); r = random.Random(5)
 for i in range(10): S.add('ledgeU', rock((-13.5 + i * 3, 2.9, r.uniform(-.2, .3)), (4.4, 6.9, 4), reef, 60 + i, 18))
 S.add('ledgeU', box((0, 5.85, 0), (30, .6, 3.4), stone, None, .15))
-for i in range(5): scallop('ledgeU', (-12 + i * 6, 2.0, -2.0), 2.1, rot(0, 0, 0) @ rot(0, 180, 0) if False else rot(-6, 0, 0), shellcol('#d06a9a', '#fff0e8', (-12 + i * 6, 2.0, -2), 2.2), 6, cup=.12)
+for i in range(5): scallop('ledgeU', (-12 + i * 6, 1.9, -2.5), 2.1, rot(-6, 0, 0), shellcol('#d06a9a', '#fff0e8', (-12 + i * 6, 2.0, -2), 2.2), 5, cup=.12, fine=2, rows_=3)
 seg('school'); r = random.Random(3)
 for i in range(9):
     c = Vector((r.uniform(-5, 5), r.uniform(-2.5, 2.5), r.uniform(-7, 7))); col = two('#e07a1c', '#ffe27a') if i % 3 else two('#2a6ad0', '#a8f0ff'); S.add('school', ball(c, (.42, .8, 1.35), col, sub=1, hard=80)); S.add('school', plate([(1.1, 0), (2.4, .95), (2.0, 0), (2.4, -.95)], .16, col, rot(0, -90, 0), tuple(c)))
@@ -141,10 +141,10 @@ seg('reefhill'); S.add('reefhill', lathe([(130, 0), (104, 34), (76, 60), (58, 98
 for i in range(5): a = i * 1.3; S.add('reefhill', lathe([(3, -9), (26, -2), (28, 2), (10, 5), (.1, 5.5)], (two('#a83a7a', '#ff9ac8'), two('#5a4ac0', '#b8a4ff'))[i % 2], 12, polar(a, 88 - i * 9, 42 + i * 15), hard=40))
 
 # ---- the Sea Dragon King's gate: a great shell with his pearl over a drowned palace door
-g = Asset('UnderwaterGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); deep = two('#123a5c', '#3f9ab0')
+g = Asset('UnderwaterGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)).seg('heads', (0, 0, 0)); deep = two('#123a5c', '#3f9ab0')
 for q in (-1, 1):
     g.add('frame', box((18.4 * q, 1.6, 0), (9.4, 3.2, 9.4), stone, None, .5)); g.add('frame', lathe([(3.7, 3), (3.4, 4.5), (3.2, 38)], lacq, 16, (18.4 * q, 0, 0), hard=30)); [g.add('frame', ring(3.55, .5, gold, (18.4 * q, y, 0), None, 18, 5)) for y in (4.6, 36.5)]
-    P = [(18.4 * q + math.cos(i * .7) * 3.8 * q, 5 + i * 1.9, -math.sin(i * .7) * 3.8) for i in range(17)]; g.add('frame', tube(P, [.1, 1.0, 1.2, 1.2, .9], jade, 8, 60)); hd = Vector(P[-1]); g.add('frame', ball(hd + Vector((0, .6, -1)), (1.6, 1.5, 2.6), jade, sub=2)); [g.add('frame', spike(hd + Vector((s * .8, 1.4, .2)), hd + Vector((s * 2, 4.2, 2)), .45, gold, (0, 0, .3))) for s in (-1, 1)]
+    P = [(18.4 * q + math.cos(i * .491) * 3.8 * q, 5 + i * 1.75, -math.sin(i * .491) * 3.8) for i in range(17)]; g.add('frame', tube(P, [.1, 1.0, 1.2, 1.2, .9], jade, 8, 60)); hd = Vector(P[-1]); dragon_head(g, 'heads', tuple(hd + Vector((0, .6, -.6))), rot(-84, 0, 0) @ rot(0, 180, 0), 2.4, jade, gold, two('#c23a68', '#ff9aa8'))
     g.add('frame', roof((25.5 * q, 27, 0), 12, 14, 5, lift=2.4, col=jade)); g.add('frame', box((25.5 * q, 13.5, 0), (7, 27, 6), stone, None, .5)); r = random.Random(4)
     for i in range(3): g.add('frame', rock(((25 + i * 3) * q, 1.5, -3 + i), (8, 7 - i, 7), reef, i + 7))
     tips = two('#c23a68', '#ff9aa8')
