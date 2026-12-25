@@ -22,5 +22,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "greatclock", back = 200, up = -1, scale = 1.2 },
 	gate = { asset = "ClockworkGate", lit = rgb(255, 206, 110) },
-	mood = { ambient = rgb(140, 132, 140), outdoor = rgb(156, 150, 158), air = rgb(255, 222, 190), decay = rgb(130, 190, 220), haze = 1.3, density = 0.24, clock = 9.4, brightness = 2.4 },
+	mood = { ambient = rgb(130, 124, 136), outdoor = rgb(144, 140, 152), air = rgb(255, 222, 190), decay = rgb(130, 190, 220), haze = 1.3, density = 0.24, clock = 9.4, brightness = 2.1 },
 }

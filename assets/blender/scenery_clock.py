@@ -125,10 +125,10 @@ def rail(x, tilt):
     for q in (1, -1):
         S.add('stairs', box((x * q, 3.0, -8), (1.3, 1.9, 17.2), stone2, rot(tilt, 0, 0), .1)); S.add('stairs', box((x * q, 5.6, -8), (.42, .4, 17.0), WOOD, rot(tilt, 0, 0), .05))
         for i in range(5): z = -.2 - i * 3.9; y = -z * 6 / 16; S.add('stairs', box((x * q, y + 1.6, z), (.8, 3.4, .8), CORAL, None, .08)); S.add('stairs', ball((x * q, y + 3.8, z), .62, BRASS, sub=1))
-region_kit.stairs(S, ('#c8443c', '#ff9a7c'), ('#8a4f1c', '#f0c058'), ('#8a6a68', '#f0d8c4'), rail)
+region_kit.stairs(S, ('#c8443c', '#ff9a7c'), ('#8a4f1c', '#f0c058'), ('#7a5c5c', '#d8b8a4'), rail)
 
 # ---- far off: wheels as high as hills, half sunk, and towers that disagree about the time
-nm = seg('farcog'); adds(nm, gear((0, 18, 0), 27, 4.4, 14, COPPER, None, .62, 5)); adds(nm, gear((30, 8, 3), 14, 3.6, 10, BRASS, None, 0, hub=0))
+nm = seg('farcog'); adds(nm, gear((0, 18, 0), 27, 4.4, 14, COPPER, None, .62, 5)); adds(nm, gear((24, 48, 1), 10.5, 3.4, 8, BRASS, None, .5, 4))
 nm = seg('fartower'); S.add(nm, box((0, 14, 0), (12, 30, 12), WALLS[1])); [S.add(nm, box((x, 14, z), (1.6, 31, 1.6), DARKW)) for x in (-6, 6) for z in (-6, 6)]; S.add(nm, box((0, 34, 0), (15, 12, 15), WALLS[0])); S.add(nm, box((0, 28, 0), (16.4, 1.4, 16.4), BRASS)); [adds(nm, dial((0, 34, 7.6 * -q), 5, None if q > 0 else rot(0, 180, 0), seg=14)) for q in (1, -1)]; S.add(nm, lathe([(11.4, 39.4), (11.8, 40.6), (6, 47), (.6, 60)], TEAL, 8, (0, 0, 0), rot(0, 22.5, 0), 22)); S.add(nm, ball((0, 61, 0), 1.4, BRASS, sub=1)); [S.add(nm, box((q * 2.6, y, -6.1), (2.6, 4, .4), '#2f6f86')) for q in (1, -1) for y in (12, 21)]
 
 # ---- behind the arena: the great clock. A stream turns it, two wheels as wide as streets carry the hours
