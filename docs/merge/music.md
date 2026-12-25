@@ -7,7 +7,7 @@
 - `sh tests/music.sh`: 8 tests.
 
 **Not done**
-- Nobody has heard the music. It was only measured (see the report). Listen before uploading; balance is one table per track (`return g, {stem: (loudness, echo, low cut)}`).
+- Nobody has heard the music. Only measured: each about -16 LUFS, peaks below -1 dBTP, no jump at the loop seam, 0 to 3 LU lost below 300 Hz (phone speakers), 69 to 90 s, 1.0 to 1.2 MB. Listen before uploading; balance is one table per track (`return g, {stem: (loudness, echo, low cut)}`).
 - The switch is not remembered after leaving: that needs a field in the save.
 - Uploading: needs Artemis' OK. Then put the numbers into `Music.ASSETS`.
 
