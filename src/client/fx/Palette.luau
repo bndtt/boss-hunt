@@ -99,5 +99,11 @@ Palette.soul = {
 	HollowDiver = { asset = "SoulFloat", scale = 0.8, sway = true },
 	LighthouseCrab = { asset = "SoulFloat", scale = 0.8, sway = true },
 	DrownedJunk = { asset = "SoulBell", scale = 0.72, sway = true },
+	DangoTrio = { asset = "SoulBonbon", scale = 0.8, sway = true },
+	BurntTaiyaki = { asset = "SoulBonbon", scale = 0.8, sway = true },
+	BobaTortoise = { asset = "SoulBonbon", scale = 0.8, sway = true },
+	CaneFlamingo = { asset = "SoulBonbon", scale = 0.8, sway = true },
+	CookieShogun = { asset = "SoulBonbon", scale = 0.8, sway = true },
+	BirthdayBehemoth = { asset = "SoulCupcake", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

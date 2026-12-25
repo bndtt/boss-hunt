@@ -41,8 +41,8 @@ def icing(at, r, thick, color=ICING, n=9, L=1.0, seg=36, seed=1, m=None, dome=.2
 def cream(at, r, h, color=ICING, m=None, seg=10, n=8, twist=2.2):
     """A piped swirl of whipped cream."""
     at, m = Vector(at), m or Matrix.Identity(3); P = lambda y: tuple(at + m @ Vector((0, y, 0))); return tube([P(-.05 * h), P(.22 * h), P(.5 * h), P(.78 * h), P(h)], [r * .86, r, r * .72, r * .38, .02], color, seg, n, 1, tuple(m @ Vector(V3)), 60, twist, .17)
-def macaron(at, r, color=PINKM, fill=ICING, m=None, seg=16, h=.95):
-    k = r * h; return lathe([(.02, -k), (r * .55, -k * .97), (r * .9, -k * .72), (r, -k * .42), (r * 1.05, -k * .32), (r * .98, -k * .2), (r * .92, -k * .19), (r * .92, k * .19), (r * .98, k * .2), (r * 1.05, k * .32), (r, k * .42), (r * .9, k * .72), (r * .55, k * .97), (.02, k)], (lambda p, n, c=Vector(at), mi=(m or Matrix.Identity(3)).inverted(): fill(p, n) if abs((mi @ (Vector(p) - c)).y) < k * .2 else color(p, n)), seg, at, m, 50)
+def macaron(at, r, color=PINKM, fill=ICING, m=None, seg=16, h=.95, lite=False):
+    k = r * h; return lathe([(.02, -k), (r * .76, -k * .84), (r * 1.05, -k * .36), (r * .9, -k * .18), (r * .9, k * .18), (r * 1.05, k * .36), (r * .76, k * .84), (.02, k)] if lite else [(.02, -k), (r * .55, -k * .97), (r * .9, -k * .72), (r, -k * .42), (r * 1.05, -k * .32), (r * .98, -k * .2), (r * .92, -k * .19), (r * .92, k * .19), (r * .98, k * .2), (r * 1.05, k * .32), (r, k * .42), (r * .9, k * .72), (r * .55, k * .97), (.02, k)], (lambda p, n, c=Vector(at), mi=(m or Matrix.Identity(3)).inverted(): fill(p, n) if abs((mi @ (Vector(p) - c)).y) < k * .2 else color(p, n)), seg, at, m, 50)
 def sprinkles(pts, L=.34, r=.09, seed=1):
     """pts = [(place, outward)...]; little sticks lying flat on whatever they fell on."""
     q = random.Random(seed); out = []
@@ -62,3 +62,20 @@ def biscuit(at, r, thick, color=WAFER, m=None, seg=18, dots=0, dot=CHOC, seed=3,
 def grid(P, nu, nv, r, color, seg=3):
     """The ridges of a waffle on the patch P(u, v)."""
     return [tube([P(u / nu, v / 4) for v in range(5)], [r] * 5, color, seg, 4) for u in range(nu + 1)] + [tube([P(u / 4, v / nv) for u in range(5)], [r] * 5, color, seg, 4) for v in range(nv + 1)]
+def drip(w, L, n, thick, color=ICING, m=None, at=(0, 0, 0), seed=1, h=.8):
+    """A straight edge of icing w wide, hanging down in n uneven drops; its face looks along m's z."""
+    q = random.Random(seed); pts = [(w / 2, h), (-w / 2, h)]
+    for i in range(n): x = -w / 2 + w * i / n; s = w / n; d = L * q.uniform(.35, 1); pts += [(x + s * .06, -.1 * L), (x + s * .24, -d * .8), (x + s * .5, -d), (x + s * .76, -d * .8), (x + s * .94, -.1 * L)]
+    bm = bmesh.new(); m = m or Matrix.Identity(3); at = Vector(at); F = [bm.verts.new(B(at + m @ Vector((x, y, thick / 2)))) for x, y in pts]; K = [bm.verts.new(B(at + m @ Vector((x, y, -thick / 2)))) for x, y in pts]
+    for i in range(len(pts)): j = (i + 1) % len(pts); bm.faces.new((F[i], F[j], K[j], K[i]))
+    for f in (bm.faces.new(F), bm.faces.new(K)): bmesh.ops.triangulate(bm, faces=[f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, 40)
+def kiss(at, k, color=ICING, seg=6):
+    """The cheapest dollop of cream there is."""
+    x, y, z = at; return lathe([(.95 * k, y), (1.05 * k, y + .5 * k), (.55 * k, y + 1.1 * k), (.02, y + 1.9 * k)], color, seg, (x, 0, z), None, 50)
+def slab(size, color, at, m=None): return box(at, size, color, m, min(size) * .12)
+def lolly(at, r, c1, c2, m=None, stick=None, seg=16, turns=13):
+    """A lollipop whose face looks along m's -z; stick = where its stick ends."""
+    at, m = Vector(at), m or Matrix.Identity(3); o = [lathe([(.02, -.2 * r), (r * .84, -.17 * r), (r, 0), (r * .84, .17 * r), (.02, .2 * r)], c1, seg, tuple(at), m @ rot(90, 0, 0), 50)]
+    for q in (1, -1): o.append(tube([at + m @ Vector((math.cos(k * .8) * r * (.06 + .066 * k), math.sin(k * .8) * r * (.06 + .066 * k), -q * r * (.2 - .008 * k))) for k in range(turns)], [r * .09] * turns, c2, 3, turns + 5, 1, tuple(m @ Vector((0, 0, 1)))))
+    return o + ([tube([at, stick], [r * .1, r * .1], ICING, 6, 1, 1, (.1, .2, 1))] if stick else [])

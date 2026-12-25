@@ -87,6 +87,12 @@ local Config = {
 		{ id = "HollowDiver", name = "Hollow Diver", hp = 1.95e27, absorb = 7.1e21, gold = 6.3e9 },
 		{ id = "LighthouseCrab", name = "Lighthouse Crab", hp = 4.5e27, absorb = 3e22, gold = 8.2e9 },
 		{ id = "DrownedJunk", name = "Drowned Junk", hp = 1.21e28, absorb = 7.2e22, gold = 1.23e10 },
+		{ id = "DangoTrio", name = "Dango Trio", hp = 1.69e28, absorb = 7.6e22, gold = 1.6e10 },
+		{ id = "BurntTaiyaki", name = "Burnt Taiyaki", hp = 4.6e28, absorb = 1.25e23, gold = 2.1e10 },
+		{ id = "BobaTortoise", name = "Boba Tortoise", hp = 1.01e29, absorb = 2e23, gold = 2.7e10 },
+		{ id = "CaneFlamingo", name = "Cane Flamingo", hp = 1.86e29, absorb = 3.2e23, gold = 3.5e10 },
+		{ id = "CookieShogun", name = "Cookie Shogun", hp = 4.3e29, absorb = 1.34e24, gold = 4.6e10 },
+		{ id = "BirthdayBehemoth", name = "Birthday Behemoth", hp = 1.16e30, absorb = 3.2e24, gold = 6.9e10 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -175,6 +181,12 @@ local Config = {
 			power = 9.5e21,
 			species = { "BottleImp", "CaptainGull", "ThunderRay", "HollowDiver", "LighthouseCrab" },
 			boss = "DrownedJunk",
+		},
+		{
+			id = "Sugar",
+			power = 4.1e23,
+			species = { "DangoTrio", "BurntTaiyaki", "BobaTortoise", "CaneFlamingo", "CookieShogun" },
+			boss = "BirthdayBehemoth",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
