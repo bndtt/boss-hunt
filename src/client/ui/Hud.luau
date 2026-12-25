@@ -364,7 +364,6 @@ local function drawGoalArt()
 	end
 	-- past this mark a perfectly timed hit wins; there is no such thing for power
 	goalMark.Visible = goal.species ~= nil
-	goalMark.Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0.5)
 end
 
 local function keyOf(value: any): string?
@@ -391,6 +390,7 @@ local function updateGoal()
 	local changed = key ~= goalKey
 	goal, goalKey = nextGoal, key
 	goalHolder.Visible = goal ~= nil
+	goalMark.Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0.5)
 	if changed and goal then
 		drawGoalArt()
 		if before then
