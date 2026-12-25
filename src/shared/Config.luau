@@ -135,8 +135,8 @@ return {
 		goldSeconds = 300,
 		overkill = 2,
 		tasks = {
-			{ id = "beat", group = "beat", need = 5, name = "Creatures" },
-			{ id = "species", group = "beat", need = 3, name = "This one" },
+			{ id = "beat", group = "beat", need = 5, name = "Any creature" },
+			{ id = "species", group = "beat", need = 3, name = "Creature" },
 			{ id = "boss", group = "beat", need = 1, name = "Boss" },
 			{ id = "perfect", group = "timing", need = 3, name = "Perfect hits" },
 			{ id = "good", group = "timing", need = 6, name = "Timed hits" },

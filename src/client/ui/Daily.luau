@@ -166,11 +166,11 @@ local function newCard(index: number, count: number, task: Task): Card
 		Frame = 0.75,
 	})
 	drawPicture(Kit.box(frame, { Position = UDim2.fromOffset(40, 6), Size = UDim2.fromOffset(100, 84) }), task)
-	local config = entry(task.id)
+	local config, creature = entry(task.id), if task.species then Data.species(task.species) else nil
 	Kit.text(frame, {
 		Position = UDim2.fromOffset(10, 92),
 		Size = UDim2.fromOffset(CARD_WIDTH - 20, 19),
-		Text = if config then config.name else "",
+		Text = if creature then creature.name elseif config then config.name else "",
 	})
 
 	local well = Kit.well(frame, { Position = UDim2.fromOffset(12, 115), Size = UDim2.fromOffset(CARD_WIDTH - 24, 26) })
