@@ -341,5 +341,130 @@ return function(kit: any): { [string]: Move }
 			p.dust = T(0, sin(t * 0.5) * 1.5, 0) * A(0, t * 9 % 360, 0)
 			return bob, 0
 		end,
+		LuckyToken = function(t, w, p, g)
+			-- every five seconds he tosses himself. Heads: happy. Tails: he takes it badly, until the next toss
+			local bob = legs("LuckyToken", TWO, w, g, p)
+			local round = t * 0.1 % 1
+			local half = round * 2 % 1
+			local toss = math.clamp(half / 0.32, 0, 1)
+			local turned = toss * toss * (3 - 2 * toss)
+			local air = sin(toss * math.pi)
+			p.root = A(0, sin(t * 0.7) * 6 * (1 - w), w * sin(g) * 8 + sin(t * 1.3) * 2 * (1 - w))
+			p.coin = T(0, air * 3.4 + math.abs(sin(t * 2.1)) * 0.12, 0) * A((if round < 0.5 then 0 else 180) + turned * 180, 0, 0)
+			local sad = if round < 0.5 then turned else 1 - turned
+			p.handR = T(0, air * 1.4 - sad * 0.8, 0) * A(sin(t * 2) * 8 + w * sin(g) * 18, 0, 12 * (1 - sad) + air * 22 + sin(t * 2.4) * 6)
+			p.handL = T(0, air * 1.4 - sad * 0.8, 0) * A(sin(t * 2 + 1) * 8 - w * sin(g) * 18, 0, -12 * (1 - sad) - air * 22 - sin(t * 2.4 + 1) * 6)
+			p.stars = T(0, sin(t * 0.9) * 0.4 - sad * 0.8, 0) * A(0, t * 32 % 360, 0)
+			return bob, 0
+		end,
+		BitHound = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("BitHound", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 2, s * 2, s * 3)
+			p.head = A(sin(t * 1.3) * 4 * calm + w * (sin(g * 2) * 4 - 3), sin(t * 0.6) * 20 * calm, math.max(0, sin(t * 0.47)) ^ 8 * 22 * calm)
+			p.jaw = T(0, -math.abs(sin(t * 5)) * 0.16, 0)
+			local flick = math.max(0, sin(t * 1.1)) ^ 10
+			p.earR, p.earL = A(-flick * 14, 0, -flick * 10), A(0, 0, math.max(0, sin(t * 0.9 + 2)) ^ 10 * 14)
+			p.tail = A(0, sin(t * 7) * 20, 0)
+			-- what is left of the tail follows a little late, and jumps from pixel to pixel
+			local frame = math.floor(t * 8)
+			p.lost = T(math.round(sin(frame / 8 * 7 - 0.8) * 3) * 0.32, math.round(sin(frame * 1.7) * 1) * 0.12, 0)
+			p.glitch = T(sin(frame * 12.9) * 0.5, sin(frame * 37.7) * 0.5, sin(frame * 78.2) * 0.5)
+			return bob, 0
+		end,
+		PrizeCrane = function(t, w, p, g)
+			local calm = 1 - w
+			local bob = legs("PrizeCrane", TWO, w, g, p)
+			p.body = A(sin(t * 0.8) * 1 * calm - w * 2, w * sweep(g) * 4, w * sin(g) * 4)
+			-- lines it up, reaches down, closes on nothing, comes up and looks at what it hasn't got
+			local round = t * 0.09 % 1
+			local dip = math.clamp(sin((round - 0.25) * 2 * math.pi) * 2, 0, 1) * calm
+			dip = dip * dip * (3 - 2 * dip)
+			local aim = sin(t * 0.8) * (1 - dip)
+			p.neckA = A(dip * 9 + sin(t * 0.6) * 2 + w * sin(g * 2) * 4, aim * 12 * calm, 0)
+			p.neckB = A(-dip * 14 - sin(t * 0.6) * 2 - w * sin(g * 2) * 5, aim * 10 * calm, 0)
+			p.head = A(dip * 6 + w * sin(g * 2) * 2, sin(t * 0.8 + 0.6) * 16 * calm * (1 - dip), sin(t * 0.9) * 4)
+			local shut = math.clamp((round - 0.5) * 9, 0, 1) - math.clamp((round - 0.85) * 7, 0, 1)
+			local open = 6 + dip * 22 - shut * 20 * calm
+			p.prongA = A(open, 0, 0)
+			p.prongB = A(-open * 0.6, 0, open * 0.7)
+			p.prongC = A(-open * 0.6, 0, -open * 0.7)
+			-- somebody else is at the controls. Or nobody
+			p.stick = A(sin(t * 2.3) * 13, 0, sin(t * 1.9) * 13)
+			p.toys = T(0, math.abs(sin(t * 1.5)) * 0.06 + w * math.abs(sin(g)) * 0.16, 0) * A(0, sin(t * 0.5) * 3, 0)
+			p.lights = CFrame.identity
+			p.tail = A(sin(t * 1.4) * 5 - w * 8, sin(t * 1.1) * 13, 0)
+			return bob, 0
+		end,
+		BassGorilla = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("BassGorilla", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 1.5 + sin(t * 0.9) * 0.8 * calm, 0, s * 3)
+			-- the beat: always in the cones, sometimes in the fists
+			local pump = math.max(0, sin(t * 6)) ^ 3
+			p.cones = T(0, 0, -pump * 0.34)
+			local drum = math.clamp(sin(t * 0.55) * 3 - 1.6, 0, 1) * calm
+			p.chest = A(sin(t * 0.9) * 1.5 + drum * 7 + pump * 0.6, sin(t * 0.5) * 4 * calm, -s * 2)
+			p.legFR *= A(drum * (30 + sin(t * 7) * 4), 0, drum * -4)
+			p.legFL *= A(drum * (30 + sin(t * 7 + math.pi) * 4), 0, drum * 4)
+			p.shinFR = (if w > 0 then p.shinFR else CFrame.identity) * A(drum * (24 + sin(t * 7) * 5), 0, 0)
+			p.shinFL = (if w > 0 then p.shinFL else CFrame.identity) * A(drum * (24 + sin(t * 7 + math.pi) * 5), 0, 0)
+			p.head = A(sin(t * 3) * 4 + drum * 9 - w * 2, sin(t * 0.6) * 15 * calm, sin(t * 1.5) * 4)
+			p.jaw = A(-2 - drum * 12 - math.abs(sin(t * 1.5)) * 3)
+			p.bars = T(0, sin(math.floor(t * 9) * 2.3) * 0.08, 0)
+			p.deck = T(0, pump * 0.06, 0)
+			p.reels = CFrame.identity
+			p.waves = T(0, 0, 1.3 - t * 2.6 % 1.3)
+			p.notes = T(0, sin(t * 1.6) * 0.8, 0) * A(0, sin(t * 0.6) * 24, sin(t * 1.9) * 5)
+			return bob, 0
+		end,
+		VendingGolem = function(t, w, p, g)
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("VendingGolem", TWO, w, g, p)
+			p.body = A(sin(t * 0.8) * 1 * calm - w * 3, w * s * 5, w * sin(g) * 5 + sin(t * 0.6) * 1.2 * calm)
+			-- clunk: he shakes himself, and out it rolls
+			local round = t * 0.12 % 1
+			local out = math.clamp((round - 0.3) * 6, 0, 1) - math.clamp((round - 0.86) * 9, 0, 1)
+			local shake = math.max(0, 1 - math.abs(round - 0.26) * 16) * calm
+			p.cans = T(sin(t * 20) * shake * 0.07, 0, 0)
+			p.flap = A(-out * 34, 0, 0)
+			p.drink = T(0, 0.1, (1 - out) * 2.1) * A(0, 0, out * 70)
+			p.face = T(0, sin(t * 1.4) * 0.05, 0)
+			p.mouth = T(0, out * 0.12 - shake * 0.12, 0)
+			p.sign = A(sin(t * 1.3) * 3 - w * 4, sin(t * 0.8) * 24, sin(t * 1.0) * 5 + w * sin(g - 0.6) * 6)
+			p.armR, p.foreR = A(sin(t * 0.9) * 3 + w * s * 16, 0, 3 + sin(t * 0.8) * 2 + shake * 8), A(14 * calm + sin(t * 0.9 + 0.7) * 8, 0, 0)
+			p.gift = A(sin(t * 1.2) * 5, 0, sin(t * 1.5) * 5)
+			p.armL, p.foreL = A(sin(t * 0.9 + 1.2) * 3 - w * s * 16, 0, -3 - sin(t * 0.8 + 1) * 2 - shake * 8), A(sin(t * 1.1) * 7, 0, 0)
+			p.bubbles = T(0, t * 1.1 % 1.6, 0) * A(0, t * 22 % 360, 0)
+			return bob, 0
+		end,
+		FinalBoss = function(t, w, p, g)
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("FinalBoss", TWO, w, g, p)
+			p.body = A(sin(t * 0.7) * 1 * calm - w * 2, w * s * 4, w * sin(g) * 3 + sin(t * 0.5) * 0.8 * calm)
+			p.screen = T(sin(math.floor(t * 5) * 12.9) * 0.05, 0, 0)
+			-- pixels don't glide: the eyes look left, right, and at you
+			local look = math.round(sin(t * 0.8) * 1.4) * 0.72
+			local blink = if t * 0.23 % 1 > 0.97 then 0.5 else 0
+			p.eyeR, p.eyeL = T(look, -blink, blink), T(look, -blink, blink)
+			local laugh = math.max(0, sin(t * 0.45)) ^ 5 * calm
+			p.jaw = T(0, -math.abs(sin(t * 9)) * laugh * 0.8, 0)
+			p.panel = CFrame.identity
+			p.stickR, p.stickL = A(sin(t * 2.1) * 12, 0, sin(t * 1.7) * 12), A(sin(t * 1.9 + 1) * 12, 0, sin(t * 2.3 + 1) * 12)
+			p.marquee = T(0, laugh * math.abs(sin(t * 9)) * 0.2, 0)
+			p.slots = CFrame.identity
+			-- raises the mallet, lets everybody look at it, puts it down again
+			local raise = math.clamp(sin(t * 0.4 + 2) * 2.2 - 0.6, 0, 1) * calm
+			raise = raise * raise * (3 - 2 * raise)
+			p.armR = A(raise * 24 + sin(t * 0.8) * 2 + w * s * 12, 0, 3 + raise * 9)
+			p.foreR = A(raise * 28 + sin(t * 0.8 + 0.6) * 3, 0, 0)
+			p.mallet = A(-raise * 30 - sin(t * 0.8) * 2 - w * s * 6, 0, raise * 6)
+			p.armL, p.foreL = A(sin(t * 0.8 + 1.4) * 3 - w * s * 14, 0, -4 - sin(t * 0.7) * 3 - laugh * 8), A(laugh * 20 + sin(t * 0.9) * 4, 0, 0)
+			p.tickets = A(sin(t * 1.2) * 6 - w * 5, sin(t * 0.8) * 10, sin(t * 1.0) * 7)
+			p.bar = T(0, sin(t * 0.9) * 0.6 + bob * 0.5, 0)
+			p.tail = A(sin(t * 0.7) * 2 - w * 3, sin(t * 0.6) * 6 - w * s * 5, 0)
+			p.bits = T(0, sin(t * 0.6) * 1.8, 0) * A(0, t * 13 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end
