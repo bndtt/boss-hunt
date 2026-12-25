@@ -342,6 +342,37 @@ test("a gate whose model fails does not stop the others, and comes later", funct
 	equal(count("ExitForest"), 1, "exit, once")
 end)
 
+test("a seal won while the gates still load lights up, and the gate opens", function()
+	for _, item in workspace:GetChildren() do
+		if item.Name == "GateBlock" then
+			item:Destroy()
+		end
+	end
+	local get = Mesh.get
+	Mesh.get = function(name)
+		task.wait(0.1)
+		return get(name)
+	end
+	Roblox.forget("client/fx/Gates")
+	local gates = Roblox.require("client/fx/Gates")
+	task.spawn(gates.update, { seals = {}, power = 0, opened = {} })
+	Roblox.run(0.5)
+	local seals = {}
+	for _, species in Config.regions[1].species do
+		seals[species] = true
+	end
+	task.spawn(gates.update, { seals = seals, power = 0, opened = {} })
+	Roblox.run(20)
+	Mesh.get = get
+	local open = 0
+	for _, item in workspace:GetChildren() do
+		if item.Name == "GateBlock" and item.CanCollide == false then
+			open += 1
+		end
+	end
+	equal(open, 1, "open gates")
+end)
+
 test("scenery whose model fails does not stop the rest, and comes later", function()
 	local restore = shortOfMemory("DesertScenery")
 	task.spawn(Roblox.require, "client/fx/Scenery")
