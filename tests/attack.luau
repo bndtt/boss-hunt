@@ -97,8 +97,10 @@ Vault.memory = function()
 	}
 end
 -- a script gives no value back, which the module loader cannot remember: loaded once here
-pcall(Roblox.require, "server/Main")
-pcall(Roblox.require, "server/Dev")
+for _, path in { "server/Main", "server/Dev" } do
+	local ok, problem = pcall(Roblox.require, path)
+	assert(ok, problem)
+end
 local net = original(probe.game, "ReplicatedStorage").BossHunt.Net
 
 local passed, failed = 0, 0
@@ -201,7 +203,7 @@ local ODD: { any } = {
 }
 
 test("the server is up", function()
-	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "GetState", "WorldStrike", "Dev" } do
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Daily", "GetState", "WorldStrike", "Dev" } do
 		assert(net[name].OnServerInvoke, `{name} is not answered`)
 	end
 end)
@@ -209,7 +211,7 @@ end)
 test("odd arguments never error and never change anything", function()
 	local player = join()
 	local before = state(player)
-	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "WorldStrike", "Dev" } do
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Daily", "WorldStrike", "Dev" } do
 		local ok = ask(player, name)
 		equal(ok, false, name)
 		for _, a in ODD do
@@ -247,6 +249,7 @@ test("nothing answers before loading and after leaving", function()
 		equal(ask(who, "Retire", "1"), false)
 		equal(ask(who, "Buy", "slot"), false)
 		equal(ask(who, "Equip", "JadeSaber"), false)
+		equal(ask(who, "Daily", "beat"), false)
 		equal(ask(who, "WorldStrike", "world1", 0), false)
 		equal(ask(who, "GetState"), nil)
 		hold(who, "JellySpirit")

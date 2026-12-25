@@ -434,9 +434,6 @@ remotes.Equip.OnServerInvoke = function(player: Player, weaponId: unknown)
 end
 
 remotes.Daily.OnServerInvoke = function(player: Player, taskId: unknown)
-	if not Daily.isOn(Config) then
-		return false, "bad"
-	end
 	return act(player, function(record)
 		local ok, value = Daily.claim(ctx, record.profile, taskId)
 		if ok then
