@@ -38,7 +38,38 @@ We aim for the stricter pair: 500 draw calls and 500,000 triangles.
 All 51 models of the three regions hold 320,000 triangles, about 14 MB of mesh (estimate: 40 bytes a vertex). Models have no textures, so there is no texture memory to save. **Meshes are not the memory problem.** What the engine, the avatars and the interface take can only be read on a device.
 
 ## Before and after
-@@TABLES@@
+Every farm full (48 residents on the server), `main` at d7e6793 → this branch. Creatures stand and walk at random, so numbers move by about 15% between runs.
+
+**Phone settings**
+
+| Place | Triangles in view | Draw calls | Parts moved a frame | Matrix products a frame | Parts resized a frame |
+|---|---:|---:|---:|---:|---:|
+| Village, middle | 112,999 → 116,037 | 100 → 120 | 174 → 126 | 950 → 507 | 6 → 0 |
+| Village, looking home | 829,958 → 312,170 | 309 → 156 | 265 → 243 | 1,407 → 997 | 6 → 2 |
+| Own farm | 86,956 → 77,998 | 132 → 117 | 160 → 148 | 834 → 570 | 0 → 0 |
+| Forest herd 1 | 701,292 → 188,608 | 293 → 51 | 80 → 38 | 400 → 180 | 24 → 7 |
+| Forest herd 3 | 664,238 → 303,268 | 289 → 75 | 130 → 70 | 625 → 243 | 4 → 0 |
+| Forest boss | 530,384 → 137,962 | 235 → 56 | 46 → 15 | 236 → 47 | 0 → 0 |
+| Desert herd 3 | 479,032 → 252,182 | 208 → 62 | 120 → 50 | 666 → 210 | 0 → 0 |
+| Lava herd 3 | 245,546 → 121,262 | 117 → 61 | 196 → 141 | 962 → 442 | 0 → 0 |
+| Lava boss | 58,374 → 47,850 | 41 → 39 | 60 → 22 | 302 → 74 | 0 → 0 |
+| World boss | 42,815 → 42,873 | 77 → 77 | 155 → 73 | 840 → 292 | 1 → 0 |
+
+Over all 17 places on a phone: 34% fewer parts moved, 51% fewer matrix products. The most in one picture falls from 830,000 to 312,000 triangles and from 309 to 156 draw calls, both within the goal. That drop comes from `regions` (far regions are not placed) together with hiding thin scenery; I did not separate the two.
+
+**Computer settings**
+
+| Place | Triangles in view | Draw calls | Parts moved a frame | Matrix products a frame | Parts resized a frame |
+|---|---:|---:|---:|---:|---:|
+| Village, middle | 143,619 → 125,323 | 176 → 146 | 319 → 289 | 1,676 → 1,126 | 6 → 4 |
+| Village, looking home | 892,031 → 436,710 | 411 → 315 | 466 → 441 | 2,471 → 1,755 | 6 → 6 |
+| Own farm | 129,252 → 119,988 | 186 → 172 | 263 → 280 | 1,346 → 1,065 | 6 → 2 |
+| Forest herd 1 | 691,436 → 369,200 | 292 → 111 | 134 → 172 | 668 → 754 | 36 → 36 |
+| Forest herd 3 | 659,150 → 345,620 | 288 → 107 | 188 → 219 | 900 → 866 | 6 → 12 |
+| Lava boss | 54,192 → 60,152 | 41 → 41 | 71 → 119 | 363 → 434 | 0 → 0 |
+| World boss | 44,051 → 40,991 | 79 → 77 | 191 → 247 | 1,026 → 992 | 1 → 2 |
+
+On a computer a creature out of view is now posed 10 times a second instead of every sixth frame. That is the same at 60 fps, but twice as often in this 30 fps count, which is why some places show more parts moved.
 
 "Draw calls" = different kinds of mesh in the picture, the best Roblox can do by batching. Nothing hidden behind something else is left out, and simpler far-away versions of a mesh are not counted, so the real triangles may be lower. The fake game runs at 30 frames a second.
 
