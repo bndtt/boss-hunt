@@ -1,0 +1,81 @@
+--!strict
+-- Dev settings: every look or feel constant that can be changed while playing. Read values at the moment of use with
+-- Tune.get(id), never once at load, or a change will not show. The live values are attributes on one folder.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+export type Spec = { id: string, group: string, name: string, default: number, min: number, max: number, step: number }
+local Tune = {}
+
+local function spec(group: string, id: string, name: string, default: number, min: number, max: number, step: number): Spec
+	return { id = id, group = group, name = name, default = default, min = min, max = max, step = step }
+end
+
+Tune.specs = {
+	spec("Glow", "glowPower", "Glow strength", 0.6, 0.1, 1.5, 0.05),
+	spec("Glow", "glowDepth", "Glow colour depth", 1.3, 0.8, 3, 0.1),
+	spec("Glow", "rayDepth", "See-through colour depth", 1.15, 0.8, 3, 0.05),
+	spec("Glow", "bloom", "Bloom", 0.4, 0, 2, 0.05),
+	spec("Soul", "soulLamp", "Light on the soul", 1, 0, 6, 0.1),
+	spec("Soul", "soulExposure", "Scene brightness", -0.5, -2, 1, 0.05),
+	spec("Soul", "soulRays", "Ray visibility", 0.75, 0, 1.6, 0.05),
+	spec("Soul", "soulSpin", "Spin speed", 1, 0, 3, 0.05),
+	spec("Soul", "soulClimb", "Climb speed", 1, 0.3, 3, 0.05),
+	spec("Soul", "soulAutoTap", "Seconds before it taps itself", 2.4, 0.5, 3, 0.1),
+	spec("Soul", "revealDistance", "Camera distance at the reveal", 1.3, 0.7, 2, 0.05),
+	spec("Absorb", "absorbSeconds", "How long the soul pours in", 1.15, 0.4, 3, 0.05),
+	spec("Absorb", "absorbDistance", "Camera distance", 1, 0.6, 2, 0.05),
+	spec("World", "gateSeconds", "Boss gate opening time", 1.8, 0.4, 5, 0.1),
+	spec("World", "rareBeamWidth", "Rare spawn beam width", 4, 1, 14, 0.5),
+	spec("Herds", "herdSize", "Creatures in a herd", 6, 2, 8, 1),
+	spec("Herds", "herdWalkSpeed", "Walking speed", 5, 0, 14, 0.5),
+	spec("Herds", "herdStroll", "How far one walk goes", 22, 6, 60, 1),
+	spec("Herds", "herdSpacing", "Room they leave each other", 10, 0, 30, 1),
+	spec("Herds", "herdRestMin", "Shortest rest (seconds)", 1.5, 0, 10, 0.5),
+	spec("Herds", "herdRestMax", "Longest rest (seconds)", 5, 0.5, 20, 0.5),
+	spec("Herds", "herdLookDistance", "Notices you from", 30, 0, 80, 1),
+	spec("Herds", "herdLookChance", "Chance it turns to look", 0.5, 0, 1, 0.05),
+	spec("Herds", "herdRespawn", "Seconds before another walks in", 6, 1, 30, 1),
+	spec("Herds", "herdBuildDistance", "Herd appears within", 130, 60, 400, 10),
+	spec("Herds", "herdRemoveDistance", "Herd leaves beyond", 170, 80, 480, 10),
+	spec("Herds", "herdBuildPerFrame", "Creatures built per frame", 1, 1, 6, 1),
+	spec("Herds", "bossBuildDistance", "Boss appears within", 260, 100, 600, 10),
+	spec("Herds", "bossRespawn", "Seconds before the boss returns", 8, 2, 60, 1),
+	spec("Tags", "tagCount", "Name tags shown", 3, 1, 10, 1),
+	spec("Tags", "tagDistance", "Name tags shown within", 70, 20, 200, 5),
+	spec("Reach", "tapReach", "Tap or click reach", 70, 20, 200, 5),
+	spec("Reach", "keyReach", "E or gamepad reach", 22, 8, 80, 2),
+	spec("Reach", "retireReach", "Retire key reach", 40, 10, 100, 5),
+	spec("Farm", "farmWalkSpeed", "Resident walking speed", 5, 0, 16, 0.5),
+	spec("Farm", "farmRestMin", "Shortest rest (seconds)", 1, 0, 10, 0.5),
+	spec("Farm", "farmRestMax", "Longest rest (seconds)", 3.5, 0.5, 20, 0.5),
+	spec("Farm", "farmCoinEvery", "Seconds between coin pops", 2.5, 0.5, 10, 0.5),
+	spec("Farm", "farmCoinRange", "Coins heard within", 120, 20, 300, 10),
+	spec("Travel", "shrineStandOff", "Shrine jump: distance from the gate", 14, 6, 60, 1),
+	spec("Travel", "travelCameraDistance", "Camera distance after a jump", 16, 8, 40, 1),
+} :: { Spec }
+
+local byId: { [string]: Spec } = {}
+for _, s in Tune.specs do
+	byId[s.id] = s
+end
+
+local store = Instance.new("Folder")
+store.Name = "BossHuntTune"
+store.Parent = ReplicatedStorage
+
+function Tune.get(id: string): number
+	local live = store:GetAttribute(id)
+	return if type(live) == "number" then live else byId[id].default
+end
+
+-- nil puts the default back.
+function Tune.set(id: string, value: number?)
+	local s = byId[id]
+	store:SetAttribute(id, if value then math.clamp(value, s.min, s.max) else nil)
+end
+
+function Tune.changed(id: string, listener: () -> ()): RBXScriptConnection
+	return store:GetAttributeChangedSignal(id):Connect(listener)
+end
+
+return Tune

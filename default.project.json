@@ -1,0 +1,14 @@
+{
+  "name": "BossHunt",
+  "servePort": 34873,
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "BossHunt": { "$className": "Folder", "Shared": { "$path": "src/shared" } } },
+    "ServerScriptService": { "BossHunt": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "$properties": { "CameraMaxZoomDistance": 60 },
+      "StarterPlayerScripts": { "BossHunt": { "$path": "src/client" } }
+    },
+    "Workspace": { "$properties": { "StreamingEnabled": false } }
+  }
+}

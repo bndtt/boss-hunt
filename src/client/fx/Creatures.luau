@@ -1,0 +1,262 @@
+-- The creatures: posed from code, so there is no animation upload.
+local Clock = require(script.Parent.Clock)
+local Mesh = require(script.Parent.Mesh)
+local Palette = require(script.Parent.Palette)
+local Vfx = require(script.Parent.Vfx)
+
+local Creatures = {}
+local INFO: { [string]: { height: number, radius: number, burst: Color3, base: number? } } = {
+	JellySpirit = { height = 5.9, radius = 2.4, burst = Color3.fromRGB(90, 240, 230) },
+	WildBoar = { height = 8.8, radius = 3.4, base = 0.84, burst = Color3.fromRGB(255, 150, 80) },
+	BambooBear = { height = 14.3, radius = 4.6, base = 0.86, burst = Color3.fromRGB(170, 235, 110) },
+	MoonWolf = { height = 8.8, radius = 3.4, burst = Color3.fromRGB(130, 160, 255) },
+	JadeGolem = { height = 14.4, radius = 5.2, burst = Color3.fromRGB(110, 255, 184) },
+	BullDemon = { height = 19, radius = 5, burst = Color3.fromRGB(255, 96, 50) },
+	ForestKing = { height = 46, radius = 9, burst = Color3.fromRGB(150, 255, 110) },
+}
+Creatures.info = INFO
+
+local sin, cos = math.sin, math.cos
+local function A(x: number?, y: number?, z: number?): CFrame
+	return CFrame.fromOrientation(math.rad(x or 0), math.rad(y or 0), math.rad(z or 0))
+end
+local function T(x: number, y: number, z: number): CFrame
+	return CFrame.new(x, y, z)
+end
+
+type Pose = { [string]: CFrame }
+-- Each returns the pose, a vertical bob and a squash amount. w = walk speed 0..1.
+local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
+	JellySpirit = function(t, w, p)
+		local hop = if w > 0 then math.abs(sin(t * 5)) else 0
+		p.tip = A(sin(t * 2.1) * 12 - w * 10, 0, sin(t * 1.6) * 14)
+		p.armL, p.armR = A(0, 0, -14 + sin(t * 3) * 16 - hop * 25), A(0, 0, 14 - sin(t * 3) * 16 + hop * 25)
+		p.body = A(sin(t * 1.3) * 3, sin(t * 0.7) * 6, 0)
+		return hop * 1.6, sin(t * 3) * 0.045 + (if w > 0 then (hop - 0.5) * 0.16 else 0)
+	end,
+	MoonWolf = function(t, w, p)
+		p.tail = A(sin(t * 1.7) * 8, sin(t * 2.3) * 24, 0)
+		if w > 0 then
+			for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+				local s = sin(t * 7 + (if i > 2 then math.pi else 0))
+				p[leg] = A(s * 30)
+				p[(leg:gsub("leg", "shin"))] = A(-math.max(0, cos(t * 7 + (if i > 2 then math.pi else 0))) * 38)
+			end
+			p.head = A(-6 + sin(t * 14) * 4)
+			return math.abs(sin(t * 7)) * 0.35, 0
+		end
+		p.head = A(sin(t * 1.1) * 5, sin(t * 0.55) * 22, 0)
+		p.jaw = A(-5 - 5 * math.max(0, sin(t * 6)))
+		return 0, 0
+	end,
+	WildBoar = function(t, w, p)
+		p.tail = A(sin(t * 5) * 10, sin(t * 7) * 24, 0)
+		if w > 0 then
+			for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+				p[leg] = A(sin(t * 8 + (if i > 2 then math.pi else 0)) * 34)
+			end
+			p.head = A(6 + sin(t * 8) * 5)
+			p.body = A(sin(t * 8) * 2.5)
+			return math.abs(sin(t * 8)) * 0.4, 0
+		end
+		-- pawing the ground, about to charge
+		local paw = math.max(0, sin(t * 0.8)) ^ 3
+		p.legFR = A(-paw * 22 + paw * sin(t * 9) * 20)
+		p.head = A(paw * 14 + sin(t * 1.3) * 3, sin(t * 0.6) * 16 * (1 - paw), 0)
+		return 0, sin(t * 2.2) * 0.012
+	end,
+	BambooBear = function(t, w, p)
+		local s = sin(t * 3.4)
+		p.torso = A(sin(t * 1.4) * 2, w * s * 8, w * s * 6 + (1 - w) * sin(t * 0.9) * 2)
+		p.head = A(sin(t * 1.4 + 1) * 3, sin(t * 0.5) * 18, w * -s * 5)
+		p.armL, p.armR = A(-w * s * 26 + sin(t * 1.4) * 3, 0, -4), A(w * s * 26 + sin(t * 1.4 + 0.7) * 3, 0, 4)
+		p.foreL, p.foreR = A(26 + sin(t * 1.4) * 5), A(26 + sin(t * 1.4 + 1.2) * 5)
+		p.legL, p.legR = A(w * s * 26), A(-w * s * 26)
+		return w * math.abs(s) * 0.45, 0
+	end,
+	JadeGolem = function(t, w, p)
+		local s = sin(t * 3.2)
+		p.torso = A(sin(t * 1.2) * 2, w * s * 7, w * s * 5)
+		p.head = A(sin(t * 1.2 + 1) * 3, sin(t * 0.6) * 16, 0)
+		p.armL, p.armR = A(-w * s * 24 + sin(t * 1.2) * 4, 0, -4), A(w * s * 24 + sin(t * 1.2 + 0.6) * 4, 0, 4)
+		p.fistL, p.fistR = A(12 + sin(t * 1.4) * 5) * T(0, sin(t * 1.8) * 0.25, 0), A(12 + sin(t * 1.4 + 1) * 5) * T(0, sin(t * 1.8 + 2) * 0.25, 0)
+		p.legL, p.legR = A(w * s * 22), A(-w * s * 22)
+		return w * math.abs(s) * 0.5, 0
+	end,
+	BullDemon = function(t, w, p)
+		local s = sin(t * 4)
+		p.torso = A(-5 + sin(t * 1.8) * 2.5, w * s * 9, 0)
+		p.head = A(5 + sin(t * 1.8 + 1) * 4, sin(t * 0.7) * 18, 0)
+		p.armL, p.armR = A(-w * s * 32 + 6, 0, -9 - sin(t * 1.8) * 2), A(w * s * 32 + 6, 0, 9 + sin(t * 1.8) * 2)
+		p.foreL, p.foreR = A(24 + sin(t * 1.8) * 4), A(24 + sin(t * 1.8 + 0.7) * 4)
+		p.legL, p.legR = A(w * s * 30, 0, -3), A(-w * s * 30, 0, 3)
+		p.shinL, p.shinR = A(-w * math.max(0, -s) * 40), A(-w * math.max(0, s) * 40)
+		return w * math.abs(s) * 0.5, 0
+	end,
+	ForestKing = function(t, w, p)
+		p.robe = A(0, 0, sin(t * 0.7) * 1.2 + w * sin(t * 2) * 3)
+		p.torso = A(sin(t * 0.9) * 2, sin(t * 0.45) * 7, 0)
+		p.head = A(-8 + sin(t * 0.9 + 1) * 4, sin(t * 0.5) * 14, sin(t * 0.7) * 3)
+		p.armL, p.armR = A(8 + sin(t * 0.9) * 6, 0, -10 - sin(t * 0.8) * 5), A(8 + sin(t * 0.9 + 1) * 6, 0, 10 + sin(t * 0.8) * 5)
+		p.foreL, p.foreR = A(16 + sin(t * 1.1) * 9, 0, 0), A(16 + sin(t * 1.1 + 2) * 9, 0, 0)
+		return sin(t * 0.9) * 0.5 + 0.4, 0
+	end,
+}
+
+local Creature = {}
+Creature.__index = Creature
+local live = {}
+local rnd = Random.new()
+
+-- Biggest a farm resident may get, so a Colossal boss still fits its plot.
+local MAX_HEIGHT, MAX_RADIUS = 70, 24
+
+function Creatures.build(species: string, opts: { rarity: number?, size: number?, limit: boolean? }?)
+	local info = INFO[species]
+	local o = opts or {}
+	local scale = Palette.scale[(o :: any).size or 1] * (info.base or 1)
+	if (o :: any).limit then
+		scale = math.min(scale, MAX_HEIGHT / info.height, MAX_RADIUS / info.radius)
+	end
+	local self = setmetatable({
+		species = species, puppet = Mesh.puppet(species), cf = CFrame.identity, mode = "idle", t = rnd:NextNumber(0, 20),
+		scale = scale, grow = 1, squash = Vector3.one, still = false, shake = 0, lift = 0, extra = nil,
+		height = info.height * scale, radius = info.radius * scale, burst = info.burst, rarity = (o :: any).rarity or 1,
+	}, Creature)
+	self.model = self.puppet.model
+	if self.rarity >= 2 then
+		local c = Palette.of(self.rarity)
+		self.puppet:tint(c, 0.12 + 0.05 * self.rarity, c)
+		self:aura(c)
+	end
+	live[self] = true
+	return self
+end
+
+function Creature:aura(color: Color3)
+	local core = self.puppet.parts[1]
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
+	e.LightEmission, e.LightInfluence = 1, 0
+	e.Rate = 3 + self.rarity * 2
+	e.Lifetime = NumberRange.new(0.8, 1.6)
+	e.Speed = NumberRange.new(1 * self.scale, 3 * self.scale)
+	e.Acceleration = Vector3.new(0, 4 * self.scale, 0)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.35 * self.scale + 0.25), NumberSequenceKeypoint.new(1, 0) })
+	e.Parent = core
+	if self.rarity >= 5 then
+		local h = Instance.new("Highlight")
+		h.FillTransparency = 1
+		h.OutlineColor = color
+		h.OutlineTransparency = 0.25
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Parent = self.model
+		self.outline = h
+	end
+end
+
+function Creature:setCFrame(cf: CFrame)
+	self.cf = cf
+end
+
+function Creature:center(): Vector3
+	return (self.cf * CFrame.new(0, self.height * 0.5, 0)).Position
+end
+
+function Creature:play(mode: string)
+	if mode == "shrug" then
+		self.flinch = 0.45
+		return
+	end
+	self.mode = mode
+	self.model.Parent = if mode == "hidden" then nil else workspace
+end
+
+-- Clears the stage: everything except `star` steps out of the shot until it is called with nil.
+function Creatures.solo(star: any?)
+	for c in live do
+		if star and c ~= star then
+			c.model.Parent = nil
+		elseif c.mode ~= "hidden" then
+			c.model.Parent = workspace
+		end
+	end
+end
+
+-- One flat colour over the whole body (hit flash, silhouette). nil removes it.
+function Creature:flood(color: Color3?, transparency: number?)
+	if not color then
+		if self.mask then
+			self.mask:Destroy()
+			self.mask = nil
+		end
+		return
+	end
+	local h = self.mask
+	if not h then
+		h = Instance.new("Highlight")
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.OutlineTransparency = 1
+		h.Parent = self.model
+		self.mask = h
+	end
+	h.FillColor = color
+	h.FillTransparency = transparency or 0
+end
+
+function Creature:destroy()
+	live[self] = nil
+	self.puppet:destroy()
+end
+
+local function update(self, dt: number)
+	if self.mode == "hidden" then
+		return
+	end
+	if not self.still then
+		self.t += dt
+	end
+	local pose: Pose = {}
+	local bob, sq = MOVES[self.species](self.t, if self.mode == "walk" then 1 else 0, pose)
+	if self.extra then
+		self.extra(pose)
+	end
+	local tilt = CFrame.identity
+	if self.flinch then
+		self.flinch -= dt
+		if self.flinch <= 0 then
+			self.flinch = nil
+		else
+			local k = sin(self.flinch / 0.45 * math.pi)
+			tilt = A(k * 9)
+			sq -= k * 0.05
+		end
+	end
+	local p = self.puppet
+	p.pose = pose
+	p.scale = self.scale * self.grow
+	p.stretch = if sq == 0 and self.squash == Vector3.one then Vector3.one else Vector3.new(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5) * self.squash
+	local s = self.shake * self.scale
+	p.cf = self.cf * T(rnd:NextNumber(-s, s), (bob * self.scale + self.lift) * self.squash.Y, rnd:NextNumber(-s, s)) * tilt
+	p:apply()
+end
+
+Clock.each(function(dt)
+	if dt == 0 then
+		return
+	end
+	local eye = workspace.CurrentCamera.CFrame
+	for c in live do
+		c.skip = (c.skip or 0) + 1
+		local to = c.cf.Position - eye.Position
+		local far = to.Magnitude > 260 * c.scale or (to:Dot(eye.LookVector) < -20 * c.scale)
+		if not far or c.skip % 6 == 0 then
+			update(c, dt)
+		end
+	end
+	return
+end)
+
+return Creatures

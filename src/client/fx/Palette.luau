@@ -1,0 +1,29 @@
+local Palette = {}
+Palette.rarity = {
+	Color3.fromRGB(214, 224, 240), Color3.fromRGB(72, 232, 118), Color3.fromRGB(58, 150, 255), Color3.fromRGB(178, 78, 255),
+	Color3.fromRGB(255, 142, 14), Color3.fromRGB(255, 40, 84), Color3.fromRGB(150, 250, 255),
+}
+Palette.names = { "NORMAL", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHICAL", "CELESTIAL" }
+Palette.sizes = { "", "BIG", "GIANT", "COLOSSAL" }
+Palette.scale = { 1, 1.6, 2.6, 4 }
+
+local SHIFT = { Color3.fromRGB(120, 245, 255), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 150, 235) }
+function Palette.of(rarity: number, t: number?): Color3
+	if rarity < 7 then
+		return Palette.rarity[rarity]
+	end
+	local x = ((t or os.clock()) * 1.4) % 3
+	local i = math.floor(x)
+	return SHIFT[i + 1]:Lerp(SHIFT[(i + 1) % 3 + 1], x - i)
+end
+-- Which shell each creature's soul is sealed in. Bosses must not share theirs (wiki: boss-hunt-souls).
+Palette.soul = {
+	JellySpirit = { asset = "Soul", scale = 1 },
+	MoonWolf = { asset = "SoulMoon", scale = 1 },
+	WildBoar = { asset = "SoulHeart", scale = 0.95 },
+	BambooBear = { asset = "SoulBamboo", scale = 0.95 },
+	JadeGolem = { asset = "SoulStar", scale = 0.95 },
+	BullDemon = { asset = "SoulHeart", scale = 0.95 },
+	ForestKing = { asset = "SoulLotus", scale = 0.92 },
+} :: { [string]: { asset: string, scale: number } }
+return Palette

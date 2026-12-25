@@ -1,0 +1,108 @@
+--!strict
+local Players = game:GetService("Players")
+
+local client = script.Parent
+local gameFolder = client:WaitForChild("Game")
+local ui = client:WaitForChild("ui")
+
+local Net = require(gameFolder.Net)
+local Store = require(gameFolder.Store)
+local Fx = require(gameFolder.Fx)
+local Safety = require(gameFolder.Safety)
+local Targets = require(gameFolder.Targets)
+local Farm = require(gameFolder.Farm)
+local Flow = require(gameFolder.Flow)
+local StrikeControl = require(gameFolder.StrikeControl)
+local RareSpawns = require(gameFolder.RareSpawns)
+local Travel = require(gameFolder.Travel)
+local Hud = require(ui.Hud)
+local Shop = require(ui.Shop)
+local RetireCard = require(ui.RetireCard)
+local Reward = require(ui.Reward)
+
+local player = Players.LocalPlayer
+
+local equippedOn: Model? = nil
+local equippedWeapon: string? = nil
+
+local function equip()
+	local character = player.Character
+	local state = Store.get()
+	if Flow.isBusy() or not state or not character or not character:FindFirstChild("HumanoidRootPart") then
+		return
+	end
+	if character ~= equippedOn or state.weapon ~= equippedWeapon then
+		equippedOn, equippedWeapon = character, state.weapon
+		Fx.equip(character, state.weapon)
+	end
+end
+
+local function interrupt()
+	StrikeControl.cancel()
+	Flow.abort()
+	Shop.close()
+	RetireCard.close()
+	Reward.close()
+end
+
+local function characterAdded(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	character:WaitForChild("HumanoidRootPart", 10)
+	if not humanoid or player.Character ~= character then
+		return
+	end
+	Safety.watch(character, humanoid)
+	humanoid.Died:Once(interrupt)
+	equip()
+	if Store.get() then
+		-- an interrupted show may have left the gates behind
+		Fx.gates(Store.get().seals)
+	end
+	task.delay(1, Flow.checkPending)
+end
+
+player.CharacterAdded:Connect(characterAdded)
+player.CharacterRemoving:Connect(interrupt)
+if player.Character then
+	task.spawn(characterAdded, player.Character)
+end
+
+Fx.preload()
+Hud.start()
+Targets.start()
+Farm.start()
+StrikeControl.start()
+RareSpawns.start()
+Hud.onTravel(function(regionId: string?)
+	if regionId then
+		Travel.gate(regionId)
+	else
+		Travel.home()
+	end
+end)
+Flow.onFinished(function()
+	equip()
+	-- held back during the show, so that a gate swings open where it can be seen
+	Fx.gates(Store.get().seals)
+end)
+
+local function apply(state: any)
+	Hud.update(state)
+	Shop.refresh(state)
+	Targets.refresh(state)
+	Farm.sync(state)
+	if not Flow.isBusy() then
+		Fx.gates(state.seals)
+	end
+	equip()
+	task.defer(Flow.checkPending)
+end
+
+Store.changed(apply)
+if Store.get() then
+	apply(Store.get())
+end
+
+while not Net.refresh() do
+	task.wait(1)
+end

@@ -1,0 +1,651 @@
+-- tools/bin/luau tests/run.luau
+local Config = require("../src/shared/Config")
+local Rules = require("../src/shared/Rules")
+local Session = require("../src/server/Session")
+
+local passed, failed = 0, 0
+
+local function test(name: string, body: () -> ())
+	local ok, problem = pcall(body)
+	if ok then
+		passed += 1
+	else
+		failed += 1
+		print(`FAIL {name}: {problem}`)
+	end
+end
+
+local function equal(actual: any, expected: any, label: string?)
+	if actual ~= expected then
+		error(`{label or "value"}: expected {expected}, got {actual}`, 2)
+	end
+end
+
+local function near(actual: number, expected: number, label: string?)
+	if math.abs(actual - expected) > 1e-6 then
+		error(`{label or "value"}: expected {expected}, got {actual}`, 2)
+	end
+end
+
+-- Returns the given rolls in order, then zeros (Normal rarity, Normal size).
+local function rolls(...: number): () -> number
+	local queue = { ... }
+	return function()
+		return table.remove(queue, 1) or 0
+	end
+end
+
+local function context(random: (() -> number)?): Session.Context
+	return { cfg = Config, rules = Rules, random = random or rolls() }
+end
+
+local FOREST = Config.regions[1]
+
+local function lightSeals(profile)
+	for _, species in FOREST.species do
+		profile.seals[species] = true
+	end
+end
+
+local function win(ctx, profile, species: string)
+	if species == FOREST.boss then
+		lightSeals(profile)
+	end
+	profile.power = math.max(profile.power, Rules.species(Config, species).hp)
+	local ok, result = Session.strike(ctx, profile, species, 0)
+	equal(ok, true, "strike ok")
+	equal(result.win, true, "win")
+	return result
+end
+
+local function absorbPending(ctx, profile)
+	equal((Session.choose(ctx, profile, profile.pending.id, "absorb", nil)), true, "absorb")
+end
+
+local function farmPending(ctx, profile, replaceId: string?)
+	equal((Session.choose(ctx, profile, profile.pending.id, "farm", replaceId)), true, "farm")
+end
+
+local function total(list): number
+	local sum = 0
+	for _, entry in list do
+		sum += entry.chance
+	end
+	return sum
+end
+
+test("strike quality at every boundary", function()
+	local cases = {
+		{ 0, "tap" }, { 0.399, "tap" }, { 0.40, "good" }, { 0.549, "good" }, { 0.55, "perfect" },
+		{ 0.65, "perfect" }, { 0.651, "good" }, { 0.80, "good" }, { 0.801, "tap" }, { 30, "tap" },
+	}
+	for _, case in cases do
+		equal(Rules.quality(Config, case[1]), case[2], `held {case[1]}`)
+	end
+end)
+
+test("held time must agree with the server clock", function()
+	equal(Rules.verifiedHeld(Config, 0.6, nil), 0, "no Hold")
+	equal(Rules.verifiedHeld(Config, 0.6, 0.45), 0.6, "0.15 apart")
+	equal(Rules.verifiedHeld(Config, 0.6, 0.75), 0.6, "0.15 apart the other way")
+	equal(Rules.verifiedHeld(Config, 0.6, 0.44), 0, "too far")
+	equal(Rules.verifiedHeld(Config, 0.6, 5), 0, "held far longer")
+end)
+
+test("damage exactly equal to HP wins", function()
+	equal(Rules.damage(Config, 100, "JadeSaber", "tap"), 100)
+	equal(Rules.damage(Config, 100, "JadeSaber", "good"), 115)
+	equal(Rules.damage(Config, 100, "JadeSaber", "perfect"), 150)
+	equal(Rules.isWin(100, 100), true)
+	equal(Rules.isWin(99, 100), false)
+	equal(Rules.shortfall(99, 100), 1)
+	equal(Rules.shortfall(150, 100), 0)
+
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local _, result = Session.strike(ctx, profile, "JellySpirit", 0)
+	equal(result.win, true)
+	equal(result.damage, result.hp)
+	equal(result.shortfall, 0)
+	equal(result.bonusGold, 0, "no overkill at exactly HP")
+end)
+
+test("a loss changes nothing and shows the shortfall", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local ok, result = Session.strike(ctx, profile, "MoonWolf", 0)
+	equal(ok, true)
+	equal(result.win, false)
+	equal(result.catch, nil)
+	equal(result.shortfall, result.hp - 100)
+	equal(result.bonusGold, 0)
+	equal(profile.pending, nil)
+	equal(profile.catches, 0)
+	equal(profile.power, 100)
+end)
+
+test("can-win hint", function()
+	equal(Rules.hint(Config, 200, "JadeSaber", "MoonWolf"), if Rules.species(Config, "MoonWolf").hp <= 200 then "yes" else "no")
+	local hp = Rules.species(Config, "ForestKing").hp
+	equal(Rules.hint(Config, hp, "JadeSaber", "ForestKing"), "yes")
+	equal(Rules.hint(Config, math.ceil(hp / 1.15), "JadeSaber", "ForestKing"), "good")
+	equal(Rules.hint(Config, math.ceil(hp / 1.5), "JadeSaber", "ForestKing"), "perfect")
+	equal(Rules.hint(Config, math.ceil(hp / 1.5) - 1, "JadeSaber", "ForestKing"), "no")
+end)
+
+test("chances sum to 100", function()
+	near(total(Config.rarities), 100, "rarities")
+	near(total(Config.sizes), 100, "sizes")
+end)
+
+test("rolls can be forced to every rarity and size", function()
+	local edges = { 0, 0.60, 0.85, 0.95, 0.985, 0.997, 0.9995 }
+	for tier, roll in edges do
+		equal(Rules.rollRarity(Config, rolls(roll + 1e-9)), tier, "rarity")
+	end
+	equal(Rules.rollRarity(Config, rolls(0.999999)), 7)
+	for tier, roll in { 0, 0.80, 0.95, 0.99 } do
+		equal(Rules.rollSize(Config, rolls(roll + 1e-9)), tier, "size")
+	end
+end)
+
+test("retire is exactly half of absorb, and both are whole numbers", function()
+	for _, species in Config.species do
+		for rarity = 1, #Config.rarities do
+			for size = 1, #Config.sizes do
+				local catch = Rules.makeCatch(Config, "1", species.id, rarity, size)
+				equal(catch.retire * 2, catch.absorb, "half")
+				equal(catch.retire % 1, 0, "whole")
+				equal(catch.gold, species.gold * Config.rarities[rarity].gold * Config.sizes[size].gold, "gold")
+			end
+		end
+	end
+end)
+
+test("a Normal catch is worth the creature's listed numbers", function()
+	for _, species in Config.species do
+		local catch = Rules.makeCatch(Config, "1", species.id, 1, 1)
+		equal(catch.absorb, species.absorb, species.id)
+		equal(catch.gold, species.gold, species.id)
+	end
+end)
+
+test("choosing twice pays once", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local result = win(ctx, profile, "JellySpirit")
+	local before = profile.power
+	equal((Session.choose(ctx, profile, result.catch.id, "absorb", nil)), true)
+	equal(profile.power, before + result.catch.absorb)
+	local ok, reason = Session.choose(ctx, profile, result.catch.id, "absorb", nil)
+	equal(ok, false)
+	equal(reason, "bad")
+	equal((Session.choose(ctx, profile, result.catch.id, "farm", nil)), false)
+	equal(profile.power, before + result.catch.absorb)
+	equal(#profile.residents, 0)
+end)
+
+test("an old catch id cannot claim the new catch", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local first = win(ctx, profile, "JellySpirit").catch
+	absorbPending(ctx, profile)
+	local second = win(ctx, profile, "JellySpirit").catch
+	equal(first.id ~= second.id, true)
+	equal((Session.choose(ctx, profile, first.id, "absorb", nil)), false)
+	equal(profile.pending.id, second.id)
+end)
+
+test("a pending catch blocks another strike", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	local ok, reason = Session.strike(ctx, profile, "JellySpirit", 0)
+	equal(ok, false)
+	equal(reason, "pending")
+	equal(profile.catches, 1)
+end)
+
+test("a full farm needs a replacement, which pays retire once", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	for _ = 1, Config.start.slots do
+		win(ctx, profile, "JellySpirit")
+		farmPending(ctx, profile)
+	end
+	equal(#profile.residents, profile.slots)
+	win(ctx, profile, "JellySpirit")
+	local id = profile.pending.id
+
+	local ok, reason = Session.choose(ctx, profile, id, "farm", nil)
+	equal(ok, false)
+	equal(reason, "full")
+	ok, reason = Session.choose(ctx, profile, id, "farm", "nobody")
+	equal(ok, false)
+	equal(reason, "bad")
+
+	local old = profile.residents[2]
+	local before = profile.power
+	farmPending(ctx, profile, old.id)
+	equal(#profile.residents, profile.slots)
+	equal(profile.residents[2].id, id)
+	equal(profile.power, before + old.retire)
+	equal((Session.choose(ctx, profile, id, "farm", old.id)), false)
+	equal((Session.retire(ctx, profile, old.id)), false, "replaced resident is gone")
+	equal(profile.power, before + old.retire)
+end)
+
+test("a replacement id is ignored while there is room", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	farmPending(ctx, profile)
+	local first = profile.residents[1].id
+	win(ctx, profile, "JellySpirit")
+	farmPending(ctx, profile, first)
+	equal(#profile.residents, 2)
+end)
+
+test("retiring twice pays once", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	farmPending(ctx, profile)
+	local resident = profile.residents[1]
+	local before = profile.power
+	equal((Session.retire(ctx, profile, resident.id)), true)
+	equal((Session.retire(ctx, profile, resident.id)), false)
+	equal(profile.power, before + resident.retire)
+end)
+
+test("buying a weapon twice charges once", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local price = Rules.weaponPrice(Config, "SunSpear") :: number
+	local _, reason = Session.buy(ctx, profile, "weapon", "SunSpear")
+	equal(reason, "poor")
+	profile.gold = price * 3
+	equal((Session.buy(ctx, profile, "weapon", "SunSpear")), true)
+	equal(profile.weapon, "SunSpear")
+	local ok, again = Session.buy(ctx, profile, "weapon", "SunSpear")
+	equal(ok, false)
+	equal(again, "owned")
+	equal(profile.gold, price * 2)
+end)
+
+test("slots rise in price up to the maximum", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local all = 0
+	for _, price in Config.slotPrices do
+		all += price
+	end
+	equal(#Config.slotPrices, Config.maxSlots - Config.start.slots)
+	profile.gold = all
+	for _ = 1, #Config.slotPrices do
+		equal((Session.buy(ctx, profile, "slot", nil)), true)
+	end
+	local ok, reason = Session.buy(ctx, profile, "slot", nil)
+	equal(ok, false)
+	equal(reason, "full")
+	equal(profile.slots, Config.maxSlots)
+	equal(profile.gold, 0)
+end)
+
+test("the reward weapon cannot be bought, and only owned weapons equip", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.gold = 1e9
+	equal((Session.buy(ctx, profile, "weapon", "JinguBang")), false)
+	equal((Session.equip(ctx, profile, "JinguBang")), false)
+	equal((Session.equip(ctx, profile, "SunSpear")), false)
+	equal((Session.equip(ctx, profile, "JadeSaber")), true)
+end)
+
+test("bad arguments are refused", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	for _, held in { -1, 0 / 0, "0.6" :: any, nil :: any } do
+		equal((Session.strike(ctx, profile, "JellySpirit", held)), false, "held")
+	end
+	equal((Session.strike(ctx, profile, "Dragon", 0)), false)
+	equal((Session.strike(ctx, profile, 3, 0)), false)
+	equal((Session.choose(ctx, profile, nil, "absorb", nil)), false)
+	equal((Session.retire(ctx, profile, nil)), false)
+	equal((Session.buy(ctx, profile, "weapon", nil)), false)
+	equal((Session.buy(ctx, profile, "gems", "x")), false)
+	equal((Session.equip(ctx, profile, {})), false)
+	win(ctx, profile, "JellySpirit")
+	equal((Session.choose(ctx, profile, profile.pending.id, "eat", nil)), false)
+	equal(profile.pending ~= nil, true)
+end)
+
+test("the fifth catch is at least Epic, exactly once", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local epic = Config.guarantee.rarity
+	for catch = 1, 12 do
+		local result = win(ctx, profile, "JellySpirit")
+		equal(result.catch.rarity, if catch == Config.guarantee.catch then epic else 1, `catch {catch}`)
+		absorbPending(ctx, profile)
+	end
+end)
+
+test("losses do not use up the guarantee", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	for _ = 1, 10 do
+		local _, result = Session.strike(ctx, profile, "JadeGolem", 0)
+		equal(result.win, false)
+	end
+	for _ = 1, 4 do
+		win(ctx, profile, "JellySpirit")
+		absorbPending(ctx, profile)
+	end
+	equal(win(ctx, profile, "JellySpirit").catch.rarity, Config.guarantee.rarity)
+end)
+
+test("the guarantee never downgrades a better roll", function()
+	local catch = Rules.rollCatch(Config, "5", "JellySpirit", Config.guarantee.catch, rolls(0.999999, 0))
+	equal(catch.rarity, 7)
+end)
+
+test("the first Forest King win grants the Jingu Bang in the same strike", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local first = win(ctx, profile, "ForestKing")
+	equal(first.firstKing, true)
+	equal(profile.owned.JinguBang, true)
+	equal(profile.kingBeaten, true)
+	equal(first.weapon, "JadeSaber")
+	absorbPending(ctx, profile)
+	equal(win(ctx, profile, "ForestKing").firstKing, false)
+end)
+
+test("overkill pays bonus gold up to a cap", function()
+	equal(Rules.bonusGold(Config, "MoonWolf", Rules.species(Config, "MoonWolf").hp), 0)
+	local hp = Rules.species(Config, "JadeGolem").hp
+	local gold = Rules.species(Config, "JadeGolem").gold
+	local capped = math.floor(gold * Config.overkill.goldSeconds * Config.overkill.cap)
+	equal(Rules.bonusGold(Config, "JadeGolem", hp * 100), capped)
+	equal(Rules.bonusGold(Config, "JadeGolem", hp * (1 + Config.overkill.cap)), capped)
+end)
+
+test("gold accumulates the same over uneven time steps", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	farmPending(ctx, profile)
+	profile.gold = 0
+	local rate = Rules.farmGold(profile.residents)
+	local elapsed = 0
+	for step = 1, 5000 do
+		local seconds = ({ 0.0166, 0.1, 0.0333, 1.007 })[step % 4 + 1]
+		elapsed += seconds
+		Session.accrue(ctx, profile, seconds)
+	end
+	near(profile.gold, rate * elapsed, "gold")
+
+	profile.gold = 0
+	for _ = 1, 10 do
+		Session.accrue(ctx, profile, 0.1)
+	end
+	equal(Session.snapshot(ctx, profile).gold, math.floor(rate), "ten tenths make a whole second")
+	Session.accrue(ctx, profile, -5)
+	equal(Session.snapshot(ctx, profile).gold, math.floor(rate), "negative time is ignored")
+end)
+
+test("the snapshot is a copy", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	farmPending(ctx, profile)
+	local state = Session.snapshot(ctx, profile)
+	state.residents[1].retire = 1e9
+	state.owned.JinguBang = true
+	equal(profile.residents[1].retire < 1e9, true)
+	equal(profile.owned.JinguBang, nil)
+	equal(state.goldPerSec, Rules.farmGold(profile.residents))
+	equal(state.seen["JellySpirit:1:1"], true)
+end)
+
+test("the Forest has five steps and a boss, and Bull Demon is in no open region", function()
+	equal(table.concat(FOREST.species, ","), "JellySpirit,WildBoar,MoonWolf,BambooBear,JadeGolem")
+	equal(FOREST.boss, "ForestKing")
+	equal(Config.finalSpecies, FOREST.boss)
+	for step, species in FOREST.species do
+		local region, found = Rules.place(Config, species)
+		equal(region.id, "Forest")
+		equal(found, step, species)
+	end
+	local region, step = Rules.place(Config, "ForestKing")
+	equal(region.id, "Forest")
+	equal(step, nil, "boss step")
+	equal((Rules.place(Config, "BullDemon")), nil)
+	equal((Rules.place(Config, "Dragon")), nil)
+	for _, entry in Config.species do
+		equal(entry.name ~= nil, true)
+	end
+end)
+
+test("each step is clearly tougher and pays more than the one below", function()
+	local ladder = table.clone(FOREST.species)
+	table.insert(ladder, FOREST.boss)
+	for index = 2, #ladder do
+		local low, high = Rules.species(Config, ladder[index - 1]), Rules.species(Config, ladder[index])
+		equal(high.hp >= low.hp * 1.5, true, `{high.id} hp`)
+		equal(high.gold > low.gold, true, `{high.id} gold`)
+		equal(high.absorb > low.absorb, true, `{high.id} absorb`)
+	end
+	equal(Rules.species(Config, FOREST.species[1]).hp <= Config.start.power, true, "first hit wins")
+end)
+
+test("a species in no open region cannot be struck", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.power = 1e9
+	local ok, reason = Session.strike(ctx, profile, "BullDemon", 0)
+	equal(ok, false)
+	equal(reason, "bad")
+	equal(profile.catches, 0)
+end)
+
+test("the first win lights a seal, a loss does not", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	Session.strike(ctx, profile, "MoonWolf", 0)
+	equal(profile.seals.MoonWolf, nil, "after a loss")
+	win(ctx, profile, "JellySpirit")
+	equal(profile.seals.JellySpirit, true)
+	local state = Session.snapshot(ctx, profile)
+	equal(state.seals.JellySpirit, true)
+	state.seals.WildBoar = true
+	equal(profile.seals.WildBoar, nil, "the snapshot's seals are a copy")
+end)
+
+test("the boss is sealed until all five seals are lit", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.power = 1e9
+	for index = 1, #FOREST.species do
+		local ok, reason = Session.strike(ctx, profile, "ForestKing", 0)
+		equal(ok, false, `with {index - 1} seals`)
+		equal(reason, "sealed")
+		win(ctx, profile, FOREST.species[index])
+		absorbPending(ctx, profile)
+	end
+	equal(Rules.sealsLit(Config, "Forest", profile.seals), true)
+	equal(win(ctx, profile, "ForestKing").firstKing, true)
+	equal(profile.seals.ForestKing, true)
+end)
+
+test("no single creature can be skipped on the way to the boss", function()
+	for _, missing in FOREST.species do
+		local seals = {}
+		for _, species in FOREST.species do
+			seals[species] = species ~= missing or nil
+		end
+		equal(Rules.strikeRefusal(Config, "ForestKing", seals), "sealed", missing)
+		equal(Rules.strikeRefusal(Config, missing, seals), nil, "the creature itself can be struck")
+		equal(Rules.openGate(Config, seals), nil)
+	end
+end)
+
+test("the goal is the next dark seal, then the boss, then nothing", function()
+	local seals: { [string]: boolean } = {}
+	equal(Rules.currentRegion(Config, seals).id, "Forest")
+	-- lit out of order: the lowest dark one stays the goal
+	seals.MoonWolf = true
+	for _, species in { "JellySpirit", "WildBoar", "BambooBear", "JadeGolem" } do
+		equal(Rules.nextGoal(Config, "Forest", seals), species)
+		seals[species] = true
+	end
+	equal(Rules.nextGoal(Config, "Forest", seals), "ForestKing")
+	equal(Rules.openGate(Config, seals), "Forest")
+	seals.ForestKing = true
+	equal(Rules.nextGoal(Config, "Forest", seals), nil)
+end)
+
+-- A source of numbers that covers the range evenly enough for checking the roller's limits.
+local function cycle(seed: number): () -> number
+	local state = seed
+	return function()
+		state = (state * 48271) % 2147483647
+		return state / 2147483647
+	end
+end
+
+test("a rare spawn is golden or giant, in an open step, never a boss", function()
+	local random = cycle(7)
+	local golden, giant, steps = 0, 0, {}
+	for _ = 1, 4000 do
+		local rare = Rules.rollRare(Config, random, 50, 20)
+		local region, step = Rules.place(Config, rare.species)
+		equal(region.id, rare.region)
+		equal(step, rare.step)
+		steps[rare.step] = true
+		equal(math.abs(rare.x) <= 50 and math.abs(rare.z) <= 20, true, "inside the area")
+		equal(rare.rarity >= Config.rare.minRarity or rare.size >= Config.rare.minSize, true, "rare or giant")
+		if rare.rarity >= Config.rare.minRarity then
+			golden += 1
+		end
+		if rare.size >= Config.rare.minSize then
+			giant += 1
+		end
+	end
+	equal(#steps, #FOREST.species, "every step comes up")
+	equal(golden > 1500 and giant > 1500, true, "both kinds come up")
+end)
+
+test("the rare roll covers both ends of its tables", function()
+	local golden = Rules.rollRare(Config, rolls(0, 0, 0, 0, 0.99, 0.999999, 0), 10, 10)
+	equal(golden.rarity, #Config.rarities)
+	equal(golden.size, 1)
+	equal(golden.step, 1)
+	local giant = Rules.rollRare(Config, rolls(0, 0.999999, 0.5, 0.5, 0, 0, 0.999999), 10, 10)
+	equal(giant.size, #Config.sizes)
+	equal(giant.rarity, 1)
+	equal(giant.step, #FOREST.species)
+	equal(giant.x, 0)
+	local lowest = Rules.rollRare(Config, rolls(0, 0, 0.5, 0.5, 0, 0, 0), 10, 10)
+	equal(lowest.size, Config.rare.minSize)
+end)
+
+local function rareOnRoad(species: string, rarity: number, size: number)
+	return { id = "rare1", species = species, rarity = rarity, size = size, expiresAt = 100 }
+end
+
+local function strikeRare(ctx, profile, species: string, rare, id: any, now: number)
+	return Session.strike(ctx, profile, species, 0, { id = id, rare = rare, now = now })
+end
+
+test("a rare win gives exactly what was announced, once per player", function()
+	local ctx = context()
+	local rare = rareOnRoad("JellySpirit", 3, 4)
+	local profile = Session.new(ctx)
+	local ok, result = strikeRare(ctx, profile, "JellySpirit", rare, "rare1", 50)
+	equal(ok, true)
+	equal(result.catch.rarity, 3)
+	equal(result.catch.size, 4)
+	equal(result.catch.gold, Rules.goldPerSecond(Config, "JellySpirit", 3, 4))
+	equal(profile.seals.JellySpirit, true, "a rare lights a seal too")
+	absorbPending(ctx, profile)
+	local again, reason = strikeRare(ctx, profile, "JellySpirit", rare, "rare1", 50)
+	equal(again, false)
+	equal(reason, "gone")
+
+	local other = Session.new(ctx)
+	equal((strikeRare(ctx, other, "JellySpirit", rare, "rare1", 50)), true, "everyone gets their own")
+end)
+
+test("a rare must match and still be there", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.power = 1e9
+	local rare = rareOnRoad("WildBoar", 4, 1)
+	local cases = {
+		{ "WildBoar", rare, "rare2", 50 },
+		{ "JellySpirit", rare, "rare1", 50 },
+		{ "WildBoar", nil, "rare1", 50 },
+		{ "WildBoar", rare, "rare1", rare.expiresAt + Config.rare.grace + 0.1 },
+		{ "WildBoar", rare, 1, 50 },
+	}
+	for index, case in cases do
+		local ok, reason = strikeRare(ctx, profile, case[1] :: any, case[2], case[3], case[4] :: any)
+		equal(ok, false, `case {index}`)
+		equal(reason, "gone", `case {index}`)
+	end
+	equal(profile.catches, 0)
+	equal((strikeRare(ctx, profile, "WildBoar", rare, "rare1", rare.expiresAt + Config.rare.grace)), true)
+end)
+
+test("losing to a rare does not use it up", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local rare = rareOnRoad("JadeGolem", 3, 1)
+	local ok, result = strikeRare(ctx, profile, "JadeGolem", rare, "rare1", 1)
+	equal(ok, true)
+	equal(result.win, false)
+	profile.power = 1e9
+	ok, result = strikeRare(ctx, profile, "JadeGolem", rare, "rare1", 2)
+	equal(result.win, true)
+end)
+
+test("a rare neither uses up nor skips the fifth-catch guarantee", function()
+	local ctx = context()
+	local epic = Config.guarantee.rarity
+	for rareAt = 1, Config.guarantee.catch do
+		local profile = Session.new(ctx)
+		local rolled = 0
+		for catch = 1, Config.guarantee.catch + 2 do
+			if catch == rareAt then
+				local rare = rareOnRoad("JellySpirit", Config.rare.minRarity, 1)
+				local ok, result = strikeRare(ctx, profile, "JellySpirit", rare, "rare1", 1)
+				equal(ok, true)
+				equal(result.catch.rarity, Config.rare.minRarity, "exactly as announced")
+			else
+				rolled += 1
+				local result = win(ctx, profile, "JellySpirit")
+				local expected = if rolled == Config.guarantee.catch then epic else 1
+				equal(result.catch.rarity, expected, `rare at {rareAt}, catch {catch}`)
+			end
+			absorbPending(ctx, profile)
+		end
+	end
+end)
+
+test("a pending catch blocks a rare too, and the rare stays", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	local rare = rareOnRoad("JellySpirit", 3, 1)
+	local ok, reason = strikeRare(ctx, profile, "JellySpirit", rare, "rare1", 1)
+	equal(ok, false)
+	equal(reason, "pending")
+	equal(profile.beatenRares.rare1, nil)
+end)
+
+print(`{passed} passed, {failed} failed`)
+if failed > 0 then
+	error("tests failed", 0)
+end

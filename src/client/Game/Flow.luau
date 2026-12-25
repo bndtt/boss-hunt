@@ -1,0 +1,301 @@
+--!strict
+-- Strike, soul opening, choice: one sequence at a time, and always back to a playable game afterwards.
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local Data = require(script.Parent.Data)
+local Net = require(script.Parent.Net)
+local Store = require(script.Parent.Store)
+local Fx = require(script.Parent.Fx)
+local Safety = require(script.Parent.Safety)
+local Targets = require(script.Parent.Targets)
+local RareSpawns = require(script.Parent.RareSpawns)
+local Farm = require(script.Parent.Farm)
+local ui = script.Parent.Parent.ui
+local Hud = require(ui.Hud)
+local Shop = require(ui.Shop)
+local Choice = require(ui.Choice)
+local RetireCard = require(ui.RetireCard)
+local Reward = require(ui.Reward)
+local Tags = require(ui.Tags)
+local Popup = require(ui.Popup)
+local Theme = require(ui.Theme)
+local Format = require(ui.Format)
+local Sfx = require(ui.Sfx)
+
+local Flow = {}
+
+local player = Players.LocalPlayer
+
+local generation = 0
+local busy = false
+-- a State sent before the server saw our choice must not reopen the menu
+local resolved: { [string]: boolean } = {}
+local skipConnection: RBXScriptConnection? = nil
+local finishedListener: (() -> ())? = nil
+
+type Alive = () -> boolean
+
+function Flow.isBusy(): boolean
+	return busy
+end
+
+function Flow.onFinished(listener: () -> ())
+	finishedListener = listener
+end
+
+local function showWorld(visible: boolean)
+	Hud.setVisible(visible)
+	Tags.setVisible(visible)
+	Targets.setFrozen(not visible)
+end
+
+local function stopSkip()
+	if skipConnection then
+		skipConnection:Disconnect()
+		skipConnection = nil
+	end
+end
+
+local function listenSkip()
+	stopSkip()
+	skipConnection = UserInputService.InputBegan:Connect(function(input, processed)
+		local kind, key = input.UserInputType, input.KeyCode
+		-- pointer taps count even when "processed": the show may cover the screen with its own gui
+		if
+			kind == Enum.UserInputType.Touch
+			or kind == Enum.UserInputType.MouseButton1
+			or key == Enum.KeyCode.ButtonA
+			or key == Enum.KeyCode.ButtonX
+			or key == Enum.KeyCode.ButtonR2
+			or (not processed and (key == Enum.KeyCode.E or key == Enum.KeyCode.Space))
+		then
+			Fx.skip()
+		end
+	end)
+end
+
+local function cleanup()
+	stopSkip()
+	Choice.close()
+	Farm.releaseAll()
+	showWorld(true)
+	Safety.restore()
+	Targets.resetAll()
+	busy = false
+	-- after the HUD is back, so a newly lit seal pops where it can be seen
+	Hud.setFighting(false)
+end
+
+-- body may return a function to run once the player is back in control.
+local function run(body: (Alive) -> (() -> ())?)
+	if busy then
+		return
+	end
+	busy = true
+	Hud.setFighting(true)
+	local mine = generation
+	local function alive(): boolean
+		return mine == generation
+	end
+
+	Shop.close()
+	RetireCard.close()
+	Reward.close()
+
+	local ok, after = xpcall(body, debug.traceback, alive)
+	if not ok then
+		warn(`[BossHunt] flow failed: {after}`)
+	end
+	if not alive() then
+		return
+	end
+	cleanup()
+	if ok and after then
+		(after :: any)()
+	end
+	if finishedListener then
+		finishedListener()
+	end
+	task.delay(1, Flow.checkPending)
+end
+
+-- Asks absorb or farm until the server accepts one. reveal is nil when the soul is not on screen.
+local function settle(catch: any, reveal: any, alive: Alive)
+	Choice.show(catch, reveal == nil)
+	while alive() do
+		local mode, replaceId = Choice.wait()
+		if not mode or not alive() then
+			break
+		end
+		if mode == "farm" then
+			Farm.hold(catch.id)
+		end
+		local ok, reason = Net.choose(catch.id, mode, replaceId)
+		if ok then
+			resolved[catch.id] = true
+		end
+		if not alive() then
+			break
+		end
+
+		if ok then
+			Choice.close()
+			if mode == "farm" then
+				local spot = Farm.spot(catch)
+				if reveal then
+					Fx.toFarm(reveal, spot)
+				end
+				if alive() then
+					Farm.release(catch.id)
+				end
+			elseif reveal then
+				Fx.absorb(reveal)
+			else
+				Sfx.play("absorb")
+			end
+			return
+		end
+
+		Farm.release(catch.id)
+		if reason == "full" then
+			Choice.showReplace()
+		else
+			Sfx.play("deny")
+			if Net.refresh() and alive() then
+				local pending = Store.get().pending
+				if not pending or pending.id ~= catch.id then
+					resolved[catch.id] = true
+					break
+				end
+			end
+		end
+	end
+	Fx.dropReveal(reveal)
+end
+
+local function showShortfall(id: string, shortfall: number)
+	-- a moment for the camera to come back before asking where the creature is
+	task.delay(0.15, function()
+		local camera = workspace.CurrentCamera
+		local box = Targets.box(id)
+		local point = if box
+			then Vector2.new((box.left + box.right) / 2, box.top - 90)
+			else camera.ViewportSize * Vector2.new(0.5, 0.3)
+		Popup.screen(point, { "cross", "power" }, `+{Format.short(math.ceil(shortfall))}`, Theme.red, true)
+		Sfx.play("deny")
+	end)
+end
+
+function Flow.strike(id: string, heldSeconds: number)
+	if busy then
+		Targets.release(id)
+		return
+	end
+	run(function(alive: Alive): (() -> ())?
+		local target = Targets.get(id)
+		if not target then
+			return nil
+		end
+		local species, rare = target.species, target.rare
+		local ok, result = Net.strike(species, heldSeconds, if rare then rare.id else nil)
+		if not alive() then
+			return nil
+		end
+		if not ok then
+			if result == "pending" then
+				Net.refresh()
+			else
+				if result == "gone" and rare then
+					RareSpawns.done(rare.id)
+				end
+				Sfx.play("deny")
+			end
+			return nil
+		end
+
+		local character = player.Character
+		if not character or not target.creature then
+			return nil
+		end
+
+		Targets.face(id)
+		showWorld(false)
+		Fx.strike({
+			character = character,
+			creature = target.creature,
+			result = result,
+			onImpact = function()
+				Sfx.play("impact")
+			end,
+		})
+		if not alive() then
+			return nil
+		end
+
+		if not result.win then
+			return function()
+				showShortfall(id, result.shortfall)
+			end
+		end
+
+		local from = target.position + Vector3.new(0, Fx.height(target.creature) / 2, 0)
+		Targets.defeat(id)
+		if rare then
+			RareSpawns.done(rare.id)
+		end
+
+		local catch = result.catch
+		if catch then
+			listenSkip()
+			local reveal = Fx.openSoul({ character = character, from = from, catch = catch })
+			stopSkip()
+			if not alive() then
+				Fx.dropReveal(reveal)
+				return nil
+			end
+			settle(catch, reveal, alive)
+		end
+
+		return function()
+			if result.bonusGold > 0 then
+				Popup.screen(Hud.goldPoint(), { "coin" }, `+{Format.short(result.bonusGold)}`, Theme.gold)
+				Sfx.play("coin")
+			end
+			if result.firstKing then
+				Reward.show(Data.Config.rewardWeapon)
+			end
+		end
+	end)
+end
+
+-- After a rejoin or respawn with a soul still waiting: the choice again, without the show.
+function Flow.checkPending()
+	local state = Store.get()
+	local catch = state and state.pending
+	if busy or not catch or resolved[catch.id] then
+		return
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	run(function(alive: Alive): (() -> ())?
+		showWorld(false)
+		settle(catch, nil, alive)
+		return nil
+	end)
+end
+
+-- For death and respawn. The interrupted sequence sees it is stale and stops.
+function Flow.abort()
+	if not busy then
+		return
+	end
+	generation += 1
+	Fx.abort()
+	cleanup()
+end
+
+return Flow

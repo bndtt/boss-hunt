@@ -1,0 +1,49 @@
+--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = {}
+
+local function child(parent: Instance, className: string, name: string): any
+	local existing = parent:FindFirstChild(name)
+	if existing then
+		return existing
+	end
+	local created = Instance.new(className)
+	created.Name = name
+	created.Parent = parent
+	return created
+end
+
+export type Remotes = {
+	Hold: RemoteEvent,
+	State: RemoteEvent,
+	Rare: RemoteEvent,
+	Strike: RemoteFunction,
+	Choose: RemoteFunction,
+	Retire: RemoteFunction,
+	Buy: RemoteFunction,
+	Equip: RemoteFunction,
+	GetState: RemoteFunction,
+}
+
+function Net.create(): Remotes
+	local root = child(ReplicatedStorage, "Folder", "BossHunt")
+	local folder = Instance.new("Folder")
+	folder.Name = "Net"
+	local remotes = {
+		Hold = child(folder, "RemoteEvent", "Hold"),
+		State = child(folder, "RemoteEvent", "State"),
+		Rare = child(folder, "RemoteEvent", "Rare"),
+		Strike = child(folder, "RemoteFunction", "Strike"),
+		Choose = child(folder, "RemoteFunction", "Choose"),
+		Retire = child(folder, "RemoteFunction", "Retire"),
+		Buy = child(folder, "RemoteFunction", "Buy"),
+		Equip = child(folder, "RemoteFunction", "Equip"),
+		GetState = child(folder, "RemoteFunction", "GetState"),
+	}
+	-- parented last, so a client that finds Net also finds every remote in it
+	folder.Parent = root
+	return remotes
+end
+
+return Net

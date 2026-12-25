@@ -1,0 +1,113 @@
+# Boss Hunt: build contract
+
+Design: wiki `boss-hunt`. This file fixes the names and shapes every module shares. Do not change it without the orchestrator.
+
+## File ownership
+| Owner | Files |
+|---|---|
+| Rules + server helper | `src/shared/Config.luau`, `src/shared/Rules.luau`, `src/server/**`, `tests/**`, `tools/sim_economy.luau` |
+| Client helper | `src/client/Main.client.luau`, `src/client/Game/**`, `src/client/ui/**` |
+| 3D and animation | `src/client/fx/**`, `src/shared/Tune.luau` (adjustable constants), `src/shared/Layout.luau`, `src/shared/World.luau`, `assets/**`, `default.project.json`, `tools/*.py` |
+
+## Where files land in the game (Rojo)
+- `src/shared` -> `ReplicatedStorage.BossHunt.Shared`
+- `src/server` -> `ServerScriptService.BossHunt`
+- `src/client` -> `StarterPlayer.StarterPlayerScripts.BossHunt`
+
+`--!strict` where practical, tabs, no `wait/spawn/delay` (use `task`), no deprecated APIs. `Config` and `Rules` must be pure Luau (no Roblox globals) and must not `require` anything by Instance path except each other through an injected argument, so they run in the standalone `luau` binary at `tools/bin/luau`.
+
+## Ids
+Regions, in order: `Forest` (open), later `Desert`, `Lava`. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
+Forest: `JellySpirit`, `WildBoar`, `MoonWolf`, `BambooBear`, `JadeGolem`, boss `ForestKing`. `BullDemon` belongs to Lava: it stays in `Config.species` but is in no open region, so it can't be met yet.
+Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`.
+Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
+Size is a number 1-4: Normal, Big, Giant, Colossal.
+
+## Data
+```luau
+type Catch = {
+	id: string, species: string, rarity: number, size: number,
+	absorb: number,      -- power if absorbed now
+	gold: number,        -- gold per second on the farm
+	retire: number,      -- power when removed from the farm: exactly half of absorb
+}
+type StrikeResult = {
+	win: boolean, species: string, weapon: string,
+	quality: "tap" | "good" | "perfect",
+	damage: number, hp: number, shortfall: number,  -- shortfall 0 on a win
+	overkill: number,    -- damage / hp
+	bonusGold: number,   -- 0 on a loss
+	firstKing: boolean,  -- this strike just won the Jingu Bang
+	catch: Catch?,       -- nil on a loss
+}
+type State = {
+	power: number, gold: number, goldPerSec: number,
+	weapon: string, owned: { [string]: boolean },
+	slots: number, residents: { Catch }, pending: Catch?,
+	seen: { [string]: boolean },   -- "species:rarity:size"
+	kingBeaten: boolean, catches: number,
+	seals: { [string]: boolean },  -- species beaten at least once; all five of a region open its boss gate for this player
+}
+type Rare = {   -- one golden or giant creature on the road, the same for everyone; each player may beat it once
+	id: string, species: string, region: string, step: number,
+	x: number, z: number,          -- offset from the centre of Layout.herd(region, step)
+	rarity: number, size: number,  -- what the catch will be: at least Rare, or at least Giant
+	endsIn: number,                -- seconds left when sent
+}
+```
+
+## Network: `ReplicatedStorage.BossHunt.Net` (created by the server before anything else)
+| Name | Kind | Call | Returns |
+|---|---|---|---|
+| `Hold` | RemoteEvent | client -> server `(species)` when a press starts | |
+| `Strike` | RemoteFunction | `(species, heldSeconds, rareId?)` | `(true, StrikeResult)` or `(false, reason)` |
+| `Choose` | RemoteFunction | `(catchId, "absorb" or "farm", replaceResidentId?)` | `(ok, reason?)` |
+| `Retire` | RemoteFunction | `(residentId)` | `(ok, reason?)` |
+| `Buy` | RemoteFunction | `("weapon", weaponId)` or `("slot")` | `(ok, reason?)` |
+| `Equip` | RemoteFunction | `(weaponId)` | `(ok, reason?)` |
+| `GetState` | RemoteFunction | `()` | `State` |
+| `Rare` | RemoteEvent | server -> client `(Rare)` when one appears (and to a player who joins during one), `(nil)` when it leaves | |
+| `State` | RemoteEvent | server -> client `(State)` after every change, and once a second while gold is earned | |
+
+Reasons are short codes: `sealed` (boss gate not open for this player), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later. With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
+
+Every player fights their **own** copy of each creature, drawn on their own client, so nobody can take a kill.
+
+## Effects API (orchestrator writes these; stubs exist from the start)
+```luau
+-- fx/Creatures
+Creatures.build(species, { rarity: number?, size: number?, limit: boolean? }): Creature   -- limit = farm size cap (70 studs tall, 24 radius)
+  Creature = { model: Model, height: number, radius: number,
+    setCFrame(self, CFrame),       -- feet on the ground at this CFrame, facing -Z
+    play(self, "idle" | "walk" | "shrug" | "hidden"),
+    destroy(self) }                -- it animates itself; no step call needed
+-- fx/Weapons
+Weapons.equip(character: Model, weapon: string)     -- shows it in the hand, replaces the old one
+Weapons.icon(weapon: string, parent: GuiObject)     -- fills parent with a live picture
+-- fx/Strikes.  Yields until the attack is over and control returns.
+Strikes.play({ character: Model, creature: Creature, result: StrikeResult, onImpact: (() -> ())? })
+Strikes.charge(character: Model, weapon: string): { set(self, 0..1 number), stop(self) }   -- wind-up while holding
+-- fx/SoulOpening.  Yields until the reveal has finished; returns the revealed creature floating in front of the camera.
+SoulOpening.play({ character: Model, from: Vector3, catch: Catch }): Reveal
+  SoulOpening.skip()               -- one player tap: climbs one rarity, or breaks the soul open once it is at its real result
+  Reveal = { absorb(self), toFarm(self, CFrame) }   -- both yield until finished
+-- fx/Picture
+Picture.creature(parent: GuiObject, species, rarity, size)   -- a live picture for buttons and cards
+-- fx/Gates: the boss gates, drawn and blocked on this client only
+Gates.update(seals: { [string]: boolean })          -- lights the seals and opens a gate whose five are lit; call on every State
+Gates.onOpen(listener: (regionId) -> ())            -- the moment a gate opens in front of the player
+-- fx/RareBeam: the light beam over a rare spawn
+RareBeam.show(position: Vector3, rarity: number): () -> ()   -- returns the function that removes it
+```
+Movement, camera and the controls are locked by the effects while they play; the client code must hide the HUD during `Strikes.play` and `SoulOpening.play` and bring it back afterwards.
+
+## World (`src/shared/Layout.luau`, all positions in studs)
+Read the file: it is short and is the only source for positions. The ground is **not** at y = 0 everywhere: each step of a region is 6 studs higher than the last, so always take the height from `Layout`.
+- `Layout.SPAWN`, `Layout.plot(i)` (8 plots), `Layout.PLOT_SIZE`, `Layout.herd(region, step)` (centre, half extents; step k holds species k), `Layout.boss(region)`, `Layout.gate(region)`, `Layout.arena(region)`.
+- The server calls `World.build()` once. It gives each player a plot index as the player attribute `Plot`.
+
+## Herds
+Drawn and moved on each player's own client; positions need not match between players. A herd exists only while the player is near it. A kill removes that one creature for that player; another walks in later. They never attack.
+
+## Dev settings (`src/shared/Tune.luau`)
+Client look and feel constants (herd size, walk speeds, distances, delays) are added there as `spec(group, id, name, default, min, max, step)` and read with `Tune.get(id)` at the moment of use. Server and economy numbers stay in `Config.luau`.

@@ -1,0 +1,129 @@
+-- Studio only. Set workspace attribute "Show" to play any scene on demand, e.g.
+--   look 0 20 60 0 10 0 (camera at, looking at)
+--   gate 3 (lights that many seals; 5 opens it)     herd (one of each Forest creature on step 1)
+--   strike JadeSaber BullDemon full     open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
+-- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
+local RunService = game:GetService("RunService")
+if not RunService:IsStudio() then
+	return
+end
+local player = game:GetService("Players").LocalPlayer
+local fx = script.Parent.Parent:WaitForChild("fx")
+local Clock, Creatures, Strikes, SoulOpening =
+	require(fx:WaitForChild("Clock")), require(fx:WaitForChild("Creatures")), require(fx:WaitForChild("Strikes")), require(fx:WaitForChild("SoulOpening"))
+
+local Gates = require(fx:WaitForChild("Gates"))
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Config")) :: any
+local Stage = require(fx:WaitForChild("Stage"))
+local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
+
+local started, base = false, 0
+local DAMAGE = { WildBoar = 150, BambooBear = 400, JellySpirit = 100, MoonWolf = 200, JadeGolem = 600, BullDemon = 2000, ForestKing = 10000 }
+RunService.RenderStepped:Connect(function()
+	local hold = workspace:GetAttribute("HoldAt")
+	if started then
+		workspace:SetAttribute("ShowTime", Clock.t - base)
+		if hold then
+			Clock.scale = if Clock.t - base >= hold then 0 else 1
+		elseif Clock.scale == 0 then
+			Clock.scale = 1
+		end
+	end
+end)
+
+local function run(line: string)
+	local w = line:split(" ")
+	local pause = workspace:GetAttribute("HoldAt")
+	local ending = w[1] == "absorb" or w[1] == "farm"
+	if ending then
+		workspace:SetAttribute("HoldAt", nil)
+	end
+	local char = player.Character or player.CharacterAdded:Wait()
+	workspace:SetAttribute("ShowState", "running")
+	workspace:SetAttribute("ShowTime", 0)
+	started, base = not ending, Clock.t
+	local ground = Layout.step("Forest", 3)
+	local at = CFrame.lookAt(ground, ground + Vector3.new(0, 0, 40))
+	local hud = {}
+	for _, g in player.PlayerGui:GetDescendants() do
+		if g:IsA("LayerCollector") and g.Name ~= "FxScreen" and g.Enabled then
+			g.Enabled = false
+			table.insert(hud, g)
+		end
+	end
+	local ok, err = pcall(function()
+		if w[1] == "gate" then
+			local seals = {}
+			for i = 1, tonumber(w[2]) or 0 do
+				seals[Config.regions[1].species[i]] = true
+			end
+			Gates.update(seals)
+		elseif w[1] == "herd" then
+			local spot = Layout.herd("Forest", 1)
+			for i, species in Config.regions[1].species do
+				local c = Creatures.build(species, {})
+				local p = spot + Vector3.new((i - 3) * 13, 0, 0)
+				c:setCFrame(CFrame.lookAt(p, p + Vector3.new(0.25, 0, 1)))
+				c:play(if w[2] == "walk" then "walk" else "idle")
+			end
+		elseif w[1] == "look" then
+			local n = {}
+			for i = 2, 7 do
+				n[i - 1] = tonumber(w[i]) or 0
+			end
+			Stage.begin()
+			Stage.look(Vector3.new(n[1], n[2], n[3]), Vector3.new(n[4], n[5], n[6]), 70)
+			while not workspace:GetAttribute("Close") do
+				task.wait()
+			end
+			workspace:SetAttribute("Close", nil)
+			Stage.finish()
+		elseif w[1] == "strike" then
+			local c = Creatures.build(w[3], {})
+			c:setCFrame(at)
+			local hp = DAMAGE[w[3]]
+			Strikes.play({ character = char, creature = c, full = w[4] == "full", result = { win = w[4] ~= "weak", species = w[3], weapon = w[2], quality = if w[4] == "full" then "perfect" else "tap", damage = hp * 1.5, hp = hp, shortfall = 0, overkill = 1.5, bonusGold = 0, firstKing = false } })
+			c:destroy()
+		else
+			local catch = { id = "x", species = w[2], rarity = tonumber(w[3]) or 1, size = tonumber(w[4]) or 1, absorb = 1, gold = 1, retire = 0.5 }
+			if ending then
+				-- tap through the opening: only what comes after it is being looked at
+				task.spawn(function()
+					while not started do
+						SoulOpening.skip()
+						task.wait(0.1)
+					end
+				end)
+			end
+			local reveal = SoulOpening.play({ character = char, from = at.Position, catch = catch })
+			if w[1] == "open" then
+				while not workspace:GetAttribute("Close") do
+					task.wait()
+				end
+				workspace:SetAttribute("Close", nil)
+				reveal:absorb()
+			else
+				started, base = true, Clock.t
+				workspace:SetAttribute("HoldAt", pause)
+				if w[1] == "absorb" then reveal:absorb() else reveal:toFarm(at) end
+			end
+		end
+	end)
+	started = false
+	Clock.scale = 1
+	for _, g in hud do
+		g.Enabled = true
+	end
+	workspace:SetAttribute("ShowState", if ok then "done" else "error " .. tostring(err))
+end
+workspace:GetAttributeChangedSignal("Show"):Connect(function()
+	local line = workspace:GetAttribute("Show")
+	if line then
+		workspace:SetAttribute("Show", nil)
+		run(line)
+	end
+end)
+while not workspace:GetAttribute("FxReady") do
+	task.wait(0.1)
+end
+workspace:SetAttribute("ShowState", "ready")

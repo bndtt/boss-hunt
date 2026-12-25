@@ -1,0 +1,274 @@
+--!strict
+-- Tap or hold on a creature (or E / gamepad X) to strike. Tap your own resident to retire it.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Data = require(script.Parent.Data)
+local Net = require(script.Parent.Net)
+local Store = require(script.Parent.Store)
+local Fx = require(script.Parent.Fx)
+local Flow = require(script.Parent.Flow)
+local Targets = require(script.Parent.Targets)
+local Farm = require(script.Parent.Farm)
+local ui = script.Parent.Parent.ui
+local Modal = require(ui.Modal)
+local TimingBar = require(ui.TimingBar)
+local Shop = require(ui.Shop)
+local RetireCard = require(ui.RetireCard)
+local Reward = require(ui.Reward)
+local Sfx = require(ui.Sfx)
+local Popup = require(ui.Popup)
+local Theme = require(ui.Theme)
+local Tune = require(ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune")) :: any
+
+local StrikeControl = {}
+
+-- How far a pointer may wander before it is a camera drag, not a tap.
+local TOUCH_SLOP = 24
+local MOUSE_SLOP = 48
+-- A quick tap should not flash the timing bar.
+local BAR_DELAY = 0.12
+
+local player = Players.LocalPlayer
+
+type Hold = {
+	id: string,
+	input: InputObject?,
+	key: Enum.KeyCode?,
+	from: Vector2?,
+	started: number,
+	charge: Fx.Charge,
+}
+type ResidentTap = { input: InputObject, from: Vector2, catch: any }
+
+local hold: Hold? = nil
+local tap: ResidentTap? = nil
+
+local function root(): BasePart?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not character or not humanoid or humanoid.Health <= 0 then
+		return nil
+	end
+	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function blocked(): boolean
+	return Flow.isBusy() or Modal.isOpen()
+end
+
+function StrikeControl.isHolding(): boolean
+	return hold ~= nil
+end
+
+local function screenPoint(input: InputObject): Vector2
+	return Vector2.new(input.Position.X, input.Position.Y)
+end
+
+function StrikeControl.cancel()
+	tap = nil
+	local current = hold
+	if current then
+		hold = nil
+		current.charge.stop()
+		Targets.release(current.id)
+		TimingBar.hide()
+	end
+end
+
+local function begin(id: string, input: InputObject?, key: Enum.KeyCode?, from: Vector2?)
+	local character = player.Character
+	local state = Store.get()
+	local target = Targets.get(id)
+	if not character or not root() or not state or not target then
+		return
+	end
+	Net.hold(target.species)
+	Targets.engage(id)
+	TimingBar.hide()
+	Sfx.play("press")
+	local current: Hold = {
+		id = id,
+		input = input,
+		key = key,
+		from = from,
+		started = os.clock(),
+		charge = { set = function() end, stop = function() end },
+	}
+	-- recorded before the wind-up starts, so a release is never missed if the effect yields
+	hold = current
+	local charge = Fx.charge(character, state.weapon)
+	if hold == current then
+		current.charge = charge
+	else
+		charge.stop()
+	end
+end
+
+local function release()
+	local current = hold
+	if not current then
+		return
+	end
+	hold = nil
+	local held = os.clock() - current.started
+	current.charge.stop()
+	TimingBar.finish(Data.Rules.quality(Data.Config, held))
+	task.spawn(Flow.strike, current.id, held)
+end
+
+local function openRetire(catch: any)
+	local box = Farm.screenBox(catch.id)
+	Sfx.play("click")
+	RetireCard.open(catch, if box then (box.left + box.right) / 2 else nil)
+end
+
+local function pointerDown(input: InputObject)
+	if hold or tap then
+		-- a second finger means pinching or turning the camera
+		if input.UserInputType == Enum.UserInputType.Touch then
+			StrikeControl.cancel()
+		end
+		return
+	end
+	local point = screenPoint(input)
+	local id, depth = Targets.pick(point)
+	local catch, catchDepth = Farm.pick(point)
+	if id and depth <= catchDepth then
+		local part = root()
+		if part and Targets.distance(id, part.Position) <= Tune.get("tapReach") then
+			begin(id, input, nil, point)
+		else
+			-- too far: an arrow says "walk up to it"
+			Sfx.play("deny")
+			Popup.screen(point, { "up" }, "", Theme.gold)
+		end
+	elseif catch then
+		tap = { input = input, from = point, catch = catch }
+	end
+end
+
+local function inputBegan(input: InputObject, processed: boolean)
+	local kind, key = input.UserInputType, input.KeyCode
+	if key == Enum.KeyCode.ButtonB then
+		Shop.close()
+		RetireCard.close()
+		Reward.close()
+		return
+	end
+	if processed or blocked() then
+		return
+	end
+	if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
+		pointerDown(input)
+	elseif key == Enum.KeyCode.E or key == Enum.KeyCode.ButtonX or key == Enum.KeyCode.ButtonR2 then
+		local part = root()
+		local id = part and Targets.nearest(part.Position, Tune.get("keyReach"))
+		if id and not hold then
+			begin(id, nil, key, nil)
+		end
+	elseif key == Enum.KeyCode.R or key == Enum.KeyCode.ButtonY then
+		local part = root()
+		local catch = part and Farm.nearest(part.Position, Tune.get("retireReach"))
+		if catch and not hold then
+			openRetire(catch)
+		end
+	end
+end
+
+local function matches(pointer: InputObject, input: InputObject): boolean
+	if pointer.UserInputType == Enum.UserInputType.Touch then
+		return input == pointer
+	end
+	return input.UserInputType == pointer.UserInputType
+end
+
+local function strayed(pointer: InputObject, from: Vector2, input: InputObject): boolean
+	local slop = if pointer.UserInputType == Enum.UserInputType.Touch then TOUCH_SLOP else MOUSE_SLOP
+	return (screenPoint(input) - from).Magnitude > slop
+end
+
+local function inputChanged(input: InputObject)
+	local current = hold
+	local pointer = if current then current.input elseif tap then tap.input else nil
+	local from = if current then current.from elseif tap then tap.from else nil
+	if not pointer or not from then
+		return
+	end
+	local moved = if pointer.UserInputType == Enum.UserInputType.Touch
+		then input == pointer
+		else input.UserInputType == Enum.UserInputType.MouseMovement
+	if moved and strayed(pointer, from, input) then
+		StrikeControl.cancel()
+	end
+end
+
+local function inputEnded(input: InputObject)
+	local current = hold
+	if current then
+		if current.input then
+			if matches(current.input, input) then
+				release()
+			end
+		elseif input.KeyCode == current.key then
+			release()
+		end
+		return
+	end
+	local pending = tap
+	if pending and matches(pending.input, input) then
+		tap = nil
+		if not blocked() and not strayed(pending.input, pending.from, input) then
+			openRetire(pending.catch)
+		end
+	end
+end
+
+local function step()
+	local current = hold
+	if not current then
+		return
+	end
+	local box = Targets.box(current.id)
+	local target = Targets.get(current.id)
+	if blocked() or not root() or not target or not target.alive then
+		StrikeControl.cancel()
+		return
+	end
+	local held = os.clock() - current.started
+	current.charge.set(math.clamp(held / Data.BAR_SECONDS, 0, 1))
+	if held >= BAR_DELAY then
+		TimingBar.update(box, held)
+	end
+end
+
+local function keyName(): string?
+	local preferred = UserInputService.PreferredInput
+	if preferred == Enum.PreferredInput.KeyboardAndMouse then
+		return "E"
+	elseif preferred == Enum.PreferredInput.Gamepad then
+		return "X"
+	end
+	return nil
+end
+
+function StrikeControl.start()
+	UserInputService.InputBegan:Connect(inputBegan)
+	UserInputService.InputChanged:Connect(inputChanged)
+	UserInputService.InputEnded:Connect(inputEnded)
+	UserInputService.WindowFocusReleased:Connect(StrikeControl.cancel)
+	RunService.RenderStepped:Connect(step)
+
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			local part = root()
+			local id = if part and not blocked() then Targets.nearest(part.Position, Tune.get("keyReach")) else nil
+			Targets.setKey(id, keyName())
+		end
+	end)
+end
+
+return StrikeControl

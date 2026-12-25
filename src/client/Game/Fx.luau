@@ -1,0 +1,333 @@
+--!strict
+-- The only door to the fx modules. An effect that errors or hangs costs the player the effect, never the game.
+local Safety = require(script.Parent.Safety)
+local Theme = require(script.Parent.Parent.ui.Theme)
+local Kit = require(script.Parent.Parent.ui.Kit)
+
+local Fx = {}
+
+local fxFolder = script.Parent.Parent:WaitForChild("fx")
+local modules: { [string]: any } = {}
+local warned: { [string]: boolean } = {}
+local running: { [(boolean, any) -> ()]: boolean } = {}
+
+local function warnOnce(label: string, problem: any)
+	if not warned[label] then
+		warned[label] = true
+		warn(`[BossHunt] fx {label} failed: {problem}`)
+	end
+end
+
+local function load(name: string): any
+	local cached = modules[name]
+	if cached ~= nil then
+		return cached or nil
+	end
+	local ok, result = pcall(function()
+		local found = fxFolder:WaitForChild(name, 5)
+		assert(found, `fx/{name} is missing`)
+		return require(found :: ModuleScript) :: any
+	end)
+	if not ok then
+		warnOnce(name, result)
+	end
+	modules[name] = if ok then result else false
+	return if ok then result else nil
+end
+
+-- Requiring up front means the first press of the game never waits on a module.
+function Fx.preload()
+	for _, name in { "Creatures", "Weapons", "Strikes", "SoulOpening", "Picture", "Gates", "RareBeam" } do
+		load(name)
+	end
+end
+
+-- For calls that return straight away.
+local function quick(label: string, fn: () -> ...any): (boolean, any)
+	local ok, result = pcall(fn)
+	if not ok then
+		warnOnce(label, result)
+	end
+	return ok, result
+end
+
+-- For calls that yield. Gives up after `limit` seconds, or when Fx.abort is called.
+local function guard(label: string, limit: number, fn: () -> ...any): (boolean, any)
+	local thread = coroutine.running()
+	local outcome: { any }? = nil
+	local waiting = false
+
+	local function finish(ok: boolean, value: any)
+		if outcome then
+			return
+		end
+		outcome = { ok, value }
+		if waiting then
+			task.spawn(thread)
+		end
+	end
+
+	running[finish] = true
+	local worker = task.spawn(function()
+		local ok, value = xpcall(fn, debug.traceback)
+		if not ok then
+			warn(`[BossHunt] fx {label} failed: {value}`)
+			finish(false, nil)
+		else
+			finish(true, value)
+		end
+	end)
+
+	if not outcome then
+		local timer = task.delay(limit, function()
+			warn(`[BossHunt] fx {label} did not finish within {limit}s`)
+			finish(false, nil)
+		end)
+		waiting = true
+		coroutine.yield()
+		waiting = false
+		pcall(task.cancel, timer)
+	end
+	running[finish] = nil
+	if coroutine.status(worker) == "suspended" then
+		pcall(task.cancel, worker)
+	end
+
+	local result = outcome :: { any }
+	if not result[1] then
+		Safety.restore()
+	end
+	return result[1], result[2]
+end
+
+function Fx.abort()
+	local pending = {}
+	for finish in running do
+		table.insert(pending, finish)
+	end
+	for _, finish in pending do
+		finish(false, nil)
+	end
+end
+
+-- A glowing orb stands in when a creature cannot be built, so the loop still works.
+local function standIn(rarity: number): any
+	local model = Instance.new("Model")
+	model.Name = "StandIn"
+	local orb: Part = Kit.new("Part", {
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(6, 6, 6),
+		Color = Theme.rarity[rarity],
+		Material = Enum.Material.Neon,
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+	}, model)
+	model.PrimaryPart = orb
+	model.Parent = workspace
+	return {
+		model = model,
+		height = 6,
+		radius = 3,
+		setCFrame = function(_: any, cframe: CFrame)
+			orb.CFrame = cframe * CFrame.new(0, 3, 0)
+		end,
+		play = function(_: any, animation: string)
+			orb.Transparency = if animation == "hidden" then 1 else 0
+		end,
+		destroy = function()
+			model:Destroy()
+		end,
+	}
+end
+
+-- limit keeps a farm resident small enough for its plot.
+function Fx.buildCreature(species: string, rarity: number?, size: number?, limit: boolean?): any
+	local module = load("Creatures")
+	if module then
+		local ok, creature = quick("Creatures.build", function()
+			return module.build(species, { rarity = rarity, size = size, limit = limit })
+		end)
+		if ok and creature then
+			return creature
+		end
+	end
+	return standIn(rarity or 1)
+end
+
+-- The radius a creature will have at this scale, before it is built. nil when unknown.
+function Fx.expectedRadius(species: string, scale: number): number?
+	local module = load("Creatures")
+	local info = module and type(module.info) == "table" and module.info[species]
+	return if info then info.radius * scale * (info.base or 1) else nil
+end
+
+function Fx.gates(seals: { [string]: boolean })
+	local module = load("Gates")
+	if module then
+		-- the first call builds the gates and may yield
+		task.spawn(quick, "Gates.update", function()
+			module.update(seals)
+		end)
+	end
+end
+
+-- Returns the function that takes the beam away again.
+function Fx.rareBeam(position: Vector3, rarity: number): () -> ()
+	local module = load("RareBeam")
+	if module then
+		local ok, remove = quick("RareBeam.show", function()
+			return module.show(position, rarity)
+		end)
+		if ok and type(remove) == "function" then
+			return function()
+				quick("RareBeam remove", remove)
+			end
+		end
+	end
+	return function() end
+end
+
+function Fx.creature(creature: any, method: string, argument: any)
+	quick(`Creature:{method}`, function()
+		return creature[method](creature, argument)
+	end)
+end
+
+function Fx.height(creature: any): number
+	return if type(creature.height) == "number" then creature.height else 6
+end
+
+function Fx.radius(creature: any): number
+	return if type(creature.radius) == "number" then creature.radius else 3
+end
+
+function Fx.equip(character: Model, weapon: string)
+	local module = load("Weapons")
+	if module then
+		-- may yield while waiting for limbs, so it must not hold up the caller
+		task.spawn(quick, "Weapons.equip", function()
+			module.equip(character, weapon)
+		end)
+	end
+end
+
+local function placeholder(parent: GuiObject)
+	Kit.text(parent, { Size = UDim2.fromScale(1, 1), Text = "?" })
+end
+
+function Fx.weaponIcon(weapon: string, parent: GuiObject)
+	local module = load("Weapons")
+	if not module then
+		placeholder(parent)
+		return
+	end
+	task.spawn(function()
+		if not quick("Weapons.icon", function()
+			module.icon(weapon, parent)
+		end) then
+			placeholder(parent)
+		end
+	end)
+end
+
+function Fx.picture(parent: GuiObject, species: string, rarity: number, size: number)
+	local module = load("Picture")
+	if not module then
+		placeholder(parent)
+		return
+	end
+	task.spawn(function()
+		if not quick("Picture.creature", function()
+			module.creature(parent, species, rarity, size)
+		end) then
+			placeholder(parent)
+		end
+	end)
+end
+
+export type Charge = { set: (number) -> (), stop: () -> () }
+
+function Fx.charge(character: Model, weapon: string): Charge
+	local handle: any = nil
+	local module = load("Strikes")
+	if module then
+		local ok, result = quick("Strikes.charge", function()
+			return module.charge(character, weapon)
+		end)
+		handle = if ok then result else nil
+	end
+	return {
+		set = function(fraction: number)
+			if handle then
+				quick("charge:set", function()
+					handle:set(fraction)
+				end)
+			end
+		end,
+		stop = function()
+			if handle then
+				local ok = quick("charge:stop", function()
+					handle:stop()
+				end)
+				handle = nil
+				if not ok then
+					Safety.restore()
+				end
+			end
+		end,
+	}
+end
+
+function Fx.strike(arguments: any): boolean
+	local module = load("Strikes")
+	if not module then
+		return false
+	end
+	return (guard("Strikes.play", 15, function()
+		module.play(arguments)
+	end))
+end
+
+function Fx.openSoul(arguments: any): any
+	local module = load("SoulOpening")
+	if not module then
+		return nil
+	end
+	local ok, reveal = guard("SoulOpening.play", 30, function()
+		return module.play(arguments)
+	end)
+	return if ok then reveal else nil
+end
+
+function Fx.skip()
+	local module = load("SoulOpening")
+	if module then
+		quick("SoulOpening.skip", function()
+			module.skip()
+		end)
+	end
+end
+
+function Fx.absorb(reveal: any)
+	guard("Reveal:absorb", 10, function()
+		reveal:absorb()
+	end)
+end
+
+function Fx.toFarm(reveal: any, cframe: CFrame)
+	guard("Reveal:toFarm", 10, function()
+		reveal:toFarm(cframe)
+	end)
+end
+
+-- For a reveal nobody will finish (respawn mid-show). Only acts if the effect offers destroy().
+function Fx.dropReveal(reveal: any)
+	if type(reveal) == "table" and type(reveal.destroy) == "function" then
+		quick("Reveal:destroy", function()
+			reveal:destroy()
+		end)
+	end
+end
+
+return Fx

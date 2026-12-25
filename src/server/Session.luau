@@ -1,0 +1,235 @@
+--!strict
+-- One player's session state and every change that can happen to it. No Roblox globals, so it is testable
+-- outside Studio. ctx = { cfg = Config, rules = Rules, random = () -> number }.
+local Session = {}
+
+export type Context = { cfg: any, rules: any, random: () -> number }
+export type Profile = {
+	power: number,
+	gold: number,
+	weapon: string,
+	owned: { [string]: boolean },
+	slots: number,
+	residents: { any },
+	pending: any?,
+	seen: { [string]: boolean },
+	kingBeaten: boolean,
+	catches: number,
+	-- catches whose rarity and size were rolled here; a rare spawn's were announced, so it does not count
+	rolled: number,
+	seals: { [string]: boolean },
+	beatenRares: { [string]: boolean },
+}
+
+-- A strike at the rare spawn: the id the client sent and the one the server has on the road.
+export type Attempt = { id: any, rare: any, now: number }
+
+function Session.new(ctx: Context): Profile
+	local start = ctx.cfg.start
+	return {
+		power = start.power,
+		gold = start.gold,
+		weapon = start.weapon,
+		owned = { [start.weapon] = true },
+		slots = start.slots,
+		residents = {},
+		pending = nil,
+		seen = {},
+		kingBeaten = false,
+		catches = 0,
+		rolled = 0,
+		seals = {},
+		beatenRares = {},
+	}
+end
+
+-- Call before anything that changes the farm, so elapsed time is paid at the rate that applied to it.
+function Session.accrue(ctx: Context, profile: Profile, seconds: number)
+	if seconds > 0 then
+		profile.gold += ctx.rules.farmGold(profile.residents) * seconds
+	end
+end
+
+local function findResident(profile: Profile, residentId: any): number?
+	for index, resident in profile.residents do
+		if resident.id == residentId then
+			return index
+		end
+	end
+	return nil
+end
+
+function Session.strike(
+	ctx: Context,
+	profile: Profile,
+	speciesId: any,
+	heldSeconds: any,
+	attempt: Attempt?
+): (boolean, any)
+	local cfg, rules = ctx.cfg, ctx.rules
+	local species = if type(speciesId) == "string" then rules.species(cfg, speciesId) else nil
+	-- the self comparison rejects NaN
+	if not species or type(heldSeconds) ~= "number" or heldSeconds ~= heldSeconds or heldSeconds < 0 then
+		return false, "bad"
+	end
+	local refusal = rules.strikeRefusal(cfg, speciesId, profile.seals)
+	if refusal then
+		return false, refusal
+	end
+	if profile.pending then
+		return false, "pending"
+	end
+	if attempt then
+		refusal = rules.rareRefusal(cfg, attempt.rare, attempt.id, speciesId, attempt.now, profile.beatenRares)
+		if refusal then
+			return false, refusal
+		end
+	end
+
+	local quality = rules.quality(cfg, heldSeconds)
+	local damage = rules.damage(cfg, profile.power, profile.weapon, quality)
+	local win = rules.isWin(damage, species.hp)
+	local result = {
+		win = win,
+		species = speciesId,
+		weapon = profile.weapon,
+		quality = quality,
+		damage = damage,
+		hp = species.hp,
+		shortfall = rules.shortfall(damage, species.hp),
+		overkill = damage / species.hp,
+		bonusGold = 0,
+		firstKing = false,
+		catch = nil :: any,
+	}
+	if not win then
+		return true, result
+	end
+
+	profile.catches += 1
+	local id = tostring(profile.catches)
+	local catch
+	if attempt then
+		catch = rules.makeCatch(cfg, id, speciesId, attempt.rare.rarity, attempt.rare.size)
+		profile.beatenRares[attempt.rare.id] = true
+	else
+		profile.rolled += 1
+		catch = rules.rollCatch(cfg, id, speciesId, profile.rolled, ctx.random)
+	end
+	profile.pending = catch
+	profile.seals[speciesId] = true
+	profile.seen[rules.seenKey(speciesId, catch.rarity, catch.size)] = true
+	result.catch = table.clone(catch)
+
+	result.bonusGold = rules.bonusGold(cfg, speciesId, damage)
+	profile.gold += result.bonusGold
+
+	if speciesId == cfg.finalSpecies and not profile.kingBeaten then
+		profile.kingBeaten = true
+		profile.owned[cfg.rewardWeapon] = true
+		result.firstKing = true
+	end
+	return true, result
+end
+
+function Session.choose(ctx: Context, profile: Profile, catchId: any, mode: any, replaceId: any): (boolean, string?)
+	local catch = profile.pending
+	if not catch or catch.id ~= catchId then
+		return false, "bad"
+	end
+
+	if mode == "absorb" then
+		profile.power += catch.absorb
+	elseif mode == "farm" then
+		if #profile.residents < profile.slots then
+			table.insert(profile.residents, catch)
+		else
+			if replaceId == nil then
+				return false, "full"
+			end
+			local index = findResident(profile, replaceId)
+			if not index then
+				return false, "bad"
+			end
+			-- the replaced resident is retired, so it pays out like any retirement
+			profile.power += profile.residents[index].retire
+			profile.residents[index] = catch
+		end
+	else
+		return false, "bad"
+	end
+
+	profile.pending = nil
+	return true, nil
+end
+
+function Session.retire(ctx: Context, profile: Profile, residentId: any): (boolean, string?)
+	local index = findResident(profile, residentId)
+	if not index then
+		return false, "bad"
+	end
+	local resident = table.remove(profile.residents, index) :: any
+	profile.power += resident.retire
+	return true, nil
+end
+
+function Session.buy(ctx: Context, profile: Profile, kind: any, id: any): (boolean, string?)
+	local cfg, rules = ctx.cfg, ctx.rules
+	if kind == "weapon" then
+		local price = if type(id) == "string" then rules.weaponPrice(cfg, id) else nil
+		if profile.owned[id] then
+			return false, "owned"
+		elseif not price then
+			return false, "bad"
+		elseif rules.spendable(profile.gold) < price then
+			return false, "poor"
+		end
+		profile.gold -= price
+		profile.owned[id] = true
+		profile.weapon = id
+		return true, nil
+	elseif kind == "slot" then
+		local price = rules.slotPrice(cfg, profile.slots)
+		if not price then
+			return false, "full"
+		elseif rules.spendable(profile.gold) < price then
+			return false, "poor"
+		end
+		profile.gold -= price
+		profile.slots += 1
+		return true, nil
+	end
+	return false, "bad"
+end
+
+function Session.equip(ctx: Context, profile: Profile, weaponId: any): (boolean, string?)
+	if type(weaponId) ~= "string" or not profile.owned[weaponId] then
+		return false, "bad"
+	end
+	profile.weapon = weaponId
+	return true, nil
+end
+
+-- The State shape the client receives. Copies, so the client can never share a table with the server.
+function Session.snapshot(ctx: Context, profile: Profile): any
+	local residents = {}
+	for _, resident in profile.residents do
+		table.insert(residents, table.clone(resident))
+	end
+	return {
+		power = profile.power,
+		gold = ctx.rules.spendable(profile.gold),
+		goldPerSec = ctx.rules.farmGold(profile.residents),
+		weapon = profile.weapon,
+		owned = table.clone(profile.owned),
+		slots = profile.slots,
+		residents = residents,
+		pending = if profile.pending then table.clone(profile.pending) else nil,
+		seen = table.clone(profile.seen),
+		kingBeaten = profile.kingBeaten,
+		catches = profile.catches,
+		seals = table.clone(profile.seals),
+	}
+end
+
+return Session
