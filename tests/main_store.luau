@@ -26,7 +26,7 @@ anything = setmetatable({}, {
 
 local function remotes(): any
 	local list = {}
-	for _, name in { "Hold", "State", "Rare", "World", "WorldStrike", "Strike", "Choose", "Retire", "Buy", "Equip", "Daily", "GetState" } do
+	for _, name in { "Hold", "State", "Rare", "World", "WorldStrike", "Strike", "Choose", "Retire", "Buy", "Equip", "Fit", "Daily", "GetState" } do
 		list[name] = {
 			OnServerEvent = anything,
 			FireClient = function(_, player, message)
@@ -97,6 +97,7 @@ local modules: any = {
 	Config = require("../src/shared/Config"),
 	Rules = require("../src/shared/Rules"),
 	Daily = require("../src/shared/Daily"),
+	Attachments = require("../src/shared/Attachments"),
 	Layout = {
 		PLOT_COUNT = 8,
 		region = function()

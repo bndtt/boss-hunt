@@ -9,6 +9,7 @@ local Theme = require(script.Parent.Theme)
 local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Shop = require(script.Parent.Shop)
+local Attach = require(script.Parent.Attach)
 local Stats = require(script.Parent.Stats)
 local Daily = require(script.Parent.Daily)
 local Tags = require(script.Parent.Tags)
@@ -84,7 +85,12 @@ local function moodOf(value: number): string
 	elseif value >= goal.max then
 		return "yes"
 	end
-	return if goal.species and value * Data.Config.timing.perfectBonus >= goal.max then "timed" else "no"
+	-- what attachments add to a perfect hit alone
+	local kit = state and state.attachments
+	local more = if kit
+		then Data.Rules.boost(Data.Config, kit, state.weapon, "perfect", goal.species) / Data.Rules.boost(Data.Config, kit, state.weapon, "tap", goal.species)
+		else 1
+	return if goal.species and value * Data.Config.timing.perfectBonus * more >= goal.max then "timed" else "no"
 end
 
 local MOODS = { no = Theme.accent, timed = Theme.gold, yes = Theme.green }
@@ -272,7 +278,7 @@ local function canAfford(): boolean
 		end
 	end
 	local slot = Data.Rules.slotPrice(Data.Config, state.slots)
-	return slot ~= nil and state.gold >= slot
+	return (slot ~= nil and state.gold >= slot) or Attach.canFill(state)
 end
 
 local function paintSeal(seal: Seal)
@@ -453,7 +459,7 @@ local function updateGoal()
 		if changed and goal then
 			-- the old strength, measured against the new goal
 			shownBar = if goal.species
-				then Data.Rules.damage(Data.Config, shownPower, state.weapon, "tap")
+				then Data.Rules.damage(Data.Config, shownPower, state.weapon, "tap", state.attachments, goal.species)
 				else shownPower
 			setBar(shownBar)
 		end

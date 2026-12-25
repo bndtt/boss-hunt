@@ -1,9 +1,10 @@
 --!strict
 -- One player's session state and every change that can happen to it. No Roblox globals, so it is testable
--- outside Studio. ctx = { cfg = Config, rules = Rules, random = () -> number }.
+-- outside Studio. ctx = { cfg = Config, rules = Rules, random = () -> number }, and attachments = Attachments for a game
+-- that has them.
 local Session = {}
 
-export type Context = { cfg: any, rules: any, random: () -> number }
+export type Context = { cfg: any, rules: any, random: () -> number, attachments: any? }
 export type Profile = {
 	power: number,
 	gold: number,
@@ -25,6 +26,8 @@ export type Profile = {
 	opened: { [string]: boolean },
 	-- today's tasks (shared/Daily), nil while they have never been switched on
 	daily: any?,
+	-- an Attachments.Kit, from the first one bought on
+	attachments: any?,
 }
 
 -- A strike at the rare spawn: the id the client sent, the one the server has on the road, and who strikes. The rare
@@ -97,8 +100,14 @@ function Session.strike(
 	end
 
 	local quality = rules.quality(cfg, heldSeconds)
-	local damage = rules.damage(cfg, profile.power, profile.weapon, quality)
+	local damage = rules.damage(cfg, profile.power, profile.weapon, quality, profile.attachments, speciesId)
 	local win = rules.isWin(damage, species.hp)
+	local extra = if ctx.attachments
+		then ctx.attachments.settle(cfg, rules, profile, speciesId, quality, damage)
+		else nil
+	if extra and extra.saved then
+		damage, win = species.hp, true
+	end
 	local result = {
 		win = win,
 		species = speciesId,
@@ -113,6 +122,9 @@ function Session.strike(
 		firstWin = false,
 		reward = nil :: string?,
 		catch = nil :: any,
+		-- the attachments that made something of this hit, and whether one of them struck a second time
+		fired = if extra and #extra.fired > 0 then extra.fired else nil,
+		second = if extra and extra.saved then true else nil,
 	}
 	if not win then
 		return true, result
@@ -137,7 +149,7 @@ function Session.strike(
 	profile.seen[rules.seenKey(speciesId, catch.rarity, catch.size)] = true
 	result.catch = table.clone(catch)
 
-	result.bonusGold = rules.bonusGold(cfg, speciesId, damage)
+	result.bonusGold = rules.bonusGold(cfg, speciesId, damage) + (if extra then extra.gold else 0)
 	profile.gold += result.bonusGold
 
 	if firstWin then
@@ -249,8 +261,18 @@ function Session.buy(ctx: Context, profile: Profile, kind: any, id: any): (boole
 		profile.gold -= price
 		profile.slots += 1
 		return true, nil
+	elseif kind == "attachment" and ctx.attachments then
+		return ctx.attachments.buy(cfg, rules, profile, id)
 	end
 	return false, "bad"
+end
+
+-- id nil takes out what is in that socket.
+function Session.fit(ctx: Context, profile: Profile, weaponId: any, socket: any, id: any): (boolean, string?)
+	if not ctx.attachments then
+		return false, "bad"
+	end
+	return ctx.attachments.fit(ctx.cfg, profile, weaponId, socket, id)
 end
 
 function Session.equip(ctx: Context, profile: Profile, weaponId: any): (boolean, string?)
@@ -280,6 +302,9 @@ function Session.snapshot(ctx: Context, profile: Profile): any
 		catches = profile.catches,
 		seals = table.clone(profile.seals),
 		opened = table.clone(profile.opened),
+		attachments = if ctx.attachments and ctx.attachments.on(ctx.cfg)
+			then ctx.attachments.copy(profile.attachments)
+			else nil,
 	}
 end
 

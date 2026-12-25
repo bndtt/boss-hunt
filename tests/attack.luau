@@ -203,7 +203,7 @@ local ODD: { any } = {
 }
 
 test("the server is up", function()
-	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Daily", "GetState", "WorldStrike", "Dev" } do
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Fit", "Daily", "GetState", "WorldStrike", "Dev" } do
 		assert(net[name].OnServerInvoke, `{name} is not answered`)
 	end
 end)
@@ -211,7 +211,7 @@ end)
 test("odd arguments never error and never change anything", function()
 	local player = join()
 	local before = state(player)
-	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Daily", "WorldStrike", "Dev" } do
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Fit", "Daily", "WorldStrike", "Dev" } do
 		local ok = ask(player, name)
 		equal(ok, false, name)
 		for _, a in ODD do
@@ -250,6 +250,7 @@ test("nothing answers before loading and after leaving", function()
 		equal(ask(who, "Buy", "slot"), false)
 		equal(ask(who, "Equip", "JadeSaber"), false)
 		equal(ask(who, "Daily", "beat"), false)
+		equal(ask(who, "Fit", "JadeSaber", 1), false)
 		equal(ask(who, "WorldStrike", "world1", 0), false)
 		equal(ask(who, "GetState"), nil)
 		hold(who, "JellySpirit")

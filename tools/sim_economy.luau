@@ -1,9 +1,13 @@
 -- nice -n 19 tools/bin/luau tools/sim_economy.luau
 -- Whole runs from a new player to the last open boss, using the real Config, Rules and Session. Each region is timed
 -- from the boss before it to its own, and reported on its own.
+-- With "-a attachments" behind it: the same runs without weapon attachments and with several ways of using them.
 local Config = require("../src/shared/Config")
 local Rules = require("../src/shared/Rules")
 local Session = require("../src/server/Session")
+local Attachments = require("../src/shared/Attachments")
+
+local ATTACHMENTS = (...) == "attachments"
 
 local RUNS = 300
 local FIGHT_SECONDS = 6
@@ -70,6 +74,24 @@ local function shop(ctx, profile, wantsSlots: boolean, weapons: { string }?)
 	end
 end
 
+-- wanted: the attachments this player buys, the ones to fit first at the front. One at a time, once nothing else is left
+local function shopAttachments(ctx, profile, wanted: { string })
+	for _, id in wanted do
+		if not (profile.attachments and profile.attachments.owned[id]) then
+			Session.buy(ctx, profile, "attachment", id)
+		end
+	end
+	if profile.attachments then
+		local socket = 0
+		for _, id in wanted do
+			if profile.attachments.owned[id] and socket < Config.attachments.sockets then
+				socket += 1
+				assert(Session.fit(ctx, profile, profile.weapon, socket, id))
+			end
+		end
+	end
+end
+
 local function weaponLeftToBuy(profile, weapons: { string }?): boolean
 	for _, weapon in Config.weapons do
 		local wanted = not weapons or table.find(weapons, weapon.id) ~= nil
@@ -90,7 +112,17 @@ local function equipBest(ctx, profile)
 end
 
 local function beats(profile, power: number, quality, index: number): boolean
-	return Rules.damage(Config, power, profile.weapon, quality) >= hpOf(index)
+	local kit = profile.attachments
+	local hp = hpOf(index)
+	if kit then
+		for _, id in Attachments.sockets(Config, kit, profile.weapon) do
+			local entry = Attachments.find(Config, id)
+			if entry and entry.kind == "second" and Attachments.isReady(entry, kit) then
+				hp *= 1 - entry.value
+			end
+		end
+	end
+	return Rules.damage(Config, power, profile.weapon, quality, kit, LADDER[index]) >= hp
 end
 
 -- A dark seal that can be lit now comes first, then the boss, then the strongest beatable anywhere behind.
@@ -188,7 +220,7 @@ local policies = {
 	end,
 }
 
-type Options = { weapons: { string }?, noRares: boolean?, noSwap: boolean? }
+type Options = { weapons: { string }?, noRares: boolean?, noSwap: boolean?, attachments: { string }? }
 
 local function inRegion(number: number, speciesId: string): boolean
 	local region = Config.regions[number]
@@ -196,7 +228,8 @@ local function inRegion(number: number, speciesId: string): boolean
 end
 
 local function playOnce(policyName: string, quality: string, options: Options)
-	local ctx = { cfg = Config, rules = Rules, random = math.random }
+	local ctx = { cfg = Config, rules = Rules, random = math.random, attachments = Attachments }
+	Config.attachments.on = options.attachments ~= nil
 	local profile = Session.new(ctx)
 	local held = if quality == "perfect" then (Config.timing.perfectMin + Config.timing.perfectMax) / 2 else 0
 	local elapsed, position = 0, 0
@@ -242,6 +275,9 @@ local function playOnce(policyName: string, quality: string, options: Options)
 			local goldBefore = profile.gold
 			shop(ctx, profile, policyName ~= "absorb", options.weapons)
 			equipBest(ctx, profile)
+			if options.attachments then
+				shopAttachments(ctx, profile, options.attachments)
+			end
 			if profile.gold < goldBefore then
 				spent += goldBefore - profile.gold
 				lastBuy = elapsed - began
@@ -389,6 +425,22 @@ local strategies = {
 	{ "mix tap, keeps farm", "mix", "tap", { noSwap = true } },
 }
 
+if ATTACHMENTS then
+	strategies = {
+		{ "mix tap", "mix", "tap" },
+		{ "tap, horn+pearl", "mix", "tap", { attachments = { "DragonPearl", "OniHorn" } } },
+		{ "tap, mask+pearl", "mix", "tap", { attachments = { "DemonMask", "DragonPearl", "OniHorn" } } },
+		{ "tap, feather+horn", "mix", "tap", { attachments = { "PhoenixFeather", "OniHorn" } } },
+		{ "tap, toad+cat", "mix", "tap", { attachments = { "GoldToad", "LuckyCat" } } },
+		{ "tap, cheapest first", "mix", "tap", { attachments = { "GoldToad", "OniHorn", "PhoenixFeather", "CraneMirror", "LuckyCat", "ThunderDrum", "DemonMask", "DragonPearl" } } },
+		{ "mix perfect", "mix", "perfect" },
+		{ "perfect, horn+mirror", "mix", "perfect", { attachments = { "OniHorn", "CraneMirror" } } },
+		{ "perfect, pearl+mirror", "mix", "perfect", { attachments = { "DragonPearl", "CraneMirror", "OniHorn" } } },
+		{ "perfect, drum+mirror", "mix", "perfect", { attachments = { "ThunderDrum", "CraneMirror", "OniHorn" } } },
+		{ "farm tap", "farm", "tap" },
+	} :: any
+end
+
 local results = {}
 for _, strategy in strategies do
 	results[strategy[1] :: any] = many(strategy[2] :: any, strategy[3] :: any, strategy[4] :: any)
@@ -500,6 +552,28 @@ end
 print(`{RUNS} runs per strategy, {FIGHT_SECONDS} s per fight plus walking, seed {SEED}. Shop total: {shopTotal()} gold.`)
 print("Every run goes on from one region into the next with the same power, gold, farm and weapons.")
 print("")
+
+if ATTACHMENTS then
+	for region in Config.regions do
+		number = region
+		print(`==== {Config.regions[number].id} ====`)
+		for _, strategy in strategies do
+			local name = strategy[1] :: any
+			print(string.format(
+				"%-22s boss %5s (p10 %5s, p90 %5s)  %3d fights  earned %8d  spent %7d  left %8d",
+				name,
+				clock(median(name, "time")),
+				clock(percentile(results[name][number], "time", 0.1)),
+				clock(percentile(results[name][number], "time", 0.9)),
+				median(name, "fights"),
+				median(name, "earned"),
+				median(name, "spent"),
+				median(name, "endGold")
+			))
+		end
+	end
+	return
+end
 
 report()
 check("the first hit on a Jelly Spirit wins", Rules.damage(Config, Config.start.power, Config.start.weapon, "tap") >= hpOf(1))

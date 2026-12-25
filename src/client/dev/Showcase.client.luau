@@ -238,6 +238,16 @@ local REAL: { [string]: (...string?) -> () } = {
 		local Shop = require(script.Parent.Parent.ui.Shop) :: any
 		if Shop.isOpen() then Shop.close() else Shop.open() end
 	end,
+	-- the attachments page (Config.attachments.on)     attach burst OniHorn: the picture when one works
+	attach = function(what, id)
+		local ui = script.Parent.Parent.ui :: any
+		if what == "burst" then
+			require(ui.Sparks).show(id or "PhoenixFeather")
+		else
+			require(ui.Attach).open(require(ui.Shop).open)
+			assert(require(ui.Attach).isOpen(), "switched off, or no region that sells any is open")
+		end
+	end,
 	neighbour = function(plot)
 		require(gameFolder.Neighbours).fake(tonumber(plot))
 	end,

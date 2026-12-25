@@ -13,6 +13,7 @@ local Config = require(modules:WaitForChild("Config")) :: any
 local Rules = require(modules:WaitForChild("Rules")) :: any
 local Layout = require(modules:WaitForChild("Layout")) :: any
 local Daily = require(modules:WaitForChild("Daily")) :: any
+local Attachments = require(modules:WaitForChild("Attachments")) :: any
 local Session = require(script.Parent.Session)
 local Save = require(script.Parent.Save)
 local Vault = require(script.Parent.Vault)
@@ -26,6 +27,7 @@ local ctx = {
 	rules = Rules,
 	session = Session,
 	daily = Daily,
+	attachments = Attachments,
 	random = function(): number
 		return rng:NextNumber()
 	end,
@@ -441,6 +443,12 @@ remotes.Daily.OnServerInvoke = function(player: Player, taskId: unknown)
 			return true, nil
 		end
 		return false, value
+	end)
+end
+
+remotes.Fit.OnServerInvoke = function(player: Player, weaponId: unknown, socket: unknown, id: unknown)
+	return act(player, function(record)
+		return Session.fit(ctx, record.profile, weaponId, socket, id)
 	end)
 end
 
