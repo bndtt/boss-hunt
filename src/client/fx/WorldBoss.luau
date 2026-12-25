@@ -69,15 +69,20 @@ function WorldBoss.warn(_id: string, seconds: number)
 			return true
 		end
 		if age > nextAt then
-			nextAt = age + 0.55 - 0.35 * age / seconds
-			local a, r = rnd:NextNumber(0, 6.28), rnd:NextNumber(8, 40)
+			local near = age / seconds
+			nextAt = age + 0.4 - 0.33 * near
+			-- from all round the ground towards the middle, faster and higher the closer it comes
+			local a, r = rnd:NextNumber(0, 6.28), rnd:NextNumber(0.75, 1.1) * (46 - 34 * near)
 			local spot = at + V(math.cos(a) * r, 0, math.sin(a) * r)
-			local high = rnd:NextNumber(14, 34)
+			local high = rnd:NextNumber(14, 30) * (1 + 1.6 * near)
 			Vfx.play("beam", 0.9, { color = FIRE, trans = 0.4 }, function(k)
-				local w = 1.6 * math.sin(k * math.pi)
+				local w = (1.8 + 2.2 * near) * math.sin(k * math.pi)
 				return CFrame.new(spot), V(w, high * Ease.out5(k), w), 0.35 + 0.6 * k
 			end)
-			Vfx.burst(spot + UP * 2, "fire", 8, FIRE, 1.6)
+			Vfx.burst(spot + UP * 2, "fire", 10, FIRE, 1.6 + 1.6 * near)
+			if near > 0.6 then
+				Stage.shake(0.12 * near)
+			end
 		end
 		return
 	end)

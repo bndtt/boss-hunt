@@ -96,6 +96,7 @@ Tune.specs = {
 	spec("Guide", "guideArrows", "Ground arrows", 10, 2, 24, 1),
 	spec("Guide", "guideSpacing", "Space between arrows", 9, 3, 16, 0.5),
 	spec("Guide", "guideArrowSize", "Ground arrow size", 1.9, 0.5, 4, 0.1),
+	spec("Guide", "guideClear", "Arrows this near the camera hide", 13, 0, 40, 1),
 	spec("Guide", "guideStart", "First arrow ahead of the player", 6, 2, 20, 1),
 	spec("Guide", "guideFlow", "Arrow flow speed", 8, 0, 30, 1),
 	spec("Guide", "guideLift", "Arrow height above the ground", 0.5, 0.1, 3, 0.1),

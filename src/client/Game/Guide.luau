@@ -234,6 +234,10 @@ local function drawTrail(goal: Goal)
 		if chevron.scale ~= scale then
 			sizeChevron(chevron, scale)
 		end
+		-- one right in front of the lens would fill the screen
+		if (base.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < Tune.get("guideClear") then
+			base -= Vector3.new(0, 60, 0)
+		end
 		for k, part in chevron.parts do
 			part.Parent = folder
 			table.insert(parts, part)
