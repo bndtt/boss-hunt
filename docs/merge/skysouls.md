@@ -21,3 +21,11 @@
 ```
 - Preloading five models for a closed region costs loading time now. If `regions` is merged, move them into Heaven's list there.
 
+- Merges cleanly with `skyfinish` (tested together: all scene tests pass with the real models). Both-sides-added conflicts, keep both: `sky1`, `sky2`, `thunder`, `phoenix` in `Preload`, `thunder` also in `tests/fx.luau`, `seasouls` in `Palette`, `Picture`, `SoulOpening`, `Weapons`, `tests/fx.luau`.
+
+**Look at in Studio**
+- Both weapons in the hand while walking and running, from behind: the fan leans back over the right shoulder, the bow lies level at the hip. Both are large. Angles: `CARRY` in `Weapons.luau`.
+- The Star Emperor's soul at Normal and at Celestial: do the rings read as falling into line, is the star too bright?
+
+**Not checked**
+Studio, real avatars (carrying was only rendered in Blender on a block figure standing still), glow, frame rate. The fan has 15 parts and 15,340 triangles, the bow 15 and 11,204: heavier in parts than older weapons, so watch phones when many players carry one.
