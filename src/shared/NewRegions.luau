@@ -4,18 +4,18 @@
 local NewRegions = {}
 
 NewRegions.species = {
-	{ id = "PearlCrab", name = "Pearl Crab", hp = 240000000, absorb = 2600000, gold = 650 },
-	{ id = "LanternFish", name = "Lantern Fish", hp = 600000000, absorb = 4400000, gold = 850 },
-	{ id = "SeaHorse", name = "Sea Horse", hp = 1300000000, absorb = 7000000, gold = 1100 },
+	{ id = "PearlCrab", name = "Pearl Crab", hp = 270000000, absorb = 2600000, gold = 650 },
+	{ id = "LanternFish", name = "Lantern Fish", hp = 730000000, absorb = 4400000, gold = 850 },
+	{ id = "SeaHorse", name = "Sea Horse", hp = 1500000000, absorb = 7000000, gold = 1100 },
 	{ id = "SharkGuard", name = "Shark Guard", hp = 2800000000, absorb = 11000000, gold = 1400 },
-	{ id = "TideKraken", name = "Tide Kraken", hp = 5500000000, absorb = 45000000, gold = 1800 },
-	{ id = "SeaDragonKing", name = "Sea Dragon King", hp = 15000000000, absorb = 120000000, gold = 2800 },
-	{ id = "CloudRam", name = "Cloud Ram", hp = 19000000000, absorb = 130000000, gold = 3600 },
-	{ id = "JadeRabbit", name = "Jade Rabbit", hp = 47000000000, absorb = 210000000, gold = 4700 },
-	{ id = "StormCrane", name = "Storm Crane", hp = 100000000000, absorb = 330000000, gold = 6000 },
-	{ id = "LionDog", name = "Lion Dog", hp = 220000000000, absorb = 520000000, gold = 7700 },
-	{ id = "HeavenGuard", name = "Heaven Guard", hp = 440000000000, absorb = 2200000000, gold = 10000 },
-	{ id = "StarEmperor", name = "Star Emperor", hp = 1200000000000, absorb = 5000000000, gold = 15000 },
+	{ id = "TideKraken", name = "Tide Kraken", hp = 6600000000, absorb = 45000000, gold = 1800 },
+	{ id = "SeaDragonKing", name = "Sea Dragon King", hp = 18000000000, absorb = 120000000, gold = 2800 },
+	{ id = "CloudRam", name = "Cloud Ram", hp = 26000000000, absorb = 130000000, gold = 3600 },
+	{ id = "JadeRabbit", name = "Jade Rabbit", hp = 69000000000, absorb = 210000000, gold = 4700 },
+	{ id = "StormCrane", name = "Storm Crane", hp = 150000000000, absorb = 330000000, gold = 6000 },
+	{ id = "LionDog", name = "Lion Dog", hp = 270000000000, absorb = 520000000, gold = 7700 },
+	{ id = "HeavenGuard", name = "Heaven Guard", hp = 630000000000, absorb = 2200000000, gold = 10000 },
+	{ id = "StarEmperor", name = "Star Emperor", hp = 1700000000000, absorb = 5000000000, gold = 15000 },
 }
 
 NewRegions.regions = {
@@ -36,9 +36,9 @@ NewRegions.regions = {
 }
 
 NewRegions.weapons = {
-	{ id = "TideTrident", name = "Tide Trident", damage = 24, price = 2500000, region = "Underwater" },
+	{ id = "TideTrident", name = "Tide Trident", damage = 24, price = 2000000, region = "Underwater" },
 	{ id = "AbyssAnchor", name = "Abyss Anchor", damage = 32 },
-	{ id = "CloudFan", name = "Cloud Fan", damage = 48, price = 12000000, region = "Heaven" },
+	{ id = "CloudFan", name = "Cloud Fan", damage = 48, price = 10000000, region = "Heaven" },
 	{ id = "StarBow", name = "Star Bow", damage = 64 },
 } :: { { id: string, name: string, damage: number, price: number?, region: string? } }
 
