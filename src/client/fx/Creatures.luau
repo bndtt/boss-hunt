@@ -24,6 +24,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	LavaHound = { height = 11, radius = 4, long = 15, burst = Color3.fromRGB(255, 110, 40) },
 	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
+	CloudRam = { height = 9, radius = 3.3, long = 11, burst = Color3.fromRGB(150, 170, 255) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
@@ -225,6 +226,26 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.tail = A(0, sin(t * 0.7) * 7, 0)
 		p.armL, p.armR = A(sin(t * 0.9) * 8), A(sin(t * 0.9 + 1) * 8)
 		return 0, 0
+	end,
+	CloudRam = function(t, w, p)
+		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+			local late = if i > 2 then math.pi else 0
+			p[leg] = A(w * sin(t * 6 + late) * 28)
+			p[(leg:gsub("leg", "shin"))] = A(-w * math.max(0, cos(t * 6 + late)) * 38)
+		end
+		-- now and then it lowers the horns and scrapes a hoof; the flashes wait inside the wool and strike out of the belly
+		local butt = math.max(0, sin(t * 0.75)) ^ 4 * (1 - w)
+		if butt > 0 then
+			p.legFR = A(butt * (12 + sin(t * 8) * 18))
+			p.shinFR = A(-butt * 34)
+		end
+		p.head = A(sin(t * 1.3) * 3 - butt * 24 + w * sin(t * 12) * 4, sin(t * 0.55) * 18 * (1 - butt) * (1 - w), 0)
+		p.jaw = A(-4 * math.max(0, sin(t * 2.1)) ^ 3)
+		p.tail = A(sin(t * 3) * 6, sin(t * 6) * 18, 0)
+		p.body = A(w * sin(t * 12) * 1.5 - butt * 3, 0, w * sin(t * 6) * 2)
+		p.boltA = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.3)))), 0)
+		p.boltB = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.9 + 2)))), 0)
+		return w * math.abs(sin(t * 6)) * 0.35, 0
 	end,
 	NineTails = function(t, w, p)
 		-- the tails move as one wave through the fan, each joint a little later than the one before it
