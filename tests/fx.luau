@@ -5,6 +5,17 @@ local arguments = { ... }
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end
+-- weapons of a region that is still closed; until their own model is in the folder another one stands in for it
+local HEAVEN = { "CloudFan", "StarBow" }
+local supplied: { [string]: any } = {}
+for i = 1, #arguments, 2 do
+	supplied[arguments[i]] = arguments[i + 1]
+end
+for _, id in HEAVEN do
+	if not supplied[`client/fx/meshes/{id}`] then
+		Roblox.source(`client/fx/meshes/{id}`, supplied["client/fx/meshes/JadeSaber"])
+	end
+end
 -- the interface only has to exist here: every call gives a frame, every colour is white
 local frame = function()
 	local made = Roblox.new("Frame")
@@ -213,7 +224,7 @@ end
 
 -- Scenes of weapons whose region is not open yet are cut off too. Until its model is there, a bare handle stands in.
 local weapons = table.clone(Config.weapons)
-for _, id in { "TideTrident", "AbyssAnchor" } do
+for _, id in { "TideTrident", "AbyssAnchor", "CloudFan", "StarBow" } do
 	local listed = false
 	for _, weapon in Config.weapons do
 		listed = listed or weapon.id == id
@@ -276,6 +287,25 @@ for _, weapon in weapons do
 				same(before, `wind-up {held}`)
 			end
 		end
+	end)
+end
+
+for _, id in HEAVEN do
+	test(`{id} wind-up`, function()
+		Weapons.equip(character, id)
+		Roblox.run(0.2)
+		local before = mark()
+		for _, held in { 0, 0.3, 0.56, 1 } do
+			local charge = Strikes.charge(character, id)
+			for step = 0, 5 do
+				charge:set(held * step / 5)
+				Roblox.run(0.1)
+			end
+			charge:stop()
+			Roblox.run(3)
+			same(before, `{id} let go at {held}`)
+		end
+		equal(#Roblox.errors, 0, "errors")
 	end)
 end
 
