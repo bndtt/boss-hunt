@@ -193,6 +193,20 @@ function Boss:setHealth(fraction: number)
 	self.lit = want
 end
 
+-- The hunter in the middle of a leap, for a leap that is cut off.
+local leaping: any = nil
+function WorldBoss.abort()
+	local rig = leaping
+	leaping = nil
+	if rig then
+		local held = Weapons.held(rig.character)
+		if held then
+			held.rush = 1
+		end
+		rig:release()
+	end
+end
+
 -- One leap at its chest and back again, short enough to do every two seconds.
 function Boss:strike(q: { character: Model, weapon: string, quality: string })
 	local char, c = q.character, self.creature
@@ -201,6 +215,7 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart
 	Weapons.equip(char, q.weapon)
 	local rig = Rig.new(char)
+	leaping = rig
 	local from = root.Position - UP * rig.hip
 	local ok, err = xpcall(function()
 		local away = ((from - self.position) * V(1, 0, 1))
@@ -240,9 +255,6 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 		Stage.shake(0.6 * power)
 		Stage.punch(12 * power)
 		c:play("shrug")
-		if self.hurt then
-			self:hurt(chest, power)
-		end
 		c:flood(WHITE, 0.15)
 		Clock.later(0.09, function()
 			c:flood(nil)
@@ -264,6 +276,7 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 		end
 	end, debug.traceback)
 	rig:place(CFrame.lookAt(from, V(self.position.X, from.Y, self.position.Z)))
+	leaping = nil
 	rig:release()
 	Stage.finish(0)
 	if not ok then

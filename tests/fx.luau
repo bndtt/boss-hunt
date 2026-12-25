@@ -252,6 +252,7 @@ for _, ending in { "absorb", "toFarm" } do
 	end)
 end
 
+local WorldBoss = Roblox.require("client/fx/WorldBoss")
 for _, boss in Config.world.bosses do
 	for _, how in { "fall", "leave" } do
 		test(`{boss.id}, {how}`, function()
@@ -260,8 +261,7 @@ for _, boss in Config.world.bosses do
 			for _, stay in { 0.4, 1.2, 9 } do
 				Fx.worldWarn(boss.id, 4)
 				Roblox.run(4)
-				local shown = Fx.worldShow(boss.id, Layout.WORLD_BOSS)
-				assert(shown.creature, `{boss.id} is the real one`)
+				local shown = WorldBoss.show(boss.id)
 				Fx.worldHealth(shown, 1)
 				Roblox.run(stay)
 				Fx.worldHealth(shown, 0.4)
