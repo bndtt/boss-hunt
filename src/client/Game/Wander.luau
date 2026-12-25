@@ -20,6 +20,7 @@ export type Walker = {
 	facing: Vector3,
 	goal: Vector3?,
 	rest: number,
+	pace: number, -- grows with its real size
 }
 
 local function scaleOf(catch: any): number
@@ -69,14 +70,26 @@ function Wander.create(catch: any, position: Vector3, facing: Vector3): Walker
 	local creature = Fx.buildCreature(catch.species, catch.rarity, catch.size, true)
 	Fx.creature(creature, "setCFrame", CFrame.lookAt(position, position + facing))
 	Fx.creature(creature, "play", "idle")
+	-- the real size, not the caught one: a boss is capped to fit its plot, and would trip along at a Colossal's speed
+	local usual = Fx.expectedRadius(catch.species, 1)
+	local size = if usual then math.min(scaleOf(catch), Fx.radius(creature) / usual) else scaleOf(catch)
 	return {
 		catch = catch,
 		creature = creature,
+		pace = math.sqrt(size),
 		position = position,
 		facing = facing,
 		goal = nil,
 		rest = random:NextNumber(0.8, 2.5),
 	}
+end
+
+-- Turns a level direction towards another by at most this angle.
+local function turned(from: Vector3, to: Vector3, most: number): Vector3
+	local angle = math.atan2(from.Z * to.X - from.X * to.Z, from:Dot(to))
+	local by = math.clamp(angle, -most, most)
+	local c, s = math.cos(by), math.sin(by)
+	return Vector3.new(from.X * c + from.Z * s, 0, from.Z * c - from.X * s).Unit
 end
 
 -- One frame of resting or walking. walkers are the others on the same plot.
@@ -91,16 +104,18 @@ function Wander.step(walker: Walker, dt: number, plot: CFrame?, walkers: { [any]
 	end
 	local goal = walker.goal
 	local offset = if goal then goal - walker.position else Vector3.zero
-	local length = Tune.get("farmWalkSpeed") * math.sqrt(scaleOf(walker.catch)) * dt
-	if offset.Magnitude <= length then
-		walker.goal = nil
-		walker.rest = restFor()
-		Fx.creature(walker.creature, "play", "idle")
+	local size = walker.pace
+	local speed = Tune.get("farmWalkSpeed") * size
+	if offset.Magnitude <= math.max(speed * dt, 0.05) then
+		Wander.stand(walker)
 		return
 	end
 	local direction = offset.Unit
-	walker.facing = walker.facing:Lerp(direction, math.min(1, dt * 6))
-	walker.position += direction * length
+	walker.facing = turned(walker.facing, direction, math.rad(Tune.get("farmTurnSpeed")) / size * dt)
+	-- it turns first and walks once it faces the way it goes, or it would slide sideways; and it slows down to stop
+	local along = math.clamp(walker.facing:Dot(direction) * 5 - 4, 0, 1)
+	local pace = math.clamp(offset.Magnitude / (speed * 0.5 + 0.01), 0.3, 1)
+	walker.position += direction * math.min(speed * along * pace * dt, offset.Magnitude)
 	Fx.creature(walker.creature, "setCFrame", CFrame.lookAt(walker.position, walker.position + walker.facing))
 end
 

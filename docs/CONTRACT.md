@@ -89,7 +89,8 @@ Every player fights their **own** copy of each creature, drawn on their own clie
 Creatures.build(species, { rarity: number?, size: number?, limit: boolean? }): Creature   -- limit = farm size cap (70 studs tall, 24 radius)
   Creature = { model: Model, height: number, radius: number,
     setCFrame(self, CFrame),       -- feet on the ground at this CFrame, facing -Z
-    play(self, "idle" | "walk" | "shrug" | "hidden"),
+    play(self, "idle" | "walk" | "shrug" | "hidden" | "march"),   -- march = steps on the spot, for the dev showcase
+                                   -- it steps by itself whenever setCFrame carries it over the ground, whatever the mode
     destroy(self) }                -- it animates itself; no step call needed
 -- fx/Weapons
 Weapons.equip(character: Model, weapon: string)     -- shows it in the hand, replaces the old one
