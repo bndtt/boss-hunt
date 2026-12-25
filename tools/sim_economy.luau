@@ -1,4 +1,5 @@
--- nice -n 19 tools/bin/luau tools/sim_economy.luau
+-- nice -n 19 tools/bin/luau tools/sim_economy.luau            the regions that are open today
+-- nice -n 19 tools/bin/luau tools/sim_economy.luau -a new     with the new regions of shared/NewRegions opened
 -- Whole runs from a new player to the last open boss, using the real Config, Rules and Session. Each region is timed
 -- from the boss before it to its own, and reported on its own.
 -- With "-a attachments" behind it: the same runs without weapon attachments and with several ways of using them.
@@ -7,7 +8,18 @@ local Rules = require("../src/shared/Rules")
 local Session = require("../src/server/Session")
 local Attachments = require("../src/shared/Attachments")
 
-local ATTACHMENTS = (...) == "attachments"
+local ATTACHMENTS = table.find({ ... }, "attachments") ~= nil
+local NewRegions = require("../src/shared/NewRegions")
+
+local TODAY = #Config.regions
+if table.find({ ... }, "new") then
+	NewRegions.apply(Config)
+end
+if table.find({ ... }, "magma") then
+	for id, hp in require("./proposal_magma") :: any do
+		Rules.species(Config, id).hp = hp
+	end
+end
 
 local RUNS = 300
 local FIGHT_SECONDS = 6
@@ -17,7 +29,9 @@ local SEED = 20261224
 -- the mix keeps a catch on the farm when it earns at least this many times its creature's base gold (4 = Rare)
 local KEEP_AT = 4
 -- how long each later region should take a normal run (mix tap), in seconds after the boss before it
-local WINDOWS: { [string]: { number } } = { Desert = { 345, 450 }, Lava = { 360, 450 } }
+local WINDOWS: { [string]: { number } } = { Desert = { 345, 450 }, Lava = { 360, 450 }, Underwater = { 360, 450 }, Heaven = { 360, 450 } }
+-- what one world boss takes out of a run: the jump there, a fight alone or with friends, the soul, and the jump back
+local WORLD_SECONDS = 45
 
 -- studs of road from the spawn to each step and then the boss of the first region, as laid out in shared/Layout;
 -- every later region lies REGION_LENGTH further on
@@ -35,6 +49,16 @@ for number, region in Config.regions do
 	table.insert(LADDER, region.boss)
 	BOSS[number] = #LADDER
 	AT[#LADDER] = ROAD[#ROAD] + (number - 1) * REGION_LENGTH
+end
+
+-- the weapon each later region sells
+local SHOP: { [number]: string } = {}
+for number, region in Config.regions do
+	for _, weapon in Config.weapons do
+		if weapon.region == region.id then
+			SHOP[number] = weapon.id
+		end
+	end
 end
 
 local function hpOf(index: number): number
@@ -176,6 +200,23 @@ local function retireToAdvance(ctx, profile, quality, number: number): number
 	return choose(profile, profile.power, quality, number)
 end
 
+-- a world boss takes room like anything else, but only one of each kind lives on a farm
+local function chooseWorld(profile, catch): (string, string?)
+	for _, resident in profile.residents do
+		if resident.species == catch.species then
+			return if catch.gold > resident.gold then "farm" else "absorb", resident.id
+		end
+	end
+	if #profile.residents < profile.slots then
+		return "farm", nil
+	end
+	local worst = worstResident(profile)
+	if catch.gold >= worst.gold * 2 then
+		return "farm", worst.id
+	end
+	return "absorb", nil
+end
+
 -- keeps a Rare or better one when there is room, or when it earns far more than the weakest resident
 local function keepGood(profile, catch): (string, string?)
 	if catch.gold / Rules.species(Config, catch.species).gold < KEEP_AT then
@@ -220,7 +261,7 @@ local policies = {
 	end,
 }
 
-type Options = { weapons: { string }?, noRares: boolean?, noSwap: boolean?, attachments: { string }? }
+type Options = { weapons: { string }?, noRares: boolean?, noSwap: boolean?, attachments: { string }?, world: boolean? }
 
 local function inRegion(number: number, speciesId: string): boolean
 	local region = Config.regions[number]
@@ -238,6 +279,8 @@ local function playOnce(policyName: string, quality: string, options: Options)
 	-- a boss's soul is chosen on the way into the next region, so adding a region leaves the report of the one before it
 	-- as it was
 	local bossSoul = nil
+	local worldAt = if options.world then math.random() * Config.world.every else math.huge
+	local worldCount = 0
 
 	local function nextGap(): number
 		return Config.rare.minEvery + math.random() * (Config.rare.maxEvery - Config.rare.minEvery)
@@ -268,10 +311,22 @@ local function playOnce(policyName: string, quality: string, options: Options)
 		local rareAt = if number == 1 then nextGap() else elapsed + math.random() * Config.rare.maxEvery
 		local rare = nil
 		local lastBuy = 0
+		local shopAt = nil
+		local unlockedAt = nil
 		-- the farm at its best: the last fights before a boss are often reached by retiring all of it
 		local peakRate, peakNative = 0, 0
 
 		while not profile.seals[region.boss] and elapsed - began < TIME_LIMIT do
+			if elapsed >= worldAt then
+				worldAt += Config.world.every
+				worldCount += 1
+				local bosses = Config.world.bosses
+				pass(WORLD_SECONDS)
+				position = AT[boss]
+				local catch = Session.earnWorld(ctx, profile, bosses[(worldCount - 1) % #bosses + 1].id)
+				local mode, replaceId = chooseWorld(profile, catch)
+				assert(Session.choose(ctx, profile, catch.id, mode, replaceId))
+			end
 			local goldBefore = profile.gold
 			shop(ctx, profile, policyName ~= "absorb", options.weapons)
 			equipBest(ctx, profile)
@@ -281,6 +336,12 @@ local function playOnce(policyName: string, quality: string, options: Options)
 			if profile.gold < goldBefore then
 				spent += goldBefore - profile.gold
 				lastBuy = elapsed - began
+			end
+			if not shopAt and SHOP[number] and profile.owned[SHOP[number]] then
+				shopAt = elapsed - began
+			end
+			if not unlockedAt and Rules.regionOpen(Config, region.id, profile) then
+				unlockedAt = elapsed - began
 			end
 			goldBefore = profile.gold
 
@@ -369,6 +430,9 @@ local function playOnce(policyName: string, quality: string, options: Options)
 			endPower = profile.power,
 			endGold = profile.gold,
 			lastBuy = lastBuy,
+			shopAt = shopAt or TIME_LIMIT,
+			shopShare = (shopAt or elapsed - began) / (elapsed - began),
+			unlockedAt = unlockedAt or TIME_LIMIT,
 			peakRate = peakRate,
 			peakNative = peakNative,
 		}
@@ -423,7 +487,24 @@ local strategies = {
 	{ "mix tap, Hammer only", "mix", "tap", { weapons = { "ThunderHammer" } } },
 	{ "mix tap, no rares", "mix", "tap", { noRares = true } },
 	{ "mix tap, keeps farm", "mix", "tap", { noSwap = true } },
+	{ "mix tap, world bosses", "mix", "tap", { world = true } },
+	{ "mix perfect, world", "mix", "perfect", { world = true } },
 }
+if #Config.regions > TODAY then
+	local old = {}
+	for _, weapon in Config.weapons do
+		local number = nil
+		for index, region in Config.regions do
+			if region.id == weapon.region then
+				number = index
+			end
+		end
+		if weapon.price and (not number or number <= TODAY) then
+			table.insert(old, weapon.id)
+		end
+	end
+	table.insert(strategies, { "mix tap, skips new shop", "mix", "tap", { weapons = old } })
+end
 
 if ATTACHMENTS then
 	strategies = {
@@ -468,11 +549,11 @@ local function report()
 	local region = Config.regions[number]
 	local bossName = Rules.species(Config, region.boss).name
 	print(`==== {region.id} ====`)
-	print(`strategy               {bossName} p10  median    p90  fights  rares  gold med  weapons  slots  streak med  p90`)
+	print(`strategy                 {bossName} p10  median    p90  fights  rares  gold med  weapons  slots  streak med  p90`)
 	for _, strategy in strategies do
 		local runs = results[strategy[1] :: any][number]
 		print(string.format(
-			`%-21s  %{#bossName + 4}s  %6s  %5s  %6d  %5d  %8d  %7d  %5d  %10d  %3d`,
+			`%-23s  %{#bossName + 4}s  %6s  %5s  %6d  %5d  %8d  %7d  %5d  %10d  %3d`,
 			strategy[1] :: any,
 			clock(percentile(runs, "time", 0.1)),
 			clock(percentile(runs, "time", 0.5)),
@@ -643,6 +724,37 @@ for later = 2, #Config.regions do
 		worstHere > bestBefore
 	)
 
+	local shopWeapon = SHOP[number]
+	if shopWeapon then
+		local share50 = median("mix tap", "shopShare")
+		print(
+			`      {shopWeapon} is bought at {clock(median("mix tap", "shopAt"))} (mix tap), {clock(median("mix perfect", "shopAt"))} (mix perfect), `
+				.. `{clock(median("farm tap", "shopAt"))} (farm tap)`
+		)
+		if number > TODAY then
+			check(`{shopWeapon} is bought around the middle ({math.floor(share50 * 100 + 0.5)}% of the way)`, share50 >= 0.35 and share50 <= 0.65)
+			local without = median("mix tap, skips new shop", "time")
+			check(`{shopWeapon} is worth buying ({clock(without)} without)`, without >= time * 1.1)
+		end
+	end
+	local withWorld = median("mix tap, world bosses", "time")
+	check(
+		`world bosses do not break the pace ({clock(withWorld)} with their {WORLD_SECONDS} s each)`,
+		withWorld >= time * 0.85 and withWorld <= time * 1.2
+	)
+	print(
+		`      let in {clock(median("mix tap", "unlockedAt"))} after the boss before (mix tap; p90 {clock(percentile(results["mix tap"][number], "unlockedAt", 0.9))}), `
+			.. `{clock(median("mix perfect", "unlockedAt"))} (mix perfect), {clock(median("mix perfect, world", "unlockedAt"))} (mix perfect, world), `
+			.. `{clock(median("absorb tap", "unlockedAt"))} (absorb tap), {clock(median("farm tap", "unlockedAt"))} (farm tap)`
+	)
+	if number > TODAY then
+		local absorbs, farms = median("absorb tap", "time"), median("farm tap", "time")
+		check(
+			`absorbing and farming are about equally good ({clock(absorbs)} and {clock(farms)})`,
+			math.max(absorbs, farms) <= math.min(absorbs, farms) * 1.15
+		)
+	end
+
 	local left = {}
 	for slots = median("mix tap", "slots"), Config.maxSlots - 1 do
 		table.insert(left, Rules.slotPrice(Config, slots))
@@ -653,11 +765,11 @@ for later = 2, #Config.regions do
 	end
 	print("")
 	print(
-		`Gold has no other use than weapons and slots, and no weapon is sold here. A normal run (mix tap) ends the region `
+		`Gold has no other use than weapons and slots. A normal run (mix tap) ends the region `
 			.. `with {math.floor(median("mix tap", "endGold"))} gold it cannot spend ({unbought} of slots still unbought).`
 	)
 	print("Gold and farm (medians):")
-	for _, name in { "mix tap", "mix perfect", "absorb tap", "farm tap", "mix tap, keeps farm" } do
+	for _, name in { "mix tap", "mix perfect", "absorb tap", "farm tap", "mix tap, keeps farm", "mix tap, world bosses" } do
 		print(
 			`  {name}: arrives with {math.floor(median(name, "arrivalGold"))}, earns {math.floor(median(name, "earned"))}, `
 				.. `spends {median(name, "spent")} (last buy {clock(median(name, "lastBuy"))}), ends with {math.floor(median(name, "endGold"))}; `
