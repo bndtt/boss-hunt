@@ -214,7 +214,7 @@ function Phoenix:setHealth(fraction: number)
 end
 
 -- Called by the shared leap at the moment of the hit.
-function Phoenix:hurt(chest: Vector3, power: number)
+function Phoenix:onHit(chest: Vector3, power: number)
 	self.hurtAt, self.hurtBy = Clock.t, math.min(1, power / 1.5)
 	Snd.play("whoosh", 0.45, 0.6)
 	Vfx.shards(chest, { shape = "petal", count = math.floor(12 * power), color = CRIMSON, color2 = GOLD, speed = 34, up = 16, gravity = 9, drag = 1.6, size = 1.8, life = 1.6, spread = 4 })
