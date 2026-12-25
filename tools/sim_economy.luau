@@ -55,7 +55,7 @@ local function shop(ctx, profile, wantsSlots: boolean, weapons: { string }?)
 		local kind, id, cheapest = nil, nil, math.huge
 		for _, weapon in Config.weapons do
 			local wanted = not weapons or table.find(weapons, weapon.id) ~= nil
-			if wanted and weapon.price and not profile.owned[weapon.id] and weapon.price < cheapest then
+			if wanted and Rules.weaponSold(Config, weapon.id, profile) and not profile.owned[weapon.id] and weapon.price < cheapest then
 				kind, id, cheapest = "weapon", weapon.id, weapon.price
 			end
 		end
@@ -73,7 +73,7 @@ end
 local function weaponLeftToBuy(profile, weapons: { string }?): boolean
 	for _, weapon in Config.weapons do
 		local wanted = not weapons or table.find(weapons, weapon.id) ~= nil
-		if wanted and weapon.price and not profile.owned[weapon.id] then
+		if wanted and Rules.weaponSold(Config, weapon.id, profile) and not profile.owned[weapon.id] then
 			return true
 		end
 	end
