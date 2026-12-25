@@ -7,7 +7,7 @@ from world_kit import *
 fresh()
 def both(a, seg, sh, mat='m'): a.add(seg, sh, mat); a.add(seg, mirror(sh), mat)
 
-CRIMSON = shade('#8c0a2c', '#ff3a3a'); DEEP = shade('#5e0a3c', '#c81e4e'); ORANGE = shade('#d8480f', '#ff9a2e'); GOLD = shade('#dc8a10', '#ffe06a'); CREAM = shade('#f0b052', '#fff2c0')
+CRIMSON = shade('#8c0a2c', '#ff3a3a'); DEEP = shade('#5e0a3c', '#c81e4e'); ORANGE = shade('#d8480f', '#ff9a2e'); GOLD = shade('#dc8a10', '#ffe06a'); CREAM = shade('#ffb84e', '#fff4cc')
 VIOLET = shade('#4a1a86', '#a050f0'); METAL = lambda p, n: mix(rgb('#a8580c'), rgb('#ffdc66'), .5 + .45 * n[1] + .2 * n[0] - .15 * n[2]); CHAR = shade('#241a26', '#574655'); TEAL = '#25e6cf'
 def along(L_, *stops):
     """Colour by the distance along a limb: stops = (u, colour function)."""
@@ -31,29 +31,24 @@ f.seg2('wing', tuple(S), 'body').seg2('wingB', tuple(E), 'wing')
 
 # Body: rows of jagged plumage, like a fire burning towards the tail
 bd = Limb([(0, 25.4, -4.2), (0, 22.4, -2.4), (0, 18.6, 1.6), (0, 15.6, 6.4), (0, 14.4, 11.6)], [3.9, 5.7, 6.5, 5.2, 1.9], seg=16)
-chest = lambda p, n: mix(CRIMSON(p, n), CREAM(p, n), smooth(.15, .75, -n[2] * .8 - n[1] * .25 + .1)) 
-for u0, u1, c, z in ((0, .3, chest, 0), (.27, .5, chest, .035), (.47, .7, CRIMSON, .035), (.67, .87, DEEP, .035), (.85, 1, GOLD, .03)): f.add('body', bd.band(u0, u1, c, 4, z, 1.07))
-btree = tree_of(bd.band(0, 1, CRIMSON, 24))
-for r_, (y, n_, w) in enumerate(((21.6, 5, 1.5), (18.6, 6, 1.45), (15.8, 5, 1.3))):
-    lk = Look((0, y, -8), 0, -18)
-    for i in range(n_):
-        x = (i - (n_ - 1) / 2) * w * 1.36; f.add('body', paint([(x - w * .62, .9), (x - w * .66, -.2), (x - w * .34, -1.35), (x, -2.2), (x + w * .34, -1.35), (x + w * .66, -.2), (x + w * .62, .9)], lk, btree, (ORANGE, GOLD, ORANGE)[r_], .3 + .06 * (i % 2), 1.0))
+chest = lambda p, n: mix(CRIMSON(p, n), CREAM(p, n), smooth(.25, .6, -n[2] * .85 - n[1] * .3 + .1)) 
+for u0, u1, c, z in ((0, .24, chest, 0), (.21, .38, chest, .035), (.35, .52, chest, .035), (.49, .7, CRIMSON, .035), (.67, .87, DEEP, .035), (.85, 1, GOLD, .03)): f.add('body', bd.band(u0, u1, c, 4, z, 1.07))
 
 # Neck and collar
-nk = Limb([(0, 23.4, -2.6), (0, 27.2, -6.2), (0, 31.4, -7.0), (0, 35, -6.2), (0, 38, -6.4)], [4.5, 3.9, 3.05, 2.7, 2.6], seg=14)
+nk = Limb([(0, 23.4, -2.6), (0, 27.2, -6.2), (0, 31.4, -7.0), (0, 35, -6.2), (0, 38, -6.4)], [4.5, 3.6, 2.6, 2.25, 2.4], seg=14)
 f.add('neckA', nk.band(0, .3, CRIMSON, 4)); f.add('neckA', nk.band(.27, .52, ORANGE, 4, .035, 1.1)); f.add('neckB', nk.band(.47, .74, CRIMSON, 4, .035, 1.1)); f.add('neckB', nk.band(.7, 1, DEEP, 4, .03, 1.08))
-f.add('neckA', ring(4.3, .5, METAL, (0, 25.0, -4.0), rot(38, 0, 0), 28, 7), 'c')
-gz = Vector((0, 23.9, -8.6)); f.add('gem', ball(gz, (1.55, 1.75, .7), METAL, sub=2), 'c'); f.add('gem', ball(gz + Vector((0, 0, -.45)), (1.0, 1.2, .6), TEAL, sub=2), 'g')
+f.add('neckA', ring(4.75, .55, METAL, (0, 24.6, -4.3), rot(38, 0, 0), 28, 7), 'c')
+gz = Vector((0, 21.2, -9.0)); f.add('gem', ball(gz, (1.55, 1.75, .7), METAL, sub=2), 'c'); f.add('gem', ball(gz + Vector((0, 0, -.45)), (1.0, 1.2, .6), TEAL, sub=2), 'g')
 f.segs['gem']['pivot'] = tuple(gz + Vector((0, 1.7, .3)))
 for sg in (1, -1):
     for i, (a, k) in enumerate(((38, .8), (72, .65))):
-        q = Vector((math.sin(math.radians(a)) * 4.6 * sg, 0, -math.cos(math.radians(a)) * 4.6)); q = Vector((0, 24.7, -4.0)) + rot(38, 0, 0) @ q; f.add('neckA', ball(q, (.62 * k + .2, .85 * k + .2, .5), VIOLET, sub=2), 'c')
+        q = Vector((math.sin(math.radians(a)) * 5.2 * sg, 0, -math.cos(math.radians(a)) * 5.2)); q = Vector((0, 24.4, -4.3)) + rot(38, 0, 0) @ q; f.add('neckA', ball(q, (.62 * k + .2, .85 * k + .2, .5), VIOLET, sub=2), 'c')
 
 # Head: proud, hooked beak, flame crest
 skull = blob([ball((0, 38.6, -7.2), (3.3, 3.1, 3.7), CRIMSON), ball((1.7, 37.7, -7.9), (1.9, 1.9, 2.5), CRIMSON), ball((-1.7, 37.7, -7.9), (1.9, 1.9, 2.5), CRIMSON), tube([(0, 38.7, -8.6), (0, 38.4, -11.2)], [2.4, 1.5], CRIMSON, 12, 4)], .3, 900, soft=.4); f.add('head', skull); st = tree_of(skull)
-bk = Limb([(0, 38.9, -9.8), (0, 39.1, -12.2), (0, 38.2, -14.8), (0, 36.1, -16.1)], [1.75, 1.55, .95, .02], up=(0, 1, 0), seg=10); f.add('head', bk.band(0, 1, along(bk, (0, GOLD), (.6, GOLD), (1, ORANGE)), 8))
-f.add('jaw', tube([(0, 37.1, -9.6), (0, 36.75, -11.8), (0, 36.5, -13.6)], [1.2, .95, .03], GOLD, 8, 5, .7)); f.add('jaw', tube([(0, 37.35, -9.8), (0, 37.05, -12.6)], [.8, .3], '#8c1030', 6, 3, .5))
-both(f, 'head', ball((.72, 39.5, -12.7), (.2, .16, .42), '#7a3a06', rot(-20, 0, 0), sub=1))
+bk = Limb([(0, 38.5, -9.8), (0, 38.7, -12.0), (0, 38.0, -14.2), (0, 36.5, -15.3)], [1.5, 1.2, .72, .02], up=(0, 1, 0), seg=10); f.add('head', bk.band(0, 1, along(bk, (0, GOLD), (.6, GOLD), (1, ORANGE)), 8))
+f.add('jaw', tube([(0, 37.1, -9.6), (0, 36.75, -11.8), (0, 36.5, -13.6)], [1.05, .8, .03], GOLD, 8, 5, .6)); f.add('jaw', tube([(0, 37.35, -9.8), (0, 37.05, -12.6)], [.8, .3], '#8c1030', 6, 3, .5))
+both(f, 'head', ball((.62, 39.1, -12.2), (.2, .16, .42), '#7a3a06', rot(-20, 0, 0), sub=1))
 el = Look((2.5, 39.2, -9.4), 52, 4)
 both(f, 'head', paint([(-1.75, -.55), (-1.1, .35), (0, .95), (1.3, 1.4), (3.4, 2.5), (2.3, .8), (1.3, -.35), (.1, -.85), (-1.0, -.85)], el, st, '#3a0636', .1, .8))
 both(f, 'head', paint([(-1.35, -.42), (-.75, .22), (.15, .58), (1.45, .95), (.95, -.1), (.1, -.52), (-.75, -.6)], el, st, '#7dfff0', .22, .7), 'g')
@@ -63,10 +58,10 @@ kl = Look((3, 37, -8), 60)
 for dy, L in ((-.3, 1.0), (-1.3, .8)): both(f, 'head', stroke([(-.6, dy), (.9 * L, dy + .05), (2.6 * L, dy + .7)], [.04, .34, .04], kl, st, GOLD, .14, 7))
 for x, y, z, l in ((2.6, 38.2, -5.2, 5.0), (2.5, 36.8, -5.4, 4.2), (2.2, 35.6, -5.8, 3.4)):
     P_ = plume((x, y, z), (.75, -.12, .75), l, .95, .16, up=(-.6, .3, .7), flat=.45, seg=6); both(f, 'head', P_.band(0, 1, along(P_, (0, CRIMSON), (.55, ORANGE), (1, GOLD)), 6))
-for i, (yaw, pit, L, w) in enumerate(((0, 62, 12.5, 1.35), (17, 50, 11, 1.2), (-17, 50, 11, 1.2), (34, 34, 9, 1.05), (-34, 34, 9, 1.05), (0, 28, 9.5, 1.2))):
+for i, (yaw, pit, L, w) in enumerate(((0, 66, 14.5, 1.3), (26, 54, 13, 1.15), (-26, 54, 13, 1.15), (50, 38, 11, 1.05), (-50, 38, 11, 1.05), (0, 30, 10.5, 1.2))):
     a, b = math.radians(yaw), math.radians(pit); d = Vector((math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b))); up = Vector((math.cos(a), 0, -math.sin(a)))
-    P_ = plume((math.sin(a) * 1.8, 40.4 - .5 * (i == 5), -5.8 + .7 * (i == 5)), d, L, w, -.17, up=tuple(up), flat=.5, seg=7, prof=(.6, .62, .55, .8, 1.1, .8, .02)); f.add('crest', P_.band(0, 1, along(P_, (0, CRIMSON), (.45, ORANGE), (.7, GOLD), (1, CREAM)), 8))
-    if i < 5: f.add('crest', ball(P_.pos(.72), (.62, .95, .62), TEAL, sub=1), 'g')
+    P_ = plume((math.sin(a) * 1.8, 40.4 - .5 * (i == 5), -5.8 + .7 * (i == 5)), d, L, w, .16, up=tuple(up), flat=.5, seg=7, prof=(.6, .62, .55, .8, 1.1, .8, .02)); f.add('crest', P_.band(0, 1, along(P_, (0, CRIMSON), (.45, ORANGE), (.7, GOLD), (1, CREAM)), 8))
+    if i < 5: f.add('crest', ball(P_.pos(.72), (w * .72, w, w * .72), TEAL, sub=2), 'g')
 
 # Legs and talons
 th = Limb([(2.7, 17.4, 1.2), (3.6, 13.6, 2.0), (4.2, 9.8, 3.8), (4.3, 7.6, 4.6)], [2.6, 3.0, 1.9, 1.0], seg=11); f.add2('leg', th.band(0, .58, CRIMSON, 4)); f.add2('leg', th.band(.52, .82, ORANGE, 3, .05, 1.12)); f.add2('leg', th.band(.78, 1, GOLD, 3, .05, 1.12))
