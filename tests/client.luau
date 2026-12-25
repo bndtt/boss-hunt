@@ -191,6 +191,77 @@ test("a key pressed during a tap takes over, and the next tap works again", func
 	equal(world.cards, 1, "cards opened by the next tap")
 end)
 
+-- ---------------------------------------------------------------- fight, soul, choice
+local function flow(world: any): any
+	character()
+	world.rewards, world.modal, world.gaining, world.souls = 0, false, false, 0
+	world.state = world.state or {}
+	local module = use("client/Game/Flow", {
+		["client/Game/Data"] = {
+			Config = { timing = { winCooldown = 0 }, world = { reach = 100 } },
+			Rules = { worldBoss = function(_, id) return if id == "NineTails" then {} else nil end },
+			Layout = { WORLD_BOSS = Roblox.CFrame.new(0, 0, 0) },
+		},
+		["client/Game/Net"] = fake({
+			strike = function() return true, world.result end,
+			choose = function() return true end,
+		}),
+		["client/Game/Store"] = { get = function() return world.state end },
+		["client/Game/Fx"] = fake({
+			height = function() return 6 end,
+			openSoul = function() world.souls += 1 return nil end,
+		}),
+		["client/Game/Safety"] = fake(),
+		["client/Game/Targets"] = fake({ get = function() return { species = "ForestKing", creature = {}, position = Vector3.zero } end }),
+		["client/Game/RareSpawns"] = fake(),
+		["client/Game/Farm"] = fake(),
+		["client/ui/Hud"] = fake({ isGaining = function() return world.gaining end }),
+		["client/ui/Shop"] = fake(),
+		["client/ui/Stats"] = fake(),
+		["client/ui/Choice"] = fake({ wait = function() return "absorb" end }),
+		["client/ui/RetireCard"] = fake(),
+		["client/ui/Reward"] = fake({ show = function() world.rewards += 1 end }),
+		["client/ui/Tags"] = fake(),
+		["client/ui/Popup"] = fake(),
+		["client/ui/Theme"] = {},
+		["client/ui/Format"] = {},
+		["client/ui/Sfx"] = fake(),
+		["client/ui/Modal"] = { isOpen = function() return world.modal end },
+	})
+	module.setHolding(function() return world.holding == true end)
+	return module
+end
+input.InputBegan = signal()
+
+test("the card of a new weapon waits for a press to be let go and for the player to be alive", function()
+	local world: any = { result = { win = true, bonusGold = 0, reward = "JinguBang", catch = { id = "c1", species = "ForestKing" } } }
+	local module = flow(world)
+	world.holding = true
+	task.spawn(module.strike, "boss", 0.1)
+	Roblox.run(2)
+	equal(world.rewards, 0, "cards during a press")
+	world.holding = false
+	Roblox.player.Character.Humanoid.Health = 0
+	Roblox.run(1)
+	equal(world.rewards, 0, "cards for a dead player")
+	Roblox.player.Character.Humanoid.Health = 100
+	Roblox.run(1)
+	equal(world.rewards, 1, "cards")
+end)
+
+test("a world boss's soul does not cut off a press", function()
+	local world: any = { state = { pending = { id = "w1", species = "NineTails" } }, holding = true }
+	local module = flow(world)
+	task.spawn(module.checkPending)
+	equal(world.souls, 0, "souls opened during the press")
+	world.holding = false
+	task.spawn(module.checkPending)
+	equal(world.souls, 1, "souls opened after it")
+	Roblox.run(3)
+	task.spawn(module.checkPending)
+	equal(world.souls, 1, "souls opened in all")
+end)
+
 -- NEXT
 
 print(`{passed} passed, {failed} failed`)
