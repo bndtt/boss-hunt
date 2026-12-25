@@ -278,7 +278,7 @@ function Phoenix:fall()
 	Clock.run(0.7, function(a)
 		local k = Ease.inn(a)
 		self.stance = 1.3 - 2.6 * k
-		c.squash = V(1 - 0.35 * k, 1 - 0.9 * k, 1 - 0.35 * k)
+		c.squash = V(1 - 0.5 * k, 1 - 0.82 * k, 1 - 0.5 * k)
 	end)
 	Snd.play("thump", 0.5, 0.9)
 	Vfx.burst(at + UP * 2, "dust", 45, SMOKE, 3)
