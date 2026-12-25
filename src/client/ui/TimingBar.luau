@@ -34,18 +34,16 @@ local fill = Kit.box(back, {
 })
 Kit.corner(fill, 10)
 
-local function zone(from: number, to: number, color: Color3, transparency: number, order: number): Frame
+local function zone(color: Color3, transparency: number, order: number): Frame
 	return Kit.box(back, {
-		Position = UDim2.fromScale(0, 1 - to / seconds),
-		Size = UDim2.fromScale(1, (to - from) / seconds),
 		BackgroundColor3 = color,
 		BackgroundTransparency = transparency,
 		ZIndex = order,
 	})
 end
 
-zone(timing.goodMin, timing.goodMax, Theme.gold, 0.4, 2)
-local perfect = zone(timing.perfectMin, timing.perfectMax, Theme.accent, 0, 3)
+local good = zone(Theme.gold, 0.4, 2)
+local perfect = zone(Theme.accent, 0, 3)
 Kit.stroke(perfect, Theme.white, 2)
 
 local marker = Kit.box(holder, {
@@ -65,6 +63,11 @@ local verdict = Kit.text(holder, {
 
 local zoneNow = "tap"
 local version = 0
+
+local function stretch(frame: Frame, from: number, to: number)
+	frame.Position = UDim2.fromScale(0, 1 - to / seconds)
+	frame.Size = UDim2.fromScale(1, (to - from) / seconds)
+end
 
 local function place(box: Project.Box?)
 	local size = gui.AbsoluteSize
@@ -90,6 +93,8 @@ function TimingBar.update(box: Project.Box?, held: number)
 		zoneNow = "tap"
 		verdict.Text = ""
 		backStroke.Color = Theme.accent
+		stretch(good, timing.goodMin, timing.goodMax)
+		stretch(perfect, timing.perfectMin, timing.perfectMax)
 		holder.Visible = true
 	end
 	place(box)

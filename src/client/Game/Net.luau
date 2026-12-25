@@ -97,6 +97,11 @@ function Net.equip(weaponId: string): (boolean, any)
 	return action("Equip", weaponId)
 end
 
+-- value nil puts the default back.
+function Net.dev(path: string, value: number?): (boolean, any)
+	return action("Dev", path, value)
+end
+
 -- Fetches the State and stores it. False when the server could not be reached.
 function Net.refresh(): boolean
 	local reached, state = call("GetState")

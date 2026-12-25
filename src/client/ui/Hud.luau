@@ -31,6 +31,7 @@ local powerRow: Frame
 local goalHolder: Frame
 local goalArt: Frame
 local goalFill: Frame
+local goalMark: Frame
 local goalText: TextLabel
 local weaponArt: Frame
 local badge: Frame
@@ -101,9 +102,8 @@ local function build()
 	goalFill = Kit.box(track, { Size = UDim2.fromScale(0, 1), BackgroundTransparency = 0 })
 	Kit.corner(goalFill, 6)
 	-- past this mark a perfectly timed hit already wins
-	Kit.box(track, {
+	goalMark = Kit.box(track, {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0),
 		Size = UDim2.new(0, 3, 1, 0),
 		BackgroundTransparency = 0,
 		BackgroundColor3 = Theme.gold,
@@ -281,6 +281,7 @@ local function updateGoal()
 	local damage = Data.Rules.damage(Data.Config, state.power, state.weapon, "tap")
 	local hint = Data.Rules.hint(Data.Config, state.power, state.weapon, nextEntry.id)
 	goalFill.Size = UDim2.fromScale(math.clamp(damage / nextEntry.hp, 0, 1), 1)
+	goalMark.Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0)
 	goalFill.BackgroundColor3 = if hint == "no" then Theme.accent else Theme.gold
 	goalText.Text = `{Format.short(damage)} / {Format.short(nextEntry.hp)}`
 end

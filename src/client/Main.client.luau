@@ -15,10 +15,12 @@ local Flow = require(gameFolder.Flow)
 local StrikeControl = require(gameFolder.StrikeControl)
 local RareSpawns = require(gameFolder.RareSpawns)
 local Travel = require(gameFolder.Travel)
+local LiveConfig = require(gameFolder.LiveConfig)
 local Hud = require(ui.Hud)
 local Shop = require(ui.Shop)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
+local DevMenu = require(ui.DevMenu)
 
 local player = Players.LocalPlayer
 
@@ -73,6 +75,8 @@ Targets.start()
 Farm.start()
 StrikeControl.start()
 RareSpawns.start()
+LiveConfig.start()
+DevMenu.start()
 Hud.onTravel(function(regionId: string?)
 	if regionId then
 		Travel.gate(regionId)

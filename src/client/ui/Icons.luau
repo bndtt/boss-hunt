@@ -88,6 +88,37 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 		bar(holder, 0.28, 0.6, 0.13, 0.76, c)
 		bar(holder, 0.72, 0.6, 0.13, 0.76, c)
 	end,
+	gear = function(holder, color)
+		local c = color or Theme.white
+		for turn = 0, 135, 45 do
+			bar(holder, 0.5, 0.5, 0.18, 0.96, c, turn)
+		end
+		local function disc(size: number, fill: Color3, above: number)
+			local frame = bar(holder, 0.5, 0.5, size, size, fill)
+			frame.ZIndex += above
+			local corner = frame:FindFirstChildOfClass("UICorner") :: UICorner
+			corner.CornerRadius = UDim.new(0.5, 0)
+		end
+		disc(0.66, c, 1)
+		disc(0.28, Theme.panel, 2)
+	end,
+	-- an arrow pointing back
+	reset = function(holder, color)
+		local c = color or Theme.white
+		bar(holder, 0.55, 0.5, 0.76, 0.18, c)
+		bar(holder, 0.31, 0.35, 0.18, 0.48, c, 45)
+		bar(holder, 0.31, 0.65, 0.18, 0.48, c, -45)
+	end,
+	-- an arrow into a tray
+	save = function(holder, color)
+		local c = color or Theme.white
+		bar(holder, 0.5, 0.33, 0.17, 0.58, c)
+		bar(holder, 0.37, 0.47, 0.16, 0.42, c, -45)
+		bar(holder, 0.63, 0.47, 0.16, 0.42, c, 45)
+		bar(holder, 0.5, 0.88, 0.84, 0.15, c)
+		bar(holder, 0.15, 0.76, 0.14, 0.32, c)
+		bar(holder, 0.85, 0.76, 0.14, 0.32, c)
+	end,
 	lock = function(holder, color)
 		local c = color or Theme.white
 		ring(holder, 0.46, 0.34, c, 3)

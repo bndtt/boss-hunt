@@ -471,12 +471,12 @@ local function paintSlot(slot: Slot)
 		return
 	end
 	local icon, color = signalFor(target)
-	local painted = `{target.id}:{icon}`
+	local entry = Data.species(target.species)
+	local painted = `{target.id}:{icon}:{entry.hp}`
 	if slot.shown == painted then
 		return
 	end
 	slot.shown = painted
-	local entry = Data.species(target.species)
 	local rare = target.rare
 	local stars = if rare and rare.size > 1 then `{string.rep("★", rare.size - 1)} ` else ""
 	slot.title.Text = stars .. entry.name

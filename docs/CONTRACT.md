@@ -7,6 +7,7 @@ Design: wiki `boss-hunt`. This file fixes the names and shapes every module shar
 |---|---|
 | Rules + server helper | `src/shared/Config.luau`, `src/shared/Rules.luau`, `src/server/**`, `tests/**`, `tools/sim_economy.luau` |
 | Client helper | `src/client/Main.client.luau`, `src/client/Game/**`, `src/client/ui/**` |
+| Dev menu helper | `src/shared/DevSpecs.luau`, `src/server/Dev.server.luau`, `src/client/Game/LiveConfig.luau`, `src/client/ui/DevMenu.luau`, `tests/dev.luau` |
 | 3D and animation | `src/client/fx/**`, `src/shared/Tune.luau` (adjustable constants), `src/shared/Layout.luau`, `src/shared/World.luau`, `assets/**`, `default.project.json`, `tools/*.py` |
 
 ## Where files land in the game (Rojo)
@@ -67,6 +68,7 @@ type Rare = {   -- one golden or giant creature on the road, the same for everyo
 | `Equip` | RemoteFunction | `(weaponId)` | `(ok, reason?)` |
 | `GetState` | RemoteFunction | `()` | `State` |
 | `Rare` | RemoteEvent | server -> client `(Rare)` when one appears (and to a player who joins during one), `(nil)` when it leaves | |
+| `Dev` | RemoteFunction | see Dev menu | `(ok, reason?)` |
 | `State` | RemoteEvent | server -> client `(State)` after every change, and once a second while gold is earned | |
 
 Reasons are short codes: `sealed` (boss gate not open for this player), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later. With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
@@ -111,3 +113,10 @@ Drawn and moved on each player's own client; positions need not match between pl
 
 ## Dev settings (`src/shared/Tune.luau`)
 Client look and feel constants (herd size, walk speeds, distances, delays) are added there as `spec(group, id, name, default, min, max, step)` and read with `Tune.get(id)` at the moment of use. Server and economy numbers stay in `Config.luau`.
+
+## Dev menu
+For Artemis while playing. Allowed for a player when `RunService:IsStudio()` or they own the game (`game.CreatorType == User` and `UserId == game.CreatorId`); decided by the server, which sets the player attribute `Dev = true`. The menu is only built for them.
+- **Look and feel** (`Tune.specs`): the client calls `Tune.set(id, value)`; it changes for that player only.
+- **Server numbers** (`Config`): `src/shared/DevSpecs.luau`, pure Luau, `DevSpecs.list(Config) -> { { path, group, name, default, min, max, step } }`, made from Config's own lists so a new creature or weapon appears by itself. Never rarity or size odds. `path` is dotted with ids, not indexes: `species.WildBoar.hp`, `weapons.SunSpear.price`, `rare.minEvery`.
+- `Net.Dev`: RemoteFunction `(path, value or nil)` -> `(ok, reason?)`; nil puts the default back. The server checks the player, that the path is in the list and that the value is a real number, clamps it, writes it into its own `Config` table, and sets it as an attribute on the folder `ReplicatedStorage.BossHunt.LiveConfig`. Every client applies those attributes to its own `Config`, at start and on change, and redraws. It changes for everyone on that server.
+- Nothing is kept after Play stops. The menu's save button prints one line, `[BossHunt tune] id=value, path=value`, which an agent reads from the Studio log and writes into the files.
