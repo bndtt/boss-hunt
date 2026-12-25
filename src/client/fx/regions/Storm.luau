@@ -22,5 +22,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "wreckfort", back = 206, up = -1, scale = 1.25 },
 	gate = { asset = "StormGate", lit = rgb(190, 240, 60) },
-	mood = { sky = "day", ambient = rgb(112, 120, 132), outdoor = rgb(126, 136, 148), air = rgb(176, 190, 200), decay = rgb(120, 136, 152), haze = 7, density = 0.4, clock = 15.2, brightness = 1.5 },
+	mood = { sky = "paper", ambient = rgb(110, 116, 123), outdoor = rgb(124, 130, 137), air = rgb(166, 176, 182), decay = rgb(126, 136, 146), haze = 4, density = 0.42, clock = 15.2, brightness = 1.5 },
 }

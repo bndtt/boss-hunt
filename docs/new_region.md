@@ -34,7 +34,7 @@ Steps from one creature to the next, starting at the boss before. Not simulated;
 Power lock: x43 the region before. Number names go up to Dc (`ui/Format.luau`), which lasts until about region 20.
 
 ## Traps
-- **Haze does nothing without a Sky object** (Roblox ignores the whole Atmosphere). So `air`, `decay`, `haze` and `density` only work in a region whose mood has `sky = "paper"` (plain white) or `"day"` (the usual blue). Every other region was made to look right with perfectly clear air: in the Forest haze would even hide the palace on the summit.
+- **Haze does nothing without a Sky object** (Roblox ignores the whole Atmosphere). So `air`, `decay`, `haze` and `density` only work in a region whose mood has `sky = "paper"` (plain white) or `"day"` (the usual blue). Every other region was made to look right with perfectly clear air: in the Forest haze would even hide the palace on the summit. **Real fog = `"paper"` with a mid-grey `air` (166, 176, 182), haze 4, density 0.42** (Storm Isles); with `"day"` the same fog turns blue and looks like Underwater.
 - **Repeated pieces decide the weight:** cliffs 1,200 to 1,450 triangles, ledge 550 to 700, far pieces 400 to 1,000. `ball(sub=1)` is 20 to 80 triangles, `sub=2` 80 to 320.
 - Ground, path and stairs come out much brighter than written: the path below 190, stairs' light colour below 190.
 - Far pieces stand close behind the cliffs and are turned at random: anything reaching more than about 27 to the side sticks into the play area.
