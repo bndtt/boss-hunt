@@ -337,6 +337,24 @@ function methods:FindFirstChild(name)
 	return nil
 end
 methods.WaitForChild = methods.FindFirstChild
+function methods:FindFirstAncestorOfClass(class)
+	local at = raw[self].props.Parent
+	while at and at.ClassName ~= class do
+		at = raw[at].props.Parent
+	end
+	return at
+end
+-- Of `game`, which is no instance here, is everything whose topmost parent is a service.
+function methods:IsDescendantOf(other)
+	local at = raw[self].props.Parent
+	while at and at ~= other do
+		if raw[at].props.Parent == nil then
+			return at == Roblox.player.Parent or at == Roblox.workspace
+		end
+		at = raw[at].props.Parent
+	end
+	return at ~= nil
+end
 function methods:FindFirstChildOfClass(class)
 	for _, kid in raw[self].kids do
 		if kid.ClassName == class then
@@ -480,10 +498,39 @@ Lighting.ExposureCompensation = 0.1
 Roblox.Lighting, Roblox.workspace = Lighting, workspace
 
 local ReplicatedStorage = new("ReplicatedStorage")
-Roblox.UserInputService = { TouchEnabled = false, MouseEnabled = true }
+-- A service whose properties tell when they change.
+local function watched(props: { [string]: any }): any
+	local signals: { [string]: any } = {}
+	local service = {}
+	function service:GetPropertyChangedSignal(name)
+		signals[name] = signals[name] or signal()
+		return signals[name]
+	end
+	return setmetatable(service, {
+		__index = props,
+		__newindex = function(_, key, value)
+			local before = props[key]
+			props[key] = value
+			if before ~= value and signals[key] then
+				signals[key]:Fire()
+			end
+		end,
+	})
+end
+Roblox.UserInputService = watched({ TouchEnabled = false, MouseEnabled = true })
+Roblox.UserInputService.GetStringForKeyCode = function(_, key) return key.Name end
+Roblox.GuiService = watched({})
+-- the actions bound now, by name, with their keys
+Roblox.actions = {}
+local ContextActionService = {}
+function ContextActionService:BindActionAtPriority(name, act, _, _, ...)
+	Roblox.actions[name] = { act = act, keys = { ... } }
+end
+function ContextActionService:UnbindAction(name) Roblox.actions[name] = nil end
 local services = {
 	Lighting = Lighting, Players = Players, TweenService = TweenService, AssetService = AssetService, StarterGui = StarterGui,
 	ReplicatedStorage = ReplicatedStorage, UserInputService = Roblox.UserInputService,
+	GuiService = Roblox.GuiService, ContextActionService = ContextActionService,
 	RunService = { RenderStepped = RenderStepped, Heartbeat = RenderStepped, PreSimulation = PreSimulation, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end },
 	EncodingService = { Base64Decode = function() return buffer.create(6) end },
 	SoundService = new("SoundService"), Debris = { AddItem = function() end },

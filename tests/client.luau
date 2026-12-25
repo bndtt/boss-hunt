@@ -163,10 +163,11 @@ local function control(): (any, any)
 			is = function() return false end,
 			pick = function() return nil, math.huge end,
 		}),
-		["client/ui/Modal"] = { isOpen = function() return world.modal end },
+		["client/ui/Modal"] = { isOpen = function() return world.modal end, focus = function() end },
 		["client/ui/TimingBar"] = fake(),
 		["client/ui/Shop"] = fake(),
 		["client/ui/Stats"] = fake(),
+		["client/ui/Choice"] = fake(),
 		["client/ui/RetireCard"] = fake({ open = function() world.cards += 1 end }),
 		["client/ui/Reward"] = fake(),
 		["client/ui/WelcomeBack"] = fake(),
@@ -227,7 +228,7 @@ local function flow(world: any): any
 		["client/ui/Theme"] = {},
 		["client/ui/Format"] = {},
 		["client/ui/Sfx"] = fake(),
-		["client/ui/Modal"] = { isOpen = function() return world.modal end },
+		["client/ui/Modal"] = { isOpen = function() return world.modal end, focus = function() end },
 	})
 	module.setHolding(function() return world.holding == true end)
 	return module
