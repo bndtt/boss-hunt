@@ -87,5 +87,11 @@ Palette.soul = {
 	ScrollSerpent = { asset = "SoulInkdrop", scale = 0.8, sway = true },
 	MountainElder = { asset = "SoulInkdrop", scale = 0.8, sway = true },
 	InkQilin = { asset = "SoulQilin", scale = 0.72, sway = true },
+	DewLadybug = { asset = "SoulBud", scale = 0.8, sway = true },
+	ToadCaterpillar = { asset = "SoulBud", scale = 0.8, sway = true },
+	ThornBee = { asset = "SoulBud", scale = 0.8, sway = true },
+	PeonySnapper = { asset = "SoulBud", scale = 0.8, sway = true },
+	OrchidMantis = { asset = "SoulBud", scale = 0.8, sway = true },
+	ScarecrowKing = { asset = "SoulPumpkin", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

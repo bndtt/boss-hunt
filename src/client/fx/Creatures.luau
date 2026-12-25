@@ -79,6 +79,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	ScrollSerpent = { height = 21, radius = 4.8, long = 12, burst = Color3.fromRGB(255, 236, 206) },
 	MountainElder = { height = 24, radius = 7.4, span = 11, burst = Color3.fromRGB(190, 186, 200) },
 	InkQilin = { height = 63, radius = 16, long = 57, burst = Color3.fromRGB(255, 70, 50) },
+	DewLadybug = { height = 10, radius = 3.4, burst = Color3.fromRGB(110, 226, 255) },
+	ToadCaterpillar = { height = 9.4, radius = 3.6, long = 18, burst = Color3.fromRGB(190, 240, 100) },
+	ThornBee = { height = 14, radius = 4.2, long = 18, span = 6.7, burst = Color3.fromRGB(255, 200, 80) },
+	PeonySnapper = { height = 18, radius = 5.4, span = 7.6, burst = Color3.fromRGB(255, 130, 180) },
+	OrchidMantis = { height = 19, radius = 6, long = 19, span = 7.3, burst = Color3.fromRGB(255, 196, 226) },
+	ScarecrowKing = { height = 60, radius = 15, long = 40, span = 27, burst = Color3.fromRGB(255, 206, 90) },
 }
 Creatures.info = INFO
 
@@ -167,6 +173,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	ScrollSerpent = { stride = 11 },
 	MountainElder = { stride = 11 },
 	InkQilin = { leg = 27, swing = 13 },
+	-- once round the dewdrop, 3.15 high in the middle
+	DewLadybug = { stride = 19.8 },
+	ToadCaterpillar = { stride = 7 },
+	ThornBee = { stride = 12 },
+	PeonySnapper = { leg = 3.6, swing = 20 },
+	OrchidMantis = { leg = 5.2, swing = 16 },
+	ScarecrowKing = { stride = 24 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -1517,6 +1530,131 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.dropsA = T(0, sin(t * 0.6) * 1.6, 0) * A(0, t * 13 % 360, 0)
 		p.petals = A(0, -t * 21 % 360, 0) * T(0, sin(t * 0.8) * 1, 0)
 		return bob, 0
+	end,
+	DewLadybug = function(t, w, p, g)
+		-- the drop rolls forwards, so whoever stands on it has to walk backwards
+		local calm = 1 - w
+		p.ball = A(-math.deg(g) % 360)
+		local tip = sin(t * 1.5) * calm * 0.5 + w * sin(g * 3)
+		p.bug = T(tip * 0.35, 0, 0) * A(w * sin(g * 6) * 3 + sin(t * 1.2) * 2 * calm, sin(t * 0.6) * 14 * calm, tip * -8)
+		for i, name in { "toeAR", "toeBL", "toeCR", "toeAL", "toeBR", "toeCL" } do
+			local side = if name:sub(-1) == "R" then 1 else -1
+			local at = g * 6 + (if i > 3 then math.pi else 0)
+			p[name] = A(0, side * -sin(at) * 17 * w, side * math.max(0, cos(at)) * 11 * w + side * math.max(0, sin(t * 1.1 + i * 1.9)) ^ 8 * 9 * calm)
+		end
+		-- when it nearly falls off, it remembers that it can fly
+		local help = math.max(0, sin(t * 0.7)) ^ 6
+		p.caseR, p.caseL = A(-help * 22, help * 34, 0), A(-help * 22, -help * 34, 0)
+		p.wingR, p.wingL = A(help * (sin(t * 11) * 9 - 14), help * 24, 0), A(help * (sin(t * 11) * 9 - 14), -help * 24, 0)
+		p.head = A(sin(t * 1.2 + 0.7) * 5, sin(t * 0.6 + 0.4) * 14 * calm, tip * 9)
+		p.antR, p.antL = A(sin(t * 2.4) * 8 - w * 8, 0, sin(t * 1.9) * 8), A(sin(t * 2.4 + 1) * 8 - w * 8, 0, -sin(t * 1.9 + 1) * 8)
+		p.hat = A(sin(t * 1.5) * 2, 0, tip * 6)
+		return 0, 0
+	end,
+	ToadCaterpillar = function(t, w, p, g)
+		-- one wave from the tail to the head, and every guest on its back nods as it passes
+		local calm = 1 - w
+		for i, name in { "e", "d", "c", "b", "a" } do
+			local at = g * 2 - i * 0.95
+			local lift = math.max(0, sin(at)) * w
+			p[name] = T(0, lift * 1.25 + math.max(0, sin(t * 1.2 - i * 0.7)) * 0.18 * calm, -cos(at) * 0.35 * w) * A(cos(at) * 7 * w, sin(t * 0.7 - i * 0.5) * 4 * calm, sin(t * 1.0 - i * 0.6) * 3)
+		end
+		local at = g * 2 - 5.7
+		p.head = T(0, math.max(0, sin(at)) * 0.8 * w, -cos(at) * 0.35 * w) * A(sin(t * 1.1) * 3 * calm + cos(at) * 5 * w, sin(t * 0.6) * 15 * calm, sin(t * 0.8) * 5)
+		-- never stops chewing
+		local chew = sin(t * 5.2)
+		p.jaw = T(0, chew * 0.1, 0)
+		p.leaf = T(0, chew * 0.07, 0) * A(chew * 3, sin(t * 0.9) * 8, sin(t * 1.3) * 6)
+		p.feelR, p.feelL = A(sin(t * 2) * 7 - w * 8, 0, sin(t * 1.6) * 8), A(sin(t * 2 + 0.9) * 7 - w * 8, 0, -sin(t * 1.6 + 0.9) * 8)
+		return 0, 0
+	end,
+	ThornBee = function(t, w, p, g)
+		local calm, s = 1 - w, w * sin(g)
+		local buzz = sin(t * 9)
+		p.wingR, p.wingL = A(buzz * 6, buzz * 16, buzz * 12), A(buzz * 6, -buzz * 16, -buzz * 12)
+		p.backR, p.backL = A(-buzz * 5, -buzz * 13, -buzz * 10), A(-buzz * 5, buzz * 13, buzz * 10)
+		p.body = A(-w * 13 + sin(t * 1.3) * 3, sin(t * 0.7) * 12 * calm + s * 6, sin(t * 1.0) * 4 + s * 8)
+		p.tailA, p.tailB = A(sin(t * 1.6) * 5 + w * 9, sin(t * 1.2) * 4, 0), A(sin(t * 1.6 - 0.6) * 8 + w * 8, sin(t * 1.2 - 0.6) * 6, 0)
+		p.skirt = A(sin(t * 1.8) * 5 + w * 14, sin(t * 0.9) * 10, sin(t * 1.4) * 5)
+		p.head = A(w * 9 + sin(t * 1.3 + 0.6) * 4, sin(t * 0.7 + 0.5) * 16 * calm, sin(t * 0.9) * 5)
+		p.feelR, p.feelL = A(sin(t * 3) * 7, 0, sin(t * 2.3) * 7), A(sin(t * 3 + 1) * 7, 0, -sin(t * 2.3 + 1) * 7)
+		-- on guard: a thrust at nothing, then back
+		local thrust = math.max(0, sin(t * 0.8)) ^ 10 * calm
+		p.armR = T(0, 0, -thrust * 1.3) * A(sin(t * 1.3) * 5 + thrust * 6, thrust * 8, 0)
+		p.lance = A(sin(t * 1.3 + 0.5) * 4 - w * 4, 0, sin(t * 1.1) * 3)
+		p.armL = A(sin(t * 1.3 + 1.2) * 6, -4 - sin(t * 0.8) * 6, 0)
+		p.shield = A(sin(t * 1.1) * 5, sin(t * 0.8) * 8, sin(t * 0.7) * 14)
+		p.footR, p.footL = A(sin(t * 2.1) * 8 + w * 20, 0, 0), A(sin(t * 2.1 + 1) * 8 + w * 20, 0, 0)
+		return 0.8 + sin(t * 1.9) * 0.6, 0
+	end,
+	PeonySnapper = function(t, w, p, g)
+		crawl("PeonySnapper", FOUR, w, g, p)
+		local calm = 1 - w
+		p.pot = T(0, w * math.abs(sin(g)) * 0.25, 0) * A(sin(t * 0.8) * 1.2 * calm + w * sin(g * 2) * 2.5, 0, w * sin(g) * 5 + sin(t * 0.7) * 1.5 * calm)
+		-- it follows the butterflies with its whole neck, then snaps
+		local turn = t * 0.8
+		local snap = math.max(0, sin(t * 0.9)) ^ 12
+		p.stemA = A(sin(t * 0.8) * 5 - snap * 12, sin(turn) * 10 * calm, sin(t * 0.9) * 6 - w * sin(g - 0.6) * 6)
+		p.stemB = A(sin(t * 0.8 - 0.6) * 6 - snap * 9, 0, sin(t * 0.9 - 0.6) * 7 - w * sin(g - 1.1) * 7)
+		p.head = A(sin(t * 0.8 + 1) * 5 + snap * 12, sin(turn + 0.4) * 24 * calm, sin(t * 0.7) * 6)
+		local open = 11 + sin(t * 1.4) * 4 + math.max(0, sin(t * 0.9 - 0.5)) ^ 5 * 15 - snap * 11
+		p.jawU, p.jawD = A(math.max(1, open)), A(-math.max(1, open) * 0.8)
+		p.tongue = A(sin(t * 2.6) * 6, sin(t * 1.9) * 12, 0)
+		p.leafAR, p.leafAL = A(sin(t * 1.2) * 5, 0, 4 + sin(t * 1.0) * 7 + w * sin(g) * 6), A(sin(t * 1.2 + 1) * 5, 0, -4 - sin(t * 1.0 + 1) * 7 + w * sin(g) * 6)
+		p.fly = T(0, sin(t * 1.7) * 0.9, 0) * A(0, -t * 55 % 360, 0)
+		p.ribbon = A(sin(t * 1.6) * 5 + w * 7, 0, sin(t * 1.3) * 7)
+		return 0, 0
+	end,
+	OrchidMantis = function(t, w, p, g)
+		crawl("OrchidMantis", FOUR, w, g, p)
+		local calm = 1 - w
+		-- the bow, and what comes after it
+		local round = t * 0.1 % 1
+		local bow = if round < 0.3 then sin(round / 0.3 * math.pi) ^ 2 * calm else 0
+		local cut = if round > 0.55 and round < 0.85 then sin((round - 0.55) / 0.3 * math.pi) ^ 3 * calm else 0
+		p.body = T(0, sin(t * 1.0) * 0.15 * calm - bow * 0.4, 0) * A(sin(t * 0.9) * 1.5 * calm + w * sin(g * 2) * 2, w * sin(g) * 3, 0)
+		p.tail = A(sin(t * 0.9 - 0.6) * 5 + bow * 8, sin(t * 0.7) * 5, 0)
+		p.coatR, p.coatL = A(-sin(t * 1.1) * 3 - cut * 12, 3 + sin(t * 0.8) * 3 + cut * 22, 0), A(-sin(t * 1.1) * 3 - cut * 12, -3 - sin(t * 0.8) * 3 - cut * 22, 0)
+		p.chest = A(sin(t * 0.9) * 2 - bow * 32 - w * 5, sin(t * 0.5) * 9 * calm * (1 - bow), sin(t * 0.7) * 2)
+		p.head = A(-bow * 16 + sin(t * 1.1) * 3 + w * 4, sin(t * 0.5 + 0.6) * 18 * calm * (1 - bow), math.max(0, sin(t * 0.43)) ^ 8 * 20 * calm)
+		p.hat = A(sin(t * 1.1 + 0.4) * 2, 0, 0)
+		p.feelR, p.feelL = A(sin(t * 1.8) * 9 - w * 7, 0, sin(t * 1.4) * 8), A(sin(t * 1.8 + 1.1) * 9 - w * 7, 0, -sin(t * 1.4 + 1.1) * 8)
+		p.scarf = A(sin(t * 1.7) * 6 - w * 6, sin(t * 1.3) * 9, 0)
+		p.armR, p.armL = A(sin(t * 0.9 + 0.4) * 4 + cut * 18, -cut * 14, 0), A(sin(t * 0.9 + 1.1) * 4 + cut * 9, cut * 8, 0)
+		p.foreR, p.foreL = A(sin(t * 0.9 + 0.9) * 5 - cut * 40, 0, 0), A(sin(t * 0.9 + 1.6) * 5 - cut * 20, 0, 0)
+		p.clawR, p.clawL = A(sin(t * 1.3) * 4 + cut * 34, 0, 0), A(sin(t * 1.3 + 0.8) * 4 + cut * 16, 0, 0)
+		return 0, 0
+	end,
+	ScarecrowKing = function(t, w, p, g)
+		-- one pole, one slow jump at a time; everything stuffed with straw swings along
+		local calm = 1 - w
+		local step = g / (2 * math.pi) % 1
+		local flying = step < HOP
+		local air = if flying then sin(step / HOP * math.pi) * w else 0
+		local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+		local slide = (1 - HOP) / 2 * (GAIT.ScarecrowKing.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+		local root = T(0, air * 5, slide) * A(-push * air * 9 + sin(t * 0.6) * 0.7 * calm, 0, sin(t * 0.5) * 1.2 * calm)
+		p.mound, p.pole = root, root
+		p.hips = A(sin(t * 0.9) * 1.5, sin(t * 0.45) * 4 * calm, sin(t * 0.7) * 1.5)
+		p.dangleR, p.dangleL = A(sin(t * 1.2) * 7 - push * 16 + air * 8, 0, 2 + air * 5), A(sin(t * 1.2 + 1.4) * 7 - push * 16 + air * 8, 0, -2 - air * 5)
+		p.bootR, p.bootL = A(sin(t * 1.2 - 0.7) * 8 - air * 12), A(sin(t * 1.2 + 0.7) * 8 - air * 12)
+		local laugh = math.max(0, sin(t * 0.45)) ^ 6 * calm
+		p.chest = A(sin(t * 0.8) * 1.5 - push * 3 + laugh * sin(t * 9) * 1.2, sin(t * 0.45 + 0.4) * 6 * calm, sin(t * 0.6) * 2)
+		p.head = A(sin(t * 0.8 + 0.6) * 3 - push * 5 + laugh * 9, sin(t * 0.45 + 0.8) * 14 * calm, sin(t * 0.52) * 11 + laugh * sin(t * 9) * 2)
+		p.jaw = T(0, -laugh * 0.7 * (0.6 + 0.4 * sin(t * 12)), 0)
+		p.hat = A(-push * 3 + sin(t * 0.9) * 1.5, 0, sin(t * 0.7) * 1.5) * T(0, math.max(0, -push) * 0.5, 0)
+		p.sun = A(sin(t * 0.7) * 5, sin(t * 0.5) * 16, sin(t * 0.8) * 5)
+		p.armR, p.armL = A(sin(t * 0.9) * 3, 0, 2 + sin(t * 0.8) * 4 - push * 6), A(sin(t * 0.9 + 1) * 3, 0, -2 - sin(t * 0.8 + 1) * 4 + push * 6)
+		p.nestR, p.nestL = A(0, 0, -sin(t * 0.8) * 3), A(0, 0, sin(t * 0.8 + 1) * 3)
+		-- snip, snip
+		local snip = math.abs(sin(t * 1.7)) * math.max(0, sin(t * 0.6 + 2)) ^ 2
+		p.shears = A(sin(t * 0.9 + 0.5) * 4, 0, -snip * 5)
+		p.bladeA = A(0, 0, snip * 16)
+		p.can = A(-9 + sin(t * 0.7) * 11, 0, sin(t * 0.9) * 5 - push * 8)
+		p.pour = A(9 - sin(t * 0.7) * 11, 0, 0) * T(0, sin(t * 5) * 0.15, 0)
+		p.cape = A(-math.abs(sin(t * 0.9)) * 4 - air * 14 - w * 5, sin(t * 0.7) * 4, sin(t * 0.8) * 2)
+		p.crows = T(0, sin(t * 0.6) * 2.5, slide) * A(0, t * 26 % 360, 0)
+		return 0, 0
 	end,
 }
 

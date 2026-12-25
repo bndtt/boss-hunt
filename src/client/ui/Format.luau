@@ -1,7 +1,7 @@
 --!strict
 local Format = {}
 
-local SUFFIXES = { "K", "M", "B", "T", "Qa", "Qi", "Sx" }
+local SUFFIXES = { "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }
 
 -- Rounds down, so a number on screen never promises more than the player has.
 function Format.short(value: number): string

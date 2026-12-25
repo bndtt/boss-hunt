@@ -75,6 +75,12 @@ local Config = {
 		{ id = "ScrollSerpent", name = "Scroll Serpent", hp = 2.1e23, absorb = 3.5e18, gold = 200000000 },
 		{ id = "MountainElder", name = "Mountain Elder", hp = 4.9e23, absorb = 1.49e19, gold = 260000000 },
 		{ id = "InkQilin", name = "Ink Qilin", hp = 1.33e24, absorb = 3.6e19, gold = 390000000 },
+		{ id = "DewLadybug", name = "Dew Ladybug", hp = 1.86e24, absorb = 3.8e19, gold = 510000000 },
+		{ id = "ToadCaterpillar", name = "Toadstool Caterpillar", hp = 5e24, absorb = 6.2e19, gold = 660000000 },
+		{ id = "ThornBee", name = "Thorn Bee", hp = 1.11e25, absorb = 10e19, gold = 860000000 },
+		{ id = "PeonySnapper", name = "Peony Snapper", hp = 2e25, absorb = 1.6e20, gold = 1.11e9 },
+		{ id = "OrchidMantis", name = "Orchid Mantis", hp = 4.7e25, absorb = 6.7e20, gold = 1.45e9 },
+		{ id = "ScarecrowKing", name = "Scarecrow King", hp = 1.27e26, absorb = 1.61e21, gold = 2.2e9 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -151,6 +157,12 @@ local Config = {
 			power = 5.2e18,
 			species = { "Blot", "PaperTiger", "StampLion", "ScrollSerpent", "MountainElder" },
 			boss = "InkQilin",
+		},
+		{
+			id = "Garden",
+			power = 2.2e20,
+			species = { "DewLadybug", "ToadCaterpillar", "ThornBee", "PeonySnapper", "OrchidMantis" },
+			boss = "ScarecrowKing",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
