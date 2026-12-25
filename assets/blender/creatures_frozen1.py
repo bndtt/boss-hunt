@@ -49,7 +49,7 @@ both2(w, 'tail', blob([tube([(.2, 1.6, 6.0), (1.2, 1.3, 7.4), (2.4, 1.0, 8.6)], 
 out['TuskSeal'] = w
 
 # ------------------------------------------------------------------ Lantern Yeti: the mountain guide. Follow his lamp and you get home; take it and you do not
-y = Asset('LanternYeti').seg('torso', (0, 6.4, 0)).seg('head', (0, 12.6, -1.6), 'torso').seg('jaw', (0, 11.9, -2.6), 'head').seg2('arm', (3.6, 11.6, -.2), 'torso').seg2('fore', (5.0, 7.6, -.4), 'arm').seg('lamp', (5.3, 12.6, -6.0), 'foreR').seg('cloak', (0, 11.8, 1.8), 'torso').seg2('leg', (1.8, 6.0, .2)).seg2('shin', (2.0, 3.2, 0), 'leg')
+y = Asset('LanternYeti').seg('torso', (0, 6.4, 0)).seg('head', (0, 12.6, -1.6), 'torso').seg('jaw', (0, 11.9, -2.6), 'head').seg2('arm', (3.6, 11.6, -.2), 'torso').seg2('fore', (5.0, 7.6, -.4), 'arm').seg('lamp', (5.3, 12.6, -6.0), 'foreR').seg('cloak', (0, 11.8, 1.8), 'torso').seg2('leg', (1.8, 6.0, .2)).seg2('shin', (2.0, 3.3, -.95), 'leg')
 y.segs['foreL']['parent'], y.segs['shinL']['parent'] = 'armL', 'legL'
 fr = fur('#6f8fc4', '#f6fbff'); blue = lambda p, n: mix(rgb('#1f4a8e'), rgb('#7fc4f0'), .48 + .42 * n[1] - .16 * n[2])
 y.add('torso', blob([ball((0, 7.4, 0), (2.9, 2.6, 2.3), fr), ball((0, 10.6, .1), (3.9, 2.7, 2.6), fr), ball((2.9, 12.0, 0), (1.5, 1.3, 1.5), fr), ball((-2.9, 12.0, 0), (1.5, 1.3, 1.5), fr)], .36, 900, 5)); many(y, 'torso', tufts((0, 9.6, .1), (3.7, 3.6, 2.6), 34, 1.25, .72, fr, 1, .7)); y.add('torso', ball((0, 9.4, -2.3), (1.9, 2.3, .7), blue, sub=2)); [y.add('torso', ball((q * .85, 10.9, -2.62), (.95, .75, .4), blue, sub=2)) for q in (1, -1)]

@@ -125,7 +125,7 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	SnowMonkey = { leg = 1.9, swing = 30 },
 	TuskSeal = { leg = 3, swing = 23 },
 	FrostOwl = { leg = 2.6, swing = 25 },
-	LanternYeti = { leg = 6, swing = 21 },
+	LanternYeti = { leg = 6, swing = 22 },
 	SnowMaiden = { stride = 12 },
 	GlacierMammoth = { leg = 22, swing = 14 },
 	PearlCrab = { leg = 2.8, swing = 18 },

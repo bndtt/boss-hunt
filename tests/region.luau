@@ -54,7 +54,7 @@ Tune.set("regionScenery", 20000)
 Tune.set("regionNear", 20000)
 Roblox.task.spawn(Roblox.require, "client/fx/Preload")
 Roblox.task.spawn(Roblox.require, "client/fx/Scenery")
-Roblox.run(120)
+Roblox.run(40 * #Layout.REGIONS)
 assert(#Roblox.errors == 0, Roblox.errors[1])
 local segs: { [string]: number } = {}
 for _, piece in Mesh.get(look.asset).pieces do

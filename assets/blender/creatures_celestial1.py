@@ -39,7 +39,7 @@ def wing(seg, outline, at, mm, edge, eye_at, er, eye2=None):
     span = max(math.hypot(x, y) for x, y in outline); inv = mm.inverted(); a0 = Vector(at)
     def col(p, n): q = inv @ (Vector(p) - a0); u = math.hypot(q.x, q.y) / span; return mix(mix(rgb('#ffe0c8'), rgb('#8a5ae0'), smooth(.12, .62, u)), rgb(edge), smooth(.66, .95, u))
     m.add2(seg, plate(outline, .26, col, mm, at)); m.add2(seg, plate(c(.8), .4, lambda p, n: mix(col(p, n), rgb('#ffffff'), .22), mm, at))
-    for r, cc, mt, th in ((er, '#1c1048', 'm', .5), (er * .82, '#fff0c0', 'g', .6)): m.add2(seg, lathe([(r, -th / 2), (r, th / 2)], cc, 16, tuple(a0 + mm @ Vector((*eye_at, 0))), mm @ rot(90, 0, 0)), mt)
+    for r, cc, mt, th in ((er, '#ffb85a', 'g', .5), (er * .84, '#fff0cc', 'm', .6)): m.add2(seg, lathe([(r, -th / 2), (r, th / 2)], cc, 16, tuple(a0 + mm @ Vector((*eye_at, 0))), mm @ rot(90, 0, 0)), mt)
     m.add2(seg, ball(tuple(a0 + mm @ Vector((eye_at[0] - er * .25, eye_at[1] + er * .2, -.34))), (er * .22, er * .22, .08), '#d8b46a', mm, 1)); m.add2(seg, ball(tuple(a0 + mm @ Vector((eye_at[0] + er * .3, eye_at[1] - er * .25, -.34))), (er * .15, er * .15, .08), '#d8b46a', mm, 1))
     for q in c(.9)[2 if seg == 'wing' else 3:9]: m.add2(seg, ball(tuple(a0 + mm @ Vector((*q, -.16))), .2, MINT, sub=1), 'g')
 W1 = [(0, .5), (1.4, 2.6), (3.6, 4.9), (6.4, 6.0), (8.4, 5.5), (8.0, 4.2), (8.5, 3.0), (7.5, 2.0), (7.4, .8), (5.8, .3), (4.0, -.5), (2.0, -.6), (0, -.4)]; W2 = [(0, .4), (2.6, .5), (4.6, -.2), (5.2, -1.6), (4.6, -2.8), (3.6, -3.3), (3.5, -4.4), (4.0, -5.4), (3.1, -5.2), (2.5, -4.0), (1.6, -2.9), (.6, -1.8)]

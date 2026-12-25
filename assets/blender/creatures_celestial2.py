@@ -76,34 +76,34 @@ s.add2('leg', ball((1.95, 4.7, -.4), (.95, .9, .95), iron, sub=2)); s.add2('shin
 out['NovaSamurai'] = s
 
 # ------------------------------------------------------------------ Star Whale (boss): in the old story a fish as long as the sea grew wings and became a bird. Here it is halfway
-w = Asset('StarWhale').seg('pool', (0, .6, 2)).seg('spray', (0, 1, 2)).seg('low', (0, 8, 6)).seg('mid', (0, 23, 9), 'low').seg('head', (0, 40, 2), 'mid').seg('crown', (0, 55, -1), 'head').seg2('wingA', (9.2, 31, 5), 'mid').seg2('wingB', (24, 43, 10), 'wingAR').seg2('fin', (8.0, 20, 2), 'mid').seg('fluke', (0, 3, 27)).seg('calfA', (0, 20, 0)).seg('calfB', (0, 34, 0))
+w = Asset('StarWhale').seg('pool', (0, .6, 2)).seg('spray', (0, 1, 2)).seg('low', (0, 8, 6)).seg('mid', (0, 23, 13), 'low').seg('head', (0, 40, 7), 'mid').seg('crown', (0, 57, -4), 'head').seg2('wingA', (9.2, 31, 10), 'mid').seg2('wingB', (24, 43, 15), 'wingAR').seg2('fin', (8.0, 22, 7), 'mid').seg('fluke', (0, 3, 27)).seg('calfA', (0, 20, 0)).seg('calfB', (0, 34, 0))
 w.segs['wingBL']['parent'] = 'wingAL'
-AX = catmull([(0, -1, 4), (0, 9, 8.4), (0, 20, 10.2), (0, 31, 7.6), (0, 41, 1.6), (0, 47.6, -8), (0, 50.4, -17.5)], 26); RX = [2.6, 6.2, 9.2, 10.6, 10.2, 8.0, 4.4, .5]; RY = [2.4, 5.6, 8.4, 9.6, 9.4, 7.0, 3.8, .5]
+AX = catmull([(0, -1, 4), (0, 9, 10), (0, 20, 14), (0, 31.5, 13.4), (0, 41, 6.6), (0, 44.6, -5.5), (0, 40.6, -17.5)], 26); RX = [2.6, 6.2, 9.2, 10.6, 10.2, 8.0, 4.4, .5]; RY = [2.4, 5.6, 8.4, 9.6, 9.4, 7.0, 3.8, .5]
 def frame(i): t = (AX[min(i + 1, 26)] - AX[max(i - 1, 0)]).normalized(); sd = Vector((1, 0, 0)); return AX[i], t, sd, sd.cross(t).normalized() # last = towards the belly or the back
-back = sky(3.2, 1); 
+back = sky(3.2, 1)
+def under(i): o = frame(i)[3]; return o if o.z - o.y < 0 and i < 16 or o.y < 0 and i >= 16 else -o # towards the belly
 def hide(p, n):
-    b = min(range(27), key=lambda i: (AX[i] - Vector(p)).length_squared); c, t, sd, o = frame(b); q = Vector(p) - c; u = q.dot(o) * (1 if o.z < 0 or b > 20 else 1); k = -q.dot(o) / max(1, lerp_list(RY, b / 26)) if o.z > 0 else q.dot(o) / max(1, lerp_list(RY, b / 26)); return mix(back(p, n), mix(rgb('#b9a0e8'), rgb('#fff0e4'), .5 - .4 * n[2] + .1 * n[1]), smooth(.22, .5, k))
+    b = min(range(27), key=lambda i: (AX[i] - Vector(p)).length_squared); c, t, sd, o = frame(b); q = Vector(p) - c; k = q.dot(under(b)) / max(1, lerp_list(RY, b / 26)); return mix(back(p, n), mix(rgb('#b9a0e8'), rgb('#fff0e4'), .5 - .4 * n[2] + .1 * n[1]), smooth(.22, .5, k))
 def body(i0, i1, ext=0):
     R_ = []
     for i in range(i0, i1 + 1): c, t, sd, o = frame(i); rx, ry = lerp_list(RX, i / 26), lerp_list(RY, i / 26); R_.append([c + sd * math.cos(a) * rx + o * math.sin(a) * ry for a in [j / 24 * math.tau for j in range(24)]])
     return loft(R_, hide, 60)
 w.add('low', body(0, 9)); w.add('mid', body(8, 17)); w.add('head', body(16, 26))
-belly = lambda i, off: frame(i)[0] + (frame(i)[3] if frame(i)[3].z < 0 else -frame(i)[3]) * (lerp_list(RY, i / 26) * off)
 # pleats of light down the throat and belly
 for x in (-.62, -.38, -.13, .13, .38, .62):
     for sg, i0, i1 in (('low', 3, 9), ('mid', 9, 16), ('head', 16, 24)):
         P_ = []
-        for i in range(i0, i1 + 1): c, t, sd, o = frame(i); o = o if o.z < 0 else -o; P_.append(c + sd * x * lerp_list(RX, i / 26) + o * math.sqrt(1 - x * x) * lerp_list(RY, i / 26) * 1.005)
-        w.add(sg, tube(P_, [.2] * 6, '#ff8ac0' if abs(x) > .5 else SUN if abs(x) > .3 else '#ffe9c0', 4, 9), 'g')
+        for i in range(i0, i1 + 1): c, t, sd, o = frame(i); o = under(i); P_.append(c + sd * x * lerp_list(RX, i / 26) + o * math.sqrt(1 - x * x) * lerp_list(RY, i / 26) * 1.005)
+        w.add(sg, tube(P_, [.24] * 6, '#e0408c' if abs(x) > .5 else '#8a5ad8', 4, 9), 'g' if abs(x) > .5 else 'm')
 def skin_at(i, up_, side_, out_=0): # up_ = 1 on the back, 0 on the flank, -1 on the belly
-    c, t, sd, o = frame(i); o = -o if o.z < 0 else o; k = math.sqrt(1 - up_ * up_); v = sd * side_ * k * lerp_list(RX, i / 26) + o * up_ * lerp_list(RY, i / 26); return c + v + v.normalized() * out_
+    c, t, sd, _ = frame(i); o = -under(i); k = math.sqrt(1 - up_ * up_); v = sd * side_ * k * lerp_list(RX, i / 26) + o * up_ * lerp_list(RY, i / 26); return c + v + v.normalized() * out_
 for q in (1, -1):
     # a kind eye, and a long mouth
-    ec = skin_at(19, -.02, q, -.7); en = (skin_at(19, -.02, q) - frame(19)[0]).normalized(); fw = frame(19)[1]
-    for sh, mt in ((ball(tuple(ec), 1.75, '#120e34', sub=2), 'm'), (ball(tuple(ec + en * .75 + fw * .15), 1.2, SUN, sub=2), 'g'), (ball(tuple(ec + en * 1.6 + fw * .5 + Vector((0, .35, 0))), .42, '#ffffff', sub=1), 'g'), (tube([skin_at(17, .16, q, .1), skin_at(19, .2, q, .35), skin_at(21, .06, q, .1)], [.2, .75, .2], back, 7, 8), 'm')): w.add('head', sh, mt)
+    ec = skin_at(21, .1, q, -.7); en = (skin_at(21, .1, q) - frame(21)[0]).normalized(); fw = frame(21)[1]
+    for sh, mt in ((ball(tuple(ec), 1.75, '#120e34', sub=2), 'm'), (ball(tuple(ec + en * .75 + fw * .15), 1.2, SUN, sub=2), 'g'), (ball(tuple(ec + en * 1.6 + fw * .5 + Vector((0, .35, 0))), .42, '#ffffff', sub=1), 'g'), (tube([skin_at(18, .3, q, .1), skin_at(21, .42, q, .45), skin_at(23, .2, q, .1)], [.2, .75, .2], back, 7, 8), 'm')): w.add('head', sh, mt)
     w.add('head', tube([skin_at(17, -.5, q, .02), skin_at(18, -.34, q, .02), skin_at(20, -.26, q, .02), skin_at(22, -.24, q, .02), skin_at(24, -.22, q, .02), skin_at(25, -.2, q, .02)], [.1, .3, .3, .28, .26, .2], '#120e34', 5, 22))
 # constellations and barnacles of crystal along the back
-def bk(i, x): c, t, sd, o = frame(i); o = -o if o.z < 0 else o; return tuple(c + sd * x * lerp_list(RX, i / 26) + o * math.sqrt(1 - x * x) * lerp_list(RY, i / 26) * 1.01)
+def bk(i, x): c, t, sd, _ = frame(i); o = -under(i); return tuple(c + sd * x * lerp_list(RX, i / 26) + o * math.sqrt(1 - x * x) * lerp_list(RY, i / 26) * 1.01)
 for sg, pts in (('low', [bk(4, .3), bk(6, -.3), bk(8, .1)]), ('mid', [bk(9, .1), bk(11, .55), bk(13, .1), bk(12, -.5), bk(15, -.35), bk(16, .3)]), ('head', [bk(17, .3), bk(19, -.25), bk(21, .35), bk(23, 0)])):
     for sh, mt in lines(pts, .16, ICE, .62): w.add(sg, sh, mt)
 for sg, i, x, L, r, col in (('mid', 10, 0, 7, 1.5, ('#1f9aa0', '#aaffee')), ('mid', 13, .22, 8.6, 1.7, ('#c8327a', '#ffc0dc')), ('mid', 15, -.16, 7.4, 1.5, ('#d8702a', '#ffe2a0')), ('mid', 12, -.3, 5.4, 1.1, ('#1f9aa0', '#aaffee')), ('low', 6, .1, 5.6, 1.2, ('#c8327a', '#ffc0dc')), ('head', 18, .14, 6.8, 1.4, ('#1f9aa0', '#aaffee')), ('head', 20, -.12, 5.2, 1.1, ('#c8327a', '#ffc0dc'))):
@@ -114,13 +114,13 @@ for i, (r, b) in enumerate(((1.9, ['#b83a5e', '#ff8a5c', '#ffd9a0', '#ff9a62']),
 # wings: an arm and three rows of feathers that turn from night to dawn
 def feather(sg, p, d, L, wd, col, up_=(0, 0, 1)): p, d = Vector(p), Vector(d).normalized(); w.add2(sg, tube([p, p + d * L * .45 + Vector((0, 0, .4)), p + d * L * .82 + Vector((0, 0, 1.0)), p + d * L + Vector((0, 0, 1.6))], [wd * .55, wd, wd * .72, .04], col, 6, 7, .2, up_))
 dawn = lambda y0, y1: (lambda p, n: mix(mix(rgb('#241a6a'), rgb('#e0408c'), smooth(0, .5, (math.hypot(p[0], p[1] - 31) - y0) / (y1 - y0))), rgb('#ffc46a'), smooth(.5, 1, (math.hypot(p[0], p[1] - 31) - y0) / (y1 - y0))))
-W0, W1_, W2_, W3_ = Vector((8.0, 31, 4.6)), Vector((16, 38.4, 8)), Vector((24, 43, 10)), Vector((32.5, 53, 10.5))
+W0, W1_, W2_, W3_ = Vector((8.0, 31, 9.6)), Vector((16, 38.4, 13)), Vector((24, 43, 15)), Vector((32.5, 53, 15.5))
 w.add2('wingA', tube([W0, W1_, W2_], [2.7, 2.3, 1.8], back, 11, 10)); w.add2('wingB', tube([W2_ + Vector((-.6, -.5, 0)), (W2_ + W3_) / 2 + Vector((1.0, -.6, 0)), W3_], [1.8, 1.4, .7], back, 10, 8)); w.add2('wingA', ball(tuple(W2_), (1.95, 1.95, 1.8), back, sub=2))
 for row, (off, L0, wd, y0, y1) in enumerate(((.9, 15.5, 1.75, 4, 34), (.1, 10.4, 1.6, 4, 30), (-.7, 6.0, 1.4, 4, 26))):
     for i in range(7): u = (i + .4 + .3 * row) / 7; p = (W0 * (1 - u) + W2_ * u) if u < 1 else W2_; p = p + Vector((0, .5 + 3.4 * math.sin(u * math.pi) * .4, off)); a = math.radians(-84 + 22 * u); feather('wingA', p, (math.cos(a) * .8 + .1, math.sin(a), .10), L0 * (.72 + .28 * u), wd, dawn(y0, y1))
     for i in range(7 - row): u = (i + .3) / (7 - row); p = W2_ * (1 - u) + W3_ * u + Vector((.8 * math.sin(u * math.pi), 0, off)); a = math.radians(-60 + 118 * u ** 1.15); feather('wingB', p, (math.cos(a), math.sin(a), .06), L0 * (1.02 - .16 * abs(u - .4)) * (1 if row == 0 else .92), wd * .92, dawn(y0 + 6, y1 + 6))
 for u in (.1, .32, .54, .76, .98): w.add2('wingB', star4(tuple(W2_ * (1 - u) + W3_ * u + Vector((.5, 0, -1.7 + u))), .8, '#ffffff', None, 4, .34, .4), 'g')
-w.add2('fin', loft([[Vector((x, y, z)) + Vector((0, a_, b_)) for a_, b_ in ((th, 0), (0, -wd), (-th, 0), (0, wd))] for x, y, z, wd, th in ((7.2, 20, 1.6, 2.6, 1.1), (12, 16.4, -1.6, 3.0, .8), (15.6, 11.6, -4.4, 2.2, .5), (17.4, 7.6, -5.6, .4, .1))], lambda p, n: mix(back(p, n), rgb('#ff9ac8'), smooth(12, 18, p[0])), 50))
+w.add2('fin', loft([[Vector((x, y, z)) + Vector((0, a_, b_)) for a_, b_ in ((th, 0), (0, -wd), (-th, 0), (0, wd))] for x, y, z, wd, th in ((7.2, 22, 6.6, 2.6, 1.1), (12, 18.4, 3.4, 3.0, .8), (15.6, 13.6, .6, 2.2, .5), (17.4, 9.6, -.6, .4, .1))], lambda p, n: mix(back(p, n), rgb('#ff9ac8'), smooth(12, 18, p[0])), 50))
 # its tail stands out of the sky a little further on
 w.add('fluke', tube([(0, -1, 25), (0, 5, 27), (0, 11, 28.4)], [3.6, 2.5, 1.7], back, 12, 6, .8, (1, 0, 0))); fl = [(0, 0), (1.6, 1.0), (5.6, 2.2), (10.4, 5.8), (12.8, 10.6), (9.8, 8.6), (6.0, 7.4), (2.4, 7.2), (0, 5.0)]; both2(w, 'fluke', plate(fl, 1.0, lambda p, n: mix(back(p, n), rgb('#ff9ac8'), smooth(6, 13, abs(p[0]))), rot(-12, 0, 0), (0, 9.4, 28.2), .3)); [both2(w, 'fluke', star4((x, y, z), .7, '#ffffff', rot(-12, 0, 0), 4, .34, .4), 'g') for x, y, z in ((5.4, 13.8, 26.8), (10.2, 17.8, 26.2))]
 # the hole in the sky it swims through: a small galaxy, lying flat

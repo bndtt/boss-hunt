@@ -1,6 +1,7 @@
 --!strict
 -- Pieces only some regions have: stairs over the plain ramps, and a great building behind the boss arena.
 local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
+local RegionLook = require(script.Parent:WaitForChild("RegionLook"))
 
 export type Extras = { stairs: string?, behind: { seg: string, back: number, up: number, scale: number }? }
 local RegionExtras = {}
@@ -26,8 +27,18 @@ function RegionExtras.place(look: Extras, id: string, put: (string, CFrame, numb
 	end
 end
 
--- True when a player at world position z stands in front of the real palace, so the one in the far skyline must go.
+-- True when the palace and its white mountain in the far skyline must go: a player at world position z stands in front of
+-- the real one, or in a region that has a sky of its own. look and id are those of the last region.
 function RegionExtras.hidesSummit(look: Extras, id: string, z: number): boolean
+	for i = #Layout.REGIONS, 1, -1 do
+		if z < Layout.REGIONS[i].z then
+			local here = RegionLook.of(Layout.REGIONS[i].id)
+			if here and here.mood.clock then
+				return true
+			end
+			break
+		end
+	end
 	return look.behind ~= nil and z < Layout.region(id).z
 end
 
