@@ -34,7 +34,7 @@ Updated 2026-12-25, 02:25. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Not checked yet
 - Two real players at once; real phones; controller; offline gold after a real rejoin.
-- The new farm-full page (Artemis: first only ABSORB or FARM; with a full farm a second page, absorb one resident for 50% and the new one moves in) on a phone and with six residents. Waiting for Artemis' verdict.
+- The new farm-full page (Artemis: first only ABSORB or FARM; with a full farm a second page, absorb one resident for 50% and the new one moves in) on a phone and with six residents.
 
 ## Known problems
 - Roblox needs "Allow Mesh / Image APIs" on, and an ID-verified owner, or no model appears in the published game.

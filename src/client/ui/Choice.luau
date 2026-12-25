@@ -260,17 +260,6 @@ function Choice.show(catch: any, withCard: boolean)
 		Size = UDim2.fromScale(0.65, 0.2),
 		Text = `+{Format.short(catch.gold)}/s`,
 	})
-	if isFull() then
-		local badge = Kit.text(farm, {
-			Position = UDim2.fromScale(0.72, 0.03),
-			Size = UDim2.fromScale(0.24, 0.2),
-			BackgroundTransparency = 0,
-			BackgroundColor3 = Theme.red,
-			Text = "⇄",
-			ZIndex = 3,
-		})
-		Kit.corner(badge, 8)
-	end
 	Kit.pop(farm)
 
 	if withCard then
