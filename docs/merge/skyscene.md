@@ -1,6 +1,6 @@
 # skyscene: scenery and gate of the Heavenly Palace
 
-**Done.** `HeavenScenery` (24 pieces) and `HeavenGate`, made by `assets/blender/scenery_heaven.py`. Five steps: peach orchard (green), sea of clouds (sky blue), golden colonnade (cream), lantern garden (violet), star court (deep blue). Stairs on every ramp, low cloud banks instead of cliffs, floating islands beside the road, a great palace behind the arena. The region is still closed: `Layout.REGIONS` is unchanged.
+**Done.** `HeavenScenery` (24 pieces, 4 files) and `HeavenGate`, made by `assets/blender/scenery_heaven.py`. Five steps: peach orchard (green), sea of clouds (sky blue), golden colonnade (cream), lantern garden (violet), star court (deep blue). Stairs on every ramp, low cloud banks instead of cliffs, floating islands beside the road, a great palace behind the arena. The region is still closed: `Layout.REGIONS` is unchanged.
 
 **Data, in the shape of the `regions` branch**
 - `src/shared/regions/Heaven.luau`: ground colours. `pools = { [step] = { color, neon? } }`.
