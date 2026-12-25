@@ -363,7 +363,7 @@ function SoulOpening.play(q: Request)
 				-- the Sea Dragon King's fist: talon n lets go at rarity n + 1
 				local pivot = s.pivot * V(1, 0, 1)
 				pieces[name] = { how = "claw", dir = UP:Cross(pivot.Unit), rate = tonumber(name:sub(2)) :: number, turn = 0, push = 0 }
-			elseif name == "pearl" then
+			elseif name == "orb" then
 				pieces[name] = { how = "pearl", dir = UP, rate = 1 }
 			elseif name == "d2" then
 				pieces[name] = { how = "orbit", dir = UP, rate = 1 }

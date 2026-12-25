@@ -1,5 +1,5 @@
 """The Underwater Palace's soul shells. Segment names as in souls.py, plus the boss soul's own: c1..c6 = talons in the
-order they let go, pearl = the pearl's skin.   blender -b --factory-startup --python-exit-code 1 -P assets/blender/souls_underwater.py"""
+order they let go, orb = the pearl's skin.   blender -b --factory-startup --python-exit-code 1 -P assets/blender/souls_underwater.py"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 _src = (pathlib.Path(__file__).parent / 'souls.py').read_text(); exec(compile(_src[:_src.index('# ---- Moon Wolf')], 'souls.py', 'exec'))
 pearl = lambda p, n: mix(mix(rgb('#a48fd8'), rgb('#fff4e6'), .5 + .5 * n[1]), rgb('#8ef0ea'), .6 * smooth(.25, .95, abs(n[0])))
@@ -39,7 +39,7 @@ for i in range(7): t = i / 7 * math.tau; l.add('d2', ball((math.cos(t) * 3.4, -.
 
 # ---- Sea Dragon King (boss only): a pearl in his fist. One talon lets go with every rarity
 D = Asset('SoulClaw'); scale_ = lambda p, n: mix(mix(rgb('#0a2a52'), rgb('#1fa8b4'), .5 + .45 * n[1] - .2 * n[2]), rgb('#bff8e8'), .4 * smooth(.6, .95, n[1]) + .3 * (math.sin(p[1] * 7 + 3 * math.atan2(p[2], p[0])) > .8)); PR = 2.0
-D.seg('core', (0, 0, 0)); D.add('core', ball((0, 0, 0), PR * .93, W, sub=3), 'g'); D.seg('pearl', (0, 0, 0)); D.seg('d1', (0, 0, 0)); D.seg('d2', (0, 0, 0))
+D.seg('core', (0, 0, 0)); D.add('core', ball((0, 0, 0), PR * .93, W, sub=3), 'g'); D.seg('orb', (0, 0, 0)); D.seg('d1', (0, 0, 0)); D.seg('d2', (0, 0, 0))
 # the pearl's skin is three spiral bands, so the light inside shows between them
 for g in range(3):
     bm = bmesh.new(); rows = []
@@ -52,7 +52,7 @@ for g in range(3):
         for j in range(6): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); s_ = Shape(bm, pearl, 60)
     if sum(f.normal.dot(f.calc_center_median()) for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
-    D.add('pearl', s_, 'c')
+    D.add('orb', s_, 'c')
 D.add('d1', blob([ball((0, -2.75, 0), (1.75, .75, 1.65), scale_), tube([(0, -2.9, 0), (0, -4.2, .15), (0, -5.6, .5)], [1.35, 1.1, 1.3], scale_, 12, 8)], .16, 800, 4, .2))
 D.add('d1', ring(1.28, .24, gold, (0, -4.15, .12), rot(4, 0, 0), 24, 6, 30)); D.add('d1', ball((0, -4.15, -1.25), .42, '#ff6a6e', sub=2, hard=15), 'c')
 for i in range(9): t = i / 9 * math.tau; d = Vector((math.cos(t), 0, math.sin(t))); D.add('d1', spike(d * 1.05 + Vector((0, -4.5, .2)), d * (2.5 + .4 * (i % 2)) + Vector((0, -5.3 + .5 * (i % 2), .3)), .42, two('#1390a8', '#d8fff4'), (0, .35, 0), .35))

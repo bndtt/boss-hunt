@@ -231,6 +231,19 @@ test("soul opening", function()
 		return nil
 	end)
 end)
+-- The Sea Dragon King's fist moves its own way.
+test("soul opening, dragon fist", function()
+	local souls = Roblox.require("client/fx/Palette").soul
+	local boar = souls.WildBoar
+	souls.WildBoar = souls.SeaDragonKing
+	local ok, problem = pcall(cutEverywhere, "dragon fist", function()
+		Fx.dropReveal(open())
+		Stage.reset()
+		return nil
+	end)
+	souls.WildBoar = boar
+	assert(ok, problem)
+end)
 for _, ending in { "absorb", "toFarm" } do
 	test(ending, function()
 		cutEverywhere(ending, function()
