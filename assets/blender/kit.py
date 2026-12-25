@@ -183,6 +183,7 @@ class Asset:
         for r in rows:
             if sum(map(len, files[-1])) + len(r) > 170000: files.append([])
             files[-1].append(r)
+        assert len(files) < 10, f'{s.name} needs {len(files)} files; the tools read nine. Make it lighter.'
         (d / (s.name + '.luau')).write_text('\n'.join(out + files[0] + ['\t},', '\tparts = %d,' % len(files), '}', '']))
         for i, fr in enumerate(files[1:], 2): (d / f'{s.name}_{i}.luau').write_text('\n'.join(['return {', '\tmeshes = {'] + fr + ['\t},', '}', '']))
         print(f'{s.name}: {s.tris()} tris, {len(s.meshes)} meshes, {sum(map(len, rows))//1024} KB in {len(files)} file(s)'); return s

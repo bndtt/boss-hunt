@@ -15,3 +15,21 @@ def petals(a, seg, n, R_, y0, y1, r=.3, col='#ffc0d8', mat='m', sd=1):
     r_ = random.Random(sd)
     for i in range(n): t = i / n * math.tau; k = R_ * r_.uniform(.7, 1.1); a.add(seg, plate([(0, -r), (r * .7, -r * .1), (r * .45, r * .8), (0, r * .55), (-r * .45, r * .8), (-r * .7, -r * .1)], r * .2, col, rot(r_.uniform(-60, 60), r_.uniform(0, 360), 0), (math.cos(t) * k, r_.uniform(y0, y1), math.sin(t) * k)), mat)
 def bell(a, seg, c, r, col=None): c = Vector(c); a.add(seg, ball(tuple(c), r, col or GOLD, sub=1 if r < .3 else 2, hard=80)); a.add(seg, ring(r * 1.02, r * .13, col or GOLD, tuple(c), None, 12, 4)); a.add(seg, ball(tuple(c - Vector((0, r * .8, 0))), r * .3, '#3a1c18', sub=1))
+
+# ---- light versions, for pieces that stand along the road by the dozen
+def mini_lantern(a, seg, c, r, h, lo='#ff4a3c', hi='#ffc86a', sides=6):
+    """A paper lantern in one skin, about 40 triangles."""
+    a.add(seg, lathe([(r * .5, -h * .5), (r, -h * .16), (r, h * .16), (r * .5, h * .5)], lambda p, n, y=c[1]: mix(rgb(lo), rgb(hi), smooth(.5, .1, abs(p[1] - y) / h)), sides, tuple(c), hard=60), 'g')
+def lite_roof(at, w, d, h, col, lift=1.2, ridge=.5):
+    """A temple roof of 28 triangles: raised corners and a ridge along x."""
+    x, y, z = at; bm = bmesh.new(); hw, hd = w / 2, d / 2; R_ = [(-hw, lift, -hd), (0, 0, -hd * .96), (hw, lift, -hd), (hw * .96, 0, 0), (hw, lift, hd), (0, 0, hd * .96), (-hw, lift, hd), (-hw * .96, 0, 0)]; O = [bm.verts.new(B((x + a, y + b, z + c))) for a, b, c in R_]; U = [bm.verts.new(B((x + a * .97, y + b - .5, z + c * .97))) for a, b, c in R_]; k = hw * ridge; A_, C_ = bm.verts.new(B((x - k, y + h, z))), bm.verts.new(B((x + k, y + h, z)))
+    for q in ((O[0], O[1], A_), (O[1], C_, A_), (O[1], O[2], C_), (O[2], O[3], C_), (O[3], O[4], C_), (O[4], O[5], C_), (O[5], A_, C_), (O[5], O[6], A_), (O[6], O[7], A_), (O[7], O[0], A_)): bm.faces.new(q)
+    for i in range(8): bm.faces.new((O[i], U[i], U[(i + 1) % 8], O[(i + 1) % 8]))
+    bm.faces.new(U[::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, col, 20)
+def flat_star(c, r, color, m=None):
+    """A flat five-pointed star, for walls."""
+    c, m = Vector(c), m or Matrix.Identity(3); bm = bmesh.new(); O = [bm.verts.new(B(c + m @ Vector((math.sin(i * math.pi / 5) * r * (.48 if i % 2 else 1), math.cos(i * math.pi / 5) * r * (.48 if i % 2 else 1), 0)))) for i in range(10)]; M_ = bm.verts.new(B(c + m @ Vector((0, 0, -.12 * r))))
+    for i in range(10): bm.faces.new((O[i], M_, O[(i + 1) % 10]))
+    bm.normal_update()
+    if sum((Vector(R(f.normal)).dot(m @ Vector((0, 0, -1)))) for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    return Shape(bm, color, 60)

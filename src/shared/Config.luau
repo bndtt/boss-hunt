@@ -57,6 +57,12 @@ local Config = {
 		{ id = "LanternYeti", name = "Lantern Yeti", hp = 2.4e17, absorb = 4.1e13, gold = 1180000 },
 		{ id = "SnowMaiden", name = "Snow Maiden", hp = 5.5e17, absorb = 1.75e14, gold = 1530000 },
 		{ id = "GlacierMammoth", name = "Glacier Mammoth", hp = 1.5e18, absorb = 4.1e14, gold = 2300000 },
+		{ id = "UmbrellaImp", name = "Umbrella Imp", hp = 2.1e18, absorb = 4.3e14, gold = 3000000 },
+		{ id = "DrumTanuki", name = "Drum Tanuki", hp = 5.7e18, absorb = 7e14, gold = 3900000 },
+		{ id = "KoiKite", name = "Koi Kite", hp = 1.25e19, absorb = 1.1e15, gold = 5000000 },
+		{ id = "MaskDancer", name = "Mask Dancer", hp = 2.3e19, absorb = 1.75e15, gold = 6500000 },
+		{ id = "FireworkOni", name = "Firework Oni", hp = 5.3e19, absorb = 7.5e15, gold = 8400000 },
+		{ id = "FortuneCat", name = "Fortune Cat", hp = 1.45e20, absorb = 1.8e16, gold = 12500000 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -115,6 +121,12 @@ local Config = {
 			power = 6.6e13,
 			species = { "SnowMonkey", "TuskSeal", "FrostOwl", "LanternYeti", "SnowMaiden" },
 			boss = "GlacierMammoth",
+		},
+		{
+			id = "Festival",
+			power = 2.85e15,
+			species = { "UmbrellaImp", "DrumTanuki", "KoiKite", "MaskDancer", "FireworkOni" },
+			boss = "FortuneCat",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

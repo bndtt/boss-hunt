@@ -18,9 +18,9 @@ def folding_fan(a, seg, c, r, m, c0, c1, n=9, spread=150):
     a.add(seg, ball(tuple(c), .2, GOLD, sub=1))
 
 # ---- masks: outlines with a bulge, about 2 wide, looking along -z
-def mask(kind):
+def mask(kind, sub=3):
     face = {'fox': tone('#d8c8d8', '#ffffff'), 'oni': tone('#b0182c', '#ff6a50'), 'smile': tone('#e8c8a8', '#fff8ea'), 'nose': tone('#c0301c', '#ff8a4a'), 'blue': tone('#1f5ac0', '#8ad0ff')}[kind]; S_ = []
-    b = ball((0, 0, .1), (1.0, 1.22, .62), face, sub=3); 
+    b = ball((0, 0, .1), (1.0, 1.22, .62), face, sub=sub); 
     if kind == 'fox':
         for v in b.bm.verts: p = R(v.co); t = smooth(.1, -1.1, p[1]); v.co = B((p[0] * (1 - .55 * t), p[1], p[2] - .5 * smooth(.2, -.7, p[1]) * max(0, -p[2])))
     if kind == 'smile':

@@ -1159,8 +1159,8 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 	MaskDancer = function(t, w, p, g)
 		-- a dance with a turn in it: the skirt goes first, the faces go round the other way
 		local calm, s = 1 - w, w * sin(g)
-		local turn = t * 0.16 % 1
-		local spin = if turn > 0.8 then (1 - cos((turn - 0.8) / 0.2 * math.pi)) * 180 * calm else 0
+		local turn = t * 0.12 % 1
+		local spin = if turn > 0.6 then (1 - cos((turn - 0.6) / 0.4 * math.pi)) * 180 else 0
 		p.robe = A(-w * 5, (spin + sin(t * 1.3) * 10 * calm + s * 10) % 360, sin(t * 1.3) * 3 * calm + s * 4)
 		p.hem = A(sin(t * 2.0) * 3 - w * 6, sin(t * 1.3 - 0.6) * 8, sin(t * 1.3 - 0.4) * 3)
 		p.torso = A(sin(t * 1.3 + 0.5) * 3 + w * 2, sin(t * 1.3 + 0.8) * -9 * calm - s * 8, sin(t * 1.3 + 0.4) * -5 * calm - s * 3)
@@ -1193,7 +1193,7 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.armR, p.foreR = A(sin(t * 1.2) * 1.5, 0, 0), A(-sin(t * 1.2) * 1.5, 0, 0)
 		p.cannon = A(sin(t * 1.2) * 1.5 + ha * 0.8 + w * sin(g * 2) * 1.5, 0, 0)
 		p.armL, p.foreL = A(-w * s * 20 + sin(t * 1.0) * 7 + laugh * 26, 0, -5 - sin(t * 1.1) * 4), A(12 + sin(t * 1.3) * 9 + laugh * 20, sin(t * 1.0) * 14, 0)
-		p.spark = A(0, 0, t * 340 % 360)
+		p.spark = A(0, 0, t * 240 % 360)
 		p.rockets = A(w * sin(g * 2) * 2 + ha, 0, -w * s * 2)
 		p.coat = A(-w * (4 + sin(g * 2) * 2), w * -s * 2, 0)
 		return legs("FireworkOni", TWO, w, g, p), 0
