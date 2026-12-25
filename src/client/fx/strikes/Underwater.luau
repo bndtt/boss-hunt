@@ -43,6 +43,11 @@ local function drops(at: Vector3, count: number, speed: number, up: number, size
 	end
 end
 
+-- Where a camera on the line to `eye` clears the rings of the impact, which reach further than a small creature is filmed from.
+local function clearOf(ctx, eye: Vector3): Vector3
+	return ctx.G + (eye - ctx.G).Unit * math.max(38, ctx.h * 1.35) * 0.95
+end
+
 -- One of the two pieces a great wave or a pillar is made of, moved together.
 local function pair(a: string, b: string)
 	local parts = { Vfx.shape(a, CFrame.identity, 0.01, SEA), Vfx.shape(b, CFrame.identity, 0.01, SEA) }
@@ -74,6 +79,9 @@ end
 local SURF = { Root = { 0, 62, 0, 0, -0.7, 0 }, Waist = { -14, 14, 6 }, Neck = { 8, -66, 0 }, RightShoulder = { 58, 0, 34 }, RightElbow = { 8 }, LeftShoulder = { 30, 0, -72 }, LeftElbow = { 18 }, RightHip = { 46, 0, 30 }, RightKnee = { -62 }, LeftHip = { 34, 0, -34 }, LeftKnee = { -48 } }
 local PLANT = { Waist = { -4, 10, 0 }, Neck = { 14, -8, 0 }, RightShoulder = { 82, 0, 14 }, RightElbow = { 6 }, LeftShoulder = { -14, 0, -20 }, LeftElbow = { 26 }, RightHip = { -10, 0, 8 }, LeftHip = { 14, 0, -8 }, LeftKnee = { -16 } }
 
+-- the wrist keeps the trident upright over the raised arm
+local CALL = { Waist = { 12, 0, 0 }, Neck = { 12, 0, 0 }, RightShoulder = { 168, 0, 10 }, RightElbow = { 4 }, RightWrist = { -84 }, LeftShoulder = { -20, 0, -40 }, LeftElbow = { 18 }, RightHip = { -10, 0, 9 }, LeftHip = { 10, 0, -9 } }
+
 -- A globe of water round the giant, which hangs in it.
 local function globe(at: Vector3, radius: number): Part
 	local ball = Instance.new("Part")
@@ -97,7 +105,10 @@ local function tideTrident(kit, ctx)
 	end
 	local count = Tune.get("tideDrops") * (if full then 1 else 0.5)
 	local ground = G + F * ctx.ahead
-	local far = math.max(38, h * 1.35)
+	local far = math.max(31, h * 1.35)
+	local high = math.max(15, h * Tune.get("tideWave")) * (if full then 1 else 0.62)
+	-- the wave rolls past this place
+	local side = G + R * far * 0.92 + F * (ctx.ahead * 0.5) + UP * math.max(4, high * 0.42)
 	local wp = Weapons.held(ctx.char)
 	rig:place(face(ground, G))
 	Stage.grade({ b = -0.03, c = 0.2, s = 0.05, tint = Color3.fromRGB(176, 226, 255) }, 0.25)
@@ -108,7 +119,7 @@ local function tideTrident(kit, ctx)
 	local shore = ctx.ahead - r - 2
 	if full then
 		wp.rush = 4
-		Stage.dolly(ground - F * 6.5 + R * 4 + UP * 0.9, ground - F * 8 + R * 2.4 + UP * 1.1, ground + UP * 2.6, ground + UP * 4, quiet, 46, 54, Ease.out, -6)
+		Stage.dolly(ground - F * 9.5 + R * 5 + UP * 0.9, ground - F * 9 + R * 2.4 + UP * 1.1, ground + UP * 5, ground + UP * 5.6, quiet, 66, 72, Ease.out, -6)
 		Vfx.play("beam", quiet + time("tideRise") + time("tideRide"), { color = Color3.fromRGB(30, 130, 200), trans = 0.35 }, function(a)
 			local s = shore * Ease.out(math.min(1, a * 2.4))
 			return CFrame.new(ground + UP * 0.06), V(s, 0.1, s), 0.35 + 0.65 * math.max(0, a - 0.85) / 0.15
@@ -129,12 +140,11 @@ local function tideTrident(kit, ctx)
 		end
 		Clock.wait(quiet)
 	else
-		Stage.look(ground + F * 9 + R * 9 + UP * 3, M, 64)
+		Stage.look(side, G + F * (r + 5) + UP * h * 0.4, 76, 4)
 		Clock.wait(0.1)
 	end
 
 	-- Behind him the sea stands up, higher than the giant.
-	local high = math.max(15, h * Tune.get("tideWave")) * (if full then 1 else 0.62)
 	local wide = math.clamp(h * 0.85, 15, 46) * (if full then 1 else 0.75)
 	local deep = high * 0.9
 	local from = ground + F * (7 + high * 0.32)
@@ -144,11 +154,11 @@ local function tideTrident(kit, ctx)
 	local function wave(trans: number?)
 		set(CFrame.lookAt(waveAt - UP * high * 1.05 * (1 - up), waveAt - UP * high * 1.05 * (1 - up) - F), V(wide * spread, high, deep), trans)
 	end
-	rig:pose(POSE.raise, if full then 0.35 else 0.12, Ease.back)
+	rig:pose(CALL, if full then 0.35 else 0.12, Ease.back)
 	Snd.play("rush", 0.5, 0.8, 2)
 	if full then
-		local eye = ground - F * 8 + R * 2.4 + UP * 1.1
-		Stage.dolly(eye, eye - F * 2.5 + UP * 0.4, ground + UP * 4, from + UP * high * 0.42, time("tideRise") * 0.8, 54, 84, Ease.both, -4)
+		local eye = ground - F * 9 + R * 2.4 + UP * 1.1
+		Stage.dolly(eye, eye - F * 1.5 + UP * 0.4, ground + UP * 5.6, from + UP * high * 0.42, time("tideRise") * 0.8, 72, 84, Ease.both, -4)
 	end
 	local rise = time("tideRise")
 	Clock.run(rise, function(a)
@@ -160,15 +170,16 @@ local function tideTrident(kit, ctx)
 	-- He rides it. The lip carries him over the shore straight at the giant.
 	Snd.play("whoosh", 0.5, 1)
 	rig:pose(SURF, 0.16)
-	local side = G + R * far * 0.92 + F * (ctx.ahead * 0.5) + UP * math.max(4, high * 0.42)
 	local ride = time("tideRide")
 	if full then
+		-- starts beside the rider and lets him go, so that he stays the hero of a very big picture
 		Stage.shot(function(t)
 			local a = math.clamp(t / ride, 0, 1)
-			return CFrame.lookAt(side + F * 6 * (1 - a), from:Lerp(to, Ease.both(a) * 0.8 + 0.1) + UP * high * 0.55) * CFrame.Angles(0, 0, math.rad(5 - 9 * a)), 70 + 6 * a
+			local k = Ease.both(math.clamp((a - 0.2) / 0.55, 0, 1))
+			local crest = waveAt + UP * high * 0.99
+			local near = crest + R * 11 - F * 9 + UP * 3
+			return CFrame.lookAt(near:Lerp(side, k), (crest + UP * 2):Lerp(waveAt - F * high * 0.25 + UP * high * 0.55, k)) * CFrame.Angles(0, 0, math.rad(8 - 12 * a)), 70 + 6 * a
 		end)
-	else
-		Stage.look(side, G + F * r + UP * high * 0.5, 74, 4)
 	end
 	Stage.lines(0.7, FOAM)
 	local spray, stopSpray = Vfx.stream(CFrame.new(from + UP * high), "dust", if full then 60 else 26, FOAM, 0.35 + high * 0.02, V(wide * 1.2, 1, 1))
@@ -205,11 +216,12 @@ local function tideTrident(kit, ctx)
 	Stage.shake(0.6)
 	Stage.grade({ b = -0.06, c = 0.3, s = -0.45, tint = Color3.fromRGB(170, 224, 255) }, 0.07)
 	local hang = time("tideHang")
-	local wideEye = G + F * far * 0.88 + R * far * 0.62 + UP * math.max(3, h * 0.2)
+	-- nearly from the front: the three pillars have to read as one trident
+	local wideEye = G + F * far * 0.88 + R * far * 0.3 + UP * math.max(2, h * 0.09)
 	Stage.shot(function(t)
 		local a = math.min(1, t / hang)
 		local turn = CFrame.Angles(0, math.rad(9 * (1 - a)), 0)
-		return CFrame.lookAt(G + turn:VectorToWorldSpace(wideEye - G), G + UP * h * (0.62 + 0.12 * a)), 82 - 4 * a
+		return CFrame.lookAt(G + turn:VectorToWorldSpace(wideEye - G), G + UP * h * (0.68 + 0.12 * a)), 82 - 6 * a
 	end)
 	if full then
 		for i = 1, math.floor(count) do
@@ -272,7 +284,8 @@ local function tideTrident(kit, ctx)
 	pillar(CFrame.new(G), (r * 0.8 + 2) * thick, h * 1.5 + 8, after * 0.95)
 	kit.impact(ctx, AQUA, PEARL)
 	Stage.grade({ b = 0.02, c = 0.14, s = 0.2, tint = Color3.fromRGB(214, 244, 255) }, 0.18)
-	Stage.dolly(wideEye, wideEye + (wideEye - G).Unit * 5, G + UP * h * 0.6, G + UP * h * 0.78, 0.9, 88, 70, Ease.out5)
+	local last = clearOf(ctx, wideEye)
+	Stage.dolly(last, last + (last - G).Unit * 5, G + UP * h * 0.6, G + UP * h * 0.78, 0.9, 88, 70, Ease.out5)
 	splash(G, r + 6, h * 0.45 + 2, 0.75)
 	drops(heart, count, 42 + h * 0.5, 34 + h * 0.4, math.clamp(h * 0.06, 0.7, 2), G.Y, size)
 	for i = 1, if full then 3 else 1 do
@@ -359,7 +372,7 @@ local function abyssAnchor(kit, ctx)
 	end
 	local count = Tune.get("anchorDrops") * (if full then 1 else 0.5)
 	local ground = G + F * ctx.ahead
-	local far = math.max(38, h * 1.35)
+	local far = math.max(31, h * 1.35)
 	rig:place(face(ground, G))
 	Weapons.hide(ctx.char, true)
 	local anchor = Weapons.prop("AbyssAnchor")
@@ -387,8 +400,8 @@ local function abyssAnchor(kit, ctx)
 	local ceiling = G + F * (r * 0.4 + 2) + UP * (h * 1.3 + math.max(26, h * 0.5))
 	local links = math.floor(Tune.get("anchorLinks"))
 	-- enough links to cover `length`, each as small as that allows
-	local function chainFor(length: number)
-		local size = math.max(SMALL, length / (links * LINK))
+	local function chainFor(length: number, least: number)
+		local size = math.max(least, length / (links * LINK))
 		return chain(math.ceil(length / (size * LINK)), size, ABYSS)
 	end
 	local short = chain(10, SMALL, ABYSS)
@@ -396,12 +409,12 @@ local function abyssAnchor(kit, ctx)
 	if full then
 		Stage.shot(function(t)
 			local a = math.min(1, t / whirl)
-			return CFrame.lookAt(ground - F * (7.5 + 2.5 * a) + R * (5 - 3 * a) + UP * 1.2, ground + UP * (4 + 1.4 * a)) * CFrame.Angles(0, 0, math.rad(-8 + 8 * a)), 60 + 14 * a
+			return CFrame.lookAt(ground - F * (11 + 2 * a) + R * (6 - 3 * a) + UP * 1.2, ground + UP * (5.2 + 1.2 * a)) * CFrame.Angles(0, 0, math.rad(-8 + 8 * a)), 70 + 14 * a
 		end)
 		local pool = Clock.t
 		Vfx.play("whirl", whirl + time("anchorFly"), SEA, function(a)
-			local s = math.min(9.5, ctx.ahead - r - 3) * Ease.out(math.min(1, a * 1.8)) * math.min(1, (1 - a) * 6)
-			return CFrame.new(ground + UP * 0.05) * CFrame.Angles(0, (Clock.t - pool) * 7, 0), V(s, s * 0.5, s)
+			local s = math.min(6.5, ctx.ahead - r - 3) * Ease.out(math.min(1, a * 1.8)) * math.min(1, (1 - a) * 6)
+			return CFrame.new(ground + UP * 0.05) * CFrame.Angles(0, (Clock.t - pool) * 7, 0), V(s, s * 0.35, s)
 		end)
 	else
 		Stage.look(ground + F * 10 + R * 8 + UP * 2, G + UP * h * 0.6, 68, -4)
@@ -425,7 +438,7 @@ local function abyssAnchor(kit, ctx)
 	end)
 
 	short.stop()
-	local line = chainFor((ceiling - ground).Magnitude * 1.12)
+	local line = chainFor((ceiling - ground).Magnitude * 1.12, SMALL)
 
 	-- Let go: up, and up, and through the sky, which turns out to be the bottom of a sea.
 	rig:pose(POSE.throwOut, 0.08)
@@ -513,10 +526,10 @@ local function abyssAnchor(kit, ctx)
 	end)
 
 	-- He pulls the sky down. It comes back as big as the giant itself.
-	local big = math.clamp((r + 2) / 5, 1, 4.2) * Tune.get("anchorSize")
+	local big = math.clamp((r + 2) / 5, 0.9, 4.2) * Tune.get("anchorSize")
 	local hook = G + F * (r * 0.45 + 1) + UP * math.max(-1.5, h - 8.6 * big)
-	local low = G + F * far * 0.85 + R * far * 0.72 + UP * math.max(2, h * 0.14)
-	Stage.look(low, G + UP * h * 0.85, 86, 5)
+	local low = G + F * far * 0.72 + R * far * 0.6 + UP * math.max(2, h * 0.1)
+	Stage.look(low, G + UP * h * 0.82, 88, 5)
 	Stage.lines(0.9, ABYSS)
 	Snd.play("rush", 0.6, 0.8, 1)
 	rig:pose(POSE.slam, 0.12)
@@ -545,15 +558,15 @@ local function abyssAnchor(kit, ctx)
 	end
 	Clock.freeze(0.07)
 	local loops = if full then 2.2 else 1.2
-	local girth = r + 1.5
-	local coil = chainFor(loops * math.pi * 2 * girth)
+	local girth = r * 1.2 + 1.5
+	local coil = chainFor(loops * math.pi * 2 * girth, math.max(SMALL, r * 0.2))
 	local maw = math.min((r * 1.7 + 8) * Tune.get("anchorPool"), far * 0.72)
 	local floor = Vfx.shape("whirl", CFrame.new(G), 0.01, SEA)
 	local depth = h * Tune.get("anchorSink")
 	local heaves = if full then math.floor(Tune.get("anchorHeaves")) else 1
 	local heave = time("anchorHeave") * (if full then 1 else 1.5)
 	local mist, stopMist = Vfx.stream(CFrame.new(G + UP), "dust", if full then 46 else 20, FOAM, 0.7 + r * 0.06, V(maw * 1.5, 1, maw * 1.5))
-	local eyeTop = G + F * far * 0.74 + R * far * 0.62 + UP * math.max(14, h * 0.75)
+	local eyeTop = G + F * far * 0.66 + R * far * 0.56 + UP * math.max(14, h * 0.72)
 	Stage.dolly(low, eyeTop, G + UP * h * 0.6, G + UP * h * 0.22, heaves * heave, 82, 70, Ease.both, 5)
 	Stage.grade({ b = -0.05, c = 0.28, s = 0.05, tint = Color3.fromRGB(176, 208, 255) }, 0.15)
 	local down, spin, wrap = 0, 0, 0
@@ -606,7 +619,8 @@ local function abyssAnchor(kit, ctx)
 	Snd.play("boom", 0.7, 1)
 	kit.impact(ctx, ABYSS, GOLD)
 	Stage.grade({ b = 0.02, c = 0.14, s = 0.2, tint = Color3.fromRGB(216, 236, 255) }, 0.18)
-	Stage.dolly(low, low + (low - G).Unit * 5, G + UP * h * 0.6, G + UP * h * 0.85, 0.9, 88, 70, Ease.out5)
+	local last = clearOf(ctx, low)
+	Stage.dolly(last, last + (last - G).Unit * 5, G + UP * h * 0.6, G + UP * h * 0.85, 0.9, 88, 70, Ease.out5)
 	splash(G, r + 7, h * 0.4 + 3, 0.8)
 	drops(G + UP * h * 0.8, count, 40 + h * 0.4, 44 + h * 0.5, math.clamp(h * 0.06, 0.7, 2), G.Y, r)
 	for i = 1, if full then 3 else 1 do
