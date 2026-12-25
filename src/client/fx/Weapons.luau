@@ -24,24 +24,26 @@ local function motion(p, t: number, speed: number)
 		return
 	end
 	if id == "CloudFan" or id == "StarBow" then
-		-- a scene that folds the fan or draws the bow poses these segments itself
-		if p.posed then
-			return
-		end
 		local life = Tune.get("heavenWeaponLife")
+		-- leaves, limbs, string and arrow belong to the scene when there is one: it folds the fan and draws the bow
+		local free = p.character and not p.posed
 		if id == "CloudFan" then
-			for i = 1, 5 do
-				p.pose["w" .. i] = CFrame.Angles(math.rad(3) * life * math.sin(t * 1.8 - i * 0.7), 0, 0)
-			end
 			p.pose.eye = CFrame.Angles(p.turned * 1.6 * life, 0, 0)
 			p.pose.float = CFrame.new(0, math.sin(t * 5) * 0.12 * life, 0) * CFrame.Angles(math.sin(t * 1.3) * 0.06 * life, 0, 0)
+			if free then
+				for i = 1, 5 do
+					p.pose["w" .. i] = CFrame.Angles(math.rad(3) * life * math.sin(t * 1.8 - i * 0.7), 0, 0)
+				end
+			end
 		else
-			local breath = math.rad(1.6) * life * math.sin(t * 1.7)
-			p.pose.limbU, p.pose.limbL = CFrame.Angles(breath, 0, 0), CFrame.Angles(-breath, 0, 0)
-			p.pose.strU, p.pose.strL = CFrame.Angles(-breath, 0, 0), CFrame.Angles(breath, 0, 0)
 			p.pose.rings = CFrame.Angles(0, 0, p.turned * 0.9 * life)
-			p.pose.arrow = CFrame.Angles(0, 0, -p.turned * 0.6 * life)
 			p.pose.float = CFrame.new(0, 0, math.sin(t * 1.4) * 0.14 * life)
+			if free then
+				local breath = math.rad(1.6) * life * math.sin(t * 1.7)
+				p.pose.limbU, p.pose.limbL = CFrame.Angles(breath, 0, 0), CFrame.Angles(-breath, 0, 0)
+				p.pose.strU, p.pose.strL = CFrame.Angles(-breath, 0, 0), CFrame.Angles(breath, 0, 0)
+				p.pose.arrow = CFrame.Angles(0, 0, -p.turned * 0.6 * life)
+			end
 		end
 		return
 	end
