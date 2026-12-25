@@ -8,6 +8,24 @@ local Layout = require(shared:WaitForChild("Layout"))
 local Tune = require(shared:WaitForChild("Tune"))
 local RegionLook = require(script.Parent:WaitForChild("RegionLook"))
 
+local WHITE = "rbxasset://textures/sky/white.png" -- comes with Roblox itself
+local function setSky(kind: string?)
+	local old = Lighting:FindFirstChild("RegionSky")
+	if old then
+		old:Destroy()
+	end
+	if kind then
+		local sky = Instance.new("Sky")
+		sky.Name = "RegionSky"
+		if kind == "paper" then
+			sky.SkyboxBk, sky.SkyboxDn, sky.SkyboxFt = WHITE, WHITE, WHITE
+			sky.SkyboxLf, sky.SkyboxRt, sky.SkyboxUp = WHITE, WHITE, WHITE
+			sky.CelestialBodiesShown = false
+		end
+		sky.Parent = Lighting
+	end
+end
+
 local now: string? = nil
 local day = { clock = Lighting.ClockTime, brightness = Lighting.Brightness }
 while true do
@@ -25,6 +43,7 @@ while true do
 		local look = RegionLook.of(here)
 		if here ~= now and look then
 			local m = look.mood
+			setSky(m.sky)
 			local info = TweenInfo.new(if now then Tune.get("moodSeconds") else 0, Enum.EasingStyle.Sine)
 			TweenService:Create(Lighting, info, { Ambient = m.ambient, OutdoorAmbient = m.outdoor, ClockTime = m.clock or day.clock, Brightness = m.brightness or day.brightness }):Play()
 			TweenService:Create(air, info, { Color = m.air, Decay = m.decay, Haze = m.haze, Density = m.density }):Play()

@@ -1,6 +1,5 @@
 -- The Ink Scroll, a world painted in black ink on paper, with one red. Its five steps: bamboo margin, plum garden, empty
--- lake, library, the unfinished page. The haze is thick on purpose: it hides the blue sky, and what is far fades into
--- paper as it does in the paintings.
+-- lake, library, the unfinished page. The sky is paper too, and what is far fades into it as it does in the paintings.
 local rgb = Color3.fromRGB
 return {
 	asset = "InkScenery",
@@ -23,5 +22,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "screen", back = 200, up = -1, scale = 1.25 },
 	gate = { asset = "InkGate", lit = rgb(236, 52, 32) },
-	mood = { ambient = rgb(150, 146, 142), outdoor = rgb(170, 165, 158), air = rgb(236, 226, 206), decay = rgb(236, 226, 206), haze = 9, density = 0.3, clock = 10.5, brightness = 1.6 },
+	mood = { sky = "paper", ambient = rgb(138, 134, 130), outdoor = rgb(152, 147, 140), air = rgb(250, 238, 216), decay = rgb(250, 238, 216), haze = 2.2, density = 0.28, clock = 10.5, brightness = 1.5 },
 }

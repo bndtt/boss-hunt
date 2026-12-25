@@ -135,8 +135,8 @@ def rail(x, tilt):
 region_kit.stairs(S, ('#b0180f', '#f0442c'), ('#0c0b12', '#3a3844'), ('#6a6670', '#c4beb8'), rail)
 
 # ---- far off: more mountains, each range paler than the one before it
-nm = seg('farrange'); [S.add(nm, cliff([(w * 1.1, -8), (w, h * .2), (w * .74, h * .5), (w * .42, h * .8), (.02, h)], fade(h * .1, h * .8, tone_, PAPER, h * .14), 9, (x, 0, z), (1, .7), sd, .12)) for x, z, h, w, sd, tone_ in ((-16, 4, 66, 13, 1, GREY), (4, -2, 88, 15, 4, WASH), (22, 5, 58, 12, 7, GREY), (-2, -10, 40, 11, 3, WASH))]; [S.add(nm, ball((x, y_, -14), (17, 3, 4), PAPER, sub=1, hard=80)) for x, y_ in ((-14, 5), (12, 8), (0, 1))]
-nm = seg('farspire'); [S.add(nm, cliff([(w, -8), (w * .82, h * .3), (w * .74, h * .6), (w * .5, h * .86), (.02, h)], fade(h * .1, h * .7, GREY, PAPER, h * .14), 9, (x, 0, z), (1, .8), sd, .13)) for x, z, h, w, sd in ((-7, 0, 74, 7.6, 2), (8, 3, 54, 6.4, 5), (1, -6, 34, 6, 8))]; adds(nm, pine((-7, 70, 0), 13, (6, 0), 0, INK, 1.2, 4)); S.add(nm, ball((0, 4, -9), (15, 3, 4), PAPER, sub=1, hard=80))
+nm = seg('farrange'); [S.add(nm, cliff([(w * 1.1, -8), (w, h * .2), (w * .74, h * .5), (w * .42, h * .8), (.02, h)], fade(h * .1, h * .8, tone_, PAPER, h * .14), 9, (x, 0, z), (1, .7), sd, .12)) for x, z, h, w, sd, tone_ in ((-16, 4, 66, 13, 1, GREY), (4, -2, 88, 15, 4, WASH), (22, 5, 58, 12, 7, GREY), (-2, -10, 40, 11, 3, WASH))]
+nm = seg('farspire'); [S.add(nm, cliff([(w, -8), (w * .82, h * .3), (w * .74, h * .6), (w * .5, h * .86), (.02, h)], fade(h * .1, h * .7, GREY, PAPER, h * .14), 9, (x, 0, z), (1, .8), sd, .13)) for x, z, h, w, sd in ((-7, 0, 74, 7.6, 2), (8, 3, 54, 6.4, 5), (1, -6, 34, 6, 8))]; adds(nm, pine((-7, 70, 0), 13, (6, 0), 0, INK, 1.2, 4))
 
 # ---- behind the arena: a folding screen as wide as a valley, painted with everything that lies beyond it
 nm = seg('screen'); PW, PH, N6 = 30, 104, 6; sun = (26, 84, 11.5)
