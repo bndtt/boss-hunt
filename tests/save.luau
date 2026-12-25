@@ -364,7 +364,7 @@ test("a newer save is refused, an older one is brought up step by step", functio
 		equal(why, "broken", "a failed step never leads to a fresh profile")
 	end)
 	Save.VERSION = version
-	table.clear(Save.migrations)
+	Save.migrations[version], Save.migrations[version + 1] = nil :: any, nil :: any
 	assert(ok, problem)
 end)
 
