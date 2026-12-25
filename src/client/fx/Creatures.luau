@@ -27,6 +27,9 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	LavaHound = { height = 11, radius = 4, long = 15, burst = Color3.fromRGB(255, 110, 40) },
 	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
+	CloudRam = { height = 9, radius = 3.3, long = 11, burst = Color3.fromRGB(150, 170, 255) },
+	JadeRabbit = { height = 11, radius = 3.4, span = 5.1, burst = Color3.fromRGB(110, 255, 190) },
+	StormCrane = { height = 14.7, radius = 3.4, long = 14, span = 9.4, burst = Color3.fromRGB(255, 232, 90) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	ThunderGod = { height = 62, radius = 12, span = 28, base = 1.1, burst = Color3.fromRGB(255, 220, 70) },
 	Phoenix = { height = 64, radius = 10, long = 34, span = 40, burst = Color3.fromRGB(255, 120, 40) },
@@ -57,8 +60,8 @@ end
 type Pose = { [string]: CFrame }
 -- How each one gets about, at scale 1. stride = studs covered in one full cycle (both steps), so the feet keep up with
 -- the ground. With legs it follows from leg = hip height (or reach, for legs that sweep sideways) and swing = degrees
--- either way.
-local GAIT: { [string]: { leg: number?, swing: number?, stride: number? } } = {
+-- either way. bend = -1 where the joint of a two-legged creature points back, as a bird's does.
+local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: number? } } = {
 	JellySpirit = { stride = 8 },
 	WildBoar = { leg = 3, swing = 26 },
 	BambooBear = { leg = 3.6, swing = 26 },
@@ -76,6 +79,9 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number? } } = {
 	LavaHound = { leg = 5.5, swing = 27 },
 	ObsidianKnight = { leg = 6.9, swing = 24 },
 	VolcanoDragon = { stride = 14 },
+	CloudRam = { leg = 3.7, swing = 26 },
+	JadeRabbit = { stride = 6 },
+	StormCrane = { leg = 6.3, swing = 21, bend = -1 },
 	NineTails = { leg = 17, swing = 13 },
 	ThunderGod = { leg = 16.5, swing = 20 },
 	Phoenix = { leg = 13.9, swing = 20 },
@@ -136,7 +142,7 @@ local function limbsOf(species: string): { [string]: Limb }
 					local upright = name == "legL" or name == "legR"
 					list[name] = {
 						hip = hip, foot = foot, thigh = (knee - hip).Magnitude, shin = (foot - knee).Magnitude,
-						hipAngle = angleOf(knee - hip), shinAngle = angleOf(foot - knee), side = if lean < 0 and not upright then -1 else 1,
+						hipAngle = angleOf(knee - hip), shinAngle = angleOf(foot - knee), side = GAIT[species].bend or if lean < 0 and not upright then -1 else 1,
 					}
 				end
 			end
@@ -211,6 +217,7 @@ local function legs(species: string, list: { { any } }, w: number, g: number, p:
 	return bob * w
 end
 local FRONT = { { "legFL", 0 }, { "legFR", math.pi } }
+local HOP = 0.7 -- share of the rabbit's step spent in the air
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
 
 -- Legs that stick out sideways: they sweep round and lift at the tip.
@@ -250,7 +257,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local calm = 1 - w
 		local paw = math.max(0, sin(t * 0.8)) ^ 3 * calm
 		local bob = legs("WildBoar", PAIRS, w, g, p)
-		p.legFR *= A(-paw * 22 + paw * sin(t * 9) * 20)
+		p.legFR *= A(-paw * 22 + paw * sin(t * 9) * 15)
 		p.head = A(paw * 14 + sin(t * 1.3) * 3 * calm + w * (6 + sin(g * 2) * 4), sin(t * 0.6) * 16 * (1 - paw) * calm, 0)
 		p.body = A(0, 0, w * sin(g) * 2)
 		return bob, 0
@@ -391,6 +398,80 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		p.tail = A(0, sin(t * 0.7) * 7 + w * sin(g - 1.2) * 6, 0)
 		p.armL, p.armR = A(sin(t * 0.9) * 8 - w * 18), A(sin(t * 0.9 + 1) * 8 - w * 18)
 		return -w * sin(g - 0.5) * 1.3, 0
+	end,
+	CloudRam = function(t, w, p, g)
+		-- now and then it lowers the horns and scrapes a hoof; the flashes wait inside the wool and strike out of the belly
+		local calm = 1 - w
+		local butt = math.max(0, sin(t * 0.75)) ^ 4 * calm
+		local bob = legs("CloudRam", PAIRS, w, g, p)
+		p.legFR *= A(butt * (8 + sin(t * 8) * 9))
+		p.head = A(sin(t * 1.3) * 3 * calm - butt * 24 + w * sin(g * 2) * 4, sin(t * 0.55) * 18 * (1 - butt) * calm, 0)
+		p.jaw = A(-4 * math.max(0, sin(t * 2.1)) ^ 3)
+		p.tail = A(sin(t * 3) * 6, sin(t * 6) * 18, 0)
+		p.body = A(-butt * 3, 0, w * sin(g) * 2)
+		p.boltA = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.3)))), 0)
+		p.boltB = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.9 + 2)))), 0)
+		return bob, 0
+	end,
+	JadeRabbit = function(t, w, p, g)
+		-- standing: three quick pounds, then a look around; lift runs along the slanted pestle
+		local calm = 1 - w
+		local round = t * 0.32 % 1
+		local lift = if round < 0.6 then math.abs(sin(round / 0.6 * math.pi * 3)) * calm else 0
+		local look = if round > 0.6 then sin((round - 0.6) / 0.4 * math.pi * 2) * 24 * calm else 0
+		-- walking: a hop, then a short rest; the ears and the scarf come down later than the rabbit
+		local step = g / (2 * math.pi) % 1
+		local flying = step < HOP
+		local air = if flying then sin(step / HOP * math.pi) * w else 0
+		local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+		local low = (w - air) * 6
+		-- while the feet are down the rabbit is carried back with the ground, in the air it catches up
+		local slide = (1 - HOP) / 2 * (GAIT.JadeRabbit.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP))
+		p.body = T(0, 0, slide * w) * A(push * 9 * air - low + lift * 3 - 1.5 * calm)
+		p.head = A(-push * 7 * air + low * 0.8 - lift * 5 + sin(t * 1.4) * 2 * calm, look, 0)
+		local twitchL, twitchR = math.max(0, sin(t * 2.3)) ^ 10 * calm, math.max(0, sin(t * 1.9 + 2)) ^ 10 * calm
+		local ears = -10 * w - push * 20 - lift * 7
+		p.earL = A(ears + sin(t * 1.4) * 4 * calm, 0, twitchL * 16 + w * 4)
+		p.earR = A(ears + sin(t * 1.4 + 0.5) * 4 * calm, 0, -twitchR * 16 - w * 4)
+		-- the soles stay level while the body crouches
+		local leg, foot = -(push + 0.35) * 16 * air, -(push + 0.4) * 14 * air
+		p.legL, p.legR = A(leg + low), A(leg + low)
+		p.footL, p.footR = A(foot), A(foot)
+		p.scarf = A(-14 * w - push * 22 + sin(t * 2.2) * 8 * calm, sin(t * 1.6) * 8, 0)
+		p.pestle = T(0.58 * lift + 0.2 * air, 0.8 * lift + 0.3 * air, 0)
+		p.mortar = T(0, -0.08 * (1 - lift), 0)
+		p.armR = A(lift * 20 + air * 7, 0, lift * 5)
+		p.armL = A(sin(t * 1.4) * 2)
+		p.tail = A(0, sin(t * 9) * 12 * twitchL, 0)
+		return air * 1.9, 0
+	end,
+	StormCrane = function(t, w, p, g)
+		-- standing: on one leg for a while; now and then the wings snap open and the beak claps
+		local calm = 1 - w
+		local tuck = math.clamp(sin(t * 0.45) * 2.5 + 0.4, 0, 1)
+		tuck = tuck * tuck * (3 - 2 * tuck) * calm
+		local flare = math.max(0, sin(t * 0.9 - 1)) ^ 8 * calm
+		local shut = calm - flare
+		local bob = legs("StormCrane", TWO, w, g, p)
+		-- a crane lifts its feet much higher than the others
+		local highL, highR = raised(g) * w, raised(g + math.pi) * w
+		p.legL *= A(-highL * 8 - flare * 5, 0, tuck * 3)
+		p.legR *= A(-highR * 8 - tuck * 22)
+		p.shinL = (p.shinL or CFrame.identity) * A(highL * 24)
+		p.shinR = (p.shinR or CFrame.identity) * A(highR * 24 + tuck * 48)
+		p.body = A(flare * 5, 0, -tuck * 3)
+		-- walking: half-folded wings; the head stays back, then darts ahead with each step
+		local dart, beat, late = sin(g * 2) * w, sin(t * 1.3) * calm, sin(t * 1.3 - 0.7) * calm
+		local back, up = -10 * shut - 26 * w, beat * 4 - 12 * shut + flare * 8 - 14 * w + dart * 2
+		p.wingR, p.wingL = A(0, back, up), A(0, -back, -up)
+		back, up = -8 * shut - 20 * w, late * 6 - 10 * shut + flare * 8 - 16 * w + dart * 3
+		p.wingBR, p.wingBL = A(0, back, up), A(0, -back, -up)
+		p.neckA = A(sin(t * 0.8) * 4 * calm + flare * 8 + dart * 7 - w * 4, sin(t * 0.5) * 12 * shut, 0)
+		p.neckB = A(-sin(t * 0.8 + 0.6) * 4 * calm - dart * 4, sin(t * 0.5 + 0.6) * 14 * shut, 0)
+		p.head = A(sin(t * 0.8 + 1) * 4 * calm + flare * 8 - dart * 3 + w * 4, sin(t * 0.5 + 1.1) * 18 * shut, 0)
+		p.jaw = A(-flare * 14 * math.abs(sin(t * 12)))
+		p.tail = A(sin(t * 1.3) * 5, sin(t * 0.9) * 5 * calm + w * sin(g) * 6, 0)
+		return bob, 0
 	end,
 	NineTails = function(t, w, p, g)
 		-- the tails move as one wave through the fan, each joint a little later than the one before it
