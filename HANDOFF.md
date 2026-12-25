@@ -1,6 +1,6 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 04:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 04:13. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Right now
 **The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. Nothing is published, nothing survives the server closing. Everything is on `main`; 29 helper branches were merged on the night of 2026-12-25.
@@ -20,7 +20,7 @@ Updated 2026-12-25, 04:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 | Own sounds, own music | `src/shared/SoundBank.luau`, `Music.ASSETS` | no ids yet, so the built-in sounds play. Nobody has listened to them. Uploading is Artemis' decision |
 
 ## Waiting for Artemis
-1. **Mouse stuck on the left of the Studio window** (2026-12-25). Cause unknown. The game never locks the pointer. Suspect: the phone's virtual screen, still active since 00:20, sits left of the monitor for Studio. Closing and reopening Studio is the likely fix and needs an OK.
+1. **Mouse stuck on the left of the Studio window** (2026-12-25): Studio was closed and reopened at 04:13 with Artemis' OK; waiting for Artemis to say whether it helped. The game never locks the pointer. Suspect: the phone's virtual screen (`remote-hold` is on); switching that screen on or off while Studio runs may cause it again.
 2. **Ideas to talk through before building** (wiki `boss-hunt-ideas`): monster types with farm passives, nine boss rarities (names chosen), and Artemis' feeling that there is not enough to do.
 3. **Listen** to the previews in `assets/audio/preview/` and the tracks in `assets/audio/music/`.
 4. **Choose an icon:** `assets/store/icon_a.png`, `icon_b.png` (the helper's favourite), `icon_c.png`.
@@ -29,13 +29,13 @@ Updated 2026-12-25, 04:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 7. Selling a world-boss summon for Robux may count as a paid random item, because the soul's rarity is random.
 
 ## Checked in Studio, 2026-12-25
-- Whole road through real server requests (`road_run`) for Forest, Desert and Lava: 144 catches, three bosses, 0 faults. Done before the Phoenix, the new regions, sounds and music were merged.
-- After all merges: plaza, village, first herd and Lava look right; the fox, Thunder God and Phoenix arrive in turn. No new errors in the log.
-- Walking in all three first regions and on a neighbour's farm.
+- **Whole road through all five regions** by real server requests (`road_run`): 239 catches, all five bosses, no fault in the game. The script's very first check asks before its jump has reached the server and may print one `far`.
+- Underwater and Heaven: scenery, gates, their ten creatures and two bosses, full scenes of the four new weapons, the souls of the Sea Dragon King, Star Emperor, Thunder God and Phoenix. Pictures: `assets/preview/studio_*.jpg`.
+- Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
 
 ## Not checked yet
-- **Underwater and Heaven in Studio:** scenery, brightness of pearls, stars and clouds, haze, the 12 creatures, the 4 weapons in the hand and their scenes, the 6 new souls, `road_run` through all five regions.
-- The new world bosses being hit, falling, their souls, and living on a farm.
+- The new world bosses being hit, falling, and living on a farm. The shared souls of the ten new creatures. The four new weapons in the hand while walking. Bubbles and light rays with a player standing in Underwater.
+- A full trident scene right after buying it: its water model loads late, and until then the short scene plays.
 - Fight cameras against the new gate and trees in the village; a giant landing on a farm.
 - The menus of attachments and daily tasks, switched on.
 - Phones, controllers and two real players: tested only in imitation (`tests/`). Frame rate on a phone is unmeasured; the counts are in `docs/performance.md`.
@@ -49,7 +49,7 @@ Updated 2026-12-25, 04:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - `Save.VERSION` is 2 once a save holds attachments or daily tasks. Older code refuses newer saves.
 
 ## Next steps, in order
-1. The list under "Not checked yet", Underwater and Heaven first.
+1. The list under "Not checked yet".
 2. What Artemis decides about the ideas.
 3. Launch: `docs/launch/checklist.md`.
 
