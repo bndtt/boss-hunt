@@ -79,7 +79,7 @@ local function sweep(g: number): number
 end
 -- 1 halfway through bringing the foot forward, 0 while it carries weight.
 local function raised(g: number): number
-	return math.max(0, cos(g))
+	return math.max(0, cos(g)) ^ 1.5
 end
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
 
@@ -134,23 +134,28 @@ end
 -- Steps the legs that hang down. Returns the bob that keeps the standing foot on the ground.
 local function legs(species: string, list: { { any } }, w: number, g: number, p: Pose): number
 	local gait = GAIT[species] :: any
-	local swing = gait.swing * Tune.get("walkSwing") * w
+	local swing = gait.swing * Tune.get("walkSwing")
 	local bob = -gait.leg * (1 - cos(math.rad(sweep(g) * swing)))
 	local knees = limbsOf(species)
+	if next(knees) then
+		-- a little lower than standing: a leg that is quite straight snaps open and shut
+		bob -= gait.leg * 0.03
+	end
 	for _, item in list do
 		local name, at = item[1], g + item[2]
-		local up, limb = raised(at) * w, knees[name]
+		local up, limb = raised(at), knees[name]
 		if not limb then
-			p[name] = T(0, up * gait.leg * 0.08, 0) * A(sweep(at) * swing)
+			p[name] = T(0, up * w * gait.leg * 0.08, 0) * A(sweep(at) * swing * w)
 		elseif w > 0 then
 			local thigh, shin = reach(limb, up * gait.leg * 0.13 - bob, -sweep(at) * gait.leg * sin(math.rad(swing)))
-			p[name] = CFrame.fromOrientation(thigh, 0, 0)
-			p[(name:gsub("leg", "shin"))] = CFrame.fromOrientation(shin, 0, 0)
+			-- the angles are blended, not the goal: a leg that stands almost straight would snap at the first bit of bend
+			p[name] = CFrame.fromOrientation(thigh * w, 0, 0)
+			p[(name:gsub("leg", "shin"))] = CFrame.fromOrientation(shin * w, 0, 0)
 		else
 			p[name] = CFrame.identity
 		end
 	end
-	return bob
+	return bob * w
 end
 local FRONT = { { "legFL", 0 }, { "legFR", math.pi } }
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
