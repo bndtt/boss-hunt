@@ -4,6 +4,7 @@ local arguments = { ... }
 for i = 2, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end
+Roblox.source("client/ui/Modal", { isOpen = function() return false end })
 local CFrame, Vector3 = Roblox.CFrame, Roblox.Vector3
 CFrame.fromOrientation = function(x: number, y: number, z: number): any
 	local cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
