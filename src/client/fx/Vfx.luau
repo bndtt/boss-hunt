@@ -90,7 +90,7 @@ function Vfx.ring(at: CFrame, r0: number, r1: number, seconds: number, color: Co
 	-- the wave is see-through, which takes a different colour depth: without this, orange turns blood red
 	return Vfx.play(kind or "ring", seconds, { color = color, trans = if kind == "wave" then 0.4 else nil }, function(a)
 		local r = r0 + (r1 - r0) * Ease.out5(a)
-		return at, Vector3.new(r, (height or r) * (1 - 0.7 * a), r), if kind == "wave" then 0.4 + 0.6 * a ^ 1.5 else a ^ 2.2
+		return at, Vector3.new(r, (height or r) * (1 - 0.7 * a), r), if kind == "wave" then 0.58 + 0.42 * a ^ 1.5 else a ^ 2.2
 	end)
 end
 

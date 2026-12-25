@@ -1,4 +1,5 @@
-"""The two boss weapons Artemis' bosses give: the Sand Colossus' Storm Ring and the Volcano Dragon's scythe.
+"""The weapons of the Desert and Lava: the Storm Ring and the dragon scythe from their bosses, the Scarab Sickle and
+   Dragonmaw from the shop.
    blender -b --factory-startup --python-exit-code 1 -P assets/blender/weapons_boss.py"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from kit import *
@@ -74,5 +75,40 @@ for q in (1, -1):
 for i in range(8):
     t = i / 7; p = Vector((0, 6.9 - 3.2 * t + 1.6 * math.sin(t * 3.1), -2.2 - 6.6 * t)); s.add('float', lathe([(.01, -.26), (.15 - .04 * (i % 3), 0), (.01, .42)], HOT if i % 2 else MID, 4, (.5 * math.sin(i * 2.3), p.y, p.z), rot(20 * (i % 3), 0, 0), hard=10), 'g')
 
-for a, mid, span, look, size in ((a2, 3.4, 13.5, (0, 0, -.6), 900), (s, 2.6, 20, (0, .6, -3.4), 1000)):
+
+# ================================================= SCARAB SICKLE and DRAGONMAW
+lap, turq, sand = two('#122a86', '#4b86ff'), '#5ff5e0', two('#a06a34', '#ffe3a6'); ob = lambda p, n: mix(mix(rgb('#140e20'), rgb('#54448a'), .5 + .45 * n[1] + .4 * n[0]), rgb('#c9b0ff'), .7 * smooth(.75, .95, abs(n[0]))); HOT, MID = '#ffa62e', '#ff6a14'
+def pl(a, seg, o, th, col, at=(0, 0, 0), ridge=0, mat='m', m=None): a.add(seg, plate(o, th, col, (m or Matrix.Identity(3)) @ flat, at, ridge), mat)
+def blade(a, spine, wid, th, col, edge, mat='c'):
+    """A curved blade: spine = [(y, z)...], wid = [(back, edge)...] widths; the edge side gets its own glowing line."""
+    P = catmull([(0, y, z) for y, z in spine], 34); bm = bmesh.new(); rr = []; line = []
+    for i, p in enumerate(P):
+        t = i / 34; tn = (P[min(i + 1, 34)] - P[max(i - 1, 0)]).normalized(); nr = Vector((0, tn.z, -tn.y)); nr = -nr if nr.z > 0 and spine[0][1] >= 0 and False else nr; b_, e_ = lerp_list([w[0] for w in wid], t), lerp_list([w[1] for w in wid], t); k = th * (1 - .7 * t)
+        B0, E0, M0 = p - nr * b_, p + nr * e_, p + nr * (e_ * .15); rr.append([bm.verts.new(B(v)) for v in (B0, M0 + Vector((k, 0, 0)), E0, M0 - Vector((k, 0, 0)))]); line.append(tuple(E0))
+    for x, y in zip(rr, rr[1:]):
+        for j in range(4): bm.faces.new((x[j], x[(j + 1) % 4], y[(j + 1) % 4], y[j]))
+    bm.faces.new(rr[0]); bm.faces.new(rr[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); a.add('hold', Shape(bm, col, 22), mat); a.add('hold', tube(line[::3] + [line[-1]], [.03, .08, .085, .08, .06, .02], edge, 5, 34), 'g')
+
+# ==== 1. Sand Colossus: SCARAB SICKLE, a khopesh whose hook carries the sun
+a1 = Asset('ScarabSickle').seg('hold', (0, 0, 0)).seg('float', (0, 6, 0), 'hold')
+a1.add('hold', tube([(0, -1.6, 0), (0, 0, 0), (0, 1.3, 0)], [.16, .17, .2], '#16245c', 8, 5)); wrap(a1, -1.35, 1.05, .19, '#ffcf4a', '#1c3a9a'); a1.add('hold', lathe([(.01, -.7), (.3, -.35), (.42, -.05), (.2, .15)], gold, 8, (0, -1.6, 0), hard=15)); a1.add('hold', ball((0, -1.95, 0), .24, turq, hard=15), 'g')
+blade(a1, [(1.6, 0), (3.4, .15), (4.6, .9), (5.9, 1.25), (7.6, .75), (8.9, -.6), (9.2, -2.2)], [(.34, .34), (.4, .42), (.5, .8), (.55, 1.25), (.5, 1.3), (.36, .95), (.02, .04)], .2, lambda p, n: mix(rgb('#b06a14'), rgb('#fff0b0'), .5 + .4 * abs(n[0]) + .1 * p[1] / 9), '#ffdf6a')
+for i, (y, z) in enumerate(((4.7, .75), (5.8, .95), (6.9, .8), (7.9, .3))): pl(a1, 'hold', [(-.24, 0), (0, .3), (.24, 0), (0, -.3)], .5 - i * .06, turq, (0, y, z), .4, 'g')
+for q in (1, -1):
+    for i in range(5): m_ = rot(0, 0, -(52 + i * 17) * q); a1.add('hold', plate([(-.13, 0), (.13, 0), (.26, 1.5 - i * .14), (0, 2.5 - i * .22), (-.26, 1.55 - i * .14)], .12, gold if i % 2 == 0 else lap, m_, (.25 * q, 1.75 - i * .12, .02), .5))
+a1.add('hold', ball((0, 1.75, -.12), (.62, .72, .5), lap)); a1.add('hold', ring(.6, .1, gold, (0, 1.75, -.12), rot(0, 0, 0), 20, 5)); a1.add('hold', ball((0, 2.35, -.2), (.36, .3, .32), two('#15132e', '#4b4590'))); a1.add('hold', ball((0, 1.75, -.55), .24, turq, sub=2), 'g')
+a1.add('hold', ball((0, 9.0, .75), .62, '#ffdf6a', hard=20, sub=2), 'g'); a1.add('float', ring(.95, .08, gold, (0, 9.0, .75), rot(0, 0, 90), 26, 5))
+for i in range(8): t = i / 8 * math.tau; d = Vector((0, math.cos(t), math.sin(t))); c = Vector((0, 9.0, .75)); a1.add('float', spike(c + d * 1.0, c + d * (1.55 if i % 2 else 1.3), .13, '#ffb52e', flat=.5, n=3, seg=5), 'g')
+for i in range(6): t = i / 6 * math.tau; a1.add('float', rock((math.cos(t) * 1.3, 3.2 + i * .9, math.sin(t) * 1.3), (.28, .3, .28), sand, 7 + i, 9))
+
+# ==== 3. Volcano Dragon: DRAGONMAW, a black glass greatsword held in his jaws
+a3 = Asset('Dragonmaw').seg('hold', (0, 0, 0)).seg('float', (0, 6, 0), 'hold')
+a3.add('hold', tube([(0, -2.2, 0), (0, 0, 0), (0, 1.2, 0)], [.18, .18, .22], '#2a1a2c', 8, 6)); wrap(a3, -1.95, .95, .2, '#c23a1c', '#2a1a2c'); a3.add('hold', lathe([(.01, -1.1), (.26, -.5), (.44, -.1), (.22, .12)], gold, 6, (0, -2.2, 0), hard=15)); a3.add('hold', ball((0, -2.45, 0), .3, HOT, sub=1, hard=15), 'g')
+o = [(-.95, 2.4), (-1.35, 4.0), (-1.05, 5.4), (-1.45, 6.9), (-1.1, 8.3), (-1.3, 9.4), (.1, 12.0), (.95, 9.8), (.75, 8.2), (1.15, 6.8), (.8, 5.4), (1.15, 4.1), (.85, 2.4)]
+pl(a3, 'hold', o, .62, ob, (0, 0, 0), .5, 'c'); pl(a3, 'hold', [(-.3, 2.4), (-.42, 5), (-.22, 7.6), (0, 10.4), (.26, 7.6), (.36, 5), (.3, 2.4)], .74, HOT, (0, 0, 0), .5, 'g')
+for y0, z0, z1 in ((4.3, -.35, -1.15), (6.2, -.3, -1.15), (7.9, -.2, -1.05), (5.0, .35, .85), (7.0, .28, .9)): a3.add('hold', tube([(.2, y0, z0), (.12, y0 + .35, (z0 + z1) / 2), (0, y0 + .5, z1)], [.09, .07, .02], MID, 5, 5), 'g'); a3.add('hold', tube([(-.2, y0, z0), (-.12, y0 + .35, (z0 + z1) / 2), (0, y0 + .5, z1)], [.09, .07, .02], MID, 5, 5), 'g')
+dragon_head(a3, 'hold', (0, 1.15, .1), rot(0, 180, 0), 1.25, two('#2a121c', '#c2402c'), two('#1c1424', '#ffcf6a'), two('#a8201c', '#ffb03c'), HOT)
+for i in range(7): t = i * 2.3; a3.add('float', lathe([(.01, -.2), (.13, 0), (.01, .34)], HOT if i % 2 else MID, 4, (math.cos(t) * 1.3, 3.6 + i * 1.05, math.sin(t) * 1.6), hard=10), 'g')
+
+for a, mid, span, look, size in ((a2, 3.4, 13.5, (0, 0, -.6), 900), (s, 2.6, 20, (0, .6, -3.4), 1000), (a1, 3.8, 14.5, (0, 0, -.6), 900), (a3, 4.8, 17, (0, 0, -.6), 900)):
     a.bake().export(); fresh(); a.to_scene(at=(0, -mid, 0)); render(ROOT / f'assets/preview/{a.name}.png', (-24, 5, -14), look, ortho=span, size=(size, 1000), bg=(.16, .18, .28), ground=False)

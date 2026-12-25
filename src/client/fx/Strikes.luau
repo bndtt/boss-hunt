@@ -53,6 +53,7 @@ Strikes.POSE = POSE
 -- Level ground each scene uses, measured from the creature's middle: where the hunter stands in front of it, and how far
 -- behind it they come out. h and r are its height and radius.
 local AFTER = 12
+local NEAR = { StormRing = true, DragonScythe = true, ScarabSickle = true, Dragonmaw = true }
 function Strikes.room(weapon: string, win: boolean, h: number, r: number): (number, number)
 	if not win then
 		return r + 17, 0
@@ -60,7 +61,7 @@ function Strikes.room(weapon: string, win: boolean, h: number, r: number): (numb
 		return r + 13, r + 11
 	elseif weapon == "SunSpear" then
 		return r + math.max(20, h * 0.9), 0
-	elseif weapon == "JinguBang" or weapon == "StormRing" or weapon == "DragonScythe" then
+	elseif weapon == "JinguBang" or NEAR[weapon] then
 		return r + math.max(16, h * 0.55), 0
 	end
 	return r + AFTER, 0
@@ -1075,6 +1076,257 @@ local function dragonScythe(ctx)
 	ctx.stay = ground
 end
 
+-- ============================================================ SCARAB SICKLE: "Hook Down the Sun"
+local function scarabSickle(ctx)
+	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
+	local sun, lapis = Weapons.color.ScarabSickle, Color3.fromRGB(70, 130, 255)
+	local ground = G + F * ctx.ahead
+	local far = math.max(36, h * 1.5)
+	rig:place(face(ground, G))
+	rig:pose(POSE.ready, 0.15)
+	Stage.grade({ b = -0.02, c = 0.2, s = 0.05, tint = Color3.fromRGB(255, 214, 160) }, 0.25)
+	local extras = {}
+
+	-- The hook flies up on a thread of light and catches the setting sun.
+	local size = math.max(8, r * 1.15 + h * 0.12)
+	local sky = G - F * (r + 26) + UP * (h * 1.5 + 34)
+	local ball = Instance.new("Part")
+	ball.Shape = Enum.PartType.Ball
+	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.CastShadow = true, false, false, false, false
+	ball.Material = Enum.Material.Neon
+	ball.Color = Vfx.tone(sun)
+	ball.Size = Vector3.one * size * 2
+	ball.CFrame = CFrame.new(sky)
+	ball.Parent = Vfx.bin
+	if ctx.full then
+		Stage.dolly(ground + F * 12 + R * 5 + UP * 2, ground + F * 15 + R * 6 + UP * 1.4, ground + UP * 5, ground:Lerp(sky, 0.35), 0.9, 66, 78, Ease.both, 4)
+		Vfx.play("rays", 1.7, { color = sun, trans = 0.5 }, function(a)
+			return CFrame.lookAt(sky - F * 2, ground) * CFrame.Angles(0, 0, a * 0.6), V(size * 4, size * 4, 1) * Ease.out5(math.min(1, a * 2)), 0.5 + 0.5 * a ^ 3
+		end)
+		-- scarabs pour out of the sand towards the prey
+		for i = 1, 10 do
+			local beetle = Mesh.puppet("Scarab", Vfx.bin)
+			table.insert(extras, beetle)
+			local a0 = i / 10 * math.pi * 2
+			beetle.scale = 0.34 * math.clamp(h / 14, 0.9, 2.4)
+			local born = i * 0.05
+			Clock.go(1.9, function(a)
+				local k = math.clamp((a * 1.9 - born) / 1.2, 0, 1)
+				local turn = a0 + k * 5
+				local rad = (r + 16) * (1 - k) + (r * 0.75 + 1) * k
+				local at = G + (F * math.cos(turn) + R * math.sin(turn)) * rad + UP * (k * k * h * (0.15 + 0.07 * i) - 1.4 * (1 - math.min(1, k * 6)))
+				beetle.cf = CFrame.lookAt(at, at + (R * math.cos(turn) - F * math.sin(turn)))
+				beetle:apply()
+			end, function()
+				beetle:destroy()
+			end)
+		end
+	else
+		Stage.look(ground + F * 9 + R * 7 + UP * 1.6, M:Lerp(sky, 0.25), 74)
+	end
+	rig:pose(POSE.throwBack, 0.2)
+	Clock.wait(if ctx.full then 0.5 else 0.1)
+	rig:pose(POSE.command, 0.08, Ease.back)
+	Snd.play("whoosh", 0.7, 0.9)
+	Weapons.hide(ctx.char, true)
+	local hook = Weapons.prop("ScarabSickle")
+	hook.scale = 0.72
+	local start = ground + UP * 5
+	local catch = sky + (ground - sky).Unit * size * 0.8
+	local rope = Vfx.stick(start, start + UP * 0.1, 0.18, sun)
+	local function tie(from: Vector3, to: Vector3)
+		rope.Size = V(0.18, 0.18, (to - from).Magnitude)
+		rope.CFrame = CFrame.lookAt((from + to) / 2, to)
+	end
+	Clock.run(if ctx.full then 0.32 else 0.14, function(a)
+		local p = start:Lerp(catch, Ease.out(a))
+		hook.scale = 0.72 + (size / 7) * a
+		hook.cf = CFrame.lookAt(p, p + R) * CFrame.Angles(a * 16, 0, 0)
+		tie(start, p)
+	end)
+	Vfx.star(catch, size * 2.4, 0.35, WHITE, 8)
+	Snd.play("tick", 0.5, 0.8)
+	Stage.shake(0.6)
+	Clock.freeze(0.06)
+	hook.cf = CFrame.lookAt(catch, catch + R) * CFrame.Angles(math.rad(200), 0, 0)
+
+	-- It does not want to come. Then it does.
+	if ctx.full then
+		Stage.look(ground - F * 4.5 - R * 4 + UP * 1.6, ground + UP * 4.4, 52, -6)
+		rig:pose(POSE.overhead, 0.3, Ease.both)
+		Clock.run(0.42, function(a)
+			ball.CFrame = CFrame.new(sky + Vfx.dir() * 0.5 * a)
+			Stage.shake(0.12 + 0.2 * a)
+			tie(start, catch)
+		end)
+	end
+	rig:pose(POSE.commandDown, 0.08)
+	Snd.play("rush", 0.8, 0.6, 1)
+	local eye = G + F * far * 0.85 + R * far * 0.85 + UP * math.max(3, h * 0.16)
+	Stage.look(eye, M + UP * h * 0.35, 80, 5)
+	Stage.lines(0.9, sun)
+	c.extra = function(p)
+		p.head = CFrame.Angles(math.rad(34), 0, 0)
+	end
+	local tail, stopTail = Vfx.stream(CFrame.new(sky), "fire", 200, sun, size * 0.35)
+	Clock.run(if ctx.full then 0.42 else 0.2, function(a)
+		local p = sky:Lerp(M, Ease.inn(a))
+		ball.CFrame = CFrame.new(p)
+		hook.cf = CFrame.lookAt(p + UP * size * 0.7, p + UP * size * 0.7 + R) * CFrame.Angles(math.rad(200) - a * 1.5, 0, 0)
+		tail.CFrame = CFrame.new(p)
+		tie(start, p + UP * size * 0.5)
+	end)
+	stopTail()
+	Stage.lines(0)
+	rope:Destroy()
+	c.squash = V(1.4, 0.25, 1.4)
+	impact(ctx, sun, lapis)
+	Stage.grade({ b = 0.06, c = 0.14, s = 0.2, tint = Color3.fromRGB(255, 236, 190) }, 0.15)
+	Stage.dolly(eye, eye + (eye - G).Unit * far * 0.2, G + UP * h * 0.35, G + UP * h * 0.45, 0.85, 84, 64, Ease.out5)
+	Clock.go(0.5, function(a)
+		ball.Size = Vector3.one * size * 2 * (1 + 0.7 * Ease.out5(a))
+		ball.Transparency = Ease.out(a)
+	end, function()
+		ball:Destroy()
+	end)
+	for i = 1, if ctx.full then 4 else 2 do
+		Clock.later((i - 1) * 0.07, function()
+			Vfx.ring(CFrame.new(G + UP * (0.4 + i)), r, far * (0.3 + 0.13 * i), 0.6, if i % 2 == 0 then lapis else sun, "ringFat", 1)
+		end)
+	end
+	Vfx.shards(G + UP * 2, { shape = "rockA", count = if ctx.full then 24 else 10, color = Color3.fromRGB(240, 200, 130), speed = 50, up = 40, gravity = 90, size = math.clamp(h * 0.05, 0.5, 1.7), life = 1.3, material = Enum.Material.Sandstone, floor = 0.2 })
+	Vfx.burst(G + UP * 2, "fire", 50, sun, 2)
+	Clock.wait(if ctx.full then 0.66 else 0.32)
+
+	rig:pose(POSE.hero, 0.2)
+	local s0, cf0 = hook.scale, hook.cf
+	Clock.run(0.26, function(a)
+		local e = Ease.both(a)
+		hook.scale = s0 + (0.72 - s0) * Ease.out(a)
+		hook.cf = CFrame.new(cf0.Position:Lerp((Weapons.handCFrame(ctx.char) or cf0).Position, e) + UP * math.sin(a * math.pi) * 5) * CFrame.Angles(a * 18, 0, 0)
+	end)
+	Weapons.drop(hook)
+	Weapons.hide(ctx.char, false)
+	ctx.stay = ground
+end
+
+-- ============================================================ DRAGONMAW: "Jaws of the Volcano"
+local function dragonmaw(ctx)
+	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
+	local fire, violet = Weapons.color.Dragonmaw, Color3.fromRGB(150, 90, 255)
+	local ground = G + F * ctx.ahead
+	local far = math.max(38, h * 1.5)
+	local wp = Weapons.held(ctx.char)
+	rig:place(face(ground, G))
+	Stage.grade({ b = -0.05, c = 0.24, s = 0, tint = Color3.fromRGB(255, 200, 176) }, 0.25)
+
+	-- The sword is raised point down, and driven into the road.
+	rig:pose(POSE.overhead, if ctx.full then 0.35 else 0.14, Ease.back)
+	if ctx.full then
+		wp.rush = 6
+		Stage.dolly(ground + F * -7 + R * 3 + UP * 0.8, ground + F * -8.5 + R * 1.5 + UP * 1, ground + UP * 4, ground + UP * 5.5, 0.6, 54, 60, Ease.out, 6)
+		Clock.wait(0.55)
+	else
+		Stage.look(ground + F * 8 + R * 7 + UP * 2.4, G + UP * h * 0.4, 62)
+		Clock.wait(0.12)
+	end
+	rig:pose(POSE.slam, 0.06)
+	Clock.wait(0.07)
+	Snd.play("boom", 1.1, 0.7)
+	Stage.shake(0.7)
+	Vfx.burst(ground + UP * 0.4 - F * 2, "fire", 26, fire, 1.3)
+	Vfx.ring(CFrame.new(ground - F * 2 + UP * 0.3), 1, 12, 0.4, fire, "ringFat", 1)
+
+	-- A burning crack runs along the ground to the prey and opens round it.
+	local mouth = ground - F * 2.5
+	local crack = if ctx.full then 0.5 else 0.2
+	Stage.shot(function(t)
+		local a = math.clamp(t / crack, 0, 1)
+		local p = mouth:Lerp(G + F * r, a)
+		return CFrame.lookAt(p + F * 9 + R * 6 + UP * 3.4, p - F * 6 + UP * 1.5), 76
+	end)
+	local steps = if ctx.full then 12 else 6
+	local last = mouth
+	for i = 1, steps do
+		local at = mouth:Lerp(G + F * (r * 0.8), i / steps) + R * (if i == steps then 0 else rnd:NextNumber(-1.6, 1.6)) + UP * 0.22
+		local from = last
+		Clock.later(crack * (i - 1) / steps, function()
+			local line = Vfx.stick(from, at, 0.9, fire)
+			line.Size = V(1.1, 0.12, line.Size.Z)
+			Vfx.burst(at, "fire", 7, fire, 1)
+			Vfx.play("fang", 0.9, { material = Enum.Material.Slate, color = Color3.fromRGB(80, 52, 70) }, function(k)
+				return CFrame.new(at + R * (if i % 2 == 0 then 1.4 else -1.4) - UP * 1.2) * CFrame.Angles(0, i, math.rad(if i % 2 == 0 then -24 else 24)), V(1, 1.3, 1) * math.min(1, k * 8) * math.min(1, (1 - k) * 5) + V(0.01, 0.01, 0.01)
+			end)
+			task.delay(1.6, line.Destroy, line)
+		end)
+		last = at
+	end
+	Clock.wait(crack)
+	Vfx.play("circle", if ctx.full then 1.0 else 0.4, { color = fire }, function(a)
+		local s = (r + 7) * Ease.back(math.min(1, a * 3))
+		return CFrame.new(G + UP * 0.2) * CFrame.Angles(0, -a * 2, 0), V(s, s, s), math.max(0.05, a - 0.8) * 5
+	end)
+	c.shake = 0.12
+	c.still = true
+	Stage.grade({ b = -0.07, c = 0.3, s = -0.5, tint = Color3.fromRGB(255, 190, 170) }, 0.06)
+	local low = G + F * far * 0.8 + R * far * 0.75 + UP * 2
+	Stage.look(low, G + UP * h * 0.6, 80, -5)
+	Clock.wait(if ctx.full then 0.34 else 0.08)
+
+	-- The volcano answers: a dragon of lava comes up from below with its mouth open, and shuts it.
+	local size = (r * 1.5 + h * 0.22) / 2.2
+	local links, n = {}, 9
+	for i = 1, n do
+		links[i] = Mesh.puppet("DragonSpirit", Vfx.bin)
+		links[i]:light(Color3.fromRGB(255, 84, 30):Lerp(Color3.fromRGB(255, 130, 40), (i - 1) / n), Enum.Material.Neon)
+		for j, piece in links[i].asset.pieces do
+			local keep = if i == 1 then piece.seg == "head" else piece.seg == "body"
+			links[i].base[j] = if keep then 0.08 else 1
+			links[i].parts[j].Transparency = links[i].base[j]
+		end
+	end
+	local top = h * 1.15 + size * 3
+	local function rise(height: number)
+		for i, l in links do
+			local at = G + UP * (height - (i - 1) * size * 2.7) + R * math.sin(height * 0.12 + i * 0.7) * size * 0.35 * (i - 1) / n
+			l.scale = size * (if i == 1 then 1 else 1.05)
+			l.cf = CFrame.lookAt(at, at + UP, F)
+			l:apply()
+		end
+	end
+	Snd.play("rush", 0.6, 0.7, 1.2)
+	Stage.lines(0.8, fire)
+	Vfx.fangs(G, r + 5, if ctx.full then 14 else 8, math.clamp(h * 0.25, 3, 11), 1.2, Color3.fromRGB(90, 50, 60))
+	local bitten = false
+	Clock.run(if ctx.full then 0.34 else 0.2, function(a)
+		rise(-size * 5 + (top + size * 5) * Ease.out(a))
+		Stage.shake(0.35)
+		if a > 0.45 and not bitten then
+			bitten = true
+			c:play("hidden")
+		end
+	end)
+	Stage.lines(0)
+	impact(ctx, fire, violet)
+	Stage.grade({ b = 0.02, c = 0.16, s = 0.2, tint = Color3.fromRGB(255, 224, 200) }, 0.15)
+	Stage.dolly(low, low + (low - G).Unit * far * 0.25, G + UP * h * 0.7, G + UP * h * 0.9, 0.9, 84, 68, Ease.out5)
+	Vfx.shards(G + UP * h, { shape = "rockB", count = if ctx.full then 28 else 12, color = Color3.fromRGB(255, 130, 50), color2 = Color3.fromRGB(70, 44, 66), speed = 50, up = 30, gravity = 85, size = math.clamp(h * 0.05, 0.5, 1.7), life = 1.5, material = Enum.Material.Slate, floor = 0.2 })
+	Vfx.burst(G + UP * h, "fire", 60, fire, 2.2)
+	Clock.wait(if ctx.full then 0.3 else 0.12)
+	Clock.run(if ctx.full then 0.5 else 0.24, function(a)
+		rise(top + size * 2 * math.sin(a * 2) - (top + size * 8) * Ease.inn(a))
+	end)
+	for _, l in links do
+		l:destroy()
+	end
+	Vfx.burst(G + UP, "dust", 30, Color3.fromRGB(230, 190, 180), 1.5)
+
+	wp.rush = 1
+	rig:pose(POSE.hero, 0.22)
+	Clock.wait(0.12)
+	ctx.stay = ground
+end
+
 -- Too weak: the weapon rings off it like a bell, and it barely notices.
 local function bounceOff(ctx)
 	local rig, c, G, M, F, R, r, h = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.r, ctx.h
@@ -1109,11 +1361,12 @@ local NIGHT = {
 	JadeSaber = Color3.fromRGB(150, 235, 235), SunSpear = Color3.fromRGB(255, 176, 170),
 	ThunderHammer = Color3.fromRGB(176, 200, 255), JinguBang = Color3.fromRGB(255, 190, 205),
 	StormRing = Color3.fromRGB(255, 214, 160), DragonScythe = Color3.fromRGB(255, 130, 120),
+	ScarabSickle = Color3.fromRGB(255, 180, 150), Dragonmaw = Color3.fromRGB(220, 130, 200),
 }
-local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thunderHammer, JinguBang = jinguBang, StormRing = stormRing, DragonScythe = dragonScythe }
+local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thunderHammer, JinguBang = jinguBang, StormRing = stormRing, DragonScythe = dragonScythe, ScarabSickle = scarabSickle, Dragonmaw = dragonmaw }
 
 -- A model only the full scene uses: a first kill made before it has loaded gets the short cut and keeps the full one for later.
-local NEEDS = { JadeSaber = "DragonSpirit" }
+local NEEDS = { JadeSaber = "DragonSpirit", ScarabSickle = "Scarab", Dragonmaw = "DragonSpirit" }
 
 -- The scene that is playing. Everyone back to normal, with the hunter standing at `at`.
 local active: any = nil

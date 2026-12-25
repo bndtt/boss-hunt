@@ -176,7 +176,8 @@ class Asset:
             blobd = struct.pack('<HHH', len(m['V']), len(m['F']), len(m['pal'])) + p + q + f + c
             rows.append('\t\t{ "%s", "%s", %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, "%s" },' % (m['seg'], m['mat'], *m['c'], *m['size'], base64.b64encode(blobd).decode()))
         d = ROOT / 'src/client/fx/meshes'
-        for old in d.glob(s.name + '*.luau'): old.unlink()
+        # not name*: exporting Scarab would delete ScarabSickle
+        for old in [d / (s.name + '.luau'), *d.glob(s.name + '_[0-9].luau')]: old.unlink(missing_ok=True)
         files = [[]]
         for r in rows:
             if sum(map(len, files[-1])) + len(r) > 170000: files.append([])

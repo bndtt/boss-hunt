@@ -6,6 +6,7 @@ Weapons.color = {
 	JadeSaber = Color3.fromRGB(56, 255, 136), SunSpear = Color3.fromRGB(255, 132, 22),
 	ThunderHammer = Color3.fromRGB(110, 205, 255), JinguBang = Color3.fromRGB(255, 164, 38),
 	StormRing = Color3.fromRGB(70, 240, 220), DragonScythe = Color3.fromRGB(255, 96, 30),
+	ScarabSickle = Color3.fromRGB(255, 190, 50), Dragonmaw = Color3.fromRGB(255, 110, 30),
 }
 
 local held: { [Model]: any } = {}
