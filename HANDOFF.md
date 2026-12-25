@@ -11,7 +11,7 @@ Updated 2026-12-24, night. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Waiting for Artemis
 1. **Gold is useless after the Forest.** The last farm slots are bought within 2 minutes of the Desert; a normal player ends Lava with about 776K unspent. Needs something to buy: new weapons, more slots, or upgrades.
-2. **Which weapons do the Sand Colossus and the Volcano Dragon give?** Every boss should give one; now only the Forest King does.
+2. **Which weapons do the Sand Colossus and the Volcano Dragon give?** Every boss should give one; now only the Forest King does. Four candidates are sculpted as pictures only (`assets/preview/weapon_ideas.png`, source `assets/blender/weapon_ideas.py`): Scarab Sickle or Storm Ring for the Colossus, Dragonmaw greatsword or Wingreaper scythe for the Dragon.
 3. Verdict on the four weapons, the palace interface and the new creatures.
 4. **Length:** Forest 6:40, Desert 6:28, Lava 6:16 (simulated, taps). Longer regions break the rule of at most 12 fights in a row; more creatures or upgrades per region would lengthen them without that.
 
