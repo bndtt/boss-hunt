@@ -135,8 +135,16 @@ local function village()
 			deco(pick({ "pine1", "pine2" }), V(out * rnd:NextNumber(136, 190), 0, cf.Z + j * 26 + rnd:NextNumber(-8, 8)), rnd:NextNumber(1, 1.6))
 		end
 	end
-	for x = -80, 80, 20 do
-		deco(pick({ "pine1", "pine2", "blossom" }), V(x + rnd:NextNumber(-5, 5), 0, Layout.VILLAGE_END + rnd:NextNumber(18, 40)), rnd:NextNumber(1.1, 1.7))
+	-- round the world boss's ground, never on it: everyone fights there with the camera behind them
+	local edge = Layout.WORLD_BOSS.Position.Z + Layout.WORLD_ARENA
+	for z = Layout.VILLAGE_END + 14, edge, 17 do
+		for _, side in { -1, 1 } do
+			deco(pick({ "pine1", "pine2", "blossom", "maple" }), V(side * rnd:NextNumber(84, 104), 0, z + rnd:NextNumber(-5, 5)), rnd:NextNumber(1.1, 1.7))
+			deco(pick({ "pine1", "pine2" }), V(side * rnd:NextNumber(118, 170), 0, z + rnd:NextNumber(-8, 8)), rnd:NextNumber(1.2, 1.8))
+		end
+	end
+	for x = -100, 100, 18 do
+		deco(pick({ "pine1", "pine2", "blossom" }), V(x + rnd:NextNumber(-5, 5), 0, edge + rnd:NextNumber(8, 40)), rnd:NextNumber(1.2, 1.9))
 	end
 	deco("torii", V(0, 0, Layout.VILLAGE_END - 2), 1, 0)
 end
