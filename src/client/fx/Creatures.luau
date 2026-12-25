@@ -25,6 +25,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	CloudRam = { height = 9, radius = 3.3, long = 11, burst = Color3.fromRGB(150, 170, 255) },
+	JadeRabbit = { height = 11, radius = 3.4, burst = Color3.fromRGB(110, 255, 190) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
@@ -246,6 +247,38 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.boltA = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.3)))), 0)
 		p.boltB = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.9 + 2)))), 0)
 		return w * math.abs(sin(t * 6)) * 0.35, 0
+	end,
+	JadeRabbit = function(t, w, p)
+		if w > 0 then
+			-- a hop with a short rest on the ground; the ears and the scarf come down later than the rabbit
+			local step = t * 1.7 % 1
+			local air = if step < 0.7 then sin(step / 0.7 * math.pi) else 0
+			local push = if step < 0.7 then cos(step / 0.7 * math.pi) else -1 + (step - 0.7) / 0.15
+			push = math.clamp(push, -1, 1)
+			p.body = A(push * 9 * air - (1 - air) * 6, 0, 0)
+			p.head = A(-push * 7 * air + (1 - air) * 5)
+			p.earL, p.earR = A(-10 - push * 20, 0, 4), A(-10 - push * 20, 0, -4)
+			p.legL, p.legR = A(-(push + 0.35) * 16 * air), A(-(push + 0.35) * 16 * air)
+			p.footL, p.footR = A(-(push + 0.4) * 14 * air), A(-(push + 0.4) * 14 * air)
+			p.scarf = A(-14 - push * 22)
+			p.pestle, p.mortar = T(0.2 * air, 0.3 * air, 0), T(0, -0.1 * air, 0)
+			p.armR = A(air * 7)
+			return air * 1.9, 0
+		end
+		-- three quick pounds, then a look around; lift runs along the slanted pestle
+		local round = t * 0.32 % 1
+		local lift = if round < 0.6 then math.abs(sin(round / 0.6 * math.pi * 3)) else 0
+		p.pestle = T(0.58 * lift, 0.8 * lift, 0)
+		p.armR = A(lift * 20, 0, lift * 5)
+		p.mortar = T(0, -0.08 * (1 - lift), 0)
+		p.body = A(lift * 3 - 1.5)
+		p.head = A(-lift * 5 + sin(t * 1.4) * 2, if round > 0.6 then sin((round - 0.6) / 0.4 * math.pi * 2) * 24 else 0, 0)
+		local twitch = math.max(0, sin(t * 2.3)) ^ 10
+		p.earL, p.earR = A(-lift * 7 + sin(t * 1.4) * 4, 0, twitch * 16), A(-lift * 7 + sin(t * 1.4 + 0.5) * 4, 0, -math.max(0, sin(t * 1.9 + 2)) ^ 10 * 16)
+		p.scarf = A(sin(t * 2.2) * 8, sin(t * 1.6) * 8, 0)
+		p.tail = A(0, sin(t * 9) * 12 * twitch, 0)
+		p.armL = A(sin(t * 1.4) * 2)
+		return 0, 0
 	end,
 	NineTails = function(t, w, p)
 		-- the tails move as one wave through the fan, each joint a little later than the one before it
