@@ -6,7 +6,7 @@
 - `src/client/fx/worldbosses/ThunderGod.luau`: the scene. `worldbosses/SoulThunder.luau`: the soul's trick. Meshes `ThunderGod*`, `SoulThunder*`.
 
 ## Shared files
-- `fx/WorldBoss.luau`: `own(id)` looks for `worldbosses/<id>` with `warn(base, seconds)` and `show(base)`; `base` lends the sky (`mood`, `token`) and the player's leap (`strike`). Without a module the fox's scene runs, unchanged. `phoenix` has taken over this same hook, so merge `thunder` first and `phoenix` after it.
+- `fx/WorldBoss.luau`: `own(id)` looks for `worldbosses/<id>` with `warn(base, seconds)` and `show(base)`; `base` lends the sky (`mood`, `token`) and the player's leap (`strike`). Without a module the fox's scene runs, unchanged. `phoenix` has taken over this same hook, so merge `thunder` first and `phoenix` after it. Tried with git: only `Palette` and `Preload` clash; keep both bosses and both souls in each.
 - `fx/WorldBoss.luau` + `Game/Fx.luau`: `WorldBoss.abort()`. A leap cut off halfway (respawn) left the pose of the hunter running for ever; the new test found it, for the fox too.
 - `fx/SoulOpening.luau`: `worldbosses/<soul asset>` may give a soul a trick (`new(crystal)` -> `wind`, `beat`, `step`). Lights `f1..fn` now count themselves; the fox still has nine.
 - `fx/Creatures.luau` (info, moves, `Creatures.beat`), `Palette`, `Preload`, `Tune` (4 `thunder...` settings), `Config.world.bosses`.
