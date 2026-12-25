@@ -287,7 +287,8 @@ function Village.build(folder: Instance)
 			banner(if (i + (side + 1) / 2) % 2 == 0 then "bannerB" else "bannerA", side * 15.6, z - 4)
 		end
 	end
-	for _, z in { 133, STREAM + 74, Layout.VILLAGE_END - 17 } do
+	-- none before the last gate: the world boss stands right behind it
+	for _, z in { 133, STREAM + 74 } do
 		put("lanternline", CFrame.new(0, 0, z))
 	end
 	stream()

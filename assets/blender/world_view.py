@@ -44,7 +44,7 @@ for line in open(dump):
     place(me, q[0:3], q[3:6], q[6:9], q[9:12], q[12:15])
 print('parts', n)
 # x, z, scale and turn of a few residents, so the village is judged with the giants it is there for
-for name, x, z, k, yaw in (('JadeGolem', -48, 92, 1.6, 90), ('MoonWolf', 40, 88, 2.6, -100), ('BullDemon', 56, 166, 2.6, -90), ('BambooBear', -46, 176, 2.2, 80), ('ForestKing', -54, 246, 1.5, 90), ('NineTails', 0, 456, 1, 180), ('StoneSphinx', 50, 318, 2, -90), ('JellySpirit', 8, -96, 1, 10), ('JellySpirit', -14, -88, 1, 60), ('JellySpirit', 26, -104, 1, -40)):
+for name, x, z, k, yaw in (('JadeGolem', -48, 92, 1.6, 90), ('MoonWolf', 40, 88, 2.6, -100), ('BullDemon', 56, 166, 2.6, -90), ('BambooBear', -46, 176, 2.2, 80), ('ForestKing', -54, 246, 1.5, 90), ('NineTails', 0, 456, 1, 0), ('StoneSphinx', 50, 318, 2, -90), ('JellySpirit', 8, -96, 1, 10), ('JellySpirit', -14, -88, 1, 60), ('JellySpirit', 26, -104, 1, -40)):
     m = rot(0, yaw)
     y = 6 if z < 0 else 0
     for sg, c, s, me in asset(name): place(me, Vector((x, y, z)) + m @ (Vector(c) * k), m @ Vector((1, 0, 0)), m @ Vector((0, 1, 0)), m @ Vector((0, 0, 1)), [a * k for a in s])
