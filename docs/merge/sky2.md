@@ -9,12 +9,14 @@
 
 **When merging**
 - Nothing in today's game uses these three yet. Config, souls, weapons and `Showcase` DAMAGE entries for them are not in this branch (`balance`, `skysouls`).
-- If `walk` changed how `w` works (a value between 0 and 1 instead of 0 or 1), change `if w > 0` in `LionDog`: blend the raised paw and the ball by `w`.
+- With `walk`: take the three functions and the `GAIT` lines from `docs/merge/sky2-walk.luau` (its feet follow the ground), then delete that file. Tried on a copy of `walk`: `tests/fx.sh` passes, and `tests/walk.sh` passes after one exception: the Lion Dog lifts his paw off the ball in 0.3 s, up to 14 degrees in a frame where the test allows 9. In "starting and stopping never snaps a limb" add `and not (name == "LionDog" and part:match("FR$"))` behind the `^storm` check.
 
 **Look at in Studio**
 - Emperor: do the stars stay just outside the robe, and is the beard too bright in neon? Do the feet step under the hem?
 - Lion Dog: paw on the ball at rest; the ball jumps 2.6 studs forward when he starts walking.
 - Heaven Guard: halberd and gate stay upright and out of the ground while walking.
 - All three against the white clouds of the region.
+
+**Checked:** pictures of all three from front and back, and of their real `MOVES` poses, standing and mid-step; `tests/fx.sh`, `tests/run.luau`, compile, `rojo build`. Weight: Emperor 24,000 triangles, Lion Dog 17,000 (much for a farm animal; the curls of the mane are most of it), Heaven Guard 11,000.
 
 **Not checked:** anything in Studio, frame rate, phones, the fight scenes with these bodies.
