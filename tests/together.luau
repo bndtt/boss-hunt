@@ -82,11 +82,16 @@ end
 local players = Roblox.new("Players")
 players.PlayerAdded, players.PlayerRemoving = signal(), signal()
 local json: { any } = {}
+local apart: { [string]: boolean } = {}
 local storage = probe.game:GetService("ReplicatedStorage")
 local original = probe.game.GetService
 local wire: any = nil -- the ReplicatedStorage of the client that is loading now
 local services: { [string]: any } = {
 	Players = players,
+	PhysicsService = {
+		RegisterCollisionGroup = function() end,
+		CollisionGroupSetCollidable = function(_, a, b, value) apart[`{a} {b}`] = not value end,
+	},
 	HttpService = {
 		JSONEncode = function(_, value)
 			table.insert(json, copy(value))
@@ -117,6 +122,7 @@ Rules.species(Config, "WildBoar").hp = 1
 local WorldBoss = Roblox.require("server/WorldBoss")
 pcall(Roblox.require, "server/Main")
 pcall(Roblox.require, "server/Dev")
+pcall(Roblox.require, "server/Bodies")
 local net = storage.BossHunt.Net
 
 -- ---------------------------------------------------------------- the clients
@@ -288,6 +294,7 @@ local function join(how: Joining?): Client
 	hand.Name = "RightHand"
 	hand.Parent = character
 	humanoid.Parent, root.Parent = character, character
+	character.DescendantAdded = signal()
 	player.Character = character
 	player.Parent = players
 	local client: Client = { player = player, listeners = {}, waiting = {}, slow = options.slow }
@@ -626,6 +633,15 @@ test("everyone sees the weapon in the others' hands, also after a change and a n
 	Roblox.run(1)
 	equal(two.hands[body], "SunSpear", "the new body")
 	equal(two.equips, 3, "drawn once each time")
+end)
+
+test("two bodies on the same spot do not push each other", function()
+	local one, two = join(), join()
+	local a, b = one.player.Character.RightHand, two.player.Character.RightHand
+	assert(a.CollisionGroup and apart[`{a.CollisionGroup} {b.CollisionGroup}`], "they collide")
+	local hat = Roblox.new("Part")
+	one.player.Character.DescendantAdded:Fire(hat)
+	equal(hat.CollisionGroup, a.CollisionGroup, "a hat that comes later")
 end)
 
 -- NEXT
