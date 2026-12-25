@@ -23,7 +23,7 @@ if st.catches == 0 then
 	expect("a too weak strike loses", ok and r.win, false)
 	task.wait(0.8)
 	expect("unknown species", select(2, N.Strike:InvokeServer("Nope", 0)), "bad")
-	expect("species in no region", select(2, N.Strike:InvokeServer("BullDemon", 0)), "bad")
+	expect("species in no region", select(2, N.Strike:InvokeServer("BullDemon", 0)), "sealed")
 	expect("closed region species", select(2, N.Strike:InvokeServer(beyond.species[1], 0)), "sealed")
 	expect("made-up rare id", select(2, N.Strike:InvokeServer(region.species[1], 0, "rare999")), "gone")
 	expect("weapon while poor", select(2, N.Buy:InvokeServer("weapon", "SunSpear")), "poor")

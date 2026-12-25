@@ -7,7 +7,6 @@ return {
 		{ id = "MoonWolf", name = "Moon Wolf", hp = 650, absorb = 24, gold = 3 },
 		{ id = "BambooBear", name = "Bamboo Bear", hp = 1600, absorb = 60, gold = 5 },
 		{ id = "JadeGolem", name = "Jade Golem", hp = 3500, absorb = 200, gold = 8 },
-		{ id = "BullDemon", name = "Bull Demon", hp = 5000, absorb = 150, gold = 5 },
 		{ id = "ForestKing", name = "Forest King", hp = 11000, absorb = 1000, gold = 10 },
 		{ id = "Scarab", name = "Scarab", hp = 17000, absorb = 1100, gold = 14 },
 		{ id = "Scorpion", name = "Scorpion", hp = 50000, absorb = 1800, gold = 20 },
@@ -15,6 +14,13 @@ return {
 		{ id = "JackalGuard", name = "Jackal Guard", hp = 260000, absorb = 5000, gold = 40 },
 		{ id = "StoneSphinx", name = "Stone Sphinx", hp = 480000, absorb = 20000, gold = 56 },
 		{ id = "SandColossus", name = "Sand Colossus", hp = 1500000, absorb = 60000, gold = 90 },
+		-- no weapon comes with the Sand Colossus, so the Fire Lizard stays within one tap of the power a player arrives with
+		{ id = "FireLizard", name = "Fire Lizard", hp = 1700000, absorb = 70000, gold = 120 },
+		{ id = "MagmaTurtle", name = "Magma Turtle", hp = 4000000, absorb = 110000, gold = 150 },
+		{ id = "LavaHound", name = "Lava Hound", hp = 8000000, absorb = 170000, gold = 200 },
+		{ id = "ObsidianKnight", name = "Obsidian Knight", hp = 15000000, absorb = 260000, gold = 250 },
+		{ id = "BullDemon", name = "Bull Demon", hp = 26000000, absorb = 800000, gold = 320 },
+		{ id = "VolcanoDragon", name = "Volcano Dragon", hp = 65000000, absorb = 2500000, gold = 500 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -30,6 +36,11 @@ return {
 			id = "Desert",
 			species = { "Scarab", "Scorpion", "Cobra", "JackalGuard", "StoneSphinx" },
 			boss = "SandColossus",
+		},
+		{
+			id = "Lava",
+			species = { "FireLizard", "MagmaTurtle", "LavaHound", "ObsidianKnight", "BullDemon" },
+			boss = "VolcanoDragon",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string? } },
 

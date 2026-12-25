@@ -18,9 +18,10 @@ Design: wiki `boss-hunt`. This file fixes the names and shapes every module shar
 `--!strict` where practical, tabs, no `wait/spawn/delay` (use `task`), no deprecated APIs. `Config` and `Rules` must be pure Luau (no Roblox globals) and must not `require` anything by Instance path except each other through an injected argument, so they run in the standalone `luau` binary at `tools/bin/luau`.
 
 ## Ids
-Regions, in order: `Forest` (open), later `Desert`, `Lava`. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
+Regions, in order: `Forest` , `Desert`, `Lava`. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
 Desert: `Scarab`, `Scorpion`, `Cobra`, `JackalGuard`, `StoneSphinx`, boss `SandColossus`.
-Forest: `JellySpirit`, `WildBoar`, `MoonWolf`, `BambooBear`, `JadeGolem`, boss `ForestKing`. `BullDemon` belongs to Lava: it stays in `Config.species` but is in no open region, so it can't be met yet.
+Forest: `JellySpirit`, `WildBoar`, `MoonWolf`, `BambooBear`, `JadeGolem`, boss `ForestKing`.
+Lava: `FireLizard`, `MagmaTurtle`, `LavaHound`, `ObsidianKnight`, `BullDemon`, boss `VolcanoDragon`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.

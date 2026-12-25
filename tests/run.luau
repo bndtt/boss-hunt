@@ -39,7 +39,7 @@ local function context(random: (() -> number)?): Session.Context
 	return { cfg = Config, rules = Rules, random = random or rolls() }
 end
 
-local FOREST, DESERT = Config.regions[1], Config.regions[2]
+local FOREST, DESERT, LAVA = Config.regions[1], Config.regions[2], Config.regions[3]
 
 local function lightSeals(profile, region: any?)
 	for _, species in (region or FOREST).species do
@@ -381,20 +381,22 @@ test("only a boss gives a first win or a reward", function()
 end)
 
 test("a boss without a reward gives no weapon and does not fail", function()
-	local ctx = context()
-	local profile = Session.new(ctx)
-	equal(DESERT.reward, nil)
-	local result = win(ctx, profile, "SandColossus")
-	equal(result.firstKing, true, "still the first win over it")
-	equal(result.reward, nil)
-	local owned = {}
-	for id in profile.owned do
-		table.insert(owned, id)
+	for _, region in { DESERT, LAVA } do
+		local ctx = context()
+		local profile = Session.new(ctx)
+		equal(region.reward, nil)
+		local result = win(ctx, profile, region.boss)
+		equal(result.firstKing, true, "still the first win over it")
+		equal(result.reward, nil)
+		local owned = {}
+		for id in profile.owned do
+			table.insert(owned, id)
+		end
+		equal(table.concat(owned, ","), "JadeSaber")
+		equal(Session.snapshot(ctx, profile).seals[region.boss], true)
+		absorbPending(ctx, profile)
+		equal(win(ctx, profile, region.boss).firstKing, false)
 	end
-	equal(table.concat(owned, ","), "JadeSaber")
-	equal(Session.snapshot(ctx, profile).seals.SandColossus, true)
-	absorbPending(ctx, profile)
-	equal(win(ctx, profile, "SandColossus").firstKing, false)
 end)
 
 test("the reward weapon knows which boss gives it", function()
@@ -459,7 +461,7 @@ test("the snapshot is a copy", function()
 	equal(state.seen["JellySpirit:1:1"], true)
 end)
 
-test("the Forest has five steps and a boss, and Bull Demon is in no open region", function()
+test("the Forest has five steps and a boss", function()
 	equal(table.concat(FOREST.species, ","), "JellySpirit,WildBoar,MoonWolf,BambooBear,JadeGolem")
 	equal(FOREST.boss, "ForestKing")
 	for step, species in FOREST.species do
@@ -470,7 +472,6 @@ test("the Forest has five steps and a boss, and Bull Demon is in no open region"
 	local region, step = Rules.place(Config, "ForestKing")
 	equal(region.id, "Forest")
 	equal(step, nil, "boss step")
-	equal((Rules.place(Config, "BullDemon")), nil)
 	equal((Rules.place(Config, "Dragon")), nil)
 	for _, entry in Config.species do
 		equal(entry.name ~= nil, true)
@@ -478,7 +479,6 @@ test("the Forest has five steps and a boss, and Bull Demon is in no open region"
 end)
 
 test("the Desert comes second, with five steps and a boss", function()
-	equal(#Config.regions, 2)
 	equal(DESERT.id, "Desert")
 	equal(table.concat(DESERT.species, ","), "Scarab,Scorpion,Cobra,JackalGuard,StoneSphinx")
 	equal(DESERT.boss, "SandColossus")
@@ -489,17 +489,56 @@ test("the Desert comes second, with five steps and a boss", function()
 	end
 end)
 
+test("Lava comes third and last, with five steps, a boss and no reward yet", function()
+	equal(#Config.regions, 3)
+	equal(LAVA.id, "Lava")
+	equal(table.concat(LAVA.species, ","), "FireLizard,MagmaTurtle,LavaHound,ObsidianKnight,BullDemon")
+	equal(LAVA.boss, "VolcanoDragon")
+	equal(LAVA.reward, nil)
+	for step, species in LAVA.species do
+		local region, found = Rules.place(Config, species)
+		equal(region.id, "Lava")
+		equal(found, step, species)
+	end
+	local names = {}
+	for _, species in LAVA.species do
+		table.insert(names, Rules.species(Config, species).name)
+	end
+	table.insert(names, Rules.species(Config, LAVA.boss).name)
+	equal(table.concat(names, ","), "Fire Lizard,Magma Turtle,Lava Hound,Obsidian Knight,Bull Demon,Volcano Dragon")
+end)
+
+test("every species lives in exactly one place on the road", function()
+	for _, species in Config.species do
+		local places = 0
+		for _, region in Config.regions do
+			if region.boss == species.id then
+				places += 1
+			end
+			for _, id in region.species do
+				if id == species.id then
+					places += 1
+				end
+			end
+		end
+		equal(places, 1, species.id)
+	end
+end)
+
 test("each step is clearly tougher and pays more than the one below, all along the road", function()
-	local ladder = {}
-	for _, region in Config.regions do
-		for _, species in region.species do
+	local ladder, jump = {}, {}
+	for number, region in Config.regions do
+		for step, species in region.species do
 			table.insert(ladder, species)
+			-- with no new weapon from the boss before, the next region has to start within a tap of the power a player has
+			jump[#ladder] = if step == 1 and number > 1 and not Config.regions[number - 1].reward then 1 else 1.5
 		end
 		table.insert(ladder, region.boss)
+		jump[#ladder] = 1.5
 	end
 	for index = 2, #ladder do
 		local low, high = Rules.species(Config, ladder[index - 1]), Rules.species(Config, ladder[index])
-		equal(high.hp >= low.hp * 1.5, true, `{high.id} hp`)
+		equal(high.hp > low.hp and high.hp >= low.hp * jump[index], true, `{high.id} hp`)
 		equal(high.gold > low.gold, true, `{high.id} gold`)
 		equal(high.absorb > low.absorb, true, `{high.id} absorb`)
 	end
@@ -509,7 +548,8 @@ end)
 test("a region is closed until the boss before it is beaten", function()
 	equal(Rules.regionOpen(Config, "Forest", {}), true, "the first is always open")
 	equal(Rules.regionOpen(Config, "Desert", {}), false)
-	equal(Rules.regionOpen(Config, "Lava", {}), false, "no such region")
+	equal(Rules.regionOpen(Config, "Lava", {}), false)
+	equal(Rules.regionOpen(Config, "Abyss", {}), false, "no such region")
 
 	local ctx = context()
 	local profile = Session.new(ctx)
@@ -552,14 +592,62 @@ test("the Desert boss is sealed until its own five seals are lit", function()
 	equal(win(ctx, profile, DESERT.boss).firstKing, true)
 end)
 
-test("a species in no open region cannot be struck", function()
+test("Lava is closed until the Sand Colossus is beaten", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, FOREST.boss)
+	absorbPending(ctx, profile)
+	profile.power = 1e9
+	lightSeals(profile, DESERT)
+	lightSeals(profile, LAVA)
+	equal(Rules.regionOpen(Config, "Lava", profile.seals), false, "five seals are not the boss")
+	for _, species in { "FireLizard", "MagmaTurtle", "LavaHound", "ObsidianKnight", "BullDemon", "VolcanoDragon" } do
+		local ok, reason = Session.strike(ctx, profile, species, 0)
+		equal(ok, false, species)
+		equal(reason, "sealed", species)
+	end
+
+	win(ctx, profile, DESERT.boss)
+	absorbPending(ctx, profile)
+	equal(Rules.regionOpen(Config, "Lava", profile.seals), true)
+	for _, species in LAVA.species do
+		equal(Rules.strikeRefusal(Config, species, profile.seals), nil, species)
+	end
+end)
+
+test("the Volcano Dragon is sealed until its own five seals are lit", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, DESERT.boss)
+	absorbPending(ctx, profile)
+	profile.power = 1e9
+	for index = 1, #LAVA.species do
+		local ok, reason = Session.strike(ctx, profile, LAVA.boss, 0)
+		equal(ok, false, `with {index - 1} seals`)
+		equal(reason, "sealed")
+		win(ctx, profile, LAVA.species[index])
+		absorbPending(ctx, profile)
+	end
+	equal(win(ctx, profile, LAVA.boss).firstKing, true)
+end)
+
+test("Bull Demon can be struck in Lava and nowhere else", function()
+	for _, region in Config.regions do
+		equal(table.find(region.species, "BullDemon") ~= nil, region == LAVA, region.id)
+		equal(region.boss ~= "BullDemon", true, region.id)
+	end
 	local ctx = context()
 	local profile = Session.new(ctx)
 	profile.power = 1e9
 	local ok, reason = Session.strike(ctx, profile, "BullDemon", 0)
 	equal(ok, false)
-	equal(reason, "bad")
+	equal(reason, "sealed")
 	equal(profile.catches, 0)
+	profile.seals[DESERT.boss] = true
+	local struck, result = Session.strike(ctx, profile, "BullDemon", 0)
+	equal(struck, true)
+	equal(result.win, true)
+	equal(Rules.strikeRefusal(Config, "Dragon", profile.seals), "bad", "a creature that is nowhere")
 end)
 
 test("the first win lights a seal, a loss does not", function()
@@ -627,7 +715,18 @@ test("the goal is the next dark seal, then the boss, then nothing", function()
 	equal(Rules.openGate(Config, seals), "Desert")
 	seals.SandColossus = true
 	equal(Rules.nextGoal(Config, "Desert", seals), nil)
-	equal(Rules.currentRegion(Config, seals).id, "Desert", "the last one stays")
+
+	equal(Rules.currentRegion(Config, seals).id, "Lava")
+	equal(Rules.openGate(Config, seals), "Desert", "the Lava gate is still shut")
+	for _, species in LAVA.species do
+		equal(Rules.nextGoal(Config, "Lava", seals), species)
+		seals[species] = true
+	end
+	equal(Rules.nextGoal(Config, "Lava", seals), "VolcanoDragon")
+	equal(Rules.openGate(Config, seals), "Lava")
+	seals.VolcanoDragon = true
+	equal(Rules.nextGoal(Config, "Lava", seals), nil)
+	equal(Rules.currentRegion(Config, seals).id, "Lava", "the last one stays")
 end)
 
 -- A source of numbers that covers the range evenly enough for checking the roller's limits.

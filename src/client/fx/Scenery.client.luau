@@ -13,7 +13,7 @@ root.Parent = workspace
 local placed = 0
 local signs: { [number]: { picture: ImageLabel, name: TextLabel, owner: Player? } } = {}
 
-local SMALL = { grass = true, flowerA = true, flowerB = true, fern = true, shroom = true, fence = true, drygrass = true, bloom = true, cloud = true, peak1 = true, peak2 = true, palace = true }
+local SMALL = { grass = true, flowerA = true, flowerB = true, fern = true, shroom = true, fence = true, ashgrass = true, fireflower = true, drygrass = true, bloom = true, cloud = true, peak1 = true, peak2 = true, palace = true }
 local function put(asset: string, seg: string, cf: CFrame, scale: number?)
 	local k = scale or 1
 	for _, piece in Mesh.get(asset).pieces do
@@ -151,10 +151,18 @@ local DESERT = {
 	{ tall = { "obelisk", "column", "broken" }, low = { "drygrass", "pot", "drygrass" }, big = { "ruin", "broken" } },
 	{ tall = { "column", "obelisk", "column" }, low = { "pot", "drygrass", "drygrass" }, big = { "ruin", "bones" } },
 }
+local LAVA = {
+	{ tall = { "dead1", "dead2", "basalt2" }, low = { "ashgrass", "ashgrass", "fireflower" }, big = { "basalt2", "vent" } },
+	{ tall = { "basalt1", "basalt1", "dead2" }, low = { "ashgrass" }, big = { "vent", "vent", "basalt2" } },
+	{ tall = { "dead1", "dead1", "dead2" }, low = { "fireflower", "fireflower", "ashgrass" }, big = { "skull", "basalt2" } },
+	{ tall = { "crystal", "crystal", "basalt1" }, low = { "ashgrass", "ashgrass", "fireflower" }, big = { "crystal", "skull" } },
+	{ tall = { "basalt1", "dead1", "crystal" }, low = { "ashgrass" }, big = { "vent", "skull", "vent" } },
+}
 -- What a region is dressed in. small = how many of the low plants a step gets.
 local SET = {
 	Forest = { asset = "Scenery", steps = FOREST, cliffs = { "cliff1", "cliff2" }, ledge = "ledge", lamp = "lantern", far = { "pine1", "pine2" }, small = 46 },
 	Desert = { asset = "DesertScenery", steps = DESERT, cliffs = { "cliffD1", "cliffD2" }, ledge = "ledgeD", lamp = "brazier", far = { "palm1", "rockD2", "rockD2", "obelisk" }, small = 26 },
+	Lava = { asset = "LavaScenery", steps = LAVA, cliffs = { "cliffL1", "cliffL2" }, ledge = "ledgeL", lamp = "firepot", far = { "basalt1", "basalt1", "dead1" }, small = 24 },
 }
 
 local function region(id: string)
@@ -225,6 +233,9 @@ local function skyline()
 	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow)
 	for i, q in { { -430, -930, 1.05 }, { 470, -1060, 1.3 }, { -520, -1330, 1.4 }, { 440, -1420, 1 } } do
 		put("DesertScenery", "pyramid", CFrame.new(q[1], 10, q[2]) * CFrame.Angles(0, i * 0.4, 0), q[3])
+	end
+	for i, q in { { -470, -1620, 1.15 }, { 500, -1760, 1.4 }, { -540, -2020, 1.5 }, { 480, -2120, 1.2 } } do
+		put("LavaScenery", "volcano", CFrame.new(q[1], 20, q[2]) * CFrame.Angles(0, i * 1.3, 0), q[3])
 	end
 	for i, q in { { -620, -700, 1.7 }, { 640, -640, 1.5 }, { -700, -160, 1.3 }, { 720, -80, 1.4 }, { -640, 420, 1.4 }, { 660, 480, 1.2 }, { -260, 880, 1.5 }, { 280, 900, 1.6 } } do
 		put("Landmarks", if i % 2 == 0 then "peak1" else "peak2", CFrame.new(q[1], -20, q[2]) * CFrame.Angles(0, i * 1.7, 0), q[3])

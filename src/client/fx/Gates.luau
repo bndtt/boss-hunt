@@ -17,6 +17,7 @@ local V = Vector3.new
 local LOOK = {
 	Forest = { asset = "ForestGate", lit = Color3.fromRGB(150, 255, 110) },
 	Desert = { asset = "DesertGate", lit = Color3.fromRGB(110, 250, 255) },
+	Lava = { asset = "LavaGate", lit = Color3.fromRGB(255, 150, 60) },
 }
 
 type Socket = { species: string, at: CFrame, glow: MeshPart, statue: any, lit: boolean? }

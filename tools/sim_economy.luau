@@ -12,6 +12,8 @@ local TIME_LIMIT = 3600
 local SEED = 20261224
 -- the mix keeps a catch on the farm when it earns at least this many times its creature's base gold (4 = Rare)
 local KEEP_AT = 4
+-- how long each later region should take a normal run (mix tap), in seconds after the boss before it
+local WINDOWS: { [string]: { number } } = { Desert = { 345, 450 }, Lava = { 360, 450 } }
 
 -- studs of road from the spawn to each step and then the boss of the first region, as laid out in shared/Layout;
 -- every later region lies REGION_LENGTH further on
@@ -193,6 +195,9 @@ local function playOnce(policyName: string, quality: string, options: Options)
 	local elapsed, position = 0, 0
 	local rareCount = 0
 	local out = {}
+	-- a boss's soul is chosen on the way into the next region, so adding a region leaves the report of the one before it
+	-- as it was
+	local bossSoul = nil
 
 	local function nextGap(): number
 		return Config.rare.minEvery + math.random() * (Config.rare.maxEvery - Config.rare.minEvery)
@@ -206,6 +211,11 @@ local function playOnce(policyName: string, quality: string, options: Options)
 	for number, region in Config.regions do
 		local first, boss = FIRST[number], BOSS[number]
 		local began = elapsed
+		if bossSoul then
+			local mode, replaceId = policies[policyName](profile, bossSoul, number - 1, options)
+			assert(Session.choose(ctx, profile, bossSoul.id, mode, replaceId))
+			bossSoul = nil
+		end
 		equipBest(ctx, profile)
 		local arrivalPower, arrivalGold = profile.power, profile.gold
 		local arrivalWins = beats(profile, profile.power, "tap", first)
@@ -271,8 +281,9 @@ local function playOnce(policyName: string, quality: string, options: Options)
 			last = species
 			longest[species] = math.max(longest[species] or 0, streak)
 
-			-- the last boss ends the run; an earlier one's soul still has to be chosen
-			if not (number == #Config.regions and profile.seals[region.boss]) then
+			if profile.seals[region.boss] then
+				bossSoul = result.catch
+			else
 				local mode, replaceId = policies[policyName](profile, result.catch, number, options)
 				assert(Session.choose(ctx, profile, result.catch.id, mode, replaceId))
 			end
@@ -522,7 +533,11 @@ for later = 2, #Config.regions do
 	)
 	local time = median("mix tap", "time")
 	local fast = median("mix perfect", "time")
-	check(`{bossName} 5:45-7:30 after the boss before (mix tap, median {clock(time)})`, time >= 345 and time <= 450)
+	local window = WINDOWS[region.id]
+	check(
+		`{bossName} {clock(window[1])}-{clock(window[2])} after the boss before (mix tap, median {clock(time)})`,
+		time >= window[1] and time <= window[2]
+	)
 	check(`perfect hits are clearly faster (mix perfect {clock(fast)})`, fast <= time * 0.85)
 	commonChecks()
 	for _, name in { "absorb tap", "farm tap" } do

@@ -38,7 +38,7 @@ Layout.REGION_RISE = Layout.RISE * (Layout.STEPS + 1)
 export type Region = { id: string, z: number, y: number }
 -- z, y = where the region's first ramp starts.
 Layout.REGIONS = {} :: { Region }
-for i, id in { "Forest", "Desert" } do
+for i, id in { "Forest", "Desert", "Lava" } do
 	Layout.REGIONS[i] = { id = id, z = -Layout.PLAZA_RADIUS - (i - 1) * Layout.REGION_LENGTH, y = (i - 1) * Layout.REGION_RISE }
 end
 -- Where the road stops for now.

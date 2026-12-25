@@ -21,7 +21,7 @@ local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHu
 
 local gameFolder = script.Parent.Parent:WaitForChild("Game") :: any
 local started, base = false, 0
-local DAMAGE = { WildBoar = 150, BambooBear = 400, JellySpirit = 100, MoonWolf = 200, JadeGolem = 600, BullDemon = 2000, ForestKing = 10000, Scarab = 9000, Scorpion = 14000, Cobra = 20000, JackalGuard = 30000, StoneSphinx = 50000, SandColossus = 150000 }
+local DAMAGE = { WildBoar = 150, BambooBear = 400, JellySpirit = 100, MoonWolf = 200, JadeGolem = 600, BullDemon = 2000, ForestKing = 10000, Scarab = 9000, Scorpion = 14000, Cobra = 20000, JackalGuard = 30000, StoneSphinx = 50000, SandColossus = 150000, FireLizard = 200000, MagmaTurtle = 300000, LavaHound = 500000, ObsidianKnight = 900000, VolcanoDragon = 5000000 }
 RunService.RenderStepped:Connect(function()
 	local hold = workspace:GetAttribute("HoldAt")
 	if started then
@@ -79,7 +79,11 @@ local function run(line: string)
 		elseif w[1] == "herd" then
 			local id = w[3] or "Forest"
 			local spot = Layout.herd(id, 1)
-			for i, species in Config.regions[if id == "Desert" then 2 else 1].species do
+			local index = 1
+			for i, region in Config.regions do
+				index = if region.id == id then i else index
+			end
+			for i, species in Config.regions[index].species do
 				local c = Creatures.build(species, {})
 				local p = spot + Vector3.new((i - 3) * 13, 0, 0)
 				c:setCFrame(CFrame.lookAt(p, p + Vector3.new(0.25, 0, 1)))

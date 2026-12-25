@@ -1,6 +1,6 @@
--- Plays on from the Forest through every later region, through the real server requests, and reports what happened.
---   python3 tools/check.py road_run      (Play running; after forest_run, or on a fresh session, which plays the Forest
---   too. Run again until the last boss falls)
+-- Plays on from the first region through every later one, through the real server requests, and reports what happened.
+--   python3 tools/check.py road_run      (Play running; after forest_run, or on a fresh session, which plays the first
+--   region too. Run again until the last boss falls)
 local RS = game:GetService("ReplicatedStorage").BossHunt
 local N, C, R = RS.Net, require(RS.Shared.Config), require(RS.Shared.Rules)
 local log, bad, t0 = {}, 0, os.clock()
@@ -13,7 +13,11 @@ local function expect(label, got, want)
 	if got ~= want then bad += 1 end
 	say(if got == want then "ok  " else "BAD ", label, if got == want then "" else `got {got}, wanted {want}`)
 end
-local forest, desert, last = C.regions[1], C.regions[2], C.regions[#C.regions]
+local first, last = C.regions[1], C.regions[#C.regions]
+-- how far along the road the region of a creature is
+local function along(species)
+	return table.find(C.regions, (R.place(C, species)))
+end
 local rares = {}
 local listening = N.Rare.OnClientEvent:Connect(function(rare, gone)
 	if rare then
@@ -47,7 +51,7 @@ local function pick(st)
 	local region = R.currentRegion(C, st.seals)
 	local goal = R.nextGoal(C, region.id, st.seals)
 	if goal and damage(st, "perfect") >= R.species(C, goal).hp then return goal, region end
-	local target = forest.species[1]
+	local target = first.species[1]
 	for _, entry in C.regions do
 		for _, id in entry.species do
 			if damage(st, "perfect") >= R.species(C, id).hp then target = id end
@@ -58,30 +62,45 @@ local function pick(st)
 end
 
 local st = N.GetState:InvokeServer()
-local untouched = true
-for _, id in desert.species do
-	if st.seals[id] then untouched = false end
+if not st.seals[first.boss] and st.catches == 0 then
+	for i = 2, #C.regions do
+		local entry = C.regions[i]
+		expect(`{entry.id} is closed at the start`, select(2, N.Strike:InvokeServer(entry.species[1], 0)), "sealed")
+		expect("so is its boss", select(2, N.Strike:InvokeServer(entry.boss, 0)), "sealed")
+	end
 end
-if not st.seals[forest.boss] and st.catches == 0 then
-	expect("Desert is closed at the start", select(2, N.Strike:InvokeServer(desert.species[1], 0)), "sealed")
-	expect("so is its boss", select(2, N.Strike:InvokeServer(desert.boss, 0)), "sealed")
+
+-- true from the moment a later region opens until its first seal is lit
+local function justArrived(i)
+	if not st.seals[C.regions[i - 1].boss] then return false end
+	for _, id in C.regions[i].species do
+		if st.seals[id] then return false end
+	end
+	return true
 end
 
 local did = {}
 while os.clock() - t0 < 46 and not st.seals[last.boss] do
-	if st.seals[forest.boss] and untouched and not did.arrival and not st.pending then
-		did.arrival = true
-		expect("Desert boss is sealed on arrival", select(2, strike(desert.boss, 0)), "sealed")
-		local far = desert.species[#desert.species]
-		if damage(st, "tap") < R.species(C, far).hp then
-			local ok, r = strike(far, 0)
-			expect("the open Desert answers", ok, true)
-			expect("a too weak strike loses", ok and r.win, false)
+	for i = 2, #C.regions do
+		local entry = C.regions[i]
+		if not did[entry.id] and not st.pending and justArrived(i) then
+			did[entry.id] = true
+			expect(`{entry.boss} is sealed on arrival`, select(2, strike(entry.boss, 0)), "sealed")
+			if C.regions[i + 1] then
+				task.wait(0.8)
+				expect(`{C.regions[i + 1].id} is still closed`, select(2, N.Strike:InvokeServer(C.regions[i + 1].species[1], 0)), "sealed")
+			end
+			local far = entry.species[#entry.species]
+			if damage(st, "tap") < R.species(C, far).hp then
+				local ok, r = strike(far, 0)
+				expect(`the open {entry.id} answers`, ok, true)
+				expect("a too weak strike loses", ok and r.win, false)
+			end
+			task.wait(0.8)
+			expect("made-up rare id", select(2, N.Strike:InvokeServer(entry.species[1], 0, "rare999")), "gone")
+			say("     arrived in", entry.id, "power", math.floor(st.power), "weapon", st.weapon, "first creature", R.hint(C, st.power, st.weapon, entry.species[1]))
+			st = N.GetState:InvokeServer()
 		end
-		task.wait(0.8)
-		expect("made-up rare id", select(2, N.Strike:InvokeServer(desert.species[1], 0, "rare999")), "gone")
-		say("     arrived: power", math.floor(st.power), "weapon", st.weapon, "first Desert creature", R.hint(C, st.power, st.weapon, desert.species[1]))
-		st = N.GetState:InvokeServer()
 	end
 
 	if st.pending then
@@ -89,21 +108,22 @@ while os.clock() - t0 < 46 and not st.seals[last.boss] do
 		local mode, replaced = "absorb", nil
 		if #st.residents < st.slots then
 			mode = "farm"
-		elseif table.find(desert.species, c.species) then
-			-- swap the farm over: the first Desert soul that out-earns a Forest resident takes its place
+		else
+			-- swap the farm over: the first soul that out-earns a resident from an earlier region takes its place
 			for _, resident in st.residents do
-				if not table.find(desert.species, resident.species) and c.gold > resident.gold then
+				if along(c.species) > along(resident.species) and c.gold > resident.gold then
 					mode, replaced = "farm", resident
 					break
 				end
 			end
 		end
 		local ok, why = N.Choose:InvokeServer(c.id, mode, replaced and replaced.id)
+		local id = R.place(C, c.species).id
 		if not ok then
 			expect("choose " .. mode, why, true)
-		elseif replaced and not did.swap then
-			did.swap = true
-			expect("swapping in a Desert creature raises the farm's gold", N.GetState:InvokeServer().goldPerSec > st.goldPerSec, true)
+		elseif replaced and not did["swap" .. id] then
+			did["swap" .. id] = true
+			expect(`swapping in a {id} creature raises the farm's gold`, N.GetState:InvokeServer().goldPerSec > st.goldPerSec, true)
 		end
 	end
 	for _, w in C.weapons do
@@ -111,8 +131,12 @@ while os.clock() - t0 < 46 and not st.seals[last.boss] do
 			say("     bought", w.id, N.Buy:InvokeServer("weapon", w.id), "at catch", st.catches)
 		end
 	end
-	if forest.reward and st.owned[forest.reward] and st.weapon ~= forest.reward then
-		N.Equip:InvokeServer(forest.reward)
+	local best = R.weapon(C, st.weapon)
+	for _, w in C.weapons do
+		if st.owned[w.id] and w.damage > best.damage then best = w end
+	end
+	if best.id ~= st.weapon then
+		N.Equip:InvokeServer(best.id)
 	end
 
 	st = N.GetState:InvokeServer()

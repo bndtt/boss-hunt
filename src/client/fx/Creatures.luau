@@ -5,8 +5,8 @@ local Palette = require(script.Parent.Palette)
 local Vfx = require(script.Parent.Vfx)
 
 local Creatures = {}
--- long = nose to tail, where that is much more than the radius says
-local INFO: { [string]: { height: number, radius: number, burst: Color3, base: number?, long: number? } } = {
+-- long = nose to tail, span = middle to wing tip, where that is much more than the radius says
+local INFO: { [string]: { height: number, radius: number, burst: Color3, base: number?, long: number?, span: number? } } = {
 	JellySpirit = { height = 5.9, radius = 2.4, burst = Color3.fromRGB(90, 240, 230) },
 	WildBoar = { height = 8.8, radius = 3.4, base = 0.84, burst = Color3.fromRGB(255, 150, 80) },
 	BambooBear = { height = 14.3, radius = 4.6, base = 0.86, burst = Color3.fromRGB(170, 235, 110) },
@@ -19,6 +19,11 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	Cobra = { height = 12.2, radius = 3.8, burst = Color3.fromRGB(80, 235, 210) },
 	JackalGuard = { height = 14.6, radius = 4, burst = Color3.fromRGB(130, 120, 255) },
 	StoneSphinx = { height = 14.4, radius = 6, base = 1.1, burst = Color3.fromRGB(255, 220, 140) },
+	FireLizard = { height = 8, radius = 3.8, long = 15, burst = Color3.fromRGB(255, 120, 50) },
+	MagmaTurtle = { height = 9.4, radius = 6, long = 16, burst = Color3.fromRGB(255, 170, 60) },
+	LavaHound = { height = 11, radius = 4, long = 15, burst = Color3.fromRGB(255, 110, 40) },
+	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
+	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
 Creatures.info = INFO
@@ -163,6 +168,62 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.body = A(w * sin(t * 6.8) * 1.5, 0, w * sin(t * 3.4) * 2.5)
 		return w * math.abs(sin(t * 3.4)) * 0.35, 0
 	end,
+	FireLizard = function(t, w, p)
+		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+			local s = sin(t * 8 + (if i > 2 then math.pi else 0))
+			p[leg] = A(w * s * 14, w * s * 22, 0)
+		end
+		p.body = A(0, w * sin(t * 8) * 7, 0)
+		p.head = A(sin(t * 1.6) * 4, sin(t * 0.7) * 16 * (1 - w) - w * sin(t * 8) * 7, 0)
+		p.jaw = A(-5 - 9 * math.max(0, sin(t * 1.9)) ^ 3)
+		p.tailA, p.tailB = A(0, sin(t * 2.1) * 14 + w * sin(t * 8 + 1) * 10, 0), A(0, sin(t * 2.1 - 0.9) * 18 + w * sin(t * 8) * 12, 0)
+		return w * math.abs(sin(t * 8)) * 0.2, 0
+	end,
+	MagmaTurtle = function(t, w, p)
+		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+			p[leg] = A(w * sin(t * 3 + (if i > 2 then math.pi else 0)) * 20)
+		end
+		p.head = A(sin(t * 0.9) * 6, sin(t * 0.5) * 18, 0) * T(0, 0, sin(t * 0.6) * 0.35)
+		p.tail = A(0, sin(t * 1.8) * 20, 0)
+		p.body = A(w * sin(t * 6) * 1.2, 0, w * sin(t * 3) * 3)
+		return w * math.abs(sin(t * 3)) * 0.25 + sin(t * 1.1) * 0.06, 0
+	end,
+	LavaHound = function(t, w, p)
+		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+			local s = sin(t * 7 + (if i > 2 then math.pi else 0))
+			p[leg] = A(w * s * 30)
+			p[(leg:gsub("leg", "shin"))] = A(-w * math.max(0, cos(t * 7 + (if i > 2 then math.pi else 0))) * 36)
+		end
+		p.tail = A(sin(t * 1.9) * 9, sin(t * 2.6) * 26, 0)
+		p.head = A(-3 + sin(t * 1.2) * 5 + w * sin(t * 14) * 4, sin(t * 0.6) * 20 * (1 - w), 0)
+		p.jaw = A(-6 - 6 * math.max(0, sin(t * 7)))
+		return w * math.abs(sin(t * 7)) * 0.4, sin(t * 7) * 0.008 * (1 - w)
+	end,
+	ObsidianKnight = function(t, w, p)
+		local s = sin(t * 3.2)
+		p.torso = A(sin(t * 1.1) * 1.5 - w * 4, w * s * 8, 0)
+		p.head = A(sin(t * 1.1 + 1) * 3, sin(t * 0.45) * 20 * (1 - w), 0)
+		p.cape = A(-5 + sin(t * 1.4) * 5 - w * 14, sin(t * 0.9) * 4, 0)
+		p.armL, p.armR = A(-w * s * 24 + sin(t * 1.1) * 3, 0, -5), A(w * s * 12 + sin(t * 1.1 + 0.6) * 3, 0, 5)
+		p.foreL, p.foreR = A(14 + w * 14), A(10 + sin(t * 1.1) * 3)
+		p.legL, p.legR = A(w * s * 28), A(-w * s * 28)
+		p.shinL, p.shinR = A(-w * math.max(0, cos(t * 3.2)) * 30), A(-w * math.max(0, -cos(t * 3.2)) * 30)
+		return w * math.abs(s) * 0.4, 0
+	end,
+	VolcanoDragon = function(t, w, p)
+		-- two slow beats, then the wings are held wide for a moment
+		local beat = sin(t * 1.5) * (0.55 + 0.45 * sin(t * 0.35))
+		p.wingR, p.wingL = A(0, beat * 8, beat * 22), A(0, -beat * 8, -beat * 22)
+		p.wingBR, p.wingBL = A(0, 0, sin(t * 1.5 - 0.7) * 20), A(0, 0, -sin(t * 1.5 - 0.7) * 20)
+		p.body = A(sin(t * 0.8) * 1.5, sin(t * 0.4) * 4, 0)
+		p.neckA = A(sin(t * 0.8) * 5, sin(t * 0.5) * 9, sin(t * 0.6) * 3)
+		p.neckB = A(-sin(t * 0.8 + 0.6) * 6, sin(t * 0.5 + 0.7) * 10, 0)
+		p.head = A(4 + sin(t * 0.8 + 1.1) * 6, sin(t * 0.5 + 1.3) * 12, sin(t * 0.7) * 4)
+		p.jaw = A(-4 - 13 * math.max(0, sin(t * 0.55)) ^ 4)
+		p.tail = A(0, sin(t * 0.7) * 7, 0)
+		p.armL, p.armR = A(sin(t * 0.9) * 8), A(sin(t * 0.9 + 1) * 8)
+		return 0, 0
+	end,
 	SandColossus = function(t, w, p)
 		p.storm, p.storm2 = A(0, -t * 46 % 360, 0), A(0, -t * 34 % 360, 0)
 		p.ruins = A(0, t * 17 % 360, 0) * T(0, sin(t * 0.8) * 0.8, 0)
@@ -181,14 +242,14 @@ local live = {}
 local rnd = Random.new()
 
 -- Biggest a farm resident may get, so a Colossal boss still fits its plot.
-local MAX_HEIGHT, MAX_RADIUS = 70, 24
+local MAX_HEIGHT, MAX_RADIUS, MAX_SPAN = 70, 24, 38
 
 function Creatures.build(species: string, opts: { rarity: number?, size: number?, limit: boolean? }?)
 	local info = INFO[species]
 	local o = opts or {}
 	local scale = Palette.scale[(o :: any).size or 1] * (info.base or 1)
 	if (o :: any).limit then
-		scale = math.min(scale, MAX_HEIGHT / info.height, MAX_RADIUS / info.radius)
+		scale = math.min(scale, MAX_HEIGHT / info.height, MAX_RADIUS / info.radius, MAX_SPAN / (info.span or info.radius))
 	end
 	local self = setmetatable({
 		species = species, puppet = Mesh.puppet(species), cf = CFrame.identity, mode = "idle", t = rnd:NextNumber(0, 20),

@@ -82,12 +82,19 @@ local function village()
 	wall(0, 0, Layout.VILLAGE_END + 6, 200, 4)
 end
 
--- Colours of a region: its five steps, the patches on them, and the arena.
+-- Colours of a region: its five steps, the patches on them, and the arena. pools = water or lava along the edges of a step.
+local MAGMA = Color3.fromRGB(255, 112, 30)
 local LOOK = {
 	Forest = { steps = { GRASS, Color3.fromRGB(186, 186, 78), DARK, Color3.fromRGB(142, 200, 78), MOSS }, patch = Color3.fromRGB(255, 250, 170), wild = DARK, stone = STONE, stone2 = STONE2, path = PATH, path2 = PATH2, seat = Color3.fromRGB(86, 74, 112) },
 	Desert = {
 		steps = { Color3.fromRGB(246, 206, 128), Color3.fromRGB(236, 172, 104), Color3.fromRGB(176, 202, 108), Color3.fromRGB(240, 198, 140), Color3.fromRGB(226, 160, 100) },
 		patch = Color3.fromRGB(255, 240, 190), wild = Color3.fromRGB(238, 190, 116), stone = Color3.fromRGB(226, 190, 132), stone2 = Color3.fromRGB(186, 134, 82), path = Color3.fromRGB(232, 200, 142), path2 = Color3.fromRGB(196, 142, 84), seat = Color3.fromRGB(38, 72, 150),
+		pools = { [3] = Color3.fromRGB(70, 200, 226) },
+	},
+	Lava = {
+		steps = { Color3.fromRGB(104, 78, 104), Color3.fromRGB(84, 62, 92), Color3.fromRGB(116, 72, 80), Color3.fromRGB(72, 58, 92), Color3.fromRGB(96, 56, 70) },
+		patch = Color3.fromRGB(190, 110, 96), wild = Color3.fromRGB(70, 48, 66), stone = Color3.fromRGB(142, 116, 136), stone2 = Color3.fromRGB(86, 66, 92), path = Color3.fromRGB(150, 122, 132), path2 = Color3.fromRGB(96, 72, 92), seat = Color3.fromRGB(196, 62, 34),
+		pools = { MAGMA, MAGMA, MAGMA, MAGMA, MAGMA },
 	},
 }
 
@@ -121,6 +128,20 @@ local function region(id: string, last: boolean)
 		for _ = 1, 12 do
 			local x = rnd:NextNumber(20, 88) * (if rnd:NextNumber() < 0.5 then -1 else 1)
 			disc(rnd:NextNumber(4, 11), at.Y + 0.04 + rnd:NextNumber(0, 0.02), x, at.Z + rnd:NextNumber(-30, 30), tint[k]:Lerp(look.patch, rnd:NextNumber(0.1, 0.24)))
+		end
+		local pool = look.pools and look.pools[k]
+		if pool then
+			for i = 0, 5 do
+				local x, z = (if i % 2 == 0 then -1 else 1) * rnd:NextNumber(74, 88), at.Z - 26 + i * 10
+				local size = rnd:NextNumber(5, 9)
+				disc(size + 1, at.Y + 0.1, x, z, STONE2)
+				local p = disc(size, at.Y + 0.16, x, z, pool)
+				if pool == MAGMA then
+					p.Material = Enum.Material.Neon
+				else
+					p.Reflectance = 0.15
+				end
+			end
 		end
 		climb(k)
 	end
