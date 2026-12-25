@@ -25,8 +25,9 @@ local function motion(p, t: number, speed: number)
 	end
 	if id == "CloudFan" or id == "StarBow" then
 		local life = Tune.get("heavenWeaponLife")
-		-- leaves, limbs, string and arrow belong to the scene when there is one: it folds the fan and draws the bow
-		local free = p.character and not p.posed
+		-- leaves, limbs, string and arrow belong to the scene or the wind-up (rush above 1) while there is one: those fold
+		-- the fan and draw the bow
+		local free = p.character and not p.posed and speed == 1
 		if id == "CloudFan" then
 			p.pose.eye = CFrame.Angles(p.turned * 1.6 * life, 0, 0)
 			p.pose.float = CFrame.new(0, math.sin(t * 5) * 0.12 * life, 0) * CFrame.Angles(math.sin(t * 1.3) * 0.06 * life, 0, 0)
