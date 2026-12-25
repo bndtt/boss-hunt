@@ -198,6 +198,9 @@ Roblox.source("client/Game/Store", { get = function() return { residents = farm(
 
 local task = Roblox.task
 task.spawn(Roblox.require, "client/fx/Scenery")
+pcall(function()
+	task.spawn(Roblox.require, "client/fx/Thin")
+end)
 run(20)
 Roblox.require("client/fx/Creatures")
 list("scenery", { workspace.Scenery })
