@@ -128,6 +128,17 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 		for _, y in { 0.31, 0.5, 0.69 } do
 			bar(holder, 0.32, y, 0.11, 0.09, Theme.gold)
 			bar(holder, 0.59, y, 0.32, 0.07, Theme.dim)
+\t\tend
+\tend,
+	music = function(holder, color)
+		local c = color or Theme.white
+		bar(holder, 0.62, 0.2, 0.62, 0.17, c, -10)
+		bar(holder, 0.36, 0.5, 0.1, 0.58, c)
+		bar(holder, 0.88, 0.42, 0.1, 0.58, c)
+		for _, at in { { 0.24, 0.78 }, { 0.76, 0.7 } } do
+			local head = bar(holder, at[1], at[2], 0.34, 0.25, c, -18)
+			local corner = head:FindFirstChildOfClass("UICorner") :: UICorner
+			corner.CornerRadius = UDim.new(0.5, 0)
 		end
 	end,
 	lock = function(holder, color)

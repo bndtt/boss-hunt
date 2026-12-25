@@ -11,6 +11,7 @@ local Modal = require(script.Parent.Modal)
 local Data = require(script.Parent.Parent.Game.Data)
 local Store = require(script.Parent.Parent.Game.Store)
 local Fx = require(script.Parent.Parent.Game.Fx)
+local Music = require(script.Parent.Parent.Game.Music)
 
 local Stats = {}
 
@@ -58,6 +59,38 @@ local function live(label: TextLabel, read: (any) -> string)
 	end)
 end
 
+local function musicSwitch(parent: Frame)
+	local button: TextButton
+	local slash: Frame
+	local function paint()
+		Kit.skin(button, if Music.isOn() then "jade" else "night")
+		slash.Visible = not Music.isOn()
+	end
+	button = Kit.button(parent, {
+		Position = UDim2.fromOffset(6, 154),
+		Size = UDim2.fromOffset(46, 46),
+		Tone = "night",
+		Frame = 0.8,
+		ZIndex = 4,
+		Selectable = true,
+	}, function()
+		Music.setOn(not Music.isOn())
+		paint()
+	end)
+	Icons.make(button, "music", { Position = UDim2.fromScale(0.2, 0.18), Size = UDim2.fromScale(0.6, 0.6), ZIndex = 5 })
+	slash = Kit.box(button, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.48),
+		Size = UDim2.fromScale(0.12, 0.86),
+		Rotation = 45,
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Theme.red,
+		ZIndex = 7,
+	})
+	Kit.corner(slash, 3)
+	paint()
+end
+
 local function avatar(panel: Frame)
 	local frame = Kit.panel(panel, {
 		Position = UDim2.fromOffset(18, 18),
@@ -76,6 +109,10 @@ local function avatar(panel: Frame)
 		Image = `rbxthumb://type=Avatar&id={id}&w=352&h=352`,
 		ZIndex = 2,
 	}, frame)
+	-- a switch that does nothing would only confuse
+	if Music.available() then
+		musicSwitch(frame)
+	end
 
 	local power = Kit.panel(panel, {
 		Position = UDim2.fromOffset(18, 240),

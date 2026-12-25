@@ -209,6 +209,13 @@ Tune.specs = {
 	spec("Wind-up", "windSpin", "Water and chain: turning speed", 1, 0.2, 3, 0.05),
 	spec("Wind-up", "windLinks", "Chain links round the hunter", 16, 6, 30, 1, 12),
 	spec("Wind-up", "windDrops", "Drops round the hunter", 9, 0, 24, 1, 6),
+	spec("Music", "musicVolume", "Loudness", 0.35, 0, 1, 0.05),
+	spec("Music", "musicFade", "Seconds to fade between places", 3, 0, 10, 0.25),
+	spec("Music", "musicFadeFight", "Seconds to fade into a fight", 0.8, 0, 6, 0.1),
+	spec("Music", "musicSettle", "Seconds in a new place before it changes", 0.75, 0, 5, 0.25),
+	spec("Music", "musicHush", "Loudness while a soul opens", 0.35, 0, 1, 0.05),
+	spec("Music", "musicHushSeconds", "Seconds to become quieter there", 0.8, 0, 4, 0.1),
+	spec("Music", "musicWorldDistance", "World boss music within", 230, 60, 500, 10),
 } :: { Spec }
 
 local byId: { [string]: Spec } = {}

@@ -394,8 +394,8 @@ end
 function methods:PivotTo(cf) self.CFrame = cf end
 function methods:GetPivot() return self.CFrame end
 function methods:Emit() end
-function methods:Play() end
-function methods:Stop() end
+function methods:Play() self.IsPlaying = true end
+function methods:Stop() self.IsPlaying, self.TimePosition = false, 0 end
 function methods:GetPlayingAnimationTracks() return {} end
 function methods:GetPlayers() return self:GetChildren() end
 
@@ -634,5 +634,6 @@ function Roblox.dead(instance: any): boolean
 	return raw[instance].dead == true
 end
 Roblox.Vector2 = env.Vector2
+Roblox.sound = services.SoundService
 Roblox.task, Roblox.Vector3, Roblox.CFrame, Roblox.Enum = task, Vector3, CFrame, Enum
 return Roblox
