@@ -46,6 +46,22 @@ function Rules.quality(cfg: any, heldSeconds: number): Quality
 	return "tap"
 end
 
+-- Seconds until this player's next strike may land; 0 when it may land now.
+function Rules.strikeWait(cfg: any, now: number, struckAt: number, wonAt: number): number
+	return math.max(0, struckAt + cfg.timing.strikeCooldown - now, wonAt + cfg.timing.winCooldown - now)
+end
+
+-- How long the press lasted by the server's clock, nil without a matching Hold. The first call settles it, so a strike
+-- that is turned away for coming early and asked again keeps its timing.
+function Rules.serverHeld(hold: { species: string, at: number, letGo: number? }?, species: string, now: number): number?
+	if not hold or hold.species ~= species then
+		return nil
+	end
+	local letGo = hold.letGo or now
+	hold.letGo = letGo
+	return letGo - hold.at
+end
+
 -- serverHeld is nil when no matching Hold arrived. A disagreement counts as a tap.
 function Rules.verifiedHeld(cfg: any, claimed: number, serverHeld: number?): number
 	if serverHeld == nil or math.abs(serverHeld - claimed) > cfg.timing.tolerance + EPSILON then

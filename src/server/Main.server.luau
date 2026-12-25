@@ -26,8 +26,9 @@ type Record = {
 	profile: Session.Profile,
 	paidAt: number,
 	plot: number?,
-	hold: { species: string, at: number }?,
+	hold: { species: string, at: number, letGo: number? }?,
 	struckAt: number,
+	wonAt: number,
 	slotBoughtAt: number,
 }
 
@@ -111,6 +112,7 @@ local function getRecord(player: Player): Record?
 		plot = freePlot(),
 		hold = nil,
 		struckAt = -math.huge,
+		wonAt = -math.huge,
 		slotBoughtAt = -math.huge,
 	}
 	records[player] = record
@@ -154,13 +156,11 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 		return false, "bad"
 	end
 	local now = os.clock()
-	if now - record.struckAt < Config.timing.strikeCooldown then
+	local serverHeld = Rules.serverHeld(record.hold, species, now)
+	if Rules.strikeWait(Config, now, record.struckAt, record.wonAt) > 0 then
 		return false, "busy"
 	end
-
-	local hold = record.hold
 	record.hold = nil
-	local serverHeld = if hold and hold.species == species then now - hold.at else nil
 	local held = Rules.verifiedHeld(Config, heldSeconds :: number, serverHeld)
 
 	pay(record)
@@ -170,6 +170,9 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	local ok, result = Session.strike(ctx, record.profile, species, held, attempt)
 	if ok then
 		record.struckAt = now
+		if (result :: any).win then
+			record.wonAt = now
+		end
 		sendState(player, record)
 	end
 	return ok, result
