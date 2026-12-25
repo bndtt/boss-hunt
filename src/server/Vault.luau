@@ -189,10 +189,21 @@ function Vault.new(options: Options)
 		return session
 	end
 
+	-- A load that answered with an error may have locked the record all the same. One try: the lock also runs out by itself.
+	local function letGo(session: Session)
+		pcall(store.update, session.key, function(old: any): any
+			if type(old) == "table" and type(old.lock) == "table" and old.lock.id == session.id then
+				return { data = old.data }
+			end
+			return nil
+		end)
+	end
+
 	-- Yields until the session is ready (true) or never will be. A failed one has no profile and is never written.
 	function vault.load(session: Session): boolean
 		local deadline = now() + patience
 		local delay = 1
+		local mayHold = false
 		local staleId, staleAt, staleSince = nil :: any, nil :: any, 0
 		local function justRanOut(lock: any): boolean
 			if type(lock) ~= "table" or lock.id == session.id or type(lock.at) ~= "number" then
@@ -239,6 +250,7 @@ function Vault.new(options: Options)
 			end
 			if not ok then
 				outcome = "error"
+				mayHold = true
 				report(`could not load {session.key}: {problem}`)
 			end
 
@@ -259,10 +271,18 @@ function Vault.new(options: Options)
 			if outcome == "newer" or outcome == "broken" or now() >= deadline then
 				session.reason = outcome
 				finish(session, "failed")
+				if mayHold then
+					options.spawn(function()
+						letGo(session)
+					end)
+				end
 				return false
 			end
 			wait(delay)
 			delay = math.min(delay * 2, LONGEST_WAIT)
+		end
+		if mayHold then
+			letGo(session)
 		end
 		finish(session, "closed")
 		return false
