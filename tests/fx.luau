@@ -235,6 +235,23 @@ test("soul opening", function()
 		return nil
 	end)
 end)
+test("the soul of every world boss opens with each rarity", function()
+	local before = mark()
+	for _, boss in Config.world.bosses do
+		for _, rarity in { 1, 4, 7 } do
+			local reveal
+			task.spawn(function()
+				reveal = Fx.openSoul({ character = character, from = at.Position, catch = { id = "1", species = boss.id, rarity = rarity, size = 3 } })
+			end)
+			Roblox.run(40)
+			assert(reveal and reveal.creature, `{boss.id}, rarity {rarity}`)
+			Fx.dropReveal(reveal)
+			Stage.reset()
+			Roblox.run(3)
+			same(before, `{boss.id}, rarity {rarity}`)
+		end
+	end
+end)
 for _, ending in { "absorb", "toFarm" } do
 	test(ending, function()
 		cutEverywhere(ending, function()
@@ -254,6 +271,37 @@ for _, ending in { "absorb", "toFarm" } do
 			return nil
 		end)
 	end)
+end
+
+local WorldBoss = Roblox.require("client/fx/WorldBoss")
+for _, boss in Config.world.bosses do
+	for _, how in { "fall", "leave" } do
+		test(`{boss.id}, {how}`, function()
+			local before = mark()
+			-- 0.4: gone before it had even arrived
+			for _, stay in { 0.4, 1.2, 9 } do
+				Fx.worldWarn(boss.id, 4)
+				Roblox.run(4)
+				local shown = WorldBoss.show(boss.id)
+				Fx.worldHealth(shown, 1)
+				Roblox.run(stay)
+				Fx.worldHealth(shown, 0.4)
+				for _, quality in { "perfect", "tap" } do
+					task.spawn(Fx.worldStrike, shown, { character = character, weapon = "JadeSaber", quality = quality })
+					Roblox.run(if quality == "tap" then 0.5 else 3)
+				end
+				Fx.abort()
+				local ended = false
+				task.spawn(function()
+					Fx.worldEnd(shown, how)
+					ended = true
+				end)
+				Roblox.run(14)
+				equal(ended, true, "over")
+				same(before, `{how} after {stay}`)
+			end
+		end)
+	end
 end
 
 test("a scene that errors cleans up too", function()

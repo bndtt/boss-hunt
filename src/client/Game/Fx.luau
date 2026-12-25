@@ -470,9 +470,14 @@ function Fx.worldHealth(boss: any, fraction: number)
 end
 
 function Fx.worldStrike(boss: any, arguments: any): boolean
-	return (guard("Boss:strike", 6, function()
+	local ok = guard("Boss:strike", 6, function()
 		boss:strike(arguments)
-	end))
+	end)
+	local module = load("WorldBoss")
+	if not ok and module and module.abort then
+		quick("WorldBoss.abort", module.abort)
+	end
+	return ok
 end
 
 -- how is "fall" or "leave". Yields until it is gone, and takes it away itself when the effect could not.

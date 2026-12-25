@@ -367,13 +367,18 @@ function SoulOpening.play(q: Request)
 				pieces[name] = { how = "orbit", dir = UP, rate = 1 }
 			end
 		end
-		-- the fox lantern lights its nine tails as the rarity climbs
+		-- a world boss' soul may bring a trick of its own: worldbosses/<asset>, with wind, beat and step
+		local tricks = script.Parent:FindFirstChild("worldbosses")
+		local trickModule = tricks and tricks:FindFirstChild(kind.asset)
+		local trick: any = trickModule and (require(trickModule) :: any).new(crystal)
+		-- lights f1, f2... come on as the rarity climbs, such as the nine tails of the fox lantern
 		local tails: { { index: number, order: number } } = {}
-		local tailsLit = 0
+		local tailsLit, tailCount = 0, 0
 		for i, piece in crystal.asset.pieces do
 			local n = tonumber(piece.seg:match("^f(%d)$"))
 			if n then
 				table.insert(tails, { index = i, order = n })
+				tailCount = math.max(tailCount, n)
 			end
 		end
 		local lights: { BasePart } = {}
@@ -445,6 +450,9 @@ function SoulOpening.play(q: Request)
 					crystal.base[tail.index] += ((if on then 0 else 0.86) - crystal.base[tail.index]) * math.min(1, dt * 10)
 					crystal.parts[tail.index].Transparency = crystal.base[tail.index]
 				end
+				if trick then
+					trick.step(dt, apart)
+				end
 				if apart > 0 then
 					crystal:fade(apart ^ 2)
 				end
@@ -498,6 +506,9 @@ function SoulOpening.play(q: Request)
 			local wind = 0.17 + 0.045 * tier
 			local cracked = open
 			Snd.play("tick", 0.6 + tier * 0.16, 0.5, 1)
+			if trick then
+				trick.wind(tier, wind)
+			end
 			Clock.run(wind, function(a)
 				pulse = 1 + 0.05 * (tier - 1) - 0.16 * Ease.out(a)
 				speed = 1.2 + (6 + tier * 3) * a
@@ -506,7 +517,10 @@ function SoulOpening.play(q: Request)
 			end)
 			tierColor = Palette.of(tier)
 			shown = WHITE
-			tailsLit = math.ceil(tier * 9 / 7)
+			tailsLit = math.ceil(tier * tailCount / 7)
+			if trick then
+				trick.beat(tier, tierColor)
+			end
 			breakOff(tier)
 			open = 0.12 + 0.075 * tier
 			energy = k
