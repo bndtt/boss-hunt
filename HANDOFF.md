@@ -1,6 +1,6 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 02:10. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 02:25. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Right now
 **Forest, Desert and Lava are playable from start to end**, with eight weapons, power locks, a stats menu, a world boss (the Nine-Tailed Fox) and saves that work in memory. Nothing is published, nothing survives the server closing. All work is committed on `main`; no other branches.
@@ -34,6 +34,7 @@ Updated 2026-12-25, 02:10. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Not checked yet
 - Two real players at once; real phones; controller; offline gold after a real rejoin.
+- The new "which one makes room" screen (ABSORB with power, FARM with the farm's gold per second afterwards) on a phone with six cards.
 
 ## Known problems
 - Roblox needs "Allow Mesh / Image APIs" on, and an ID-verified owner, or no model appears in the published game.
@@ -44,6 +45,7 @@ Updated 2026-12-25, 02:10. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - Sounds are Roblox's few built-in ones.
 
 ## Next steps, in order
+1. **Walking animation (Artemis, 2026-12-25):** creatures must not glide around the farm; their limbs should move a little, nothing fancy. `MOVES` in `src/client/fx/Creatures.luau` already gets `w` (1 while walking): check each species there, and that `Game/Farm.luau`, `Neighbours.luau` and the far mode really play "walk".
 1. What Artemis says after playing; then the gold idea.
 2. The list under "Not checked yet".
 3. Launch must-haves: saving, own sounds, phones, the settings above.

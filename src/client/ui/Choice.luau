@@ -35,13 +35,15 @@ function Choice.pick(mode: string, replaceId: string?)
 	task.spawn(thread, mode, replaceId)
 end
 
-local function sideHolder(parent: Instance, onRight: boolean, width: number, height: number, y: number): Frame
+-- room is the screen size at which it stands at its full size: larger numbers make it smaller
+local function sideHolder(parent: Instance, onRight: boolean, width: number, height: number, y: number, room: Vector2?): Frame
 	local holder = Kit.box(parent, {
 		AnchorPoint = Vector2.new(if onRight then 1 else 0, 0.5),
 		Position = UDim2.new(if onRight then 1 else 0, if onRight then -26 else 26, y, 0),
 		Size = UDim2.fromOffset(width, height),
 	})
-	Screen.fit(gui, holder, 760, 360, 0.7, 1.8)
+	local at = room or Vector2.new(760, 360)
+	Screen.fit(gui, holder, at.X, at.Y, 0.6, 1.8)
 	return holder
 end
 
@@ -114,7 +116,8 @@ local function worstIndex(list: { any }): number
 	return worst
 end
 
--- Picking which resident makes room. The weakest one is already selected.
+-- Picking which resident makes room, the weakest one to begin with. Both ways out say what they bring: absorbing, the
+-- power of this soul; farming, the gold per second of the whole farm afterwards.
 function Choice.showReplace()
 	local parent = root
 	local state = Store.get()
@@ -144,43 +147,58 @@ function Choice.showReplace()
 	})
 	Screen.fit(gui, strip, 620, 360, 0.6, 1.6)
 
+	local catch = catchShown
 	local chosen = worstIndex(residents)
+	local total: TextLabel, change: TextLabel
+	local function promise()
+		local difference = catch.gold - residents[chosen].gold
+		total.Text = `{Format.short((state :: any).goldPerSec + difference)}/s`
+		change.Text = `{if difference < 0 then "-" else "+"}{Format.short(math.abs(difference))}/s`
+		change.TextColor3 = if difference < 0 then Theme.red else Theme.green
+	end
 	local strokes: { UIStroke } = {}
 	local function highlight()
 		for index, stroke in strokes do
 			stroke.Enabled = index == chosen
 		end
 	end
-	local first: TextButton? = nil
 	for index, resident in residents do
-		local card, stroke = residentCard(strip, (index - 1) * 100, resident, function()
+		local _, stroke = residentCard(strip, (index - 1) * 100, resident, function()
 			chosen = index
 			highlight()
+			promise()
 		end)
 		strokes[index] = stroke
-		first = first or card
 	end
 	highlight()
 
-	local back = sideHolder(holderFrame, false, 84, 84, 0.34)
-	local backButton = Kit.button(back, { Size = UDim2.fromScale(1, 1), Tone = "red" }, function()
-		holderFrame:Destroy()
-		row = nil
-		if main then
-			main.Visible = true
-			Modal.focus(main:FindFirstChildWhichIsA("TextButton", true))
-		end
+	-- smaller than on the first screen, because six cards below take almost the whole width of a phone
+	local room = Vector2.new(890, 425)
+	local left = sideHolder(holderFrame, false, 172, 188, 0.37, room)
+	local absorb = bigButton(left, "jade", Color3.fromRGB(168, 255, 230), "ABSORB", function()
+		Choice.pick("absorb", nil)
 	end)
-	Icons.make(backButton, "cross", { Position = UDim2.fromScale(0.27, 0.27), Size = UDim2.fromScale(0.46, 0.46) }, Theme.white)
+	Icons.make(absorb, "power", { Position = UDim2.fromScale(0.22, 0.05), Size = UDim2.fromScale(0.56, 0.51) })
+	Kit.text(absorb, {
+		Position = UDim2.fromScale(0.08, 0.56),
+		Size = UDim2.fromScale(0.84, 0.2),
+		Text = `+{Format.short(catch.absorb)}`,
+	})
 
-	local confirm = sideHolder(holderFrame, true, 84, 84, 0.34)
-	local confirmButton = Kit.button(confirm, { Size = UDim2.fromScale(1, 1), Tone = "jade" }, function()
+	local right = sideHolder(holderFrame, true, 172, 188, 0.37, room)
+	local confirmButton = bigButton(right, "gold", Color3.fromRGB(255, 240, 160), "FARM", function()
 		local resident = residents[chosen]
 		if resident then
 			Choice.pick("farm", resident.id)
 		end
 	end)
-	Icons.make(confirmButton, "check", { Position = UDim2.fromScale(0.18, 0.18), Size = UDim2.fromScale(0.64, 0.64) })
+	Icons.make(confirmButton, "home", { Position = UDim2.fromScale(0.08, 0.02), Size = UDim2.fromScale(0.5, 0.45) })
+	local picture = Kit.box(confirmButton, { Position = UDim2.fromScale(0.52, 0.09), Size = UDim2.fromScale(0.4, 0.38), ZIndex = 2 })
+	Fx.picture(picture, catch.species, catch.rarity, catch.size)
+	Icons.make(confirmButton, "coin", { Position = UDim2.fromScale(0.07, 0.47), Size = UDim2.fromScale(0.2, 0.18) })
+	total = Kit.text(confirmButton, { Position = UDim2.fromScale(0.28, 0.46), Size = UDim2.fromScale(0.65, 0.2) })
+	change = Kit.text(confirmButton, { Position = UDim2.fromScale(0.28, 0.655), Size = UDim2.fromScale(0.65, 0.125) })
+	promise()
 
 	Modal.focus(confirmButton)
 end
