@@ -101,6 +101,47 @@ local function face(at: Vector3, to: Vector3): CFrame
 	return CFrame.lookAt(at, V(to.X, at.Y, to.Z))
 end
 
+-- How far each leaf of the fan stands from the middle one, in degrees (assets/blender/weapons_heaven.py, `base`).
+local LEAVES = { -70, -35, 0, 35, 70 }
+-- shut: 0 = open, 1 = folded. The leaves open one after another from the middle.
+local function fold(fan, shut: number)
+	for i, deg in LEAVES do
+		local late = math.abs(i - 3) * 0.15
+		fan.pose["w" .. i] = CFrame.Angles(math.rad(deg * math.clamp((shut - late) / (1 - late), 0, 1)), 0, 0)
+	end
+end
+
+-- Draws the bow: the limbs bend, both halves of the string turn about their tips and meet at the nock. Numbers are the
+-- model's own pivots (y, z).
+local LIMB_Y, LIMB_Z, TIP_Y, TIP_Z, NOCK_Y = 0.86, -0.172, 5.977, 1.634, 0.688
+local function draw(bow, pull: number)
+	local bend, back = math.rad(9) * pull, 2.6 * pull
+	for name, side in { U = 1, L = -1 } do
+		local y, z = TIP_Y - LIMB_Y, TIP_Z - LIMB_Z
+		local tipY = side * (LIMB_Y + y * math.cos(bend) - z * math.sin(bend))
+		local tipZ = LIMB_Z + y * math.sin(bend) + z * math.cos(bend)
+		local dy, dz = NOCK_Y - tipY, TIP_Z + back - tipZ
+		bow.pose["limb" .. name] = CFrame.Angles(side * bend, 0, 0)
+		bow.pose["str" .. name] = CFrame.Angles(math.atan2(-side * dz, -side * dy) - side * bend, 0, 0)
+	end
+	bow.pose.arrow = CFrame.new(0, 0, back)
+end
+-- Shows only the pieces `keep` says yes to.
+local function only(p, keep: (string) -> boolean)
+	for i, piece in p.asset.pieces do
+		p.parts[i].Transparency = if keep(piece.seg) then p.base[i] else 1
+	end
+end
+local function all(_: string): boolean
+	return true
+end
+local function noArrow(seg: string): boolean
+	return seg ~= "arrow"
+end
+local function onlyArrow(seg: string): boolean
+	return seg == "arrow"
+end
+
 return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CFrame, Color3, number) -> (), POSE: any })
 	-- ======================================================== CLOUD FAN: "Two Sweeps of Heaven"
 	-- The first sweep takes the giant up through the clouds, the second brings the sky down with it.
@@ -125,6 +166,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		Weapons.hide(ctx.char, true)
 		local fan = Weapons.prop("CloudFan")
 		fan.scale = 0.72
+		fold(fan, 0)
 		-- the leaf's flat side leads, as it would to push the air
 		local function hold(hub: Vector3, out: Vector3, way: Vector3)
 			fan.cf = CFrame.fromMatrix(hub, way, out)
@@ -149,13 +191,21 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 					Vfx.ring(CFrame.new(ground + UP * 0.25), 13 - i * 2, 1.5, 0.45, if i == 1 then PALE else sky, "wave", 2)
 				end)
 			end
-			Clock.run(0.85, function(a)
-				fan.rush = 1 + 5 * a
-				fan.scale = 0.72 + 0.35 * Ease.back(a)
-				sweep(grip, -28 - 24 * Ease.out(a))
+			fold(fan, 1)
+			Clock.run(0.62, function(a)
+				fan.scale = 0.72 + 0.2 * a
+				sweep(grip, 20 - 28 * Ease.out(a))
 			end)
-			Vfx.star(grip - F * 3, 3, 0.25, WHITE)
-			Clock.wait(0.1)
+			-- one flick, and it is open
+			Snd.play("tick", 0.8, 0.8)
+			Vfx.star(grip - F * 4, 5, 0.3, WHITE)
+			Vfx.ring(CFrame.lookAt(grip, grip + R) * CFrame.Angles(math.rad(90), 0, 0), 1, 9, 0.35, PALE)
+			Stage.shake(0.3)
+			Clock.run(0.3, function(a)
+				fold(fan, 1 - Ease.back(math.min(1, a * 1.6)))
+				fan.scale = 0.92 + 0.15 * a
+				sweep(grip, -8 - 24 * Ease.out(a))
+			end)
 		else
 			Stage.look(ground + F * 8 + R * 7 + UP * 2.6, M, 62)
 			sweep(grip, -40)
@@ -172,7 +222,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		Stage.look(low, G + UP * h * 0.7, 80, 5)
 		Clock.run(if full then 0.13 else 0.08, function(a)
 			fan.scale = 1.07 + (size - 1.07) * a
-			sweep(grip, -52 + 150 * Ease.out(a))
+			sweep(grip, -32 + 130 * Ease.out(a))
 		end)
 		for i = 1, if full then 3 else 1 do
 			local blade = CFrame.lookAt(ground:Lerp(G, i * 0.25) + UP * h * 0.12 * i, G + UP * h * 0.12 * i) * CFrame.Angles(0, 0, math.rad(90))
@@ -277,7 +327,10 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		Snd.play("whoosh", 0.4, 1)
 		Snd.play("rush", 0.7, 0.7, 1)
 		Clock.run(if full then 0.11 else 0.08, function(a)
-			sweep(grip, 136 - 190 * Ease.inn(a))
+			if not full then
+				fan.scale = size + (1 - size) * a
+			end
+			sweep(grip, 136 - (if full then 190 else 150) * Ease.inn(a))
 		end)
 		Vfx.slash(CFrame.new(top + UP * h * 0.55) * CFrame.Angles(0, math.atan2(F.X, F.Z), 0), r + h * 0.35, 0.3, sky, "slash", 2.4)
 		Stage.shake(0.7)
@@ -312,7 +365,8 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		if full then
 			rig:place(face(ground, G))
 			grip = ground + UP * 2.6 - F * 1.2
-			sweep(grip, -54)
+			fan.scale = 1
+			sweep(grip, -14)
 		end
 		kit.impact(ctx, sky, GOLD)
 		Stage.grade({ b = -0.02, c = 0.14, s = 0.15, tint = Color3.fromRGB(222, 234, 255) }, 0.2)
@@ -445,6 +499,10 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		local ground = G + F * ctx.ahead
 		local far = math.max(38, h * 1.35)
 		local wp = Weapons.held(ctx.char)
+		ctx.undo = function()
+			draw(wp, 0)
+			only(wp, all)
+		end
 		rig:place(face(ground, G))
 		rig:pose(POSE.aim, if full then 0.35 else 0.1)
 		Stage.grade({ b = -0.04, c = 0.18, s = 0, tint = Color3.fromRGB(196, 200, 255) }, 0.25)
@@ -454,7 +512,6 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		local down = (M - sky).Unit
 		local aim = (sky - ground).Unit
 		local bow = ground + UP * 4 - F * 1.6
-		local shaft = lightArrow(4.4, 0.13, blue)
 
 		if full then
 			-- Quiet: one knee down, one light on the string.
@@ -467,19 +524,22 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 				end)
 			end
 			Clock.run(0.85, function(a)
-				shaft.set(bow + aim * (2.6 - 1.2 * Ease.out(a)), aim, Ease.out5(math.min(1, a * 1.8)))
+				draw(wp, Ease.out(a))
 			end)
 			stop()
 			motes.Name = "done"
 		else
 			Stage.look(ground + F * 8 + R * 6 + UP * 1.8, ground:Lerp(sky, 0.2), 74, 4)
 			Clock.run(0.14, function(a)
-				shaft.set(bow + aim * 2, aim, a)
+				draw(wp, a)
 			end)
 		end
 
 		-- The first arrow is not meant for the prey.
 		rig:pose(POSE.loosed, 0.06)
+		draw(wp, 0)
+		only(wp, noArrow)
+		local shaft = lightArrow(4.4, 0.16, blue)
 		Snd.play("whoosh", 1.1, 0.9)
 		Stage.shake(0.35)
 		Vfx.ring(CFrame.lookAt(bow, bow + aim) * CFrame.Angles(math.rad(90), 0, 0), 0.5, 6, 0.3, PALE)
@@ -531,8 +591,10 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			wp.rush = 9
 			Snd.play("rush", 1.3, 0.35, pull)
 		end
+		only(wp, all)
 		Clock.run(pull, function(a)
 			stars.pull = Ease.out(a)
+			draw(wp, stars.pull)
 			if full then
 				Stage.shake(0.08 + 0.22 * a)
 			end
@@ -547,13 +609,20 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		-- Loosed. The star falls along the line everybody has already seen.
 		rig:pose(POSE.loosed, 0.05)
 		wp.rush = 1
+		draw(wp, 0)
+		only(wp, noArrow)
 		Snd.play("whoosh", 0.45, 1)
 		Snd.play("rush", 0.8, 0.7, 1)
 		Stage.shake(0.6)
 		Stage.lines(0.9, PALE)
 		local from = stars.place(9)
 		local girth = math.clamp(h * 0.035, 0.5, 1.7)
-		local comet = lightArrow(math.max(12, h * 0.6), girth, blue)
+		local comet = lightArrow(math.max(12, h * 0.6), girth * 0.6, blue)
+		-- his own arrow, grown to the size of the sky's bow
+		local star = Weapons.prop("StarBow")
+		star.scale = math.clamp(h / 13, 1, Tune.get("bowStarScale"))
+		star.cf = CFrame.new(from)
+		only(star, onlyArrow)
 		local fall = if full then Tune.get("bowFallSeconds") else 0.2
 		local tail, stopTail = Vfx.stream(CFrame.new(from), "spark", 160, blue, 1.2 * girth ^ 0.5)
 		local eye = G + F * far * 0.8 + R * far * 0.74 + UP * math.max(2, h * 0.1)
@@ -571,7 +640,8 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		local crown = 0
 		Clock.run(fall, function(a)
 			local p = from:Lerp(M, Ease.inn(a))
-			comet.set(p, down, math.min(1, a * 4))
+			comet.set(p - down * 4 * star.scale, down, math.min(1, a * 4))
+			star.cf = CFrame.lookAt(p, p + down) * CFrame.Angles(0, 0, a * 9) * CFrame.new(0, -NOCK_Y * star.scale, 7.7 * star.scale)
 			tail.CFrame = CFrame.new(p)
 			if full and a > crown * 0.22 then
 				crown += 1
@@ -580,6 +650,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		end)
 		stopTail()
 		comet.stop()
+		Weapons.drop(star)
 		Stage.lines(0)
 		c.squash = V(1.3, 0.35, 1.3)
 		kit.impact(ctx, blue, GOLD)
@@ -627,6 +698,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		Clock.wait(if full then 0.78 else 0.52)
 
 		rig:pose(kit.POSE.hero, 0.22)
+		only(wp, all)
 		Clock.wait(0.16)
 		stars.over = true
 		ctx.stay = ground
@@ -635,7 +707,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 	-- What gathers round the hunter while the button is held, on top of the glow every weapon has. It is whole at `ready`.
 	local READY = 0.55
 	local WIND = {}
-	function WIND.CloudFan(root: BasePart)
+	function WIND.CloudFan(root: BasePart, fan: any)
 		local value, on = 0, true
 		local sky = Weapons.color.CloudFan
 		local n = 6
@@ -656,6 +728,8 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			end
 			turn += dt * (1.2 + 5 * value)
 			local k = math.min(1, value / READY)
+			-- folded at first, and wide open at the moment to let go
+			fold(fan, 1 - Ease.both(k))
 			for i, p in parts do
 				local a = turn + (i // 2) / n * math.pi * 2 + (i % 2) * 0.24
 				local rad = 5.4 - 1.6 * k
@@ -669,9 +743,10 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			value = a
 		end, function()
 			on = false
+			fold(fan, 0)
 		end
 	end
-	function WIND.StarBow(root: BasePart)
+	function WIND.StarBow(root: BasePart, bow: any)
 		-- his own constellation, over his head, one star after another
 		local value, on = 0, true
 		local stars, bars = {}, {}
@@ -692,6 +767,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 				end
 				return true
 			end
+			draw(bow, math.min(1, value / READY))
 			local cam = workspace.CurrentCamera.CFrame
 			local function spot(i: number): Vector3
 				local p = STARS[i]
@@ -717,12 +793,13 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			value = a
 		end, function()
 			on = false
+			draw(bow, 0)
 		end
 	end
 
 	return {
 		scene = { CloudFan = cloudFan, StarBow = starBow } :: { [string]: (any) -> () },
 		night = { CloudFan = Color3.fromRGB(160, 190, 255), StarBow = Color3.fromRGB(150, 140, 235) },
-		wind = WIND :: { [string]: (BasePart) -> ((number) -> (), () -> ()) },
+		wind = WIND :: { [string]: (BasePart, any) -> ((number) -> (), () -> ()) },
 	}
 end

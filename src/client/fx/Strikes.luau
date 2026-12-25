@@ -1506,7 +1506,7 @@ function Strikes.charge(character: Model, weapon: string)
 	local wind = Heaven.wind[weapon]
 	local gather, scatter
 	if wind then
-		gather, scatter = wind(root)
+		gather, scatter = wind(root, p)
 	end
 	Clock.each(function()
 		if not alive or not root.Parent then

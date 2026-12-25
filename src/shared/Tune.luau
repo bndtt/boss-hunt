@@ -52,6 +52,7 @@ Tune.specs = {
 	spec("Heaven weapons", "bowStarEvery", "Star Bow: seconds between stars", 0.1, 0.03, 0.4, 0.01),
 	spec("Heaven weapons", "bowDrawSeconds", "Star Bow: seconds to draw", 0.65, 0.2, 2, 0.05),
 	spec("Heaven weapons", "bowHush", "Star Bow: silence before the shot", 0.2, 0, 1, 0.05),
+	spec("Heaven weapons", "bowStarScale", "Star Bow: biggest falling star", 3.4, 1, 6, 0.2),
 	spec("Heaven weapons", "bowFallSeconds", "Star Bow: seconds the star falls", 0.5, 0.2, 1.5, 0.05),
 	spec("World", "moodSeconds", "Light change between regions", 3, 0, 12, 0.5),
 	spec("World", "gateSeconds", "Boss gate opening time", 1.8, 0.4, 5, 0.1),
