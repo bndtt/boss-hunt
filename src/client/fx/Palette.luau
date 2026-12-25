@@ -111,5 +111,11 @@ Palette.soul = {
 	BloomTops = { asset = "SoulAmber", scale = 0.8, sway = true },
 	Cloudneck = { asset = "SoulAmber", scale = 0.8, sway = true },
 	FossilTyrant = { asset = "SoulEgg", scale = 0.72, sway = true },
+	LuckyToken = { asset = "SoulCartridge", scale = 0.8, sway = true },
+	BitHound = { asset = "SoulCartridge", scale = 0.8, sway = true },
+	PrizeCrane = { asset = "SoulCartridge", scale = 0.8, sway = true },
+	BassGorilla = { asset = "SoulCartridge", scale = 0.8, sway = true },
+	VendingGolem = { asset = "SoulCartridge", scale = 0.8, sway = true },
+	FinalBoss = { asset = "SoulJoystick", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

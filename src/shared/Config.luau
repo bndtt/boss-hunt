@@ -99,6 +99,12 @@ local Config = {
 		{ id = "BloomTops", name = "Bloom Triceratops", hp = 1.78e31, absorb = 1.42e25, gold = 1.97e11 },
 		{ id = "Cloudneck", name = "Cloudneck", hp = 4.1e31, absorb = 6e25, gold = 2.6e11 },
 		{ id = "FossilTyrant", name = "Fossil Tyrant", hp = 1.11e32, absorb = 1.43e26, gold = 3.8e11 },
+		{ id = "LuckyToken", name = "Lucky Token", hp = 1.55e32, absorb = 1.5e26, gold = 4.9e11 },
+		{ id = "BitHound", name = "8-Bit Hound", hp = 4.2e32, absorb = 2.5e26, gold = 6.4e11 },
+		{ id = "PrizeCrane", name = "Prize Crane", hp = 9.2e32, absorb = 4e26, gold = 8.3e11 },
+		{ id = "BassGorilla", name = "Bass Gorilla", hp = 1.71e33, absorb = 6.3e26, gold = 1.09e12 },
+		{ id = "VendingGolem", name = "Vending Golem", hp = 3.9e33, absorb = 2.7e27, gold = 1.41e12 },
+		{ id = "FinalBoss", name = "Final Boss", hp = 1.06e34, absorb = 6.4e27, gold = 2.1e12 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -199,6 +205,12 @@ local Config = {
 			power = 1.76e25,
 			species = { "EggRaptor", "MossAnkylo", "AmberPtero", "BloomTops", "Cloudneck" },
 			boss = "FossilTyrant",
+		},
+		{
+			id = "Arcade",
+			power = 7.6e26,
+			species = { "LuckyToken", "BitHound", "PrizeCrane", "BassGorilla", "VendingGolem" },
+			boss = "FinalBoss",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
