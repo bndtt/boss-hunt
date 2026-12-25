@@ -27,6 +27,7 @@ export type Remotes = {
 	Equip: RemoteFunction,
 	GetState: RemoteFunction,
 	Dev: RemoteFunction,
+	Daily: RemoteFunction,
 }
 
 function Net.create(): Remotes
@@ -46,6 +47,7 @@ function Net.create(): Remotes
 		Equip = child(folder, "RemoteFunction", "Equip"),
 		GetState = child(folder, "RemoteFunction", "GetState"),
 		Dev = child(folder, "RemoteFunction", "Dev"),
+		Daily = child(folder, "RemoteFunction", "Daily"),
 	}
 	-- parented last, so a client that finds Net also finds every remote in it
 	folder.Parent = root

@@ -123,6 +123,33 @@ return {
 	-- notice seconds it is paid without a word
 	offline = { rate = 0.5, hours = 8, notice = 60 },
 
+	-- three small tasks a day (shared/Daily). A new day starts at `hour` UTC; a missed one costs nothing. rewardSeconds is
+	-- each task's gold in seconds of the farm's income when the tasks are given, floorSeconds the least of it in seconds
+	-- of the strongest beaten creature; goldSeconds is how long the gold task takes. Never two tasks of one group.
+	daily = {
+		on = false,
+		hour = 8,
+		count = 3,
+		rewardSeconds = 60,
+		floorSeconds = 50,
+		goldSeconds = 300,
+		overkill = 2,
+		tasks = {
+			{ id = "beat", group = "beat", need = 5, name = "Creatures" },
+			{ id = "species", group = "beat", need = 3, name = "This one" },
+			{ id = "boss", group = "beat", need = 1, name = "Boss" },
+			{ id = "perfect", group = "timing", need = 3, name = "Perfect hits" },
+			{ id = "good", group = "timing", need = 6, name = "Timed hits" },
+			{ id = "uncommon", group = "soul", need = 3, name = "Green or better", rarity = 2 },
+			{ id = "rare", group = "soul", need = 1, name = "Blue or better", rarity = 3 },
+			{ id = "absorb", group = "choice", need = 4, name = "Absorb" },
+			{ id = "farm", group = "choice", need = 1, name = "To the farm" },
+			{ id = "gold", group = "gold", need = 0, name = "Earn gold" },
+			{ id = "overkill", group = "strong", need = 3, name = "Double damage" },
+			{ id = "world", group = "world", need = 1, name = "World boss" },
+		} :: { { id: string, group: string, need: number, name: string, rarity: number? } },
+	},
+
 	timing = {
 		goodMin = 0.40,
 		goodMax = 0.80,

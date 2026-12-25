@@ -1,7 +1,7 @@
 --!strict
--- A player's profile as plain data to store, and back. Pure Luau. ctx is the server's context with one field more:
--- { cfg = Config, rules = Rules, session = Session }. Stored data is never trusted: whatever is wrong with it, unpack
--- keeps the rest. Only names, tiers and amounts are stored; what a catch is worth always comes from Config.
+-- A player's profile as plain data to store, and back. Pure Luau. ctx is the server's context:
+-- { cfg = Config, rules = Rules, session = Session, daily = shared/Daily? }. Stored data is never trusted: whatever is
+-- wrong with it, unpack keeps the rest. Only names, tiers and amounts are stored; what a catch is worth always comes from Config.
 local Save = {}
 
 export type Away = { seconds: number, gold: number }
@@ -106,7 +106,7 @@ local function sortedKeys(set: { [string]: any }): { string }
 end
 
 -- now is in Unix seconds. The profile's farm must be paid up to this moment.
-function Save.pack(_ctx: any, profile: any, now: number): any
+function Save.pack(ctx: any, profile: any, now: number): any
 	local residents = {}
 	for _, resident in profile.residents do
 		table.insert(residents, packCatch(resident))
@@ -146,6 +146,8 @@ function Save.pack(_ctx: any, profile: any, now: number): any
 		rolled = profile.rolled,
 		seals = sortedKeys(seals),
 		opened = sortedKeys(profile.opened),
+		-- absent until daily tasks are switched on, so it needs no new version
+		daily = if ctx.daily then ctx.daily.pack(profile.daily) else nil,
 	}
 end
 
@@ -336,6 +338,9 @@ function Save.unpack(ctx: any, stored: any, now: number): (any, Away?, string?)
 	end
 
 	rules.recordOpened(cfg, profile)
+	if ctx.daily then
+		profile.daily = ctx.daily.read(cfg, data.daily)
+	end
 
 	local offline = cfg.offline
 	-- a clock that went back, or a save without a time, counts as no time away
