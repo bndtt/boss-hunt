@@ -18,7 +18,7 @@ type Item = { asset: string, z: number, first: boolean?, late: boolean? }
 -- A place the player is at, looks at or may jump to. later = by how many studs it stands back behind the others.
 export type View = { z: number, later: number? }
 
-local CORE = { "Scenery", "Landmarks", "Fx" }
+local CORE = { "Scenery", "Landmarks", "VillageScenery", "Fx" }
 local LATE, RETRY = 5000, 5
 
 local items: { [string]: { Item } } = {}

@@ -26,6 +26,7 @@ end
 Layout.SHOP = CFrame.lookAt(V(-32, 0, -8), V(0, 0, 4))
 Layout.BOOK = CFrame.lookAt(V(32, 0, -8), V(0, 0, 4))
 Layout.BELL = CFrame.lookAt(V(31, 0, 22), V(0, 0, 8))
+Layout.BELL_HEIGHT = 21 -- the middle of the bell up in its tower
 Layout.BOARD = CFrame.lookAt(V(-31, 0, 22), V(0, 0, 8))
 
 -- Regions

@@ -9,6 +9,7 @@ local Snd = require(script.Parent.Snd)
 local Stage = require(script.Parent.Stage)
 local Strikes = require(script.Parent.Strikes)
 local Vfx = require(script.Parent.Vfx)
+local Village = require(script.Parent.Village)
 local Weapons = require(script.Parent.Weapons)
 local shared = game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared")
 local Layout = require(shared:WaitForChild("Layout"))
@@ -56,7 +57,8 @@ function WorldBoss.warn(_id: string, seconds: number)
 	for i = 0, 2 do
 		task.delay(i * 1.3, function()
 			Snd.play("boom", 2.1, 0.5)
-			Vfx.ring(Layout.BELL * CFrame.new(0, 8, 0) * CFrame.Angles(math.rad(90), 0, 0), 2, 22, 1, PALE)
+			Village.ring()
+			Vfx.ring(Layout.BELL * CFrame.new(0, Layout.BELL_HEIGHT, 0) * CFrame.Angles(math.rad(90), 0, 0), 2, 22, 1, PALE)
 		end)
 	end
 	-- foxfire gathers where it will stand

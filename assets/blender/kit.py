@@ -211,6 +211,6 @@ def render(path, cam, look, ortho=None, lens=50, size=(1400, 900), bg=(.10, .11,
         L = bpy.data.lights.new('s', 'SUN'); L.energy = e; L.color = col; o = bpy.data.objects.new('s', L); sc.collection.objects.link(o); o.rotation_euler = B(d).to_track_quat('Z', 'Y').to_euler()
     if ground:
         bm = _bm(); bmesh.ops.create_grid(bm, size=300); g = _obj(bm, 'g'); mt = bpy.data.materials.new('gr'); mt.use_nodes = True; mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.05, .055, .09, 1); g.data.materials.append(mt); g.location.z = -.02
-    C = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', C); sc.collection.objects.link(co); sc.camera = co; co.location = B(cam); co.rotation_euler = (B(look) - B(cam)).to_track_quat('-Z', 'Y').to_euler(); C.lens = lens; C.clip_end = 2000
+    C = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', C); sc.collection.objects.link(co); sc.camera = co; co.location = B(cam); co.rotation_euler = (B(look) - B(cam)).to_track_quat('-Z', 'Y').to_euler(); C.lens = lens; C.clip_end = 6000
     if ortho: C.type = 'ORTHO'; C.ortho_scale = ortho
     sc.render.resolution_x, sc.render.resolution_y = size; sc.view_settings.view_transform = 'Standard'; sc.render.filepath = str(path); bpy.ops.render.render(write_still=True)
