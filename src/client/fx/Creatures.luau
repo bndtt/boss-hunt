@@ -65,7 +65,7 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	LavaHound = { leg = 5.5, swing = 27 },
 	ObsidianKnight = { leg = 6.9, swing = 24 },
 	VolcanoDragon = { stride = 14 },
-	CloudRam = { leg = 3.7, swing = 22 },
+	CloudRam = { leg = 3.7, swing = 26 },
 	JadeRabbit = { stride = 6 },
 	StormCrane = { leg = 6.3, swing = 21, bend = -1 },
 	NineTails = { leg = 17, swing = 13 },
@@ -383,7 +383,6 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local butt = math.max(0, sin(t * 0.75)) ^ 4 * calm
 		local bob = legs("CloudRam", PAIRS, w, g, p)
 		p.legFR *= A(butt * (8 + sin(t * 8) * 9))
-		p.shinFR = (p.shinFR or CFrame.identity) * A(-butt * 9)
 		p.head = A(sin(t * 1.3) * 3 * calm - butt * 24 + w * sin(g * 2) * 4, sin(t * 0.55) * 18 * (1 - butt) * calm, 0)
 		p.jaw = A(-4 * math.max(0, sin(t * 2.1)) ^ 3)
 		p.tail = A(sin(t * 3) * 6, sin(t * 6) * 18, 0)
