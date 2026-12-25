@@ -262,7 +262,7 @@ local function load(client: Client)
 		loaded[name].start()
 	end
 	if loaded.Store.get() then
-		apply(loaded.Store.get())
+		task.spawn(apply, loaded.Store.get())
 	end
 	wire = nil
 	Roblox.run(0.2)
