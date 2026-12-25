@@ -26,6 +26,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	CloudRam = { height = 9, radius = 3.3, long = 11, burst = Color3.fromRGB(150, 170, 255) },
 	JadeRabbit = { height = 11, radius = 3.4, burst = Color3.fromRGB(110, 255, 190) },
+	StormCrane = { height = 14.2, radius = 3.4, long = 13, span = 9.2, burst = Color3.fromRGB(255, 232, 90) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
@@ -278,6 +279,40 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.scarf = A(sin(t * 2.2) * 8, sin(t * 1.6) * 8, 0)
 		p.tail = A(0, sin(t * 9) * 12 * twitch, 0)
 		p.armL = A(sin(t * 1.4) * 2)
+		return 0, 0
+	end,
+	StormCrane = function(t, w, p)
+		if w > 0 then
+			-- high, slow steps with half-folded wings; the head stays back, then darts ahead with each step
+			for i, side in { "L", "R" } do
+				local late = if i == 1 then 0 else math.pi
+				local lift = math.max(0, cos(t * 4 + late))
+				p["leg" .. side] = A(sin(t * 4 + late) * 24 - lift * 14)
+				p["shin" .. side] = A(lift * 56)
+			end
+			local dart = sin(t * 8)
+			p.wingR, p.wingL = A(0, -26, -14 + dart * 2), A(0, 26, 14 - dart * 2)
+			p.wingBR, p.wingBL = A(0, -20, -16 + dart * 3), A(0, 20, 16 - dart * 3)
+			p.neckA, p.neckB, p.head = A(-4 + dart * 7), A(-dart * 4), A(4 - dart * 3)
+			p.body = A(0, 0, sin(t * 4) * 2.5)
+			p.tail = A(0, sin(t * 4) * 6, 0)
+			return math.abs(cos(t * 4)) * 0.3, 0
+		end
+		-- stands on one leg for a while; now and then the wings snap open and the beak claps
+		local tuck = math.clamp(sin(t * 0.45) * 2.5 + 0.4, 0, 1)
+		tuck = tuck * tuck * (3 - 2 * tuck)
+		local flare = math.max(0, sin(t * 0.9 - 1)) ^ 8
+		p.legR, p.shinR = A(-tuck * 34), A(tuck * 104)
+		p.body = A(flare * 5, 0, -tuck * 3)
+		p.legL = A(-flare * 5, 0, tuck * 3)
+		local rest = 1 - flare
+		p.wingR, p.wingL = A(0, -10 * rest, sin(t * 1.3) * 4 - 12 * rest + flare * 8), A(0, 10 * rest, -sin(t * 1.3) * 4 + 12 * rest - flare * 8)
+		p.wingBR, p.wingBL = A(0, -8 * rest, sin(t * 1.3 - 0.7) * 6 - 10 * rest + flare * 8), A(0, 8 * rest, -sin(t * 1.3 - 0.7) * 6 + 10 * rest - flare * 8)
+		p.neckA = A(sin(t * 0.8) * 4 + flare * 8, sin(t * 0.5) * 12 * rest, 0)
+		p.neckB = A(-sin(t * 0.8 + 0.6) * 4, sin(t * 0.5 + 0.6) * 14 * rest, 0)
+		p.head = A(sin(t * 0.8 + 1) * 4 + flare * 8, sin(t * 0.5 + 1.1) * 18 * rest, 0)
+		p.jaw = A(-flare * 14 * math.abs(sin(t * 12)))
+		p.tail = A(sin(t * 1.3) * 5, sin(t * 0.9) * 5, 0)
 		return 0, 0
 	end,
 	NineTails = function(t, w, p)
