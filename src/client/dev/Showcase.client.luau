@@ -2,7 +2,7 @@
 --   look 0 20 60 0 10 0 (camera at, looking at)
 --   gate 3 [Desert] (lights that many seals; 5 opens it)     herd [walk|idle Desert] (one of each creature on step 1)
 --   strike JadeSaber BullDemon full [step x z degrees size region]     (full, tap or weak)
---   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     book Desert | off     board 8     guide arrow | ring | trail | off     menu (dev menu)
+--   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm [resident id to replace]     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     book Desert | off     board 8     guide arrow | ring | trail | off     menu (dev menu)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
 local RunService = game:GetService("RunService")
@@ -145,7 +145,7 @@ local function run(line: string)
 end
 
 -- The real game, not a staged scene: same modules, same server requests, HUD left alone.
-local REAL: { [string]: (string?) -> () } = {
+local REAL: { [string]: (string?, string?) -> () } = {
 	hunt = function(held)
 		local Targets, Flow, Net = require(gameFolder.Targets), require(gameFolder.Flow), require(gameFolder.Net)
 		local char = player.Character :: Model
@@ -158,8 +158,8 @@ local REAL: { [string]: (string?) -> () } = {
 		task.wait(tonumber(held) or 0)
 		Flow.strike(id, tonumber(held) or 0)
 	end,
-	choose = function(mode)
-		(require(script.Parent.Parent.ui.Choice) :: any).pick(mode)
+	choose = function(mode, replaceId)
+		(require(script.Parent.Parent.ui.Choice) :: any).pick(mode, replaceId)
 	end,
 	menu = function()
 		(require(script.Parent.Parent.ui.DevMenu) :: any).toggle()
@@ -231,7 +231,7 @@ workspace:GetAttributeChangedSignal("Show"):Connect(function()
 	local real = REAL[w[1]]
 	if real then
 		workspace:SetAttribute("ShowState", "running")
-		local ok, err = pcall(real, w[2])
+		local ok, err = pcall(real, w[2], w[3])
 		workspace:SetAttribute("ShowState", if ok then "done" else "error " .. tostring(err))
 	else
 		run(line)

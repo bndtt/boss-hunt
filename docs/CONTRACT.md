@@ -142,3 +142,28 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - **Places** (`Game/Places.luau`): the interactive spots of the plaza: the book opens the book, the smith (`Layout.SHOP`) opens the shop. One floating icon over a spot when the player is near; the same tap, E and gamepad X as creatures, a creature in reach always wins.
 - **Board** (`Game/Board.luau`): the richest farms on this server, from the `FarmGold` attribute of every player, at most eight rows: head picture, name, gold per second. Drawn on a SurfaceGui that `fx/Scenery` provides: `workspace.Scenery.BoardFace` (a Part, front face), found with WaitForChild.
 - **Guide** (`Game/Guide.luau`): wordless help until the player has beaten the second species, then never again this session. Before the first strike: a bouncing arrow over the nearest creature that can be beaten. Before the first held hit: a pulsing ring on the tag when the goal needs a timed hit. Afterwards, whenever the player has done nothing useful for a while: a trail of small arrows on the ground towards the next goal (`Rules.nextGoal`) or an open gate. Times and distances are dev settings (`Tune`, group "Guide").
+
+## World bosses
+The rules are in the wiki note `boss-hunt-design` ("World bosses, balanced for new players"). First one: `NineTails` (Nine-Tailed Fox).
+- **Place:** `Layout.WORLD_BOSS` (CFrame of its feet, at the far end of the village, facing it) and `Layout.WORLD_ARENA` (radius). Shared by everyone, unlike normal creatures: one position, one health bar.
+- **Config:** `Config.world = { bosses = { { id, name } }, every, warn, life, hpPerPlayer = 6, points = { tap = 1, good = 1, perfect = 1.5 }, minStrikes = 3, strikeEvery, reach, worth = 2, size = 3 }`. A world boss is **not** in `Config.species` or `Config.regions`; use `Rules.worldBoss(cfg, id)`.
+- **Health** = distinct players who have struck it x `hpPerPlayer`: a newcomer's first strike adds theirs. Power and weapon never matter.
+- **Fallen in time:** everyone with `minStrikes` strikes gets a soul. Rarity is rolled per player with the normal odds; the size is always `size`, for looks only. Not fallen in time: it walks away, no soul.
+- **Worth:** gold and absorb = `worth` x those of the strongest normal creature (step 5) of the furthest region that player has open, times the rarity's multiplier, never the size's. A resident world boss is worth more as soon as its owner opens a region. Only one of each world boss on a farm: a second can be absorbed, or replace the first.
+- A soul earned while another is still waiting to be chosen is kept in a queue and handed over next.
+- **Network:** `World` RemoteEvent server -> client: `({ phase = "warn", id, startsIn })`, `({ phase = "here", id, key, endsIn, hp, max, players, yours })` on arrival and after every change, `({ phase = "fallen", id, key, earned })`, `({ phase = "left", id })`. `WorldStrike` RemoteFunction `(key, heldSeconds)` -> `(true, { quality, points, hp, max, yours })` or `(false, reason)`: `gone`, `busy`, `pending`, `far`, `bad`. The hold starts with `Hold` and the boss's id, like any other.
+- **Effects** (`fx/WorldBoss`, orchestrator writes it; the client calls it through `Game/Fx`):
+```luau
+WorldBoss.warn(id, seconds)                         -- bell and darkening sky; returns straight away
+WorldBoss.show(id): Boss                            -- it steps out; returns straight away
+  Boss = { position: Vector3, height: number, radius: number,
+    setHealth(self, 0..1),
+    strike(self, { character, weapon, quality }),   -- yields until the player is back in control (about 1.5 s)
+    fall(self), leave(self) }                       -- both yield until it is gone and clean up after themselves
+```
+
+## Saves groundwork (no DataStore until Artemis agrees)
+- `src/server/Save.luau`, pure Luau: `Save.pack(ctx, profile, now) -> data` (plain JSON-safe table with `version`), `Save.unpack(ctx, data, now) -> (profile, away: { seconds, gold }?)`. Unknown ids, broken values and older versions never error and never destroy what can be kept.
+- `src/server/Vault.luau`: loading, autosave, leaving and server shutdown, with session locking, through an injected store `{ get, update }`. The store used now keeps everything in memory on that server. **Nothing in the project may call DataStoreService yet.**
+- Offline gold: `Config.offline = { rate = 0.5, hours = 8 }`. The first `State` after loading carries `away = { seconds, gold }`; the client shows it once as a card.
+- `src/server/Analytics.luau`: the first-session funnel, gold in and out, and progress events through AnalyticsService. Does nothing in Studio and never errors into the game.

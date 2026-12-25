@@ -112,6 +112,7 @@ local function apply(state: any)
 	if not Flow.isBusy() then
 		Fx.gates(state.seals)
 	end
+	Flow.dropStale(state)
 	equip()
 	task.defer(Flow.checkPending)
 end

@@ -33,6 +33,8 @@ local busy = false
 local resolved: { [string]: boolean } = {}
 local skipConnection: RBXScriptConnection? = nil
 local finishedListener: (() -> ())? = nil
+-- the soul whose menu is open and waiting for the player
+local asking: string? = nil
 
 type Alive = () -> boolean
 
@@ -141,7 +143,9 @@ end
 local function settle(catch: any, reveal: any, alive: Alive)
 	Choice.show(catch, reveal == nil)
 	while alive() do
+		asking = catch.id
 		local mode, replaceId = Choice.wait()
+		asking = nil
 		if not mode or not alive() then
 			break
 		end
@@ -286,6 +290,14 @@ function Flow.strike(id: string, heldSeconds: number)
 			end
 		end
 	end)
+end
+
+-- The server no longer has the soul the menu asks about, so there is nothing left to choose.
+function Flow.dropStale(state: any)
+	if asking and not (state.pending and state.pending.id == asking) then
+		resolved[asking] = true
+		Choice.close()
+	end
 end
 
 -- After a rejoin or respawn with a soul still waiting: the choice again, without the show.

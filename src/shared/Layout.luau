@@ -12,6 +12,9 @@ Layout.PLOT_COUNT = 8
 Layout.PLOT_SIZE = V(64, 1, 64)
 Layout.ROAD_WIDTH = 28
 Layout.VILLAGE_END = 372
+-- The world boss stands behind the village, looking over every farm at the plaza.
+Layout.WORLD_ARENA = 62
+Layout.WORLD_BOSS = CFrame.lookAt(V(0, 0, Layout.VILLAGE_END + 84), V(0, 0, 0))
 function Layout.plot(i: number): CFrame
 	local side = if i % 2 == 1 then -1 else 1
 	local z = 96 + math.floor((i - 1) / 2) * 74

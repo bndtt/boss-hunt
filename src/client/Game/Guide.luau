@@ -137,7 +137,8 @@ local function newRing()
 			Size = UDim2.new(0.82, 8, 0.84, 8),
 		})
 		Kit.corner(frame, 16)
-		return frame, Kit.stroke(frame, Theme.gold, 4)
+		-- white, because the tag of a timed hit is gold itself
+		return frame, Kit.stroke(frame, Theme.white, 6)
 	end
 	ring()
 	ringPulse, ringStroke = ring()
@@ -260,7 +261,7 @@ local function frame()
 			Tags.place(ringTag, ringAnchor, position, Fx.height(creature) + 0.8)
 		end
 		local phase = (now * Tune.get("guidePulse")) % 1
-		local grow = 8 + phase * 26
+		local grow = 8 + phase * 40
 		ringPulse.Size = UDim2.new(0.82, grow, 0.84, grow)
 		ringStroke.Transparency = phase
 	end
