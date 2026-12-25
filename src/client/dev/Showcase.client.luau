@@ -90,7 +90,7 @@ local function run(line: string)
 				local c = Creatures.build(species, {})
 				local p = spot + Vector3.new((i - 3) * 13, 0, 0)
 				c:setCFrame(CFrame.lookAt(p, p + Vector3.new(0.25, 0, 1)))
-				c:play(if w[2] == "walk" then "walk" else "idle")
+				c:play(if w[2] == "walk" then "march" else "idle")
 			end
 		elseif w[1] == "look" then
 			local n = {}

@@ -217,7 +217,9 @@ local function step(target: Target, dt: number, playerFeet: Vector3?)
 	local goal = target.goal
 	if goal then
 		local offset = goal - target.position
-		local length = Tune.get("herdWalkSpeed") * dt
+		-- slower until it faces the way it goes, or it would slide sideways
+		local ahead = flat(offset)
+		local length = Tune.get("herdWalkSpeed") * dt * (if ahead then math.max(0.1, target.facing:Dot(ahead)) else 1)
 		if offset.Magnitude <= length or length <= 0 then
 			stop(target, restFor())
 			return
