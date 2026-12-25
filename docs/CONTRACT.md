@@ -147,6 +147,11 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - **Board** (`Game/Board.luau`): the richest farms on this server, from the `FarmGold` attribute of every player, at most eight rows: head picture, name, gold per second. Drawn on a SurfaceGui that `fx/Scenery` provides: `workspace.Scenery.BoardFace` (a Part, front face), found with WaitForChild.
 - **Guide** (`Game/Guide.luau`): wordless help until the player has beaten the second species, and again whenever only power keeps the next region shut. Before the first strike: a bouncing arrow over the nearest creature that can be beaten. Before the first held hit: a pulsing ring on the tag when the goal needs a timed hit. Afterwards, whenever the player has done nothing useful for a while: a trail of small arrows on the ground towards the next goal (`Rules.nextGoal`) or an open gate. Times and distances are dev settings (`Tune`, group "Guide").
 
+## Gain in power
+- `ui/Gain.luau` is the show after the player is back in control: soul drops from the player into the power panel, the number counts up, then the bar at the top fills, with a "+N". Only the HUD calls it. `Hud.update` notices that `power` rose, finds the soul with `Rules.gainedFrom(before, after)`, and plays it as soon as the HUD is on screen and no fight runs; so absorbing, replacing and retiring need no call of their own.
+- A gain during a gain takes over from what is on screen. When a region's power is reached, the bar fills up on that goal first and turns to the next creature afterwards. `Hud.isGaining()` is true until it is over; the reward card waits for it.
+- Times and amounts are dev settings (`Tune`, group "Gain").
+
 ## World bosses
 The rules are in the wiki note `boss-hunt-design` ("World bosses, balanced for new players"). First one: `NineTails` (Nine-Tailed Fox).
 - **Place:** `Layout.WORLD_BOSS` (CFrame of its feet, at the far end of the village, facing it) and `Layout.WORLD_ARENA` (radius). Shared by everyone, unlike normal creatures: one position, one health bar.

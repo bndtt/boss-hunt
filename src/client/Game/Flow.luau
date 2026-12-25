@@ -195,6 +195,16 @@ local function settle(catch: any, reveal: any, alive: Alive)
 	Fx.dropReveal(reveal)
 end
 
+-- After the gain in power has been seen, which plays where the card would lie.
+local function showReward(weaponId: string)
+	task.spawn(function()
+		repeat
+			task.wait(0.1)
+		until not busy and not Hud.isGaining()
+		Reward.show(weaponId)
+	end)
+end
+
 local function showShortfall(id: string, shortfall: number)
 	-- a moment for the camera to come back before asking where the creature is
 	task.delay(0.15, function()
@@ -286,7 +296,7 @@ function Flow.strike(id: string, heldSeconds: number)
 				Sfx.play("coin")
 			end
 			if result.reward then
-				Reward.show(result.reward)
+				showReward(result.reward)
 			end
 		end
 	end)

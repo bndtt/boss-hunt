@@ -12,6 +12,7 @@ local Shop = require(script.Parent.Shop)
 local Tags = require(script.Parent.Tags)
 local Sfx = require(script.Parent.Sfx)
 local RareNotice = require(script.Parent.RareNotice)
+local Gain = require(script.Parent.Gain)
 local Data = require(script.Parent.Parent.Game.Data)
 local Fx = require(script.Parent.Parent.Game.Fx)
 
@@ -22,6 +23,7 @@ local gui = Screen.gui("BossHuntHud", 5)
 local state: any = nil
 local shownPower = 0
 local shownGold = 0
+local shownBar = 0
 local started = false
 
 local powerText: TextLabel
@@ -33,10 +35,18 @@ local goalArt: Frame
 local goalFill: Frame
 local goalMark: Frame
 local goalText: TextLabel
+local goalSign: Frame
 local weaponArt: Frame
 local badge: Frame
 
-local goalSpecies: string? = nil
+-- what the bar shows now (see Rules.goal), and what is drawn of it
+local goal: any = nil
+local goalKey: string? = nil
+local signShown: string? = nil
+-- the soul behind a rise in power that the player has not been shown yet
+local waiting: { rarity: number, boss: boolean }? = nil
+-- the bar is still on a region's power, which has just been reached
+local holding = false
 local weaponShown: string? = nil
 
 local SEAL_SIZE, SEAL_GAP = 31, 6
@@ -51,6 +61,45 @@ local gateButton: TextButton
 local gateRegion: string? = nil
 local fighting = false
 local travel: ((string?) -> ())? = nil
+
+local function setPower(value: number)
+	shownPower = value
+	local text = Format.short(value)
+	if powerText.Text ~= text then
+		powerText.Text = text
+	end
+end
+
+-- What a bar at this value says: "yes" wins, "timed" wins with a perfect hit. The same answers as Rules.hint.
+local function moodOf(value: number): string
+	if not goal then
+		return "no"
+	elseif value >= goal.max then
+		return "yes"
+	end
+	return if goal.species and value * Data.Config.timing.perfectBonus >= goal.max then "timed" else "no"
+end
+
+local MOODS = { no = Theme.accent, timed = Theme.gold, yes = Theme.green }
+local SIGNS: { [string]: string } = { timed = "timing", yes = "check" }
+
+local function setBar(value: number)
+	shownBar = value
+	if not goal then
+		return
+	end
+	local mood = moodOf(value)
+	goalFill.Size = UDim2.fromScale(math.clamp(value / math.max(goal.max, 1), 0, 1), 1)
+	goalFill.BackgroundColor3 = MOODS[mood]
+	goalText.Text = `{Format.short(value)} / {Format.short(goal.max)}`
+	if signShown ~= mood then
+		signShown = mood
+		goalSign:ClearAllChildren()
+		if SIGNS[mood] then
+			Icons.make(goalSign, SIGNS[mood], { Size = UDim2.fromScale(1, 1), ZIndex = 7 })
+		end
+	end
+end
 
 local function build()
 	local stats = Kit.box(gui, {
@@ -91,10 +140,11 @@ local function build()
 		Visible = false,
 	})
 	Screen.fit(gui, goalHolder, 800, 400, 0.8, 1.7)
-	local goal = Kit.panel(goalHolder, { Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, 0, 0, 42), Frame = 0.8 })
-	Kit.roof(goal, 290, 29, 7)
-	goalArt = Kit.box(goal, { Position = UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(32, 32) })
-	local well = Kit.well(goal, { Position = UDim2.fromOffset(43, 12), Size = UDim2.fromOffset(204, 21) })
+	local panel = Kit.panel(goalHolder, { Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, 0, 0, 42), Frame = 0.8 })
+	Kit.roof(panel, 290, 29, 7)
+	goalArt = Kit.box(panel, { Position = UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(32, 32) })
+	goalSign = Kit.box(panel, { Position = UDim2.fromOffset(28, 23), Size = UDim2.fromOffset(17, 17), ZIndex = 7 })
+	local well = Kit.well(panel, { Position = UDim2.fromOffset(43, 12), Size = UDim2.fromOffset(204, 21) })
 	local track = Kit.box(well, { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) })
 	goalFill = Kit.box(track, { Size = UDim2.fromScale(0, 1), BackgroundTransparency = 0 })
 	Kit.corner(goalFill, 7)
@@ -119,6 +169,15 @@ local function build()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 75),
 		Size = UDim2.fromOffset(5 * SEAL_SIZE + 4 * SEAL_GAP, SEAL_SIZE),
+	})
+
+	Gain.build({
+		power = powerRow,
+		goal = goalHolder,
+		track = track,
+		setPower = setPower,
+		setBar = setBar,
+		mood = moodOf,
 	})
 
 	-- children of the stats block, so they scale and move with it
@@ -278,25 +337,94 @@ local function updateGate()
 	end
 end
 
+local function drawGoalArt()
+	goalArt:ClearAllChildren()
+	if goal.species then
+		Fx.picture(goalArt, goal.species, 1, 1)
+	else
+		Icons.make(goalArt, "power", { Position = UDim2.fromScale(-0.12, -0.16), Size = UDim2.fromScale(1.24, 1.24) })
+		Icons.make(goalArt, "lock", { Position = UDim2.fromScale(0.52, 0.42), Size = UDim2.fromScale(0.5, 0.56), ZIndex = 5 })
+	end
+	-- past this mark a perfectly timed hit wins; there is no such thing for power
+	goalMark.Visible = goal.species ~= nil
+	goalMark.Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0.5)
+end
+
+local function keyOf(value: any): string?
+	return if value then value.species or `{value.region} power` else nil
+end
+
+local refresh: () -> ()
+
 local function updateGoal()
-	local region = Data.Rules.currentRegion(Data.Config, state.seals)
-	local nextId = Data.Rules.nextGoal(Data.Config, region.id, state.seals)
-	local nextEntry = if nextId then Data.species(nextId) else nil
-	goalHolder.Visible = nextEntry ~= nil
-	if not nextEntry then
+	if holding and Gain.isRunning() and not waiting then
 		return
 	end
-	if goalSpecies ~= nextEntry.id then
-		goalSpecies = nextEntry.id
-		goalArt:ClearAllChildren()
-		Fx.picture(goalArt, nextEntry.id, 1, 1)
+	local nextGoal = Data.Rules.goal(Data.Config, state)
+	local gained = waiting
+	waiting = nil
+	-- a region's power is seen to fill up before the bar turns to the first creature behind it
+	holding = gained ~= nil and goal ~= nil and goal.species == nil and keyOf(nextGoal) ~= goalKey
+	if holding then
+		nextGoal = { region = goal.region, species = nil, value = state.power, max = goal.max }
 	end
-	local damage = Data.Rules.damage(Data.Config, state.power, state.weapon, "tap")
-	local hint = Data.Rules.hint(Data.Config, state.power, state.weapon, nextEntry.id)
-	goalFill.Size = UDim2.fromScale(math.clamp(damage / nextEntry.hp, 0, 1), 1)
-	goalMark.Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0.5)
-	goalFill.BackgroundColor3 = if hint == "no" then Theme.accent else Theme.gold
-	goalText.Text = `{Format.short(damage)} / {Format.short(nextEntry.hp)}`
+
+	local before = goal
+	local key = keyOf(nextGoal)
+	local changed = key ~= goalKey
+	goal, goalKey = nextGoal, key
+	goalHolder.Visible = goal ~= nil
+	if changed and goal then
+		drawGoalArt()
+		if before then
+			Kit.pop(goalArt)
+		end
+	end
+
+	if gained then
+		if changed and goal then
+			-- the old strength, measured against the new goal
+			shownBar = if goal.species
+				then Data.Rules.damage(Data.Config, shownPower, state.weapon, "tap")
+				else shownPower
+			setBar(shownBar)
+		end
+		Gain.play({
+			rarity = gained.rarity,
+			boss = gained.boss,
+			from = shownPower,
+			to = state.power,
+			bar = if goal
+				then { from = shownBar, to = goal.value, max = goal.max, icon = if goal.species then "sword" else "power" }
+				else nil,
+			done = function()
+				refresh()
+			end,
+		})
+		return
+	end
+	local same = not changed and (not goal or (goal.value == before.value and goal.max == before.max))
+	if Gain.isRunning() then
+		if same then
+			return
+		end
+		-- another weapon or goal in the middle of it
+		Gain.finish()
+	end
+	setPower(state.power)
+	if goal then
+		-- a new goal starts where it is; the same goal glides there in the render step
+		setBar(if changed then goal.value else shownBar)
+	end
+end
+
+refresh = function()
+	-- during a fight these wait, so the next goal and a new seal are not given away early
+	if state and not fighting and gui.Enabled then
+		updateGoal()
+		updateSeals()
+		updateGate()
+	end
 end
 
 local function approach(shown: number, target: number, dt: number): number
@@ -315,12 +443,11 @@ function Hud.start()
 		if not state or not gui.Enabled then
 			return
 		end
-		shownPower = approach(shownPower, state.power, dt)
-		shownGold = approach(shownGold, state.gold, dt)
-		local power = Format.short(shownPower)
-		if powerText.Text ~= power then
-			powerText.Text = power
+		-- power has no easing of its own: a rise is always the Gain show
+		if goal and shownBar ~= goal.value and not Gain.isRunning() then
+			setBar(approach(shownBar, goal.value, dt))
 		end
+		shownGold = approach(shownGold, state.gold, dt)
 		local gold = Format.short(shownGold)
 		if goldText.Text ~= gold then
 			goldText.Text = gold
@@ -329,25 +456,25 @@ function Hud.start()
 end
 
 function Hud.update(nextState: any)
-	local first = state == nil
-	local gained = not first and nextState.power > state.power
+	local before = state
+	local first = before == nil
 	state = nextState
-	if first then
-		shownPower, shownGold = state.power, state.gold
-		powerText.Text = Format.short(shownPower)
-		goldText.Text = Format.short(shownGold)
+	if before and state.power > before.power then
+		local soul = Data.Rules.gainedFrom(before, state)
+		local _, step = Data.Rules.place(Data.Config, if soul then soul.species else nil)
+		waiting = {
+			rarity = if soul then soul.rarity else 1,
+			boss = (soul ~= nil and step == nil) or (waiting ~= nil and waiting.boss),
+		}
 	end
-	if gained and gui.Enabled then
-		Kit.pop(powerRow)
+	if first then
+		setPower(state.power)
+		shownGold = state.gold
+		goldText.Text = Format.short(shownGold)
 	end
 	rateText.Text = if state.goldPerSec > 0 then `+{Format.short(state.goldPerSec)}/s` else ""
 	badge.Visible = canAfford()
-	-- during a fight these wait, so the next goal and a new seal are not given away early
-	if not fighting then
-		updateGoal()
-		updateSeals()
-		updateGate()
-	end
+	refresh()
 	if weaponShown ~= state.weapon then
 		weaponShown = state.weapon
 		weaponArt:ClearAllChildren()
@@ -370,19 +497,21 @@ function Hud.setFighting(value: boolean)
 		button.Interactable = not value
 		Kit.skin(button, if value then "dim" elseif button == gateButton then "jade" else "night")
 	end
-	if not value and state then
-		updateGoal()
-		updateSeals()
-		updateGate()
-	end
+	refresh()
+end
+
+-- True until a rise in power has been shown to the end.
+function Hud.isGaining(): boolean
+	return waiting ~= nil or Gain.isRunning()
 end
 
 function Hud.setVisible(visible: boolean)
-	local returning = visible and not gui.Enabled
-	gui.Enabled = visible
-	if returning and state and state.power > shownPower + 0.5 then
-		Kit.pop(powerRow)
+	if not visible then
+		Gain.finish()
 	end
+	gui.Enabled = visible
+	Gain.setVisible(visible)
+	refresh()
 end
 
 -- Where bonus gold should pop up, in screen coordinates.
