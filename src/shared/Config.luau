@@ -81,6 +81,12 @@ local Config = {
 		{ id = "PeonySnapper", name = "Peony Snapper", hp = 2e25, absorb = 1.6e20, gold = 1.11e9 },
 		{ id = "OrchidMantis", name = "Orchid Mantis", hp = 4.7e25, absorb = 6.7e20, gold = 1.45e9 },
 		{ id = "ScarecrowKing", name = "Scarecrow King", hp = 1.27e26, absorb = 1.61e21, gold = 2.2e9 },
+		{ id = "BottleImp", name = "Bottle Imp", hp = 1.78e26, absorb = 1.69e21, gold = 2.9e9 },
+		{ id = "CaptainGull", name = "Captain Gull", hp = 4.8e26, absorb = 2.8e21, gold = 3.7e9 },
+		{ id = "ThunderRay", name = "Thunder Ray", hp = 1.06e27, absorb = 4.5e21, gold = 4.8e9 },
+		{ id = "HollowDiver", name = "Hollow Diver", hp = 1.95e27, absorb = 7.1e21, gold = 6.3e9 },
+		{ id = "LighthouseCrab", name = "Lighthouse Crab", hp = 4.5e27, absorb = 3e22, gold = 8.2e9 },
+		{ id = "DrownedJunk", name = "Drowned Junk", hp = 1.21e28, absorb = 7.2e22, gold = 1.23e10 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -163,6 +169,12 @@ local Config = {
 			power = 2.2e20,
 			species = { "DewLadybug", "ToadCaterpillar", "ThornBee", "PeonySnapper", "OrchidMantis" },
 			boss = "ScarecrowKing",
+		},
+		{
+			id = "Storm",
+			power = 9.5e21,
+			species = { "BottleImp", "CaptainGull", "ThunderRay", "HollowDiver", "LighthouseCrab" },
+			boss = "DrownedJunk",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

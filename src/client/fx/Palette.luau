@@ -93,5 +93,11 @@ Palette.soul = {
 	PeonySnapper = { asset = "SoulBud", scale = 0.8, sway = true },
 	OrchidMantis = { asset = "SoulBud", scale = 0.8, sway = true },
 	ScarecrowKing = { asset = "SoulPumpkin", scale = 0.72, sway = true },
+	BottleImp = { asset = "SoulFloat", scale = 0.8, sway = true },
+	CaptainGull = { asset = "SoulFloat", scale = 0.8, sway = true },
+	ThunderRay = { asset = "SoulFloat", scale = 0.8, sway = true },
+	HollowDiver = { asset = "SoulFloat", scale = 0.8, sway = true },
+	LighthouseCrab = { asset = "SoulFloat", scale = 0.8, sway = true },
+	DrownedJunk = { asset = "SoulBell", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
