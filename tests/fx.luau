@@ -160,7 +160,8 @@ end
 
 local CUT_EVERY = 0.2
 -- Runs a scene again and again, each time cutting it off a little later, until it gets to its end by itself.
-local function cutEverywhere(label: string, start: () -> (() -> ())?)
+local function cutEverywhere(label: string, start: () -> (() -> ())?, every: number?)
+	local step = every or CUT_EVERY
 	local before = mark()
 	local cuts, t = 0, 0
 	while true do
@@ -185,10 +186,10 @@ local function cutEverywhere(label: string, start: () -> (() -> ())?)
 		if #Roblox.errors > 0 then
 			error(`{label} cut at {t}: {Roblox.errors[1]}`)
 		end
-		if cuts * CUT_EVERY < t - 1.5 * CUT_EVERY then
+		if cuts * step < t - 1.5 * step then
 			break
 		end
-		t += CUT_EVERY
+		t += step
 	end
 	assert(cuts > 4, `{label} was over too soon`)
 end
@@ -243,7 +244,7 @@ for _, asset in { "SoulAstrolabe", "SoulPagoda", "SoulGourd" } do
 				Fx.dropReveal(open())
 				Stage.reset()
 				return nil
-			end)
+			end, if rarity == 7 then 3.7 else 0.6)
 			souls.WildBoar, catch.rarity = boar, was
 			assert(ok, err)
 		end)
