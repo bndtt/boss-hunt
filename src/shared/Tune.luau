@@ -27,6 +27,8 @@ Tune.specs = {
 	spec("Soul", "soulClimb", "Climb speed", 1, 0.3, 3, 0.05),
 	spec("Soul", "soulAutoTap", "Seconds before it taps itself", 2.4, 0.5, 3, 0.1),
 	spec("Soul", "revealDistance", "Camera distance at the reveal", 1.3, 0.7, 2, 0.05),
+	spec("Soul", "soulRingSnap", "Astrolabe: how fast a ring falls into line", 9, 2, 30, 1),
+	spec("Soul", "soulStarRays", "Astrolabe: how far the star's rays reach", 1.1, 0.4, 2, 0.05),
 	spec("Absorb", "absorbSeconds", "How long the soul pours in", 1.15, 0.4, 3, 0.05),
 	spec("Absorb", "absorbDistance", "Camera distance", 1, 0.6, 2, 0.05),
 	spec("Gain", "gainDrops", "Soul drops", 9, 1, 30, 1),

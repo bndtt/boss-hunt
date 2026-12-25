@@ -86,4 +86,4 @@ def shift(a, fn):
 I3 = Matrix.Identity(3); wild = lambda n: lambda sg: (Matrix.Rotation(1.1 * int(sg[1]) + .5, 3, Vector((math.sin(int(sg[1]) * 2.1), math.cos(int(sg[1]) * 1.3), .4)).normalized()), (0, 0, 0)) if sg[0] == 'r' and int(sg[1]) > n else (I3, (0, 0, 0)) if sg[0] != 'y' else (I3, tuple(Vector((math.sin((int(sg[1]) - 1) / 8 * math.tau), math.cos((int(sg[1]) - 1) / 8 * math.tau), 0)) * (-.45 + 1.1 * n / 6)))
 g.to_scene((15, 4.4, 0)); p_.to_scene((6, 4.4, 0))
 for x, n_ in ((-4.5, 2), (-15.5, 6)): keep = shift(s, wild(n_)); s.to_scene((x, 5.1, 0)); [m.__setitem__('V', k) for m, k in zip(s.meshes, keep)]
-render(ROOT / 'assets/preview/souls_heaven.png', (0, 8, -46), (0, 4.8, 0), lens=42, size=(1900, 760), ground=False)
+render(ROOT / 'assets/preview/souls_heaven.png', (0, 8, -46), (0, 4.8, 0), lens=36, size=(1900, 760), ground=False)

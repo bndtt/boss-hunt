@@ -36,6 +36,12 @@ Palette.soul = {
 	JackalGuard = { asset = "SoulJar", scale = 1 },
 	StoneSphinx = { asset = "SoulJar", scale = 1 },
 	SandColossus = { asset = "SoulPyramid", scale = 0.85 },
+	CloudRam = { asset = "SoulGourd", scale = 0.85 },
+	JadeRabbit = { asset = "SoulGourd", scale = 0.85 },
+	StormCrane = { asset = "SoulGourd", scale = 0.85 },
+	LionDog = { asset = "SoulPagoda", scale = 0.85 },
+	HeavenGuard = { asset = "SoulPagoda", scale = 0.85 },
+	StarEmperor = { asset = "SoulAstrolabe", scale = 0.72, sway = true },
 	NineTails = { asset = "SoulFox", scale = 0.8, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

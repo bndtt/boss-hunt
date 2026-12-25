@@ -346,8 +346,10 @@ function SoulOpening.play(q: Request)
 		local tapLabel, tapScale = prompt()
 
 		local gap, open, spin, speed, tremble, pulse, energy = 0, 0, 0, 1.2, 0, 1, 0
-		local pieces: { [string]: { how: string, dir: Vector3, rate: number, off: number? } } = {}
+		local pieces: { [string]: { how: string, dir: Vector3, rate: number, off: number?, order: number?, set: number?, turn: number? } } = {}
 		local attached: { string } = {}
+		-- rings: how many there are and how many are in line; starGrown and starGoal run from 0 to 1
+		local ringCount, ringsSet, starGrown, starGoal = 0, 0, 0, 0
 		for name, s in crystal.asset.segs do
 			local how = name:sub(1, 1)
 			if how == "s" then
@@ -359,6 +361,13 @@ function SoulOpening.play(q: Request)
 				pieces[name] = { how = how, dir = UP:Cross((s.pivot * V(1, 0, 1)).Unit), rate = ({ 1.5, 1.05, 0.7 })[layer + 1] }
 			elseif name == "maskL" or name == "maskR" then
 				pieces[name] = { how = "mask", dir = V(math.sign(s.pivot.X + (if name == "maskR" then 0.01 else -0.01)), 0, 0), rate = 1 }
+			elseif name:match("^r%d$") then
+				-- the astrolabe: every ring tumbles about its own axis until its turn comes to fall into line
+				local n = tonumber(name:sub(2)) :: number
+				pieces[name] = { how = "ring", dir = V(math.sin(n * 2.1), math.cos(n * 1.3), 0.4).Unit, rate = if n % 2 == 0 then -1 else 1, order = n, set = 0, turn = n * 1.1 }
+				ringCount += 1
+			elseif name:match("^y%d$") then
+				pieces[name] = { how = "ray", dir = s.pivot.Unit, rate = 1 }
 			elseif name == "d2" then
 				pieces[name] = { how = "orbit", dir = UP, rate = 1 }
 			end
@@ -408,6 +417,7 @@ function SoulOpening.play(q: Request)
 				spin += dt * speed * Tune.get("soulSpin")
 				gap += (open - gap) * math.min(1, dt * 22)
 				local wob = tremble * 0.09
+				starGrown += (starGoal - starGrown) * math.min(1, dt * 14)
 				for name, s in pieces do
 					local jitter = V(rnd:NextNumber(-wob, wob), rnd:NextNumber(-wob, wob), rnd:NextNumber(-wob, wob))
 					if s.how == "s" then
@@ -420,6 +430,17 @@ function SoulOpening.play(q: Request)
 					elseif s.how == "p" then
 						local out = s.dir:Cross(UP)
 						crystal.pose[name] = CFrame.new(out * apart * 11 + UP * apart * 3 * s.rate + jitter) * CFrame.fromAxisAngle(s.dir, math.min(1.55, gap * 1.7 * s.rate) + apart * 2)
+					elseif s.how == "ring" then
+						local inLine = (s.order :: number) <= ringsSet
+						s.set = (s.set :: number) + ((if inLine then 1 else 0) - s.set :: number) * math.min(1, dt * Tune.get("soulRingSnap"))
+						if not inLine then
+							s.turn = (s.turn :: number) + dt * (0.5 + speed * 0.35) * s.rate
+						end
+						crystal.pose[name] = CFrame.new(jitter + V(0, 0, -apart * (3 + 2.5 * (s.order :: number))))
+							* CFrame.fromAxisAngle(s.dir, s.turn :: number):Lerp(CFrame.Angles(0, 0, Clock.t * 0.5 * s.rate), s.set :: number)
+							* CFrame.Angles(apart * 1.2 * s.rate, 0, 0)
+					elseif s.how == "ray" then
+						crystal.pose[name] = CFrame.new(s.dir * (Tune.get("soulStarRays") * starGrown - 0.45 + apart * 5))
 					elseif s.how == "mask" then
 						-- a crack that widens with each tap, and the halves fly off at the end
 						crystal.pose[name] = CFrame.new(s.dir * (gap * 0.55 + apart * 7) + V(0, apart * 2, -apart * 4) + jitter)
@@ -504,6 +525,8 @@ function SoulOpening.play(q: Request)
 			shown = WHITE
 			tailsLit = math.ceil(tier * 9 / 7)
 			breakOff(tier)
+			ringsSet = math.ceil((tier - 1) * ringCount / 6)
+			starGoal = (tier - 1) / 6 * 0.7
 			open = 0.12 + 0.075 * tier
 			energy = k
 			Snd.play("thump", 0.55 + tier * 0.11, 0.9)
@@ -539,6 +562,12 @@ function SoulOpening.play(q: Request)
 		waitForTap(rarity)
 		-- That was the last one. A breath of quiet while light forces its way through the cracks.
 		self.locked = true
+		-- whatever the rarity, the last rings snap in now and the star is born
+		if ringCount > 0 then
+			ringsSet, starGoal = ringCount, 1
+			Snd.play("thump", 1.5, 0.8)
+			Stage.punch(8)
+		end
 		local leak = 0.2 + 0.075 * rarity
 		local beams = {}
 		for i = 1, 5 + rarity * 2 do

@@ -231,6 +231,24 @@ test("soul opening", function()
 		return nil
 	end)
 end)
+-- every soul with parts of its own in the opening, in the Wild Boar's place: some of their creatures are not built yet
+for _, asset in { "SoulAstrolabe", "SoulPagoda", "SoulGourd" } do
+	for _, rarity in { 1, 7 } do
+		test(`{asset} opening, rarity {rarity}`, function()
+			local souls = Roblox.require("client/fx/Palette").soul
+			local boar, was = souls.WildBoar, catch.rarity
+			souls.WildBoar = { asset = asset, scale = 1, sway = true }
+			catch.rarity = rarity
+			local ok, err = pcall(cutEverywhere, asset, function()
+				Fx.dropReveal(open())
+				Stage.reset()
+				return nil
+			end)
+			souls.WildBoar, catch.rarity = boar, was
+			assert(ok, err)
+		end)
+	end
+end
 for _, ending in { "absorb", "toFarm" } do
 	test(ending, function()
 		cutEverywhere(ending, function()
