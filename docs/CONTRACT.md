@@ -18,11 +18,13 @@ Design: wiki `boss-hunt`. This file fixes the names and shapes every module shar
 `--!strict` where practical, tabs, no `wait/spawn/delay` (use `task`), no deprecated APIs. `Config` and `Rules` must be pure Luau (no Roblox globals) and must not `require` anything by Instance path except each other through an injected argument, so they run in the standalone `luau` binary at `tools/bin/luau`.
 
 ## Ids
-Regions, in order: `Forest`, `Desert`, `Lava`. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
+Regions, in order: `Forest`, `Desert`, `Lava`, `Underwater`, `Heaven`; `OPEN` in `Config.luau` says how many of them exist. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
 Desert: `Scarab`, `Scorpion`, `Cobra`, `JackalGuard`, `StoneSphinx`, boss `SandColossus`.
 Forest: `JellySpirit`, `WildBoar`, `MoonWolf`, `BambooBear`, `JadeGolem`, boss `ForestKing`.
 Lava: `FireLizard`, `MagmaTurtle`, `LavaHound`, `ObsidianKnight`, `BullDemon`, boss `VolcanoDragon`.
-Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`.
+Underwater: `PearlCrab`, `LanternFish`, `SeaHorse`, `SharkGuard`, `TideKraken`, boss `SeaDragonKing`.
+Heaven: `CloudRam`, `JadeRabbit`, `StormCrane`, `LionDog`, `HeavenGuard`, boss `StarEmperor`.
+Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
 
@@ -170,7 +172,7 @@ The attribute `Weapon` names what is in a player's hand; `Game/OthersWeapons.lua
 `ui/Stats.luau`, a Modal like the shop: `Stats.open()`, `close()`, `isOpen()`, `refresh(state)`. Opened by tapping the power panel, with T, or with up on a gamepad's D-pad. The strip under the boss pictures is kept free for a "train" button. Bosses come from `Config.regions`.
 
 ## World bosses
-The rules are in the wiki note `boss-hunt-design` ("World bosses, balanced for new players"). First one: `NineTails` (Nine-Tailed Fox).
+The rules are in the wiki note `boss-hunt-design` ("World bosses, balanced for new players"). `NineTails` (Nine-Tailed Fox), `ThunderGod`, `Phoenix`: they come in the order of `Config.world.bosses`. A boss with a scene of its own has it in `fx/worldbosses/<id>.luau`, a soul with its own trick in `fx/worldbosses/<soul>.luau`.
 - **Place:** `Layout.WORLD_BOSS` (CFrame of its feet, at the far end of the village, facing it) and `Layout.WORLD_ARENA` (radius). Shared by everyone, unlike normal creatures: one position, one health bar.
 - **Config:** `Config.world = { bosses = { { id, name } }, every, warn, life, grace, hpPerPlayer = 6, points = { tap = 1, good = 1, perfect = 1.5 }, minStrikes = 3, strikeEvery, reach, worth = 2, size = 3 }`. A world boss is **not** in `Config.species` or `Config.regions`; use `Rules.worldBoss(cfg, id)`, or `Rules.creature(cfg, id)` for "anything that can stand on a farm" (a world boss then has only `id` and `name`).
 - **Time** (`src/server/WorldBoss.luau`, pure): `every` runs from one arrival to the next, the bell rings `warn` before it. A strike still counts up to `grace` after `life`; whichever the server handles first, the last hit or the leaving, is the only ending. With nobody on the server the clock starts over.
