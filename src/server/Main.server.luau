@@ -12,6 +12,7 @@ local modules = ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"
 local Config = require(modules:WaitForChild("Config")) :: any
 local Rules = require(modules:WaitForChild("Rules")) :: any
 local Layout = require(modules:WaitForChild("Layout")) :: any
+local Daily = require(modules:WaitForChild("Daily")) :: any
 local Session = require(script.Parent.Session)
 local Save = require(script.Parent.Save)
 local Vault = require(script.Parent.Vault)
@@ -24,6 +25,7 @@ local ctx = {
 	cfg = Config,
 	rules = Rules,
 	session = Session,
+	daily = Daily,
 	random = function(): number
 		return rng:NextNumber()
 	end,
@@ -151,11 +153,21 @@ local function pay(record: Record)
 	Session.accrue(ctx, profile, now - record.paidAt)
 	record.paidAt, record.paidOn = now, os.time()
 	analytics.earned(record.player, "Farm", profile.gold - before, profile.gold)
+	Daily.earned(ctx, profile, profile.gold - before)
+end
+
+-- Hands out the day's tasks when a new day has begun. True when the client has to hear of it.
+local function newDay(record: Record): boolean
+	local profile = record.profile
+	local new, paid = Daily.today(ctx, profile, os.time(), record.player.UserId)
+	analytics.earned(record.player, "Daily", paid, profile.gold)
+	return new
 end
 
 local function fullState(record: Record): any
 	local state = Session.snapshot(ctx, record.profile)
 	state.away = record.away
+	state.daily = Daily.view(ctx, record.profile)
 	return state
 end
 
@@ -261,6 +273,7 @@ local function loadRecord(player: Player)
 	record = loaded
 	records[player] = loaded
 	analytics.join(player, Config, loaded.profile, if loaded.away then loaded.away.gold else 0)
+	newDay(loaded)
 	publish(player, loaded)
 	sendState(player, loaded)
 end
@@ -338,6 +351,7 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	if ok then
 		record.struckAt = now
 		analytics.struck(player, Config, record.profile, result)
+		Daily.struck(ctx, record.profile, result)
 		if (result :: any).win then
 			record.wonAt = now
 			if region.boss == species then
@@ -369,8 +383,10 @@ end
 
 remotes.Choose.OnServerInvoke = function(player: Player, catchId: unknown, mode: unknown, replaceId: unknown)
 	return act(player, function(record)
+		local catch = record.profile.pending
 		local ok, reason = Session.choose(ctx, record.profile, catchId, mode, replaceId)
 		if ok then
+			Daily.chose(ctx, record.profile, catch, mode :: string)
 			analytics.chose(player)
 		end
 		if ok and mode == "farm" then
@@ -417,6 +433,20 @@ remotes.Equip.OnServerInvoke = function(player: Player, weaponId: unknown)
 	end)
 end
 
+remotes.Daily.OnServerInvoke = function(player: Player, taskId: unknown)
+	if not Daily.isOn(Config) then
+		return false, "bad"
+	end
+	return act(player, function(record)
+		local ok, value = Daily.claim(ctx, record.profile, taskId)
+		if ok then
+			analytics.earned(player, "Daily", value, record.profile.gold)
+			return true, nil
+		end
+		return false, value
+	end)
+end
+
 remotes.GetState.OnServerInvoke = function(player: Player)
 	local record = getRecord(player)
 	if not record then
@@ -444,9 +474,15 @@ task.spawn(function()
 	while true do
 		task.wait(1)
 		for player, record in records do
-			if Rules.farmGold(record.profile.residents) > 0 then
+			if newDay(record) then
 				pay(record)
-				remotes.State:FireClient(player, Session.tick(ctx, record.profile))
+				sendState(player, record)
+			elseif Rules.farmGold(record.profile.residents) > 0 then
+				local earning = Daily.isEarning(ctx, record.profile)
+				pay(record)
+				local tick = Session.tick(ctx, record.profile)
+				tick.daily = if earning then Daily.view(ctx, record.profile) else nil
+				remotes.State:FireClient(player, tick)
 			end
 		end
 	end
@@ -543,6 +579,10 @@ do
 		-- one that came a little early is asked again, and keeps its timing
 		if ok or result ~= "busy" then
 			record.hold = nil
+		end
+		if ok and Daily.worldStruck(ctx, record.profile, result) then
+			pay(record)
+			sendState(player, record)
 		end
 		if event then
 			tell(event)

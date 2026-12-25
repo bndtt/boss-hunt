@@ -23,6 +23,8 @@ export type Profile = {
 	unknown: { owned: { [string]: boolean }, seals: { [string]: boolean }, seen: { [string]: string } }?,
 	-- regions that have let this player in once; a later, higher power number never shuts them again
 	opened: { [string]: boolean },
+	-- today's tasks (shared/Daily), nil while they have never been switched on
+	daily: any?,
 }
 
 -- A strike at the rare spawn: the id the client sent, the one the server has on the road, and who strikes. The rare
