@@ -21,6 +21,7 @@ local Shop = require(ui.Shop)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
 local DevMenu = require(ui.DevMenu)
+local Art = require(ui.Art)
 
 local player = Players.LocalPlayer
 
@@ -70,6 +71,7 @@ if player.Character then
 end
 
 Fx.preload()
+Art.preload()
 Hud.start()
 Targets.start()
 Farm.start()

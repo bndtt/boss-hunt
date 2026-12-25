@@ -8,7 +8,7 @@ Design: wiki `boss-hunt`. This file fixes the names and shapes every module shar
 | Rules + server helper | `src/shared/Config.luau`, `src/shared/Rules.luau`, `src/server/**`, `tests/**`, `tools/sim_economy.luau` |
 | Client helper | `src/client/Main.client.luau`, `src/client/Game/**`, `src/client/ui/**` |
 | Dev menu helper | `src/shared/DevSpecs.luau`, `src/server/Dev.server.luau`, `src/client/Game/LiveConfig.luau`, `src/client/ui/DevMenu.luau`, `tests/dev.luau` |
-| 3D and animation | `src/client/fx/**`, `src/shared/Tune.luau` (adjustable constants), `src/shared/Layout.luau`, `src/shared/World.luau`, `assets/**`, `default.project.json`, `tools/*.py` |
+| 3D, animation and UI look | `src/client/fx/**`, `src/client/ui/{Kit,Theme,Icons,Art}.luau`, `src/client/ui/art/**` (generated), `src/shared/Tune.luau` (adjustable constants), `src/shared/Layout.luau`, `src/shared/World.luau`, `assets/**`, `default.project.json`, `tools/*.py` |
 
 ## Where files land in the game (Rojo)
 - `src/shared` -> `ReplicatedStorage.BossHunt.Shared`

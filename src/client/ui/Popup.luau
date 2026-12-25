@@ -49,11 +49,12 @@ function Popup.screen(point: Vector2, icons: { string }, text: string, color: Co
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(x, y),
 		Size = UDim2.fromOffset(width, height),
+		Tone = if color == Theme.red then "red" else "night",
+		Frame = 0.75,
 	})
-	local stroke = frame:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Color = color
 	local inner = Kit.box(frame, { Position = UDim2.fromScale(0.06, 0.08), Size = UDim2.fromScale(0.9, 0.84) })
-	content(inner, icons, text, color)
+	-- the red panel already says "no"
+	content(inner, icons, text, if color == Theme.red then Theme.white else color)
 	Kit.pop(frame)
 	if big then
 		-- a quick shake reads as "not enough" without any words

@@ -22,8 +22,15 @@ local holder = Kit.box(gui, {
 })
 local scale = Screen.fit(gui, holder, 800, 420, 0.8, 1.8)
 
-local back = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.05 })
-local backStroke = back:FindFirstChildOfClass("UIStroke") :: UIStroke
+local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), Frame = 0.75 })
+local backStroke = Kit.outline(panel, Theme.accent, 3)
+local back = Kit.box(panel, {
+	Position = UDim2.fromOffset(7, 8),
+	Size = UDim2.new(1, -14, 1, -16),
+	BackgroundTransparency = 0,
+	BackgroundColor3 = Theme.ink,
+})
+Kit.corner(back, 4)
 
 local fill = Kit.box(back, {
 	AnchorPoint = Vector2.new(0, 1),
@@ -32,7 +39,7 @@ local fill = Kit.box(back, {
 	BackgroundColor3 = Theme.white,
 	BackgroundTransparency = 0.45,
 })
-Kit.corner(fill, 10)
+Kit.corner(fill, 4)
 
 local function zone(color: Color3, transparency: number, order: number): Frame
 	return Kit.box(back, {
@@ -46,9 +53,9 @@ local good = zone(Theme.gold, 0.4, 2)
 local perfect = zone(Theme.accent, 0, 3)
 Kit.stroke(perfect, Theme.white, 2)
 
-local marker = Kit.box(holder, {
+local marker = Kit.box(back, {
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Size = UDim2.new(1, 14, 0, 5),
+	Size = UDim2.new(1, 24, 0, 5),
 	BackgroundColor3 = Theme.white,
 	BackgroundTransparency = 0,
 	ZIndex = 5,

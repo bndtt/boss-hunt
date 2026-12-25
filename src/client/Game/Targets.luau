@@ -55,6 +55,7 @@ export type Target = {
 type Slot = {
 	anchor: Part,
 	tag: BillboardGui,
+	panel: Frame,
 	stroke: UIStroke,
 	title: TextLabel,
 	signal: Frame,
@@ -422,17 +423,19 @@ local function signalFor(target: Target): (string, Color3)
 	return "timing", Theme.gold
 end
 
+-- the tag's colour says it too: green wins, gold needs a timed hit, red is too strong
+local TONE = { check = "jade", timing = "gold", cross = "red", lock = "dim" }
+
 local function newSlot(): Slot
 	local anchor = Tags.anchor(Vector3.zero)
 	local tag = Tags.create(anchor, Vector2.new(186, 58), 0)
 	Tags.setHidden(tag, true)
 
-	local panel = Kit.panel(tag, { Position = UDim2.fromScale(0.16, 0.04), Size = UDim2.fromScale(0.82, 0.92) })
-	local stroke = panel:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Thickness = 3
-	local title = Kit.text(panel, { Position = UDim2.fromScale(0.04, 0.04), Size = UDim2.fromScale(0.92, 0.4) })
-	local signal = Kit.box(panel, { Position = UDim2.fromScale(0.08, 0.5), Size = UDim2.fromScale(0.26, 0.42) })
-	local hp = Kit.text(panel, { Position = UDim2.fromScale(0.36, 0.46), Size = UDim2.fromScale(0.58, 0.5) })
+	local panel = Kit.panel(tag, { Position = UDim2.fromScale(0.16, 0.04), Size = UDim2.fromScale(0.82, 0.84), Frame = 0.8 })
+	local stroke = Kit.outline(panel, Theme.white, 3)
+	local title = Kit.text(panel, { Position = UDim2.fromScale(0.07, 0.13), Size = UDim2.fromScale(0.86, 0.34) })
+	local signal = Kit.box(panel, { Position = UDim2.fromScale(0.14, 0.51), Size = UDim2.fromScale(0.2, 0.34) })
+	local hp = Kit.text(panel, { Position = UDim2.fromScale(0.36, 0.5), Size = UDim2.fromScale(0.5, 0.36) })
 
 	local key = Kit.text(tag, {
 		Position = UDim2.fromScale(0, 0.3),
@@ -445,6 +448,7 @@ local function newSlot(): Slot
 	return {
 		anchor = anchor,
 		tag = tag,
+		panel = panel,
 		stroke = stroke,
 		title = title,
 		signal = signal,
@@ -483,7 +487,7 @@ local function paintSlot(slot: Slot)
 	slot.hp.Text = Format.short(entry.hp)
 
 	slot.signal:ClearAllChildren()
-	Icons.make(slot.signal, icon, { Size = UDim2.fromScale(1, 1) }, color)
+	Icons.make(slot.signal, icon, { Size = UDim2.fromScale(1, 1) }, if icon == "check" then color else Theme.white)
 
 	-- a rare wears its rarity, everything else the colour of the signal
 	Theme.paint(slot.stroke, "Color", 1)
@@ -492,9 +496,10 @@ local function paintSlot(slot: Slot)
 		Theme.paint(slot.stroke, "Color", rare.rarity)
 		Theme.paint(slot.title, "TextColor3", rare.rarity)
 	else
-		slot.stroke.Color = color
 		slot.title.TextColor3 = Theme.white
 	end
+	slot.stroke.Enabled = rare ~= nil
+	Kit.skin(slot.panel, TONE[icon])
 end
 
 -- Tags go to the few closest creatures, the one the player would hit, the one being struck and the rare.

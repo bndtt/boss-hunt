@@ -35,15 +35,16 @@ function Reward.show(weaponId: string)
 
 	local holder = Kit.box(gui, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.48),
+		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(230, 260),
 	})
 	root = holder
-	Screen.fit(gui, holder, 720, 330, 0.7, 1.8)
-	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.04, Active = true })
-	local stroke = panel:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Color = Theme.gold
-	stroke.Thickness = 5
+	Screen.fit(gui, holder, 720, 352, 0.7, 1.8)
+	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), Active = true })
+	Kit.outline(panel, Theme.gold, 4)
+	Kit.roof(panel, 266, 38, 7)
+	Kit.tassel(panel, 0.1, 36)
+	Kit.tassel(panel, 0.9, 36)
 
 	local art = Kit.box(panel, { Position = UDim2.fromOffset(30, 8), Size = UDim2.fromOffset(170, 134) })
 	Fx.weaponIcon(weaponId, art)
@@ -55,16 +56,14 @@ function Reward.show(weaponId: string)
 		TextColor3 = Theme.gold,
 	})
 
-	local later = Kit.button(panel, { Position = UDim2.fromOffset(12, 190), Size = UDim2.fromOffset(98, 62) }, Reward.close)
-	Icons.make(later, "cross", { Position = UDim2.fromScale(0.34, 0.24), Size = UDim2.fromScale(0.32, 0.52) })
-	local equip = Kit.button(panel, { Position = UDim2.fromOffset(120, 190), Size = UDim2.fromOffset(98, 62) }, function()
+	local later = Kit.button(panel, { Position = UDim2.fromOffset(12, 190), Size = UDim2.fromOffset(98, 58) }, Reward.close)
+	Icons.make(later, "cross", { Position = UDim2.fromScale(0.36, 0.25), Size = UDim2.fromScale(0.28, 0.48) }, Theme.white)
+	local equip = Kit.button(panel, { Position = UDim2.fromOffset(120, 190), Size = UDim2.fromOffset(98, 58), Tone = "jade" }, function()
 		Reward.close()
 		if Net.equip(weaponId) then
 			Sfx.play("buy")
 		end
 	end)
-	local equipStroke = equip:FindFirstChildOfClass("UIStroke") :: UIStroke
-	equipStroke.Color = Theme.green
 	Icons.make(equip, "check", { Position = UDim2.fromScale(0.3, 0.16), Size = UDim2.fromScale(0.4, 0.68) })
 
 	Kit.pop(panel)

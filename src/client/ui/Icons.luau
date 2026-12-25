@@ -1,5 +1,5 @@
 --!strict
--- Icons drawn from frames, so the game needs no uploaded images. Each fills a square holder.
+-- Icons that each fill a square holder: the four main ones are pictures of 3D models, the rest are drawn from frames.
 local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
 
@@ -31,19 +31,6 @@ local function ring(parent: Instance, size: number, y: number, color: Color3, th
 end
 
 local draw: { [string]: (Frame, Color3?) -> () } = {
-	coin = function(holder)
-		local disc = bar(holder, 0.5, 0.5, 0.92, 0.92, Theme.gold)
-		local corner = disc:FindFirstChildOfClass("UICorner") :: UICorner
-		corner.CornerRadius = UDim.new(0.5, 0)
-		Kit.stroke(disc, Color3.fromRGB(176, 112, 10), 2)
-		bar(holder, 0.5, 0.5, 0.34, 0.34, Color3.fromRGB(255, 240, 160), 45)
-	end,
-	power = function(holder, color)
-		local c = color or Theme.accent
-		bar(holder, 0.6, 0.3, 0.24, 0.52, c, 32)
-		bar(holder, 0.5, 0.5, 0.56, 0.18, c)
-		bar(holder, 0.4, 0.7, 0.24, 0.52, c, 32)
-	end,
 	check = function(holder, color)
 		local c = color or Theme.green
 		bar(holder, 0.28, 0.6, 0.18, 0.42, c, -45)
@@ -71,22 +58,6 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 		local dot = bar(holder, 0.5, 0.5, 0.32, 0.32, c)
 		local corner = dot:FindFirstChildOfClass("UICorner") :: UICorner
 		corner.CornerRadius = UDim.new(0.5, 0)
-	end,
-	home = function(holder, color)
-		local c = color or Theme.white
-		bar(holder, 0.32, 0.3, 0.52, 0.14, c, -40)
-		bar(holder, 0.68, 0.3, 0.52, 0.14, c, 40)
-		bar(holder, 0.5, 0.66, 0.6, 0.48, c)
-		local door = bar(holder, 0.5, 0.75, 0.18, 0.3, Theme.ink)
-		door.ZIndex += 1
-	end,
-	-- a gateway: two posts under two beams
-	shrine = function(holder, color)
-		local c = color or Theme.red
-		bar(holder, 0.5, 0.18, 0.96, 0.15, c)
-		bar(holder, 0.5, 0.42, 0.76, 0.11, c)
-		bar(holder, 0.28, 0.6, 0.13, 0.76, c)
-		bar(holder, 0.72, 0.6, 0.13, 0.76, c)
 	end,
 	gear = function(holder, color)
 		local c = color or Theme.white
@@ -127,13 +98,18 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 	end,
 }
 
+-- by icon name, the picture in art/
+local PICTURES = { coin = "coin", power = "soul", home = "home", shrine = "gate" }
+
 function Icons.make(parent: Instance, kind: string, props: { [string]: any }, color: Color3?): Frame
 	local holder = Kit.box(parent, props)
 	if not holder:FindFirstChildOfClass("UIAspectRatioConstraint") then
 		Kit.new("UIAspectRatioConstraint", {}, holder)
 	end
 	local build = draw[kind]
-	if build then
+	if PICTURES[kind] then
+		Kit.picture(holder, PICTURES[kind], { Size = UDim2.fromScale(1, 1), ZIndex = holder.ZIndex })
+	elseif build then
 		build(holder, color)
 	end
 	return holder

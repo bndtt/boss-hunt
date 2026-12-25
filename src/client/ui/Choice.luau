@@ -36,21 +36,22 @@ end
 local function sideHolder(parent: Instance, onRight: boolean, width: number, height: number, y: number): Frame
 	local holder = Kit.box(parent, {
 		AnchorPoint = Vector2.new(if onRight then 1 else 0, 0.5),
-		Position = UDim2.new(if onRight then 1 else 0, if onRight then -14 else 14, y, 0),
+		Position = UDim2.new(if onRight then 1 else 0, if onRight then -26 else 26, y, 0),
 		Size = UDim2.fromOffset(width, height),
 	})
 	Screen.fit(gui, holder, 760, 360, 0.7, 1.8)
 	return holder
 end
 
-local function bigButton(parent: Frame, color: Color3, word: string, onActivate: () -> ()): TextButton
-	local button = Kit.button(parent, { Size = UDim2.fromScale(1, 1) }, onActivate)
-	local stroke = button:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Color = color
-	stroke.Thickness = 4
+local function bigButton(parent: Frame, tone: string, color: Color3, word: string, onActivate: () -> ()): TextButton
+	local button = Kit.button(parent, { Size = UDim2.fromScale(1, 1), Tone = tone }, onActivate)
+	Kit.roof(button, 202, 36, 7)
+	Kit.tassel(button, 0.12, 40)
+	Kit.tassel(button, 0.88, 40)
+	Kit.frets(button, 15, 9, { 3, 4 })
 	Kit.text(button, {
-		Position = UDim2.fromScale(0.08, 0.81),
-		Size = UDim2.fromScale(0.84, 0.14),
+		Position = UDim2.fromScale(0.08, 0.79),
+		Size = UDim2.fromScale(0.84, 0.12),
 		Text = word,
 		TextColor3 = color,
 	})
@@ -64,7 +65,7 @@ local function residentCard(
 	onSelect: () -> ()
 ): (TextButton, UIStroke)
 	local card = Kit.button(parent, { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(94, 130) }, onSelect)
-	local stroke = card:FindFirstChildOfClass("UIStroke") :: UIStroke
+	local stroke = Kit.outline(card, Theme.red, 4)
 	local picture = Kit.box(card, { Position = UDim2.fromScale(0.08, 0.02), Size = UDim2.fromScale(0.84, 0.54) })
 	Fx.picture(picture, resident.species, resident.rarity, resident.size)
 
@@ -142,8 +143,7 @@ function Choice.showReplace()
 	local strokes: { UIStroke } = {}
 	local function highlight()
 		for index, stroke in strokes do
-			stroke.Color = if index == chosen then Theme.red else Theme.dim
-			stroke.Thickness = if index == chosen then 5 else 2
+			stroke.Enabled = index == chosen
 		end
 	end
 	local first: TextButton? = nil
@@ -158,25 +158,22 @@ function Choice.showReplace()
 	highlight()
 
 	local back = sideHolder(holderFrame, false, 84, 84, 0.34)
-	local backButton = Kit.button(back, { Size = UDim2.fromScale(1, 1) }, function()
+	local backButton = Kit.button(back, { Size = UDim2.fromScale(1, 1), Tone = "red" }, function()
 		holderFrame:Destroy()
 		row = nil
 		if main then
 			main.Visible = true
 		end
 	end)
-	Icons.make(backButton, "cross", { Position = UDim2.fromScale(0.24, 0.24), Size = UDim2.fromScale(0.52, 0.52) })
+	Icons.make(backButton, "cross", { Position = UDim2.fromScale(0.27, 0.27), Size = UDim2.fromScale(0.46, 0.46) }, Theme.white)
 
 	local confirm = sideHolder(holderFrame, true, 84, 84, 0.34)
-	local confirmButton = Kit.button(confirm, { Size = UDim2.fromScale(1, 1) }, function()
+	local confirmButton = Kit.button(confirm, { Size = UDim2.fromScale(1, 1), Tone = "jade" }, function()
 		local resident = state.residents[chosen]
 		if resident then
 			Choice.pick("farm", resident.id)
 		end
 	end)
-	local confirmStroke = confirmButton:FindFirstChildOfClass("UIStroke") :: UIStroke
-	confirmStroke.Color = Theme.green
-	confirmStroke.Thickness = 4
 	Icons.make(confirmButton, "check", { Position = UDim2.fromScale(0.18, 0.18), Size = UDim2.fromScale(0.64, 0.64) })
 
 	Modal.focus(confirmButton)
@@ -214,19 +211,19 @@ function Choice.show(catch: any, withCard: boolean)
 	main = mainFrame
 
 	local left = sideHolder(mainFrame, false, 172, 188, 0.45)
-	local absorb = bigButton(left, Theme.accent, "ABSORB", function()
+	local absorb = bigButton(left, "jade", Color3.fromRGB(168, 255, 230), "ABSORB", function()
 		Choice.pick("absorb", nil)
 	end)
-	Icons.make(absorb, "power", { Position = UDim2.fromScale(0.26, 0.05), Size = UDim2.fromScale(0.48, 0.44) })
+	Icons.make(absorb, "power", { Position = UDim2.fromScale(0.22, 0.05), Size = UDim2.fromScale(0.56, 0.51) })
 	Kit.text(absorb, {
-		Position = UDim2.fromScale(0.06, 0.52),
-		Size = UDim2.fromScale(0.88, 0.27),
+		Position = UDim2.fromScale(0.08, 0.56),
+		Size = UDim2.fromScale(0.84, 0.2),
 		Text = `+{Format.short(catch.absorb)}`,
 	})
 	Kit.pop(absorb)
 
 	local right = sideHolder(mainFrame, true, 172, 188, 0.45)
-	local farm = bigButton(right, Theme.gold, "FARM", function()
+	local farm = bigButton(right, "gold", Color3.fromRGB(255, 240, 160), "FARM", function()
 		if os.clock() < armedAt then
 			return
 		end
@@ -236,14 +233,14 @@ function Choice.show(catch: any, withCard: boolean)
 			Choice.pick("farm", nil)
 		end
 	end)
-	local picture = Kit.box(farm, { Position = UDim2.fromScale(0.1, 0.03), Size = UDim2.fromScale(0.8, 0.52) })
+	Icons.make(farm, "home", { Position = UDim2.fromScale(0.08, 0.05), Size = UDim2.fromScale(0.56, 0.51) })
+	local picture = Kit.box(farm, { Position = UDim2.fromScale(0.52, 0.16), Size = UDim2.fromScale(0.42, 0.41), ZIndex = 2 })
 	Fx.picture(picture, catch.species, catch.rarity, catch.size)
-	Icons.make(farm, "coin", { Position = UDim2.fromScale(0.08, 0.59), Size = UDim2.fromScale(0.2, 0.17) })
+	Icons.make(farm, "coin", { Position = UDim2.fromScale(0.07, 0.575), Size = UDim2.fromScale(0.2, 0.18) })
 	Kit.text(farm, {
-		Position = UDim2.fromScale(0.3, 0.55),
-		Size = UDim2.fromScale(0.65, 0.25),
+		Position = UDim2.fromScale(0.28, 0.56),
+		Size = UDim2.fromScale(0.65, 0.2),
 		Text = `+{Format.short(catch.gold)}/s`,
-		TextColor3 = Theme.gold,
 	})
 	if isFull() then
 		local badge = Kit.text(farm, {
@@ -265,9 +262,8 @@ function Choice.show(catch: any, withCard: boolean)
 			Size = UDim2.fromOffset(160, 176),
 		})
 		Screen.fit(gui, holder, 760, 400, 0.7, 1.8)
-		local card = Kit.panel(holder, { Size = UDim2.fromScale(1, 1) })
-		local stroke = card:FindFirstChildOfClass("UIStroke") :: UIStroke
-		stroke.Thickness = 5
+		local card = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), Tone = "night" })
+		local stroke = Kit.outline(card, Theme.white, 5)
 		Theme.paint(stroke, "Color", catch.rarity)
 		local art = Kit.box(card, { Position = UDim2.fromScale(0.06, 0.04), Size = UDim2.fromScale(0.88, 0.76) })
 		Fx.picture(art, catch.species, catch.rarity, catch.size)

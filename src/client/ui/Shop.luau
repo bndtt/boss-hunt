@@ -46,15 +46,15 @@ local function coinRow(parent: Frame, amount: number, affordable: boolean)
 		Position = UDim2.fromScale(0.34, 0),
 		Size = UDim2.fromScale(0.62, 1),
 		Text = Format.short(amount),
-		TextColor3 = if affordable then Theme.gold else Theme.red,
+		TextColor3 = if affordable then Theme.white else Theme.red,
 	})
 end
 
 local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 	local id = weapon.id
 	local card = Kit.button(panel, {
-		Position = UDim2.fromOffset(12 + (index - 1) * 150, 62),
-		Size = UDim2.fromOffset(142, 164),
+		Position = UDim2.fromOffset(20 + (index - 1) * 146, 66),
+		Size = UDim2.fromOffset(138, 156),
 	}, function()
 		local state = Store.get()
 		if not state then
@@ -74,18 +74,17 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 			Sfx.play("deny")
 		end
 	end)
-	local stroke = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 
-	local art = Kit.box(card, { Position = UDim2.fromScale(0.08, 0.03), Size = UDim2.fromScale(0.84, 0.55) })
+	local art = Kit.box(card, { Position = UDim2.fromScale(-0.02, -0.17), Size = UDim2.fromScale(1.04, 0.86) })
 	Fx.weaponIcon(id, art)
-	Icons.make(card, "power", { Position = UDim2.fromScale(0.2, 0.6), Size = UDim2.fromScale(0.18, 0.15) })
+	Icons.make(card, "power", { Position = UDim2.fromScale(0.18, 0.59), Size = UDim2.fromScale(0.22, 0.19), ZIndex = 3 })
 	Kit.text(card, {
-		Position = UDim2.fromScale(0.4, 0.59),
-		Size = UDim2.fromScale(0.42, 0.17),
+		Position = UDim2.fromScale(0.41, 0.62),
+		Size = UDim2.fromScale(0.42, 0.15),
 		Text = `x{weapon.damage}`,
-		TextColor3 = Theme.accent,
+		ZIndex = 3,
 	})
-	local status = Kit.box(card, { Position = UDim2.fromScale(0.08, 0.77), Size = UDim2.fromScale(0.84, 0.19) })
+	local status = Kit.box(card, { Position = UDim2.fromScale(0.1, 0.78), Size = UDim2.fromScale(0.8, 0.15) })
 
 	local shown = ""
 	return function(state: any)
@@ -98,40 +97,40 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 		end
 		shown = key
 		status:ClearAllChildren()
-		stroke.Color = if equipped then Theme.green elseif owned or affordable then Theme.accent else Theme.dim
-		stroke.Thickness = if equipped then 5 else 2
+		Kit.skin(card, if equipped then "jade" elseif owned or affordable then "night" elseif weapon.price then "dim" else "red")
 		if equipped then
 			Icons.make(status, "check", { Position = UDim2.fromScale(0.38, 0), Size = UDim2.fromScale(0.24, 1) })
 		elseif owned then
-			Kit.text(status, { Size = UDim2.fromScale(1, 1), Text = "EQUIP", TextColor3 = Theme.accent })
+			Kit.text(status, { Size = UDim2.fromScale(1, 1), Text = "EQUIP", TextColor3 = Color3.fromRGB(168, 255, 230) })
 		elseif weapon.price then
 			coinRow(status, weapon.price, affordable)
 		else
 			-- the reward weapon: a lock next to the creature that drops it
-			Icons.make(status, "lock", { Position = UDim2.fromScale(0.18, 0), Size = UDim2.fromScale(0.24, 1) })
-			local boss = Kit.box(status, { Position = UDim2.fromScale(0.52, -0.2), Size = UDim2.fromScale(0.34, 1.4) })
+			Icons.make(status, "lock", { Position = UDim2.fromScale(0.18, 0), Size = UDim2.fromScale(0.24, 1) }, Theme.gold)
+			local boss = Kit.box(status, { Position = UDim2.fromScale(0.5, -0.45), Size = UDim2.fromScale(0.4, 1.8) })
 			Fx.picture(boss, Data.Config.finalSpecies, 1, 1)
 		end
 	end
 end
 
 local function slotRow(panel: Frame): (any) -> ()
-	local holder = Kit.box(panel, { Position = UDim2.fromOffset(12, 234), Size = UDim2.fromOffset(592, 66) })
+	local holder = Kit.box(panel, { Position = UDim2.fromOffset(20, 234), Size = UDim2.fromOffset(576, 58) })
 	local boxes: { Frame } = {}
 	for index = 1, Data.Config.maxSlots do
-		local box = Kit.box(holder, {
-			Position = UDim2.fromOffset((index - 1) * 54, 10),
-			Size = UDim2.fromOffset(46, 46),
-			BackgroundTransparency = 0,
+		local box = Kit.panel(holder, {
+			Position = UDim2.fromOffset((index - 1) * 56, 4),
+			Size = UDim2.fromOffset(48, 48),
+			Tone = "night",
+			Frame = 0.75,
 		})
-		Kit.corner(box, 10)
-		Kit.stroke(box, Theme.dim, 2)
 		boxes[index] = box
 	end
 
 	local buy = Kit.button(holder, {
-		Position = UDim2.fromOffset(Data.Config.maxSlots * 54 + 14, 0),
-		Size = UDim2.fromOffset(110, 66),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromOffset(576, 0),
+		Size = UDim2.fromOffset(170, 54),
+		Tone = "gold",
 	}, function()
 		local state = Store.get()
 		local price = state and Data.Rules.slotPrice(Data.Config, state.slots)
@@ -143,13 +142,32 @@ local function slotRow(panel: Frame): (any) -> ()
 			Sfx.play("deny")
 		end
 	end)
-	Icons.make(buy, "plus", { Position = UDim2.fromScale(0.36, 0.08), Size = UDim2.fromScale(0.28, 0.42) })
-	local price = Kit.box(buy, { Position = UDim2.fromScale(0.08, 0.54), Size = UDim2.fromScale(0.84, 0.38) })
+	Icons.make(buy, "home", { Position = UDim2.fromOffset(7, 3), Size = UDim2.fromOffset(46, 46) })
+	Kit.text(buy, { Position = UDim2.fromOffset(46, 7), Size = UDim2.fromOffset(24, 16), Text = "+1" })
+	local price = Kit.box(buy, { Position = UDim2.fromOffset(68, 12), Size = UDim2.fromOffset(94, 30) })
+	-- what each box holds: a resident's picture, nothing, or a lock
+	local held: { string } = {}
 
 	local shown = ""
 	return function(state: any)
 		for index, box in boxes do
-			box.BackgroundColor3 = if index <= state.slots then Theme.accent else Theme.panel
+			local resident = state.residents[index]
+			local open = index <= state.slots
+			local holds = if resident then `{resident.id}` elseif open then "empty" else "lock"
+			if held[index] ~= holds then
+				held[index] = holds
+				Kit.skin(box, if open then "jade" else "night")
+				local old = box:FindFirstChild("Holds")
+				if old then
+					old:Destroy()
+				end
+				local inside = Kit.box(box, { Name = "Holds", Position = UDim2.fromScale(0.08, 0.06), Size = UDim2.fromScale(0.84, 0.84) })
+				if resident then
+					Fx.picture(inside, resident.species, resident.rarity, resident.size)
+				elseif not open then
+					Icons.make(inside, "lock", { Position = UDim2.fromScale(0.28, 0.24), Size = UDim2.fromScale(0.44, 0.5) }, Color3.fromRGB(143, 148, 221))
+				end
+			end
 		end
 		local cost = Data.Rules.slotPrice(Data.Config, state.slots)
 		buy.Visible = cost ~= nil
@@ -161,6 +179,7 @@ local function slotRow(panel: Frame): (any) -> ()
 		if key ~= shown then
 			shown = key
 			price:ClearAllChildren()
+			Kit.skin(buy, if affordable then "gold" else "dim")
 			coinRow(price, cost, affordable)
 		end
 	end
@@ -187,26 +206,32 @@ function Shop.open()
 
 	local holder = Kit.box(backdrop, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 8),
 		Size = UDim2.fromOffset(616, 306),
 	})
-	Screen.fit(gui, holder, 632, 314, 0.55, 1.8)
-	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.04 })
+	Screen.fit(gui, holder, 690, 404, 0.55, 1.8)
+	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1) })
+	Kit.roof(panel, 676, 52, 9)
+	Kit.tassel(panel, 0.04, 34)
+	Kit.tassel(panel, 0.96, 34)
+	Kit.frets(panel, 16, 9, { 3, 4 })
 	Kit.blocker(panel)
 
-	Icons.make(panel, "coin", { Position = UDim2.fromOffset(16, 14), Size = UDim2.fromOffset(32, 32) })
+	Icons.make(panel, "coin", { Position = UDim2.fromOffset(20, 12), Size = UDim2.fromOffset(40, 40) })
 	local gold = Kit.text(panel, {
-		Position = UDim2.fromOffset(56, 14),
-		Size = UDim2.fromOffset(220, 32),
+		Position = UDim2.fromOffset(66, 21),
+		Size = UDim2.fromOffset(200, 25),
 		TextColor3 = Theme.gold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
 	local close = Kit.button(panel, {
-		Position = UDim2.fromOffset(558, 8),
-		Size = UDim2.fromOffset(48, 48),
+		Position = UDim2.fromOffset(556, 12),
+		Size = UDim2.fromOffset(46, 46),
+		Tone = "red",
+		ZIndex = 7,
 	}, Shop.close)
-	Icons.make(close, "cross", { Position = UDim2.fromScale(0.22, 0.22), Size = UDim2.fromScale(0.56, 0.56) })
+	Icons.make(close, "cross", { Position = UDim2.fromScale(0.27, 0.27), Size = UDim2.fromScale(0.46, 0.46) }, Theme.white)
 
 	local updaters: { (any) -> () } = {}
 	for index, weapon in Data.Config.weapons do

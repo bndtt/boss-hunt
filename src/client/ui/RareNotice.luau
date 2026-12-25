@@ -24,16 +24,14 @@ function RareNotice.build(gui: ScreenGui)
 	})
 	holder = frame
 	Screen.fit(gui, frame, 800, 400, 0.8, 1.7)
-	local panel = Kit.panel(frame, { Size = UDim2.fromScale(1, 1) })
-	stroke = panel:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Thickness = 4
-	art = Kit.box(panel, { Position = UDim2.fromOffset(10, 2), Size = UDim2.fromOffset(56, 52) })
-	seconds = Kit.text(panel, { Position = UDim2.fromOffset(8, 52), Size = UDim2.fromOffset(60, 22) })
-	arrow = Icons.make(panel, "up", { Position = UDim2.fromOffset(8, 75), Size = UDim2.fromOffset(20, 20) }, Theme.gold)
+	local panel = Kit.panel(frame, { Size = UDim2.fromScale(1, 1), Tone = "gold", Frame = 0.9 })
+	stroke = Kit.outline(panel, Theme.gold, 3)
+	art = Kit.box(panel, { Position = UDim2.fromOffset(3, -16), Size = UDim2.fromOffset(70, 68) })
+	seconds = Kit.text(panel, { Position = UDim2.fromOffset(8, 51), Size = UDim2.fromOffset(60, 21) })
+	arrow = Icons.make(panel, "up", { Position = UDim2.fromOffset(11, 74), Size = UDim2.fromOffset(17, 17) }, Theme.white)
 	distance = Kit.text(panel, {
-		Position = UDim2.fromOffset(32, 76),
-		Size = UDim2.fromOffset(38, 18),
-		TextColor3 = Theme.gold,
+		Position = UDim2.fromOffset(31, 75),
+		Size = UDim2.fromOffset(38, 16),
 	})
 end
 

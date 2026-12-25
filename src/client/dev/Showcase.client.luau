@@ -2,7 +2,7 @@
 --   look 0 20 60 0 10 0 (camera at, looking at)
 --   gate 3 (lights that many seals; 5 opens it)     herd (one of each Forest creature on step 1)
 --   strike JadeSaber BullDemon full [step x z degrees size]     (full, tap or weak; anywhere on the Forest road)
---   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     menu (dev menu)
+--   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     shop     menu (dev menu)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
 local RunService = game:GetService("RunService")
@@ -139,6 +139,29 @@ local REAL: { [string]: (string?) -> () } = {
 	end,
 	menu = function()
 		(require(script.Parent.Parent.ui.DevMenu) :: any).toggle()
+	end,
+	shop = function()
+		local Shop = require(script.Parent.Parent.ui.Shop) :: any
+		if Shop.isOpen() then Shop.close() else Shop.open() end
+	end,
+	-- one piece of the interface on its own: ui bar | retire | reward | rare | popup
+	ui = function(which)
+		local ui = script.Parent.Parent.ui :: any
+		local catch = { id = "x", species = "BambooBear", rarity = 5, size = 3, absorb = 180, gold = 300, retire = 90 }
+		if which == "bar" then
+			require(ui.TimingBar).update(nil, 0.6)
+		elseif which == "retire" then
+			require(ui.RetireCard).open(catch, 0)
+		elseif which == "reward" then
+			require(ui.Reward).show("JinguBang")
+		elseif which == "rare" then
+			require(ui.RareNotice).show("WildBoar", 3, 1)
+			require(ui.RareNotice).update(57, 34, 40)
+		elseif which == "popup" then
+			local Popup, Theme = require(ui.Popup), require(ui.Theme)
+			Popup.screen(Vector2.new(500, 300), { "cross", "power" }, "+242", Theme.red, true)
+			Popup.screen(Vector2.new(500, 420), { "coin" }, "+18", Theme.gold)
+		end
 	end,
 	home = function()
 		require(gameFolder.Travel).home()

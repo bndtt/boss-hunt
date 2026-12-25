@@ -47,10 +47,9 @@ function RetireCard.open(catch: any, creatureX: number?)
 		Size = UDim2.fromOffset(190, 236),
 	})
 	Screen.fit(gui, holder, 760, 360, 0.7, 1.8)
-	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1) })
+	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), Tone = "night" })
 	Kit.blocker(panel)
-	local stroke = panel:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Thickness = 4
+	local stroke = Kit.outline(panel, Theme.white, 4)
 	Theme.paint(stroke, "Color", catch.rarity)
 
 	local art = Kit.box(panel, { Position = UDim2.fromOffset(35, 6), Size = UDim2.fromOffset(120, 108) })
@@ -66,14 +65,16 @@ function RetireCard.open(catch: any, creatureX: number?)
 
 	local cancel = Kit.button(panel, {
 		Position = UDim2.fromOffset(10, 166),
-		Size = UDim2.fromOffset(80, 62),
+		Size = UDim2.fromOffset(80, 58),
+		Tone = "red",
 	}, RetireCard.close)
-	Icons.make(cancel, "cross", { Position = UDim2.fromScale(0.3, 0.22), Size = UDim2.fromScale(0.4, 0.56) })
+	Icons.make(cancel, "cross", { Position = UDim2.fromScale(0.33, 0.25), Size = UDim2.fromScale(0.34, 0.48) }, Theme.white)
 
 	local sending = false
 	local confirm = Kit.button(panel, {
 		Position = UDim2.fromOffset(100, 166),
-		Size = UDim2.fromOffset(80, 62),
+		Size = UDim2.fromOffset(80, 58),
+		Tone = "jade",
 	}, function()
 		if sending then
 			return
@@ -93,8 +94,6 @@ function RetireCard.open(catch: any, creatureX: number?)
 			RetireCard.close()
 		end
 	end)
-	local confirmStroke = confirm:FindFirstChildOfClass("UIStroke") :: UIStroke
-	confirmStroke.Color = Theme.green
 	Icons.make(confirm, "check", { Position = UDim2.fromScale(0.26, 0.16), Size = UDim2.fromScale(0.48, 0.68) })
 
 	Kit.pop(panel)

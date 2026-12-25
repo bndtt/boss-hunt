@@ -3,16 +3,16 @@ local RunService = game:GetService("RunService")
 
 local Theme = {}
 
-Theme.ink = Color3.fromRGB(16, 14, 26)
+Theme.ink = Color3.fromRGB(28, 7, 23)
 Theme.panel = Color3.fromRGB(34, 30, 54)
 Theme.dim = Color3.fromRGB(92, 86, 120)
 Theme.accent = Color3.fromRGB(32, 228, 196)
 Theme.gold = Color3.fromRGB(255, 200, 56)
 Theme.red = Color3.fromRGB(255, 76, 96)
 Theme.green = Color3.fromRGB(92, 232, 118)
-Theme.white = Color3.fromRGB(246, 247, 255)
+Theme.white = Color3.fromRGB(255, 246, 220)
 
-Theme.font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy)
+Theme.font = Font.new("rbxasset://fonts/families/LuckiestGuy.json")
 
 Theme.rarity = {
 	Color3.fromRGB(214, 222, 236), -- Normal

@@ -101,9 +101,8 @@ end
 local function makeTag(catch: any, anchor: Part): BillboardGui
 	local tag = Tags.create(anchor, Vector2.new(104, 40), 0)
 	tag.MaxDistance = 140
-	local panel = Kit.panel(tag, { Position = UDim2.fromScale(0.03, 0.04), Size = UDim2.fromScale(0.94, 0.92) })
-	local stroke = panel:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Thickness = 3
+	local panel = Kit.panel(tag, { Position = UDim2.fromScale(0.04, 0.05), Size = UDim2.fromScale(0.92, 0.82), Tone = "night", Frame = 0.65 })
+	local stroke = Kit.outline(panel, Theme.white, 3)
 	Theme.paint(stroke, "Color", catch.rarity)
 
 	local stars = catch.size - 1

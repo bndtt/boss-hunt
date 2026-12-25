@@ -39,9 +39,9 @@ local badge: Frame
 local goalSpecies: string? = nil
 local weaponShown: string? = nil
 
-local SEAL_SIZE, SEAL_GAP = 26, 4
+local SEAL_SIZE, SEAL_GAP = 31, 6
 
-type Seal = { species: string, box: Frame, stroke: UIStroke, art: Frame, lit: boolean }
+type Seal = { species: string, box: Frame, art: Frame, lit: boolean }
 
 local sealRow: Frame
 local seals: { Seal } = {}
@@ -60,78 +60,85 @@ local function build()
 	})
 	Screen.fit(gui, stats, 800, 400, 0.8, 1.7)
 
-	powerRow = Kit.panel(stats, { Size = UDim2.fromOffset(166, 40) })
-	Icons.make(powerRow, "power", { Position = UDim2.fromOffset(8, 5), Size = UDim2.fromOffset(30, 30) })
+	powerRow = Kit.panel(stats, { Size = UDim2.fromOffset(152, 38), Frame = 0.8 })
+	Icons.make(powerRow, "power", { Position = UDim2.fromOffset(-5, -9), Size = UDim2.fromOffset(48, 48) })
 	powerText = Kit.text(powerRow, {
-		Position = UDim2.fromOffset(44, 6),
-		Size = UDim2.fromOffset(114, 28),
+		Position = UDim2.fromOffset(46, 8),
+		Size = UDim2.fromOffset(98, 23),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
-	local goldRow = Kit.panel(stats, { Position = UDim2.fromOffset(0, 46), Size = UDim2.fromOffset(166, 40) })
-	Icons.make(goldRow, "coin", { Position = UDim2.fromOffset(8, 5), Size = UDim2.fromOffset(30, 30) })
+	local goldRow = Kit.panel(stats, { Position = UDim2.fromOffset(0, 48), Size = UDim2.fromOffset(152, 38), Frame = 0.8 })
+	Kit.tassel(goldRow, 0.9, 26)
+	Icons.make(goldRow, "coin", { Position = UDim2.fromOffset(-3, -2), Size = UDim2.fromOffset(42, 42) })
 	goldText = Kit.text(goldRow, {
-		Position = UDim2.fromOffset(44, 6),
-		Size = UDim2.fromOffset(66, 28),
+		Position = UDim2.fromOffset(46, 8),
+		Size = UDim2.fromOffset(54, 23),
 		TextColor3 = Theme.gold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	rateText = Kit.text(goldRow, {
-		Position = UDim2.fromOffset(112, 11),
-		Size = UDim2.fromOffset(50, 18),
+		Position = UDim2.fromOffset(100, 12),
+		Size = UDim2.fromOffset(43, 15),
 		TextColor3 = Theme.green,
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
 
 	goalHolder = Kit.box(gui, {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 4),
-		Size = UDim2.fromOffset(250, 42),
+		Position = UDim2.new(0.5, 0, 0, 2),
+		Size = UDim2.fromOffset(258, 66),
 		Visible = false,
 	})
 	Screen.fit(gui, goalHolder, 800, 400, 0.8, 1.7)
-	local goal = Kit.panel(goalHolder, { Size = UDim2.fromScale(1, 1) })
-	goalArt = Kit.box(goal, { Position = UDim2.fromOffset(4, 2), Size = UDim2.fromOffset(38, 38) })
-	local track = Kit.box(goal, {
-		Position = UDim2.fromOffset(48, 9),
-		Size = UDim2.fromOffset(192, 24),
-		BackgroundTransparency = 0,
-		BackgroundColor3 = Theme.panel,
-	})
-	Kit.corner(track, 6)
+	local goal = Kit.panel(goalHolder, { Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, 0, 0, 42), Frame = 0.8 })
+	Kit.roof(goal, 290, 29, 7)
+	goalArt = Kit.box(goal, { Position = UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(32, 32) })
+	local well = Kit.well(goal, { Position = UDim2.fromOffset(43, 12), Size = UDim2.fromOffset(204, 21) })
+	local track = Kit.box(well, { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4) })
 	goalFill = Kit.box(track, { Size = UDim2.fromScale(0, 1), BackgroundTransparency = 0 })
-	Kit.corner(goalFill, 6)
+	Kit.corner(goalFill, 7)
+	Kit.new("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(225, 225, 225)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(135, 135, 150)),
+		}),
+	}, goalFill)
 	-- past this mark a perfectly timed hit already wins
 	goalMark = Kit.box(track, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Size = UDim2.new(0, 3, 1, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.new(0, 3, 1, 6),
 		BackgroundTransparency = 0,
 		BackgroundColor3 = Theme.gold,
 		ZIndex = 2,
 	})
-	goalText = Kit.text(track, { Position = UDim2.fromScale(0, 0.08), Size = UDim2.fromScale(1, 0.84), ZIndex = 3 })
+	goalText = Kit.text(track, { Position = UDim2.fromScale(0, 0.04), Size = UDim2.fromScale(1, 0.96), ZIndex = 3 })
 	sealRow = Kit.box(goalHolder, {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 46),
+		Position = UDim2.new(0.5, 0, 0, 75),
 		Size = UDim2.fromOffset(5 * SEAL_SIZE + 4 * SEAL_GAP, SEAL_SIZE),
 	})
 
 	-- children of the stats block, so they scale and move with it
-	local function travelButton(x: number, icon: string, onActivate: () -> ()): TextButton
+	local function travelButton(x: number, icon: string, tone: string, onActivate: () -> ()): TextButton
 		local button = Kit.button(stats, {
-			Position = UDim2.fromOffset(x, 94),
-			Size = UDim2.fromOffset(54, 54),
+			Position = UDim2.fromOffset(x, 98),
+			Size = UDim2.fromOffset(52, 52),
+			Tone = tone,
+			Frame = 0.85,
 			Selectable = true,
 		}, onActivate)
-		Icons.make(button, icon, { Position = UDim2.fromScale(0.17, 0.17), Size = UDim2.fromScale(0.66, 0.66) })
+		Icons.make(button, icon, { Position = UDim2.fromScale(0.06, 0.04), Size = UDim2.fromScale(0.88, 0.88) })
 		return button
 	end
-	homeButton = travelButton(0, "home", function()
+	homeButton = travelButton(0, "home", "night", function()
 		if travel then
 			travel(nil)
 		end
 	end)
-	gateButton = travelButton(60, "shrine", function()
+	gateButton = travelButton(60, "shrine", "jade", function()
 		if travel and gateRegion then
 			travel(gateRegion)
 		end
@@ -152,21 +159,22 @@ local function build()
 		Size = UDim2.fromOffset(76, 76),
 	})
 	Screen.fit(gui, shopHolder, 800, 400, 0.8, 1.7)
-	local shopButton = Kit.button(shopHolder, { Size = UDim2.fromScale(1, 1), Selectable = true }, function()
+	local shopButton = Kit.button(shopHolder, { Size = UDim2.fromScale(1, 1), Selectable = true, Tone = "jade", Frame = 0.9 }, function()
 		Shop.open()
 	end)
-	weaponArt = Kit.box(shopButton, { Position = UDim2.fromScale(0.06, 0.06), Size = UDim2.fromScale(0.88, 0.88) })
-	badge = Kit.box(shopButton, {
+	Kit.frets(shopButton, 14, 7, { 1, 2, 3, 4 })
+	Kit.tassel(shopButton, 0.5, 26)
+	weaponArt = Kit.box(shopButton, { Position = UDim2.fromScale(-0.06, -0.1), Size = UDim2.fromScale(1.12, 1.12) })
+	badge = Kit.panel(shopButton, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.06, 0.08),
 		Size = UDim2.fromScale(0.34, 0.34),
-		BackgroundTransparency = 0,
-		BackgroundColor3 = Theme.gold,
+		Tone = "gold",
+		Frame = 0.55,
 		ZIndex = 4,
 		Visible = false,
 	})
-	Kit.corner(badge, 7)
-	Icons.make(badge, "up", { Position = UDim2.fromScale(0.1, 0.1), Size = UDim2.fromScale(0.8, 0.8) }, Theme.ink)
+	Icons.make(badge, "up", { Position = UDim2.fromScale(0.18, 0.16), Size = UDim2.fromScale(0.64, 0.64) }, Theme.white)
 end
 
 local function canAfford(): boolean
@@ -180,8 +188,7 @@ local function canAfford(): boolean
 end
 
 local function paintSeal(seal: Seal)
-	seal.box.BackgroundColor3 = if seal.lit then Theme.panel else Theme.dim
-	seal.stroke.Color = if seal.lit then Theme.gold else Theme.dim
+	Kit.skin(seal.box, if seal.lit then "jade" else "night")
 	-- unlit is only the creature's outline, like the sockets on the gate
 	local picture = seal.art:FindFirstChildWhichIsA("ViewportFrame")
 	if picture then
@@ -219,20 +226,26 @@ local function buildSeals(region: any)
 	sealRow:ClearAllChildren()
 	table.clear(seals)
 	for index, species in region.species do
-		local box = Kit.box(sealRow, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset((index - 1) * (SEAL_SIZE + SEAL_GAP) + SEAL_SIZE / 2, SEAL_SIZE / 2),
-			Size = UDim2.fromOffset(SEAL_SIZE, SEAL_SIZE),
-			BackgroundTransparency = 0.1,
+		local centre = (index - 1) * (SEAL_SIZE + SEAL_GAP) + SEAL_SIZE / 2
+		Kit.box(sealRow, {
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.fromOffset(centre, 1),
+			Size = UDim2.fromOffset(2, 9),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = Theme.gold,
 		})
-		Kit.corner(box, 7)
-		local stroke = Kit.stroke(box, Theme.dim, 2)
-		local art = Kit.box(box, { Size = UDim2.fromScale(1, 1) })
+		local box = Kit.panel(sealRow, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(centre, SEAL_SIZE / 2),
+			Size = UDim2.fromOffset(SEAL_SIZE, SEAL_SIZE),
+			Tone = "night",
+			Frame = 0.6,
+		})
+		local art = Kit.box(box, { Position = UDim2.fromScale(0.08, 0.06), Size = UDim2.fromScale(0.84, 0.84) })
 		Fx.picture(art, species, 1, 1)
 		local seal: Seal = {
 			species = species,
 			box = box,
-			stroke = stroke,
 			art = art,
 			lit = state.seals[species] == true,
 		}
@@ -281,7 +294,7 @@ local function updateGoal()
 	local damage = Data.Rules.damage(Data.Config, state.power, state.weapon, "tap")
 	local hint = Data.Rules.hint(Data.Config, state.power, state.weapon, nextEntry.id)
 	goalFill.Size = UDim2.fromScale(math.clamp(damage / nextEntry.hp, 0, 1), 1)
-	goalMark.Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0)
+	goalMark.Position = UDim2.fromScale(1 / Data.Config.timing.perfectBonus, 0.5)
 	goalFill.BackgroundColor3 = if hint == "no" then Theme.accent else Theme.gold
 	goalText.Text = `{Format.short(damage)} / {Format.short(nextEntry.hp)}`
 end
@@ -355,7 +368,7 @@ function Hud.setFighting(value: boolean)
 	end
 	for _, button in { homeButton, gateButton } do
 		button.Interactable = not value
-		button.BackgroundTransparency = if value then 0.6 else 0
+		Kit.skin(button, if value then "dim" elseif button == gateButton then "jade" else "night")
 	end
 	if not value and state then
 		updateGoal()

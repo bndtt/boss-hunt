@@ -309,7 +309,7 @@ local function makeRow(item: Item, scale: number, index: number)
 	Kit.corner(box, px(6))
 	Kit.new("UITextSizeConstraint", { MaxTextSize = px(15) }, box)
 
-	local back = Kit.button(row, {
+	local back = Kit.button(row, { Tone = "plain",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -px(4), 0, px(3)),
 		Size = UDim2.fromOffset(px(24), px(22)),
@@ -456,7 +456,7 @@ local function measure(size: Vector2): (number, number, number, number)
 	local free = size.X / 2 - 125 * hud - 6
 	local width = math.floor(math.clamp(math.min(free, size.X * 0.4), 200, 270 * scale))
 	local height = math.floor(size.Y - 8)
-	return width, height, scale, math.floor(125 * hud + 8)
+	return width, height, scale, math.floor(149 * hud + 4)
 end
 
 local function open()
@@ -487,7 +487,7 @@ local function open()
 	gear.Visible = false
 
 	local function headerButton(icon: string, color: Color3?, onActivate: () -> ()): (TextButton, Frame)
-		local button = Kit.button(panel, { Size = UDim2.fromOffset(px(40), px(32)) }, onActivate)
+		local button = Kit.button(panel, { Tone = "plain", Size = UDim2.fromOffset(px(40), px(32)) }, onActivate)
 		local art = Icons.make(button, icon, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
@@ -558,7 +558,7 @@ local function open()
 	for index, group in groups do
 		-- gold tabs change the whole server, teal tabs only this screen
 		local color = if group.server then Theme.gold else Theme.accent
-		local button = Kit.button(tabs, {
+		local button = Kit.button(tabs, { Tone = "plain",
 			Size = UDim2.fromOffset(px(math.max(48, #group.name * 8 + 16)), px(28)),
 			LayoutOrder = index,
 		}, function()
@@ -642,7 +642,7 @@ local function build()
 	gui = screen
 
 	gear = Kit.box(screen, {})
-	local button = Kit.button(gear, { Size = UDim2.fromScale(1, 1), Selectable = false }, DevMenu.toggle)
+	local button = Kit.button(gear, { Tone = "plain", Size = UDim2.fromScale(1, 1), Selectable = false }, DevMenu.toggle)
 	Icons.make(button, "gear", { Position = UDim2.fromScale(0.16, 0.16), Size = UDim2.fromScale(0.68, 0.68) })
 
 	local function layout()
