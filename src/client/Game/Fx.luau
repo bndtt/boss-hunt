@@ -37,7 +37,7 @@ end
 
 -- Requiring up front means the first press of the game never waits on a module.
 function Fx.preload()
-	for _, name in { "Creatures", "Weapons", "Strikes", "SoulOpening", "Picture", "Gates", "RareBeam" } do
+	for _, name in { "Creatures", "Weapons", "Strikes", "SoulOpening", "Picture", "Gates", "RareBeam", "WorldBoss" } do
 		load(name)
 	end
 end
@@ -319,6 +319,105 @@ function Fx.toFarm(reveal: any, cframe: CFrame)
 	guard("Reveal:toFarm", 10, function()
 		reveal:toFarm(cframe)
 	end)
+end
+
+-- ---- World boss: fx/WorldBoss. Everyone shares it, so its fall must play out even when this player's own show is
+-- aborted: that is why these do not go through guard.
+local function finishes(label: string, limit: number, fn: () -> ...any): boolean
+	local done, good = false, false
+	local worker = task.spawn(function()
+		good = quick(label, fn)
+		done = true
+	end)
+	local deadline = os.clock() + limit
+	while not done and os.clock() < deadline do
+		task.wait()
+	end
+	if not done then
+		warnOnce(label, `not finished within {limit}s`)
+		pcall(task.cancel, worker)
+	end
+	return done and good
+end
+
+function Fx.worldWarn(id: string, seconds: number)
+	local module = load("WorldBoss")
+	if module and module.warn then
+		task.spawn(quick, "WorldBoss.warn", function()
+			module.warn(id, seconds)
+		end)
+	end
+end
+
+-- A coloured giant, for as long as fx/WorldBoss cannot show the real one.
+local function giantStandIn(at: CFrame): any
+	local height, radius = 44, 14
+	local body: Part = Kit.new("Part", {
+		Name = "WorldBossStandIn",
+		Size = Vector3.new(radius * 2, height, radius * 1.4),
+		CFrame = at * CFrame.new(0, height / 2, 0),
+		Color = Theme.gold,
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+	}, workspace)
+	local function vanish()
+		body:Destroy()
+	end
+	return {
+		model = body,
+		position = at.Position,
+		height = height,
+		radius = radius,
+		setHealth = function(_: any, fraction: number)
+			body.Color = Theme.red:Lerp(Theme.gold, fraction)
+		end,
+		strike = function()
+			body.Material = Enum.Material.Neon
+			task.wait(0.4)
+			body.Material = Enum.Material.Plastic
+		end,
+		fall = vanish,
+		leave = vanish,
+	}
+end
+
+function Fx.worldShow(id: string, at: CFrame): any
+	local module = load("WorldBoss")
+	if module and module.show then
+		local ok, boss = quick("WorldBoss.show", function()
+			return module.show(id)
+		end)
+		if ok and type(boss) == "table" and typeof(boss.position) == "Vector3" then
+			return boss
+		end
+	end
+	return giantStandIn(at)
+end
+
+function Fx.worldHealth(boss: any, fraction: number)
+	quick("Boss:setHealth", function()
+		boss:setHealth(fraction)
+	end)
+end
+
+function Fx.worldStrike(boss: any, arguments: any): boolean
+	return (guard("Boss:strike", 6, function()
+		boss:strike(arguments)
+	end))
+end
+
+-- how is "fall" or "leave". Yields until it is gone, and takes it away itself when the effect could not.
+function Fx.worldEnd(boss: any, how: string)
+	if not finishes(`Boss:{how}`, 15, function()
+		boss[how](boss)
+	end) then
+		quick("Boss model", function()
+			if typeof(boss.model) == "Instance" then
+				boss.model:Destroy()
+			end
+		end)
+	end
 end
 
 -- For a reveal nobody will finish (respawn mid-show). Only acts if the effect offers destroy().

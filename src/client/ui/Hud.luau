@@ -12,6 +12,7 @@ local Shop = require(script.Parent.Shop)
 local Tags = require(script.Parent.Tags)
 local Sfx = require(script.Parent.Sfx)
 local RareNotice = require(script.Parent.RareNotice)
+local WorldBar = require(script.Parent.WorldBar)
 local Data = require(script.Parent.Parent.Game.Data)
 local Fx = require(script.Parent.Parent.Game.Fx)
 
@@ -50,6 +51,7 @@ local homeButton: TextButton
 local gateButton: TextButton
 local gateRegion: string? = nil
 local fighting = false
+local goalAside = false -- the world boss's bar stands in its place
 local travel: ((string?) -> ())? = nil
 
 local function build()
@@ -146,12 +148,16 @@ local function build()
 	gateButton.Visible = false
 
 	Tags.setCeiling(function(): number
+		if goalAside then
+			return WorldBar.bottom() + 4
+		end
 		if not goalHolder.Visible then
 			return gui.AbsolutePosition.Y + 4
 		end
 		return sealRow.AbsolutePosition.Y + sealRow.AbsoluteSize.Y + 4
 	end)
 	RareNotice.build(gui)
+	WorldBar.build(gui)
 
 	local shopHolder = Kit.box(gui, {
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -282,7 +288,7 @@ local function updateGoal()
 	local region = Data.Rules.currentRegion(Data.Config, state.seals)
 	local nextId = Data.Rules.nextGoal(Data.Config, region.id, state.seals)
 	local nextEntry = if nextId then Data.species(nextId) else nil
-	goalHolder.Visible = nextEntry ~= nil
+	goalHolder.Visible = nextEntry ~= nil and not goalAside
 	if not nextEntry then
 		return
 	end
@@ -374,6 +380,19 @@ function Hud.setFighting(value: boolean)
 		updateGoal()
 		updateSeals()
 		updateGate()
+	end
+end
+
+-- The next goal and its seals make room at the top of the screen.
+function Hud.setGoalAside(value: boolean)
+	if goalAside == value then
+		return
+	end
+	goalAside = value
+	if state and goalHolder and not fighting then
+		updateGoal()
+	elseif goalHolder and value then
+		goalHolder.Visible = false
 	end
 end
 

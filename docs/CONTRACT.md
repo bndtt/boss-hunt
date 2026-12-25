@@ -69,11 +69,13 @@ type Rare = {   -- one golden or giant creature on the road, the same for everyo
 | `Buy` | RemoteFunction | `("weapon", weaponId)` or `("slot")` | `(ok, reason?)` |
 | `Equip` | RemoteFunction | `(weaponId)` | `(ok, reason?)` |
 | `GetState` | RemoteFunction | `()` | `State` |
+| `World` | RemoteEvent | server -> client, see World bosses | |
+| `WorldStrike` | RemoteFunction | `(key, heldSeconds)`, see World bosses | `(true, result)` or `(false, reason)` |
 | `Rare` | RemoteEvent | server -> client `(Rare)` when one appears (and to a player who joins during one), `(nil)` when it leaves | |
 | `Dev` | RemoteFunction | see Dev menu | `(ok, reason?)` |
 | `State` | RemoteEvent | server -> client `(State)` after every change, and once a second while gold is earned | |
 
-Reasons are short codes: `sealed` (boss gate not open for this player), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later. With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
+Reasons are short codes: `sealed` (boss gate not open for this player), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `one` (this world boss already lives on the farm), `far` (world boss out of reach), `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later (only a resident world boss is worth more once its owner opens a region). With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
 
 Every player fights their **own** copy of each creature, drawn on their own client, so nobody can take a kill.
 
@@ -146,12 +148,15 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 ## World bosses
 The rules are in the wiki note `boss-hunt-design` ("World bosses, balanced for new players"). First one: `NineTails` (Nine-Tailed Fox).
 - **Place:** `Layout.WORLD_BOSS` (CFrame of its feet, at the far end of the village, facing it) and `Layout.WORLD_ARENA` (radius). Shared by everyone, unlike normal creatures: one position, one health bar.
-- **Config:** `Config.world = { bosses = { { id, name } }, every, warn, life, hpPerPlayer = 6, points = { tap = 1, good = 1, perfect = 1.5 }, minStrikes = 3, strikeEvery, reach, worth = 2, size = 3 }`. A world boss is **not** in `Config.species` or `Config.regions`; use `Rules.worldBoss(cfg, id)`.
-- **Health** = distinct players who have struck it x `hpPerPlayer`: a newcomer's first strike adds theirs. Power and weapon never matter.
+- **Config:** `Config.world = { bosses = { { id, name } }, every, warn, life, grace, hpPerPlayer = 6, points = { tap = 1, good = 1, perfect = 1.5 }, minStrikes = 3, strikeEvery, reach, worth = 2, size = 3 }`. A world boss is **not** in `Config.species` or `Config.regions`; use `Rules.worldBoss(cfg, id)`, or `Rules.creature(cfg, id)` for "anything that can stand on a farm" (a world boss then has only `id` and `name`).
+- **Time** (`src/server/WorldBoss.luau`, pure): `every` runs from one arrival to the next, the bell rings `warn` before it. A strike still counts up to `grace` after `life`; whichever the server handles first, the last hit or the leaving, is the only ending. With nobody on the server the clock starts over.
+- **Health** = distinct players who have struck it x `hpPerPlayer`: a newcomer's first strike adds theirs. Power and weapon never matter. Until the first strike the bar shows one share. A player who leaves takes along what was left of their share (this can make it fall) and earns nothing unless they are back and strike again before the end; when everyone who fought it has left, it is fresh again.
 - **Fallen in time:** everyone with `minStrikes` strikes gets a soul. Rarity is rolled per player with the normal odds; the size is always `size`, for looks only. Not fallen in time: it walks away, no soul.
-- **Worth:** gold and absorb = `worth` x those of the strongest normal creature (step 5) of the furthest region that player has open, times the rarity's multiplier, never the size's. A resident world boss is worth more as soon as its owner opens a region. Only one of each world boss on a farm: a second can be absorbed, or replace the first.
-- A soul earned while another is still waiting to be chosen is kept in a queue and handed over next.
-- **Network:** `World` RemoteEvent server -> client: `({ phase = "warn", id, startsIn })`, `({ phase = "here", id, key, endsIn, hp, max, players, yours })` on arrival and after every change, `({ phase = "fallen", id, key, earned })`, `({ phase = "left", id })`. `WorldStrike` RemoteFunction `(key, heldSeconds)` -> `(true, { quality, points, hp, max, yours })` or `(false, reason)`: `gone`, `busy`, `pending`, `far`, `bad`. The hold starts with `Hold` and the boss's id, like any other.
+- **Worth:** gold and absorb = `worth` x those of the strongest normal creature (step 5) of the furthest region that player has open, times the rarity's multiplier, never the size's. A resident world boss is worth more as soon as its owner opens a region. Only one of each world boss on a farm: a second can be absorbed, or replace the first: `Choose` with "farm" answers `one` unless `replaceResidentId` is that first one, also when the farm has room. `Rules.makeRoom(cfg, residents, slots, species)` lists who may make room, for the server and the menu. A resident's gold, absorb and retire are worked out again (same id and rarity) at the first win over a region's boss. The fifth-catch guarantee ignores these souls, and so does the book.
+- A soul earned while another is still waiting to be chosen is kept in `profile.queue` and becomes `pending` next. `State` does not show the queue.
+- **Network:** `World` RemoteEvent server -> client: `({ phase = "warn", id, startsIn })`, `({ phase = "here", id, key, endsIn, hp, max, players, yours })` on arrival and after every change, `({ phase = "fallen", id, key, earned })`, `({ phase = "left", id })`. `WorldStrike` RemoteFunction `(key, heldSeconds)` -> `(true, { quality, points, hp, max, yours })` or `(false, reason)`: `gone`, `busy`, `pending`, `far`, `bad`. The hold starts with `Hold` and the boss's id, like any other. `yours` is the number of strikes, not points. `fallen` is sent before the `State` that carries the soul.
+- **Client:** `Game/WorldBosses.luau` shows and strikes it, `ui/WorldBar.luau` is the bar and the card. Within `worldBarDistance` the bar takes the place of the next goal and its seals; the card shows from the bell on while the player is out of reach, and a tap on it jumps to the boss. The HUD stays on during these strikes. The soul is opened by `Flow.checkPending`, once, after the fall and after any open fight or menu.
+- **Studio:** `Net.Dev("world.now", seconds of bell or nil)` calls it now; Showcase `world [seconds]`, `world go`, `world hit 0.6`, `ui world`.
 - **Effects** (`fx/WorldBoss`, orchestrator writes it; the client calls it through `Game/Fx`):
 ```luau
 WorldBoss.warn(id, seconds)                         -- bell and darkening sky; returns straight away
@@ -161,6 +166,7 @@ WorldBoss.show(id): Boss                            -- it steps out; returns str
     strike(self, { character, weapon, quality }),   -- yields until the player is back in control (about 1.5 s)
     fall(self), leave(self) }                       -- both yield until it is gone and clean up after themselves
 ```
+Without `show`, or when it errors, `Game/Fx` puts a coloured giant there. Limits: `strike` 6 s, `fall` and `leave` 15 s. An optional `model` (Instance) on the Boss lets `Fx` remove it when `fall` or `leave` fails.
 
 ## Saves groundwork (no DataStore until Artemis agrees)
 - `src/server/Save.luau`, pure Luau: `Save.pack(ctx, profile, now) -> data` (plain JSON-safe table with `version`), `Save.unpack(ctx, data, now) -> (profile, away: { seconds, gold }?)`. Unknown ids, broken values and older versions never error and never destroy what can be kept.

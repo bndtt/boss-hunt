@@ -13,6 +13,7 @@ local Flow = require(script.Parent.Flow)
 local Targets = require(script.Parent.Targets)
 local Farm = require(script.Parent.Farm)
 local Places = require(script.Parent.Places)
+local WorldBosses = require(script.Parent.WorldBosses)
 local ui = script.Parent.Parent.ui
 local Modal = require(ui.Modal)
 local TimingBar = require(ui.TimingBar)
@@ -49,6 +50,11 @@ local hold: Hold? = nil
 local tap: Tap? = nil
 local releaseListeners: { (number) -> () } = {}
 
+-- The world boss answers the same questions about its own id as Targets does about the creatures.
+local function owner(id: string): any
+	return if WorldBosses.is(id) then WorldBosses else Targets
+end
+
 local function root(): BasePart?
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -81,7 +87,7 @@ function StrikeControl.cancel()
 	if current then
 		hold = nil
 		current.charge.stop()
-		Targets.release(current.id)
+		owner(current.id).release(current.id)
 		TimingBar.hide()
 	end
 end
@@ -89,12 +95,12 @@ end
 local function begin(id: string, input: InputObject?, key: Enum.KeyCode?, from: Vector2?)
 	local character = player.Character
 	local state = Store.get()
-	local target = Targets.get(id)
+	local target = owner(id).get(id)
 	if not character or not root() or not state or not target then
 		return
 	end
 	Net.hold(target.species)
-	Targets.engage(id)
+	owner(id).engage(id)
 	TimingBar.hide()
 	Sfx.play("press")
 	local current: Hold = {
@@ -127,7 +133,7 @@ local function release()
 	for _, listener in releaseListeners do
 		task.spawn(listener, held)
 	end
-	task.spawn(Flow.strike, current.id, held)
+	task.spawn(if WorldBosses.is(current.id) then WorldBosses.strike else Flow.strike, current.id, held)
 end
 
 local function openRetire(catch: any)
@@ -149,7 +155,11 @@ local function pointerDown(input: InputObject)
 	local catch, catchDepth = Farm.pick(point)
 	local spot, spotDepth = Places.pick(point)
 	local part = root()
-	local inReach = id ~= nil and part ~= nil and Targets.distance(id, part.Position) <= Tune.get("tapReach")
+	local worldId, worldDepth = WorldBosses.pick(point)
+	if worldId and part and worldDepth < depth then
+		id, depth = worldId, worldDepth
+	end
+	local inReach = id ~= nil and part ~= nil and (id == worldId or Targets.distance(id, part.Position) <= Tune.get("tapReach"))
 	-- a creature in reach always wins over a spot; one too far off does not get in a nearer spot's way
 	if spot and not inReach and spotDepth < catchDepth and (not id or spotDepth < depth) then
 		tap = {
@@ -194,7 +204,7 @@ local function inputBegan(input: InputObject, processed: boolean)
 		pointerDown(input)
 	elseif key == Enum.KeyCode.E or key == Enum.KeyCode.ButtonX or key == Enum.KeyCode.ButtonR2 then
 		local part = root()
-		local id = part and Targets.nearest(part.Position, Tune.get("keyReach"))
+		local id = part and (Targets.nearest(part.Position, Tune.get("keyReach")) or WorldBosses.near(part.Position))
 		if id and not hold then
 			begin(id, nil, key, nil)
 		elseif part and not id and not hold then
@@ -265,8 +275,9 @@ local function step()
 	if not current then
 		return
 	end
-	local box = Targets.box(current.id)
-	local target = Targets.get(current.id)
+	-- no box for the world boss: it can fill the screen, and the bar would be pushed over the HUD
+	local box = if WorldBosses.is(current.id) then nil else Targets.box(current.id)
+	local target = owner(current.id).get(current.id)
 	if blocked() or not root() or not target or not target.alive then
 		StrikeControl.cancel()
 		return
@@ -300,9 +311,11 @@ function StrikeControl.start()
 			task.wait(0.25)
 			local part = root()
 			local id = if part and not blocked() then Targets.nearest(part.Position, Tune.get("keyReach")) else nil
+			local worldId = if part and not id and not blocked() then WorldBosses.near(part.Position) else nil
 			local key = keyName()
 			Targets.setKey(id, key)
-			Places.setKey(if id then nil else key)
+			WorldBosses.setKey(if worldId then key else nil)
+			Places.setKey(if id or worldId then nil else key)
 		end
 	end)
 end

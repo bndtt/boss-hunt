@@ -31,6 +31,15 @@ function Rules.species(cfg: any, id: any): any
 	return (findById(cfg.species, id))
 end
 
+function Rules.worldBoss(cfg: any, id: any): any
+	return (findById(cfg.world.bosses, id))
+end
+
+-- Anything that can stand on a farm. A world boss only has an id and a name: no hp, absorb or gold of its own.
+function Rules.creature(cfg: any, id: any): any
+	return Rules.species(cfg, id) or Rules.worldBoss(cfg, id)
+end
+
 function Rules.weapon(cfg: any, id: any): any
 	return (findById(cfg.weapons, id))
 end
@@ -195,7 +204,7 @@ function Rules.readFarm(cfg: any, list: any): { Showing }
 			type(entry) == "table"
 			and type(entry.id) == "string"
 			and not ids[entry.id]
-			and Rules.species(cfg, entry.species)
+			and Rules.creature(cfg, entry.species)
 			and isTier(entry.rarity, #cfg.rarities)
 			and isTier(entry.size, #cfg.sizes)
 		then
@@ -259,6 +268,47 @@ function Rules.regionOpen(cfg: any, regionId: string, seals: { [string]: boolean
 		return false
 	end
 	return index == 1 or seals[cfg.regions[index - 1].boss] == true
+end
+
+function Rules.furthestRegion(cfg: any, seals: { [string]: boolean }): any
+	local furthest = cfg.regions[1]
+	for _, region in cfg.regions do
+		if Rules.regionOpen(cfg, region.id, seals) then
+			furthest = region
+		end
+	end
+	return furthest
+end
+
+-- A world boss's soul, worth what the owner's own progress says. Make it again with the same id and rarity when a
+-- region opens.
+function Rules.makeWorldCatch(cfg: any, id: string, bossId: string, rarity: number, seals: { [string]: boolean }): Catch
+	local steps = Rules.furthestRegion(cfg, seals).species
+	local base = Rules.species(cfg, steps[#steps])
+	local worth, tier = cfg.world.worth, cfg.rarities[rarity]
+	local retire = math.floor(base.absorb * worth * tier.absorb / 2 + 0.5 + EPSILON)
+	return {
+		id = id,
+		species = bossId,
+		rarity = rarity,
+		size = cfg.world.size,
+		absorb = retire * 2,
+		gold = base.gold * worth * tier.gold,
+		retire = retire,
+	}
+end
+
+-- The residents that may make room for this creature, or nil when it can simply move in. Only one of each world boss
+-- lives on a farm, so a second one can only take the first one's place.
+function Rules.makeRoom(cfg: any, residents: { Catch }, slots: number, speciesId: string): { Catch }?
+	if Rules.worldBoss(cfg, speciesId) then
+		for _, resident in residents do
+			if resident.species == speciesId then
+				return { resident }
+			end
+		end
+	end
+	return if #residents >= slots then residents else nil
 end
 
 -- The boss whose first win gives this weapon, or nil.
