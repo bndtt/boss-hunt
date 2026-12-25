@@ -9,6 +9,8 @@ local Tune = require(shared:WaitForChild("Tune"))
 local Clock = require(script.Parent.Clock)
 local Creatures = require(script.Parent.Creatures)
 local Mesh = require(script.Parent.Mesh)
+local RegionLook = require(script.Parent.RegionLook)
+local Regions = require(script.Parent.Regions)
 local Snd = require(script.Parent.Snd)
 local Stage = require(script.Parent.Stage)
 local Vfx = require(script.Parent.Vfx)
@@ -20,23 +22,29 @@ local Format = require(ui:WaitForChild("Format")) :: any
 
 local Gates = {}
 local V = Vector3.new
-local LOOK = {
-	Forest = { asset = "ForestGate", lit = Color3.fromRGB(150, 255, 110) },
-	Desert = { asset = "DesertGate", lit = Color3.fromRGB(110, 250, 255) },
-	Lava = { asset = "LavaGate", lit = Color3.fromRGB(255, 150, 60) },
-}
 
 type Socket = { species: string, at: CFrame, glow: MeshPart, statue: any, lit: boolean? }
-type Gate = { id: string, lit: Color3, cf: CFrame, puppet: any, block: Part, sockets: { Socket }, open: boolean }
+-- puppet = nil until its models are loaded. The block stands from the start, so nobody walks through a missing gate.
+type Gate = { id: string, species: { string }, asset: string, lit: Color3, cf: CFrame, puppet: any, block: Part, sockets: { Socket }, open: boolean, seen: boolean, retryAt: number }
 local gates: { Gate } = {}
-local building = false
 local listeners: { (string) -> () } = {}
 
-local function build(entry: any)
+local function build(entry: any, look: any)
 	local cf = Layout.gate(entry.id)
-	local puppet = Mesh.puppet(LOOK[entry.id].asset)
+	local gate: Gate = { id = entry.id, species = entry.species, asset = look.gate.asset, lit = look.gate.lit, cf = cf, puppet = nil, block = Instance.new("Part"), sockets = {}, open = false, seen = false, retryAt = 0 }
+	local block = gate.block
+	block.Name = "GateBlock"
+	block.Anchored, block.Transparency, block.CanQuery, block.CastShadow = true, 1, false, false
+	block.Size, block.CFrame = V(28, 60, 5), cf * CFrame.new(0, 30, 0)
+	block.Parent = workspace
+	table.insert(gates, gate)
+end
+
+-- Its models are all loaded, so this does not yield.
+local function dress(gate: Gate)
+	local cf = gate.cf
+	local puppet = Mesh.puppet(gate.asset)
 	puppet.cf = cf
-	local gate: Gate = { id = entry.id, lit = LOOK[entry.id].lit, cf = cf, puppet = puppet, block = Instance.new("Part"), sockets = {}, open = false }
 	local socketParts = {}
 	for i, piece in puppet.asset.pieces do
 		if piece.seg:sub(1, 6) == "socket" then
@@ -46,14 +54,8 @@ local function build(entry: any)
 	end
 	puppet:apply()
 
-	local block = gate.block
-	block.Name = "GateBlock"
-	block.Anchored, block.Transparency, block.CanQuery, block.CastShadow = true, 1, false, false
-	block.Size, block.CFrame = V(28, 60, 5), cf * CFrame.new(0, 30, 0)
-	block.Parent = workspace
-
-	local n = #entry.species
-	for i, species in entry.species do
+	local n = #gate.species
+	for i, species in gate.species do
 		-- read left to right by someone looking at the gate, whose right is the gate's own -X side
 		local u = (i - (n + 1) / 2)
 		local at = cf * CFrame.new(-u * 5.9, 28.6 + math.abs(u) * 0.9, -5.4)
@@ -74,7 +76,7 @@ local function build(entry: any)
 			end
 		end
 	end
-	table.insert(gates, gate)
+	gate.puppet = puppet
 end
 
 -- The way out of a boss arena: a veil of light between two pillars until that boss is beaten and the player has the
@@ -143,14 +145,21 @@ local function buildExit(entry: any, beyond: any, color: Color3)
 	block.Size, block.CFrame = V(Layout.EXIT_WIDTH + 2, 60, 4), cf * CFrame.new(0, 30, 0)
 	block.Parent = model
 	model.Parent = workspace
-	for _, p in Mesh.get("Scenery").pieces do
-		if p.seg == "torii" then
-			local q = p.part:Clone()
-			q.Size, q.CFrame = p.size * 1.55, cf * CFrame.new(p.center * 1.55)
-			q.Parent = workspace
+	table.insert(exits, exit)
+end
+
+local arched = false
+local function arches()
+	for _, exit in exits do
+		for _, p in Mesh.get("Scenery").pieces do
+			if p.seg == "torii" then
+				local q = p.part:Clone()
+				q.Size, q.CFrame = p.size * 1.55, exit.cf * CFrame.new(p.center * 1.55)
+				q.Parent = workspace
+			end
 		end
 	end
-	table.insert(exits, exit)
+	arched = true
 end
 
 local function dissolve(exit: Exit)
@@ -204,73 +213,91 @@ local function paint(socket: Socket, lit: boolean, LIT: Color3)
 	socket.lit = lit
 end
 
+local function doors(gate: Gate, a: number)
+	local p = gate.puppet
+	p.pose.doorR, p.pose.doorL = CFrame.Angles(0, math.rad(104 * a), 0), CFrame.Angles(0, math.rad(-104 * a), 0)
+	for i, piece in p.asset.pieces do
+		if piece.seg == "doorL" or piece.seg == "doorR" then
+			local s = p.asset.segs[piece.seg]
+			p.parts[i].CFrame = gate.cf * CFrame.new(s.pivot) * p.pose[piece.seg] * CFrame.new(piece.center - s.pivot)
+		end
+	end
+end
+
 local function swing(gate: Gate, animate: boolean)
 	gate.open = true
 	gate.block.CanCollide = false
-	local p = gate.puppet
-	local function pose(a: number)
-		p.pose.doorR, p.pose.doorL = CFrame.Angles(0, math.rad(104 * a), 0), CFrame.Angles(0, math.rad(-104 * a), 0)
-		for i, piece in p.asset.pieces do
-			if piece.seg == "doorL" or piece.seg == "doorR" then
-				local s = p.asset.segs[piece.seg]
-				p.parts[i].CFrame = gate.cf * CFrame.new(s.pivot) * p.pose[piece.seg] * CFrame.new(piece.center - s.pivot)
-			end
-		end
+	-- otherwise it is dressed open later
+	if not gate.puppet then
+		return
 	end
 	if not animate then
-		pose(1)
+		doors(gate, 1)
 		return
 	end
 	Snd.play("boom", 0.55, 0.9)
 	Stage.shake(0.7)
 	Vfx.burst(gate.cf.Position + V(0, 3, 0), "dust", 40, Color3.fromRGB(230, 214, 190), 3)
 	Clock.go(Tune.get("gateSeconds"), function(a)
-		pose(Clock.Ease.back(a))
+		doors(gate, Clock.Ease.back(a))
 	end)
 end
 
--- Everything it is made of is loaded before any of it is placed, so a failed load leaves nothing half built and the next
--- State can try again.
-local built: { [string]: boolean } = {}
-local function buildOnce(key: string, needs: { string }, make: () -> ())
-	if built[key] then
-		return
-	end
-	local ok, problem = pcall(function()
-		for _, name in needs do
-			Mesh.get(name)
+local latest: any = nil
+local function paintAll(gate: Gate)
+	for _, socket in gate.sockets do
+		local lit = latest.seals[socket.species] == true
+		if socket.lit ~= lit then
+			paint(socket, lit, gate.lit)
 		end
-		make()
-	end)
-	built[key] = ok
-	if not ok then
-		warn("[BossHunt]", problem)
+	end
+end
+
+-- Dresses whatever has its models by now. Never yields; a gate that fails is tried again later.
+local function finish()
+	if not arched and Mesh.ready("Scenery") then
+		arches()
+	end
+	for _, gate in gates do
+		if not gate.puppet and os.clock() >= gate.retryAt and Regions.gateReady(gate.id) then
+			local ok, problem = pcall(dress, gate)
+			if ok then
+				paintAll(gate)
+				if gate.open then
+					doors(gate, 1)
+				end
+				Regions.setGated(gate.id)
+			else
+				gate.retryAt = os.clock() + 5
+				warn("[BossHunt]", problem)
+			end
+		end
 	end
 end
 
 -- state is the latest State, or anything with its seals, power and opened regions.
 function Gates.update(state: any)
-	local seals: { [string]: boolean } = state.seals
-	if building then
-		return
-	end
-	building = true
-	for _, entry in Config.regions do
-		if LOOK[entry.id] then
-			buildOnce(entry.id, { LOOK[entry.id].asset, table.unpack(entry.species) }, function()
-				build(entry)
-			end)
+	local new = latest == nil
+	latest = state
+	if new then
+		for i, entry in Config.regions do
+			local look, after = RegionLook.of(entry.id), Config.regions[i + 1]
+			if look then
+				build(entry, look)
+			end
+			local beyond = after and RegionLook.of(after.id)
+			if beyond then
+				buildExit(entry, after, beyond.gate.lit)
+			end
 		end
+		task.spawn(function()
+			while true do
+				finish()
+				task.wait(0.25)
+			end
+		end)
 	end
-	for i, entry in Config.regions do
-		local after = Config.regions[i + 1]
-		if after and LOOK[after.id] then
-			buildOnce("exit" .. entry.id, { "Scenery" }, function()
-				buildExit(entry, after, LOOK[after.id].lit)
-			end)
-		end
-	end
-	building = false
+	Regions.setShrine(Rules.openGate(Config, state.seals))
 	for _, exit in exits do
 		if exit.open then
 			continue
@@ -287,14 +314,12 @@ function Gates.update(state: any)
 		end
 	end
 	for _, gate in gates do
-		local all, first = true, gate.sockets[1].lit == nil
-		for _, socket in gate.sockets do
-			local lit = seals[socket.species] == true
-			all = all and lit
-			if socket.lit ~= lit then
-				paint(socket, lit, gate.lit)
-			end
+		local all, first = true, not gate.seen
+		gate.seen = true
+		for _, species in gate.species do
+			all = all and state.seals[species] == true
 		end
+		paintAll(gate)
 		if all and not gate.open then
 			swing(gate, not first and near(gate))
 			if not first then

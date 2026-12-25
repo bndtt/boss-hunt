@@ -53,11 +53,15 @@ end
 
 -- Phones only have memory for a few editable meshes at once: build one, bake it to fixed content, free it, then the next.
 local building = false
+-- Someone waits for an urgent one; the others were only asked for ahead of time and let it pass between two pieces.
+-- pushed = an urgent load waits for a piece this one is making.
+type Job = { problem: any, urgent: boolean, pushed: boolean? }
+local urgent = 0
 local TRIES = 5
-local function bake(data: string): MeshPart
+local function bake(data: string, job: Job): MeshPart
 	local problem: any
 	for try = 1, TRIES do
-		while building do
+		while building or urgent > 0 and not (job.urgent or job.pushed) do
 			task.wait()
 		end
 		building = true
@@ -83,9 +87,36 @@ local LOOK = {
 }
 
 local cache: { [string]: Asset } = {}
-local loading: { [string]: { problem: any } } = {}
+local loading: { [string]: Job } = {}
 
-local function read(name: string): Asset
+-- Makes the part of one piece of a file. The text is megabytes for the whole game and never needed again. The part stays
+-- with it, so that a load that fails halfway can be tried again.
+local function partOf(m: any, job: Job): MeshPart
+	-- two loads may want the same piece at once
+	while m.busy do
+		m.busy.pushed = m.busy.pushed or job.urgent
+		task.wait()
+	end
+	if not m.part then
+		m.busy = job
+		local ok, result = pcall(bake, m[9], job)
+		m.busy = nil
+		if not ok then
+			error(result, 0)
+		end
+		m.part, m[9] = result, nil
+	end
+	return m.part
+end
+
+local function prepare(part: MeshPart, m: any)
+	part.Name = m[1]
+	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
+	part.Color = Color3.new(1, 1, 1)
+	LOOK[m[2]](part)
+end
+
+local function read(name: string, job: Job): Asset
 	local main = require(folder:WaitForChild(name)) :: any
 	local asset: Asset = { segs = {}, order = {}, pieces = {} }
 	for _, s in main.segs do
@@ -95,14 +126,8 @@ local function read(name: string): Asset
 	for i = 1, main.parts do
 		local file = if i == 1 then main else require(folder:WaitForChild(name .. "_" .. i)) :: any
 		for _, m in file.meshes do
-			-- The text is megabytes for the whole game and never needed again. The part stays with it, so that a load
-			-- that fails halfway can be tried again.
-			local part = m.part or bake(m[9])
-			m.part, m[9] = part, nil
-			part.Name = m[1]
-			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
-			part.Color = Color3.new(1, 1, 1)
-			LOOK[m[2]](part)
+			local part = partOf(m, job)
+			prepare(part, m)
 			table.insert(asset.pieces, { seg = m[1], mat = m[2], center = Vector3.new(m[3], m[4], m[5]), size = Vector3.new(m[6], m[7], m[8]), part = part })
 		end
 	end
@@ -113,24 +138,62 @@ function Mesh.ready(name: string): boolean
 	return cache[name] ~= nil
 end
 
-function Mesh.get(name: string): Asset
+-- One segment of an asset whose other pieces are not needed yet, such as the pyramids seen from the plaza. Yields.
+function Mesh.segment(name: string, seg: string): { Piece }
+	if cache[name] then
+		local found = {}
+		for _, piece in cache[name].pieces do
+			if piece.seg == seg then
+				table.insert(found, piece)
+			end
+		end
+		return found
+	end
+	local found: { Piece } = {}
+	local job: Job = { problem = nil, urgent = false }
+	local main = require(folder:WaitForChild(name)) :: any
+	for i = 1, main.parts do
+		local file = if i == 1 then main else require(folder:WaitForChild(name .. "_" .. i)) :: any
+		for _, m in file.meshes do
+			if m[1] == seg then
+				local part = partOf(m, job)
+				prepare(part, m)
+				table.insert(found, { seg = seg, mat = m[2], center = Vector3.new(m[3], m[4], m[5]), size = Vector3.new(m[6], m[7], m[8]), part = part })
+			end
+		end
+	end
+	return found
+end
+
+-- later = nobody waits for it: anything asked for without it goes first.
+function Mesh.get(name: string, later: boolean?): Asset
 	if cache[name] then
 		return cache[name]
 	end
 	local job = loading[name]
 	if not job then
-		job = { problem = nil }
+		local new: Job = { problem = nil, urgent = false }
+		job = new
 		loading[name] = job
 		-- Its own thread: a show that is cut off while it waits here must not take the loader down with it.
 		task.spawn(function()
-			local ok, result = pcall(read, name)
+			-- so that whoever asked has marked it before the first piece waits for its turn
+			task.wait()
+			local ok, result = pcall(read, name, new)
 			if ok then
 				cache[name] = result
 			else
 				job.problem = result
 			end
 			loading[name] = nil
+			if new.urgent then
+				urgent -= 1
+			end
 		end)
+	end
+	if not later and not job.urgent then
+		job.urgent = true
+		urgent += 1
 	end
 	while loading[name] == job do
 		task.wait()
@@ -231,16 +294,6 @@ function Mesh.piece(assetName: string, seg: string): MeshPart
 		end
 	end
 	error(`no piece {seg} in {assetName}`)
-end
-
-function Mesh.preload(names: { string })
-	for _, n in names do
-		local ok, err = pcall(Mesh.get, n)
-		if not ok then
-			warn("[BossHunt]", err)
-		end
-		task.wait()
-	end
 end
 
 return Mesh

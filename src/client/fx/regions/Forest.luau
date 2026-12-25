@@ -14,7 +14,7 @@ return {
 	lamp = "lantern",
 	far = { "pine1", "pine2" },
 	small = 46,
-	flat = { "grass", "flowerA", "flowerB", "fern", "shroom", "fence", "cloud" },
+	flat = { "grass", "flowerA", "flowerB", "fern", "shroom" },
 	gate = { asset = "ForestGate", lit = rgb(150, 255, 110) },
 	mood = { ambient = rgb(118, 104, 130), outdoor = rgb(146, 128, 152), air = rgb(255, 208, 206), decay = rgb(190, 120, 170), haze = 1.4, density = 0.24 },
 }

@@ -116,7 +116,11 @@ test("every model loads", function()
 			table.insert(names, name)
 		end
 	end
-	task.spawn(Mesh.preload, names)
+	task.spawn(function()
+		for _, name in names do
+			Mesh.get(name)
+		end
+	end)
 	Roblox.run(20)
 	for _, name in names do
 		equal(Mesh.ready(name), true, name)
