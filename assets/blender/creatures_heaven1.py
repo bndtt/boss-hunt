@@ -108,7 +108,7 @@ s.add('head', blob([ball((0, 12.95, -2.8), (.72, .66, .85), dark), ball((0, 12.8
 beak = lambda p, n: mix(rgb('#b8640c'), rgb('#ffe27a'), smooth(-3.6, -6.4, p[2]) * .5 + .3 + .25 * n[1]); s.add('head', tube([(0, 12.95, -3.5), (0, 12.86, -5.0), (0, 12.5, -6.7)], [.42, .27, .02], beak, 7, 7, .75)); s.add('jaw', tube([(0, 12.68, -3.3), (0, 12.6, -4.8), (0, 12.42, -6.1)], [.32, .2, .02], beak, 6, 6, .6))
 s.add('head', ball((0, 13.42, -2.85), (.5, .3, .68), CROWN, sub=2), 'g')
 for x, y, z, L_ in ((0, 13.5, -2.7, 1.9), (.24, 13.4, -2.4, 1.6), (-.24, 13.4, -2.4, 1.6), (0, 13.2, -2.1, 1.5)): s.add('head', spike((x, y, z), (x * 2.6, y + L_ * .42, z + L_), .24, CROWN, (0, .22, 0), .5), 'g')
-for k in (1, -1): f_ = (lambda q: q) if k > 0 else mirror; s.add('head', f_(eye(.6, 13.0, -3.42, .62, .5, 18, FLASH, -48)), 'g')
+for k in (1, -1): f_ = (lambda q: q) if k > 0 else mirror; s.add('head', f_(eye(.5, 13.02, -3.4, .56, .46, 16, FLASH, -58)), 'g')
 UP = (-.25, .15, -1)
 s.add2('wing', tube([(1.0, 8.4, -.3), (2.6, 9.9, -.1), (4.6, 10.25, .5)], [.85, .62, .5], down, 9, 8, .75, (0, 0, 1))); s.add2('wingB', ball((4.55, 10.2, .5), (.62, .56, .52), down, sub=2)); s.add2('wingB', ring(.62, .13, gold2, (4.2, 10.2, .4), rot(0, 0, 82), 14, 5))
 for i in range(6):
@@ -118,7 +118,7 @@ for i in range(8):
     t = i / 7; a_ = math.radians(38 + t * 104); d_ = Vector((math.sin(a_), math.cos(a_), .12 + .22 * t)); p0 = Vector((4.7, 10.2, .6)) + d_ * .3; L_ = 4.5 - abs(t - .35) * 1.3
     if i % 2 == 0: feather(s, 'wingB', p0, d_, UP, L_, .5, '#3f66b8', '#0c1030')
     else:
-        q = bolt(L_ * 1.02, 1.05, FLASH, Vector((0, -1, 0)).rotation_difference(d_).to_matrix(), tuple(p0 + Vector((0, 0, .16))), .24); s.add2('wingB', q, 'g')
+        q = bolt(L_ * .8, 1.0, FLASH, Vector((0, -1, 0)).rotation_difference(d_).to_matrix(), tuple(p0 + d_ * .95 + Vector((0, 0, .1))), .24); s.add2('wingB', q, 'g')
     if i % 2 == 0: feather(s, 'wingB', p0 + Vector((-.1, 0, -.3)), d_, UP, 1.9, .42, '#8fc6f2', '#f2fbff')
 s.add('tail', blob([ball((0, 6.9, 2.6), (.95, .7, 1.0), down), ball((0, 6.8, 3.2), (.7, .5, .8), down)], .15, 200))
 for i in range(3): x = .25 + i * .42; both(s, 'tail', tube([(x * .8, 6.95 - i * .08, 2.9), (x * 1.5, 7.2 - i * .2, 4.4), (x * 2.2, 6.5 - i * .3, 5.9 - i * .4)], [.24, .46, .42, .3, .02], lambda p, n: mix(rgb('#4a7cc4'), rgb('#0c1030'), smooth(3.4, 5.4, p[2])), 6, 7, .2))
@@ -126,6 +126,12 @@ both(s, 'tail', bolt(3.7, .95, FLASH, Vector((0, -1, 0)).rotation_difference(Vec
 s.add2('leg', tube([(.95, 6.6, .4), (.98, 5.0, .7), (1.0, 3.5, 1.0)], [.72, .36, .26], lambda p, n: mix(LEGS(p, n), down(p, n), smooth(4.8, 5.5, p[1])), 9, 8, 1, (1, 0, 0))); s.add2('leg', ball((1.0, 3.5, 1.0), .36, LEGS, sub=2)); s.add2('shin', tube([(1.0, 3.5, 1.0), (1.0, 1.9, .55), (1.0, .3, .15)], [.27, .22, .27], LEGS, 8, 6, 1, (1, 0, 0))); s.add2('shin', ring(.31, .1, gold2, (1.0, 2.4, .7), rot(-16, 0, 0), 12, 5))
 for dx, dz, L_ in ((0, -1, 1.7), (-.62, -.85, 1.35), (.62, -.85, 1.35), (0, 1, .8)):
     d_ = Vector((dx, 0, dz)).normalized(); s.add2('shin', tube([(1.0, .34, .15), tuple(Vector((1.0, .26, .15)) + d_ * L_ * .6), tuple(Vector((1.0, .16, .15)) + d_ * L_)], [.24, .2, .15], LEGS, 6, 4)); s.add2('shin', spike(tuple(Vector((1.0, .2, .15)) + d_ * L_ * .95), tuple(Vector((1.0, .03, .15)) + d_ * (L_ + .5)), .15, '#1e2a66'))
+for sg in ('head', 'jaw'):
+    at = Vector((0, 12.75, -2.4))
+    for shapes in s.segs[sg]['mats'].values():
+        for i, q in enumerate(shapes):
+            for v_ in q.bm.verts: v_.co = B(at + (Vector(R(v_.co)) - at) * 1.28)
+            shapes[i] = Shape(q.bm, lambda p, n, c=q.color: c(tuple(at + (Vector(p) - at) / 1.28), n), q.hard)
 out['StormCrane'] = s
 
 # ------------------------------------------------------------------ pictures and export
