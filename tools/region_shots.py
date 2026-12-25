@@ -24,5 +24,5 @@ with studio.Studio() as s:
         lua(f'workspace:SetAttribute("Close",nil);workspace:SetAttribute("HoldAt",nil);workspace:SetAttribute("Show","look {c[0]} {c[1]} {c[2]} {l[0]} {l[1]} {l[2]}");task.wait(2.5);return 1'); p = S + nm + '.png'; studio.shot(p); P.append(p); lua('workspace:SetAttribute("Close",true);task.wait(.6);return 1')
     print('\n'.join(x[-260:] for x in studio.errors()[-200:] if 'sabuiltin' not in x and "isn't defined" not in x)[-1500:])
 for p in P:
-    w, h = map(int, subprocess.check_output(['magick', 'identify', '-format', '%w %h', p]).split()); subprocess.run(['magick', p, '-crop', f'{w - 8}x{h - 262 - 96}+4+262', '+repage', '-resize', '900x', p])
+    w, h = map(int, subprocess.check_output(['magick', 'identify', '-format', '%w %h', p]).split()); subprocess.run(['magick', p, '-crop', f'{w - 8}x{h - 262 - 96 - round(w * .064)}+4+262', '+repage', '-resize', '900x', p])
 subprocess.run(['magick', 'montage', *P, '-tile', '2x', '-geometry', '+4+4', out])

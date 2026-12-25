@@ -73,6 +73,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	StringRonin = { height = 20, radius = 4.6, span = 7.8, burst = Color3.fromRGB(90, 240, 210) },
 	HourGolem = { height = 22, radius = 6, span = 10, burst = Color3.fromRGB(255, 200, 90) },
 	ClockworkEmpress = { height = 62, radius = 17, span = 22, burst = Color3.fromRGB(255, 140, 120) },
+	Blot = { height = 9.4, radius = 3.4, span = 5, burst = Color3.fromRGB(150, 146, 170) },
+	PaperTiger = { height = 11.4, radius = 3.6, long = 17, burst = Color3.fromRGB(255, 244, 224) },
+	StampLion = { height = 13.6, radius = 4.4, burst = Color3.fromRGB(255, 86, 60) },
+	ScrollSerpent = { height = 21, radius = 4.8, long = 12, burst = Color3.fromRGB(255, 236, 206) },
+	MountainElder = { height = 24, radius = 7.4, span = 11, burst = Color3.fromRGB(190, 186, 200) },
+	InkQilin = { height = 63, radius = 16, long = 57, burst = Color3.fromRGB(255, 70, 50) },
 }
 Creatures.info = INFO
 
@@ -154,6 +160,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	StringRonin = { stride = 10 },
 	HourGolem = { leg = 7.4, swing = 20 },
 	ClockworkEmpress = { leg = 12.1, swing = 15 },
+	Blot = { stride = 6 },
+	PaperTiger = { leg = 5.8, swing = 20 },
+	StampLion = { stride = 7 },
+	-- once round its roller, 1.75 high in the middle
+	ScrollSerpent = { stride = 11 },
+	MountainElder = { stride = 11 },
+	InkQilin = { leg = 27, swing = 13 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -1387,6 +1400,123 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.dollR = (armR * handR):Inverse() * A(sin(t * 3.2) * 4 - w * 7, sin(t * 1.6) * 34, sin(t * 3.2 + 0.8) * 7)
 		p.dollL = (armL * handL):Inverse() * A(sin(t * 3.2 + 2) * 4 - w * 7, -sin(t * 1.6 + 0.6) * 34, sin(t * 3.2 + 2.4) * 7)
 		return 0, 0
+	end,
+	Blot = function(t, w, p, g)
+		-- it hops in one piece, and every part it borrowed arrives a little later
+		local calm = 1 - w
+		local step = g / (2 * math.pi) % 1
+		local flying = step < HOP
+		local air = if flying then sin(step / HOP * math.pi) * w else 0
+		local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+		local slide = (1 - HOP) / 2 * (GAIT.Blot.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+		local wobble = sin(t * 2.3) * calm
+		p.puddle = T(0, -air * 0.3, slide) * A(0, t * 6 % 360, 0)
+		p.body = T(0, air * 2.6 + math.abs(wobble) * 0.12, slide) * A(push * 10 - w * 3 + wobble * 2, sin(t * 0.6) * 9 * calm, sin(t * 1.4) * 4 * calm)
+		p.top = A(sin(t * 2.1) * 8 - push * 22, 0, sin(t * 1.7) * 12)
+		p.earR, p.earL = A(-push * 20 + sin(t * 1.9) * 4, 0, -math.max(0, sin(t * 1.1)) ^ 8 * 26 - air * 10), A(-push * 14, 0, math.max(0, sin(t * 1.3 + 1)) ^ 8 * 18 + air * 8)
+		p.wing = A(0, 0, -sin(t * 9) * (6 + 16 * air) - 6)
+		p.hand = A(0, 0, sin(t * 4.2) * 10 * calm + air * 24)
+		p.tail = A(sin(t * 2) * 6 - push * 18, sin(t * 5) * 14, 0)
+		-- the eyes go their own way
+		p.eyeR, p.eyeL = A(sin(t * 0.9) * 7, sin(t * 0.7) * 13, 0), A(sin(t * 1.1 + 2) * 8, sin(t * 0.8 + 2.4) * 15, 0)
+		p.jaw = T(0, sin(t * 1.6) * 0.06, 0) * A(0, 0, sin(t * 0.9) * 6)
+		p.drops = T(0, sin(t * 1.1) * 0.5, slide * 0.5) * A(0, t * 48 % 360, 0)
+		return 0, 0
+	end,
+	PaperTiger = function(t, w, p, g)
+		local calm, s = 1 - w, sweep(g)
+		local bob = legs("PaperTiger", PAIRS, w, g, p)
+		p.body = A(sin(t * 1.0) * 1 * calm + w * sin(g * 2) * 1.5, w * s * 3, w * sin(g) * 2.5)
+		-- it hears something, freezes, and rustles
+		local roar = math.max(0, sin(t * 0.6)) ^ 8 * calm
+		p.head = A(sin(t * 1.0 + 0.6) * 3 + roar * 13 + w * sin(g * 2 - 0.7) * 4, sin(t * 0.45) * 20 * calm * (1 - roar), sin(t * 0.7) * 4 + roar * sin(t * 26) * 1.2)
+		p.jaw = A(-3 - roar * 24 - math.abs(sin(t * 1.2)) * 3)
+		local flick = math.max(0, sin(t * 1.6)) ^ 12
+		p.earR, p.earL = A(0, -flick * 26, 0), A(0, math.max(0, sin(t * 1.4 + 1)) ^ 12 * 26, 0)
+		p.tail, p.tailB = A(sin(t * 1.3) * 7, 0, sin(t * 1.7) * 13 + w * sin(g) * 6), A(sin(t * 1.3 - 0.8) * 13, 0, sin(t * 1.7 - 0.8) * 18)
+		return bob, 0
+	end,
+	StampLion = function(t, w, p, g)
+		-- up, over, down: every landing is a decision
+		local calm = 1 - w
+		local step = g / (2 * math.pi) % 1
+		local flying = step < HOP
+		local air = if flying then sin(step / HOP * math.pi) * w else 0
+		local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+		local slide = (1 - HOP) / 2 * (GAIT.StampLion.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+		local round = t * 0.15 % 1
+		local stamp = if round > 0.82 then sin((round - 0.82) / 0.18 * math.pi) * calm else 0
+		local high = math.max(air * 2.2, stamp * 1.8)
+		p.print = T(0, 0, slide)
+		p.block = T(0, high, slide) * A(push * air * 16 + stamp * 7, 0, stamp * 5)
+		p.lion = A(-push * 6 - stamp * 5 + sin(t * 1.2) * 1.5 * calm, 0, sin(t * 0.9) * 2 * calm)
+		p.head = A(sin(t * 1.2 + 0.6) * 4 - push * 9 + stamp * 8, sin(t * 0.5) * 24 * calm * (1 - stamp), sin(t * 0.8) * 6)
+		p.jaw = A(-2 - math.abs(sin(t * 2.4)) * 7 - air * 9)
+		p.mittR = T(0, math.max(0, sin(t * 0.7)) ^ 10 * 0.9 * calm, 0) * A(math.max(0, sin(t * 0.7)) ^ 10 * 34 * calm, 0, 0)
+		p.mittL = A(sin(t * 1.2) * 1.5 + air * 10, 0, 0)
+		p.tail = A(-push * 16 + sin(t * 1.5) * 4, sin(t * 2.2) * 9, sin(t * 1.8) * 9)
+		p.cord = A(-push * 24 + sin(t * 1.7) * 6, 0, sin(t * 1.3) * 6 + air * 16)
+		return 0, 0
+	end,
+	ScrollSerpent = function(t, w, p, g)
+		-- the end of the story rolls along behind, still rolled up
+		local calm = 1 - w
+		local function wave(late: number): number
+			return calm * 0.6 * sin(t * 1.3 - late) + w * sin(g * 2 - late)
+		end
+		p.roller = A(-math.deg(g) % 360)
+		p.a = A(wave(0) * 1.5 - w * 2, wave(0) * 5, 0)
+		p.b = A(wave(0.8) * 5 - w * 3, wave(0.7) * 9, wave(0.9) * 3)
+		p.c = A(wave(1.6) * 7 - w * 3, wave(1.4) * -13, wave(1.6) * 4)
+		p.d = A(wave(2.4) * 8 + w * 4, wave(2.1) * -13, wave(2.3) * -5)
+		-- it reads whoever stands in front of it
+		p.head = A(wave(3.1) * -8 + w * 6, sin(t * 0.55) * 20 * calm + wave(2.8) * 8, sin(t * 0.7) * 6)
+		p.jaw = A(-3 - math.max(0, sin(t * 0.9)) ^ 3 * 17 - w * 4)
+		p.mane = A(sin(t * 1.9) * 5 - w * 9, sin(t * 1.4) * 5, 0)
+		p.clawR, p.clawL = A(sin(t * 1.5) * 12 - w * 8, sin(t * 1.1) * 8, 5 + sin(t * 1.3) * 7), A(sin(t * 1.5 + 1.6) * 12 - w * 8, -sin(t * 1.1 + 1) * 8, -5 - sin(t * 1.3 + 1) * 7)
+		p.tasselR, p.tasselL = A(sin(t * 1.8) * 10 - w * 14, 0, sin(t * 1.4) * 10), A(sin(t * 1.8 + 1) * 10 - w * 14, 0, sin(t * 1.4 + 1) * 10)
+		return 0, 0
+	end,
+	MountainElder = function(t, w, p, g)
+		-- moved the way one moves a wardrobe: one corner, then the other
+		local calm, s = 1 - w, sin(g)
+		p.mist = T(0, sin(t * 0.9) * 0.15, 0) * A(0, t * 9 % 360, 0)
+		p.body = T(0, w * math.abs(s) * 0.4, 0) * A(-w * 2, w * cos(g) * 7, w * s * 4.5 + sin(t * 0.5) * 0.6 * calm)
+		p.head = A(sin(t * 0.6) * 2 + w * 3, sin(t * 0.3) * 15 * calm - w * cos(g) * 5, -w * s * 3 + sin(t * 0.5) * 1.5)
+		p.brow = T(0, math.max(0, sin(t * 0.55)) ^ 5 * 0.7, 0) * A(sin(t * 0.8) * 2, 0, sin(t * 0.7) * 2)
+		p.beardA = T(0, sin(t * 3.4) * 0.05, 0) * A(sin(t * 0.9) * 2 - w * 2, 0, sin(t * 0.8) * 2 - w * s * 4)
+		p.beardB = T(0, sin(t * 3.4 + 1) * 0.08, 0) * A(sin(t * 0.9 - 0.7) * 4 - w * 5, 0, sin(t * 0.8 - 0.7) * 4 - w * s * 7)
+		p.armR, p.armL = A(sin(t * 0.6) * 3 + w * s * 13, 0, 3 + sin(t * 0.5) * 2), A(sin(t * 0.6 + 1) * 2 - w * s * 10, 0, -2 - sin(t * 0.5 + 1) * 1.5)
+		p.foreR, p.foreL = A(7 + sin(t * 0.6 - 0.6) * 5 + w * s * 7, 0, 0), A(-w * s * 4, 0, 0)
+		p.staff = A(sin(t * 0.6) * 1.5 + w * s * 13, 0, sin(t * 0.5) * 1.5)
+		p.house = A(0, 0, -w * s * 4)
+		p.moon = T(0, sin(t * 0.5) * 0.3, 0) * A(0, 0, -t * 7 % 360)
+		p.birds = T(0, sin(t * 0.7) * 1.2, 0) * A(0, -t * 27 % 360, 0)
+		return 0, 0
+	end,
+	InkQilin = function(t, w, p, g)
+		local calm, s = 1 - w, sweep(g)
+		local bob = legs("InkQilin", PAIRS, w, g, p)
+		p.body = A(w * sin(g * 2) * 1 + sin(t * 0.8) * 0.5 * calm, 0, w * sin(g) * 1.4)
+		-- a drawing never quite holds still: its lines jump a little, eight times a second
+		local frame = math.floor(t * 8)
+		p.sketch = A(sin(frame * 12.9) * 0.5, sin(frame * 78.2) * 0.8, sin(frame * 37.7) * 0.7)
+		local rear = math.max(0, sin(t * 0.4)) ^ 6 * calm
+		p.neck = A(sin(t * 0.7) * 2 + rear * 9 + w * (sin(g * 2) * 2.5 - 3), sin(t * 0.35) * 7 * calm - w * s * 2, 0)
+		p.head = A(sin(t * 0.7 + 0.7) * 3 - rear * 5 - w * sin(g * 2 - 0.6) * 3, sin(t * 0.35 + 0.4) * 12 * calm, sin(t * 0.5) * 4)
+		p.jaw = A(-3 - rear * 16 * (0.7 + 0.3 * sin(t * 12)) - math.max(0, sin(t * 0.9)) * 3)
+		p.hornR, p.hornL = A(0, 0, sin(t * 0.9) * 1), A(0, 0, -sin(t * 0.9) * 1)
+		local flick = math.max(0, sin(t * 1.3)) ^ 10
+		p.earR, p.earL = A(0, -flick * 22, -4), A(0, math.max(0, sin(t * 1.1 + 1)) ^ 10 * 22, 4)
+		p.maneA = A(sin(t * 1.7) * 3 - w * 5, sin(t * 1.3) * 4, sin(t * 1.5) * 3)
+		p.beardR, p.beardL = A(sin(t * 1.4) * 5 - w * 7, 0, sin(t * 1.1) * 5), A(sin(t * 1.4 + 0.8) * 5 - w * 7, 0, sin(t * 1.1 + 0.8) * 5)
+		p.tail, p.tailB = A(sin(t * 0.9) * 5 + w * 6, sin(t * 0.8) * 10, 0), A(sin(t * 0.9 - 0.8) * 8, sin(t * 0.8 - 0.8) * 13, 0)
+		-- the brush works its way along the back and keeps coming round to where it began
+		local along = sin(t * 0.45)
+		p.brush = T(sin(t * 1.9) * 3.2 - 1.5, 0.9 - math.abs(sin(t * 1.9)) * 0.7 + bob, along * 6 + 1) * A(sin(t * 1.9 + 1.2) * 7 + along * 6, t * 20 % 360, sin(t * 1.9 + 0.4) * 9)
+		p.dropsA = T(0, sin(t * 0.6) * 1.6, 0) * A(0, t * 13 % 360, 0)
+		p.petals = A(0, -t * 21 % 360, 0) * T(0, sin(t * 0.8) * 1, 0)
+		return bob, 0
 	end,
 }
 
