@@ -297,6 +297,10 @@ function SoulOpening.play(q: Request)
 	local catch = q.catch
 	local rarity, size = catch.rarity, catch.size
 	opening = true
+	-- normally there since the fight. After rejoining with a soul from a far region it is not, and the wait must come
+	-- before the camera is taken
+	Mesh.get(Palette.soul[catch.species].asset)
+	Mesh.get(catch.species)
 	Clock.scale = 1
 	Stage.begin()
 	Stage.bars(true)

@@ -18,7 +18,7 @@ Design: wiki `boss-hunt`. This file fixes the names and shapes every module shar
 `--!strict` where practical, tabs, no `wait/spawn/delay` (use `task`), no deprecated APIs. `Config` and `Rules` must be pure Luau (no Roblox globals) and must not `require` anything by Instance path except each other through an injected argument, so they run in the standalone `luau` binary at `tools/bin/luau`.
 
 ## Ids
-Regions, in order: `Forest` , `Desert`, `Lava`. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
+Regions, in order: `Forest`, `Desert`, `Lava`. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
 Desert: `Scarab`, `Scorpion`, `Cobra`, `JackalGuard`, `StoneSphinx`, boss `SandColossus`.
 Forest: `JellySpirit`, `WildBoar`, `MoonWolf`, `BambooBear`, `JadeGolem`, boss `ForestKing`.
 Lava: `FireLizard`, `MagmaTurtle`, `LavaHound`, `ObsidianKnight`, `BullDemon`, boss `VolcanoDragon`.
@@ -146,7 +146,7 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - The sign on the exit's veil shows the needed power and a bar; the power numbers are in the dev menu (`regions.Desert.power`).
 - `StrikeResult.firstKing` = this strike was the first win over any boss. `StrikeResult.reward` = the weapon id it gave, or nil. `State.kingBeaten` is gone; use `seals`.
 - **Rare spawns:** each region has its own, on its own timer, with ids that never repeat across regions. `Net.Rare` server -> client: `(Rare)` when one appears, `(nil, id)` when that one leaves. A client only shows rares of regions open to it; with two out, the notice card follows the nearer one.
-- `Layout.REGIONS` (orchestrator) has the same ids in the same order. The barrier between a boss arena and the next region is drawn and blocked on the client by `fx/Gates` from the State.
+- `Layout.REGIONS` is made from `Config.regions`. A region's look is one table in `fx/regions/<Region>.luau` (type in `fx/RegionLook`), its ground colours are in `shared/regions/<Region>.luau`; Scenery, Gates, Mood and World read those. `fx/Regions` loads the models by distance (dev settings, group "Regions"); `Mesh.get(name)` loads a missing one at once, `Mesh.get(name, true)` behind everything somebody waits for. The barrier between a boss arena and the next region is drawn and blocked on the client by `fx/Gates` from the State.
 - Travel: the shrine button goes to the furthest open gate, as before.
 
 ## Soul book, board and guide

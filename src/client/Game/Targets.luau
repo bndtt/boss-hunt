@@ -313,6 +313,8 @@ local function build(target: Target)
 	end
 	target.creature = creature
 	target.alive = true
+	-- its soul, for the fight that may come
+	Fx.prepare(target.species)
 
 	local herd = target.herd
 	if target.arriving and herd then
