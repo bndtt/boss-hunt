@@ -118,8 +118,8 @@ def curl(c, r, face_, col=cloud, turn=0, hand=1, turns=1.35):
     d = Vector(face_).normalized(); u = d.cross(Vector((0, 1, 0))); u = (u if u.length > .05 else Vector((1, 0, 0))).normalized(); w_ = u.cross(d).normalized(); pts = []
     for i in range(9):
         t = i / 8; a = math.radians(turn) + hand * t * turns * math.tau; k_ = r * (1 - .74 * t); pts.append(tuple(Vector(c) + (u * math.cos(a) + w_ * math.sin(a)) * k_ + d * r * .55 * t))
-    return tube(pts, [r * .16, r * .36, r * .34, r * .3, r * .26], col, 6, 11, .95, tuple(d))
-def heart(c, r, face_): d = Vector(face_).normalized(); return ball(tuple(Vector(c) + d * r * .5), r * .25, '#ffc64a', sub=2)
+    return tube(pts, [r * .16, r * .36, r * .34, r * .3, r * .26], col, 6, 9, .95, tuple(d))
+def heart(c, r, face_): d = Vector(face_).normalized(); return ball(tuple(Vector(c) + d * r * .5), r * .25, '#ffc64a', sub=1)
 l.add('body', blob([ball((0, 8.0, -1.9), (2.9, 2.9, 2.6), coat), ball((0, 7.7, 1.2), (2.4, 2.4, 2.8), coat), ball((0, 7.7, 3.8), (2.5, 2.4, 2.1), coat), ball((0, 9.4, -2.8), (2.2, 2.1, 1.8), coat)], .32, 1100))
 l.add('body', strip([(0, 10.35, .1), (0, 10.3, 1.6), (0, 10.25, 3.2)], [4.0, 4.4, 4.0], .4, vio)); both(l, 'body', strip([(1.9, 10.2, 1.6), (2.75, 8.6, 1.6), (2.85, 6.7, 1.6)], [3.0, 3.0, 2.4], .34, vio, (0, 0, 1), 8)); both(l, 'body', strip([(2.9, 6.9, 1.6), (2.95, 6.3, 1.6)], [2.7, 2.7], .42, cloud, (0, 0, 1), 2)); both(l, 'body', star((3.12, 8.0, 1.6), .95, SUN, rot(0, 90, 0), 4, .34, .3), 'g')
 for i in range(4): c_ = (0, 10.9 - .12 * i, -.6 + i * 1.75); l.add('body', curl((c_[0], c_[1] + .3, c_[2]), 1.0 - .08 * i, (1, .15, 0), cloud, 200, 1)); l.add('body', curl((c_[0], c_[1] + .3, c_[2]), 1.0 - .08 * i, (-1, .15, 0), cloud, -20, -1))

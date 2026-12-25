@@ -258,15 +258,11 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 			p[leg] = A(w * sin(at) * 22)
 			p[(leg:gsub("leg", "shin"))] = A(-w * math.max(0, cos(at)) * 30)
 		end
-		if w > 0 then
-			-- it pushes the ball along in front of its paw
-			p.ball = T(0, 0, -2.6 - sin(t * 4.2) * 0.3) * A(-t * 150 % 360)
-		else
-			-- one paw rests on the ball and rocks it
-			local rock = sin(t * 1.1) * 4
-			p.legFR, p.shinFR = A(82 + rock), A(-74 - rock)
-			p.ball = A(-rock * 3)
-		end
+		-- at rest one paw lies on the ball and rocks it; walking, he pushes it along in front of that paw
+		local rock = sin(t * 1.1) * 4
+		p.legFR *= A((1 - w) * (82 + rock))
+		p.shinFR *= A(-(1 - w) * (74 + rock))
+		p.ball = T(0, 0, -w * (2.6 + sin(t * 4.2) * 0.3)) * A(if w > 0 then -t * 150 % 360 else -rock * 3)
 		p.body = A(w * sin(t * 8.4) * 1.5, 0, w * sin(t * 4.2) * 2)
 		p.head = A(sin(t * 1.1) * 3 + w * sin(t * 8.4) * 2, sin(t * 0.5) * 16 * (1 - w), sin(t * 0.7) * 5 * (1 - w))
 		p.jaw = A(-4 - 7 * math.max(0, sin(t * 1.6)) ^ 2)
