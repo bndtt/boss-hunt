@@ -7,7 +7,7 @@ Updated 2026-12-25, 04:13. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Merge in a separate folder.** Rojo sends every file in `src` to Studio at once, conflict markers included. Use the worktree `.tmp/wt/integ` (branch `integ`) and fast-forward `main` when the tests pass.
-- **Git:** local repository, no remote, no push.
+- **Git:** private GitHub repository `bndtt/boss-hunt` (remote `origin`), first pushed 2026-12-25 at Artemis' request so ChatGPT can read `GAME_STATE.md`. Only `main` is pushed. Every further push needs Artemis' OK.
 - **Mouse and keyboard:** ask Artemis before using them.
 
 ## Switches

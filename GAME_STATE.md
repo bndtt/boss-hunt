@@ -1,0 +1,100 @@
+# Boss Hunt: game state and intent
+
+Updated 2026-12-25. One page about what the game is, how it plays today, and what its creator, Artemis, wants from it.
+
+**If you are an AI helping Artemis with ideas, start here.** You are the sparring partner for design; a separate coding agent (Claude Code) builds the game. See "How to help" at the end. Exact numbers are in [`src/shared/Config.luau`](src/shared/Config.luau); it is always right when this page disagrees. Technical status is in [`HANDOFF.md`](HANDOFF.md).
+
+## In one paragraph
+Boss Hunt is a Roblox game in an anime-mythology style. You walk up one long mountain road, destroy giant creatures in **one cinematic hit**, tap their soul open to see how rare it is, and then make one choice: **absorb** it for power, or **farm** it so the giant walks around your plot and earns gold. More power and better weapons let you take on bigger creatures, up to a boss at the end of each region.
+
+**Status:** playable in Roblox Studio, not published. No real player has tried it yet; pace and balance come from simulations. Artemis has not played the five-region version yet.
+
+## What Artemis wants
+- **Goal:** a game that makes good money, with kids as the main audience and cool enough for teenagers.
+- **Approach:** take formulas that already work on Roblox (Steal An Egg, Snipe For Animals) and add an original twist.
+- **How it should feel:** cinematic and "super satisfying". Every weapon has its own finishing scene. Opening a soul feels like a slot machine crossed with a star drop.
+- **How Artemis feels about it now (2026-12-25):** "I feel like the animations and monsters feel really cool, but I think there's not enough to do in the game." **This is the biggest open problem. Judge every idea by whether it fixes this.**
+- **Fast release**, then new regions and events as updates.
+
+## The core loop
+1. **Find a creature.** Herds roam the road. A creature's tag shows whether you can win, need a timed hit, or are too weak.
+2. **Strike once.** Damage = power x weapon x timing. Tap = 1x, good timing 1.15x, perfect timing 1.5x. If the damage reaches the creature's health, you win. If not, nothing is lost.
+3. **Tap the soul open.** Each tap climbs one rarity and cracks it open further. The result is fixed at the hit; tapping only reveals it.
+4. **Choose.** *Absorb*: power now. *Farm*: gold every second. A farm starts with 3 places and grows to 6. When it is full, a new creature can replace one, and the old one pays half its power.
+5. **Spend gold** on weapons and farm places, beat the five creatures of a region to open its boss gate, beat the boss, and enter the next region.
+
+Hitting harder than needed pays bonus gold, never a rarer soul. A new player's fifth catch is always Epic or better, once.
+
+### Rarity and size
+| Rarity | Chance | Power | Gold |
+|---|---|---|---|
+| Normal | 60% | x1 | x1 |
+| Uncommon | 25% | x1.2 | x2 |
+| Rare | 10% | x1.5 | x4 |
+| Epic | 3.5% | x2 | x8 |
+| Legendary | 1.2% | x3 | x20 |
+| Mythical | 0.25% | x4 | x60 |
+| Celestial | 0.05% | x5 | x200 |
+
+Size is rolled separately: Normal 80%, Big 15%, Giant 4%, Colossal 1%. Size multiplies gold (x1, x1.5, x3, x8) and how big the creature is. A Colossal towers over the whole village, and everyone can see it.
+
+## The world
+One road that climbs a mountain. Behind the start is the **farm village**: 8 players, 8 plots, everyone sees everyone's giants. Fences and gates turn from wood to stone to gold as a farm earns more.
+
+| Region | Creatures, weakest first | Boss | Shop weapon | Boss's weapon | Power needed |
+|---|---|---|---|---|---|
+| Forest | Jelly Spirit, Wild Boar, Moon Wolf, Bamboo Bear, Jade Golem | Forest King | Sun Spear x1.5, Thunder Hammer x2.5 | Ruyi Jingu Bang x4 | none |
+| Desert | Scarab, Scorpion, Cobra, Jackal Guard, Stone Sphinx | Sand Colossus | Scarab Sickle x6 | Eye of the Storm x8 | 5 thousand |
+| Lava | Fire Lizard, Magma Turtle, Lava Hound, Obsidian Knight, Bull Demon | Volcano Dragon | Dragonmaw x12 | Dragonfang Scythe x16 | 350 thousand |
+| Underwater Palace | Pearl Crab, Lantern Fish, Sea Horse, Shark Guard, Tide Kraken | Sea Dragon King | Tide Trident x24 | Abyss Anchor x32 | 15 million |
+| Heavenly Palace | Cloud Ram, Jade Rabbit, Storm Crane, Lion Dog, Heaven Guard | Star Emperor | Cloud Fan x48 | Star Bow x64 | 750 million |
+
+Players start with the Jade Saber (x1). A region also needs the boss before it to be beaten. In simulations each region takes about 6 to 7 minutes, so **the whole road is only about half an hour of play for someone who knows the game.**
+
+**Launch plan:** the first three regions, with Underwater and Heaven as updates. All five are open in the test version.
+
+### Things that happen on the road
+- **Rare spawn:** every 2 to 3 minutes a golden or giant creature appears for 60 seconds under a beam of light. Everyone gets their own fight with it.
+- **World boss:** every 8 minutes a giant everyone fights together appears behind the village for 90 seconds. They take turns: Nine-Tailed Fox, Thunder God, Phoenix. Every hit counts the same whatever your power, so new players really help. Three hits earn its soul, which is worth more the further you are.
+
+### Also in the game
+Shop, stats menu, soul book (which creatures and rarities you have found, no rewards), a board of the richest farms, shrines to travel between regions, a wordless guide for the first minutes, gold while offline (half speed, up to 8 hours).
+
+## Built, but switched off
+- **Weapon attachments:** eight of them, two per weapon, bought with gold. More damage plus fun passives: Phoenix Feather gives a second chance when a hit was just too weak, Lucky Cat pays farm gold every eighth win, Thunder Drum doubles every fifth perfect hit.
+- **Daily tasks:** three small ones a day. No streak, no punishment for missing a day.
+- **Real saving:** written, not turned on. Today nothing survives the server closing.
+- **Own music and sound effects:** made, not uploaded.
+
+## Ideas Artemis wants to talk about (not designed, not built)
+1. **Monster types, "sort of like Pokemon".** "Each monster is gonna have its own type. And in the shop, players can buy different passives to increase the rate of their farm for certain types. But I feel like there's more we can do with it."
+   Open: which types, who has which, what types do beyond farm income.
+2. **Nine rarities for bosses.** "There should be a shit ton of rarities. That way we can make legendaries and mythics more common, so there's more animation to it", with crazy animations at the top.
+   Names chosen: Rare, Epic, Legendary, Mythical, Celestial, Divine, Transcendent, Primordial, Eternal.
+   Open: the odds, what each tier is worth without breaking the economy, and whether it covers region bosses, world bosses or both.
+3. **More to do.** What does a player do after the last boss? Why come back tomorrow? What do players do with each other?
+
+## Weak spots we know about
+- Once the last boss falls there is no goal left. The soul book gives no rewards.
+- Players see each other's farms but can't trade, team up or compete, apart from world bosses and the board.
+- Gold piles up: about 694 thousand unspent after Lava and 20 million after Heaven, unless attachments are switched on.
+- Every fight is the same action, a timed hold and release. Only the scene and the numbers change.
+- A creature can take up to about 12 fights in a row before the next one is beatable.
+
+## Decisions that stand
+- One hit decides a fight. Losing costs nothing.
+- Weapons change damage, **never soul odds**. Never sell odds. No fake countdowns or pressure.
+- The player never grows; the creatures do.
+- Little text on screen: pictures and numbers. Everything must work on a small phone.
+- Original designs. Myths are a source; characters from existing games, films or anime are not. No blood, aiming for Roblox's Mild rating.
+- World bosses must not let a new player skip ahead.
+- The ABSORB or FARM choice and its page are finished, and Artemis likes them.
+- Anything that costs Robux gets decided by Artemis. Nothing is for sale yet. Ideas so far: double gold, gold packs, an extra farm place, skins, auras, kill effects.
+
+## How to help
+- Talk ideas through with Artemis: ask what they like about an idea, offer two or three clearly different directions, and say which you would pick and why.
+- Say how an idea gives players **more to do**, and what it does to the loop, the economy and new players.
+- Prefer ideas that reuse what exists: 30 creatures, 12 weapons, farms, souls, world bosses.
+- New creatures, weapons and scenes are made by the coding agent in Blender and code, so new content is possible, but each piece takes work and phones limit how much can be on screen.
+- When an idea is ready, write it as a short brief Artemis can paste to the coding agent: what the player sees and does, the rules, first numbers, what it should feel like, and what is still undecided.
+- Don't treat this page as finished design. Artemis decides.

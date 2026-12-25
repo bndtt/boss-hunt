@@ -5,6 +5,7 @@ Permanent Roblox project, separate from `../Roblox` (Benchmark Bonanza). Never e
 1. Read `HANDOFF.md` for the current state and next steps.
 2. Design, Artemis' ideas and technical notes: wiki hub `~/wiki/wiki/projects/boss-hunt.md`. Open only the leaf you need. New ideas from Artemis go into `boss-hunt-ideas.md`.
 3. Module names and data shapes: `docs/CONTRACT.md`. Numbers: `src/shared/Config.luau`.
+4. `GAME_STATE.md` explains the game and Artemis' intentions to outside AIs: Artemis connects ChatGPT to the GitHub repository for ideas. It must stand on its own, without the wiki. Update it whenever a mechanic, region, decision or idea changes.
 
 ## Needs Artemis' OK
 Publishing, uploads, paid assets, Robux products, DataStores, every git push or remote, and any mouse or keyboard control.
