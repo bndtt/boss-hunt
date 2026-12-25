@@ -18,7 +18,7 @@ local Daily = {}
 -- one entry of State.daily
 type Task = { id: string, species: string?, have: number, need: number, reward: number, claimed: boolean }
 
-local CARD_WIDTH, CARD_HEIGHT, CARD_GAP, EDGE = 180, 208, 12, 18
+local CARD_WIDTH, CARD_HEIGHT, CARD_GAP, EDGE = 180, 212, 12, 18
 
 local gui = Screen.gui("BossHuntDaily", 30)
 gui.ClipToDeviceSafeArea = false
@@ -182,22 +182,22 @@ local function newCard(index: number, count: number, task: Task): Card
 	local card: Card
 	local button = Kit.button(frame, {
 		Position = UDim2.fromOffset(12, 148),
-		Size = UDim2.fromOffset(CARD_WIDTH - 24, 50),
+		Size = UDim2.fromOffset(CARD_WIDTH - 24, 54),
 		Tone = "dim",
 		Frame = 0.85,
 		Selectable = true,
 	}, function()
 		claim(card)
 	end)
-	local coin = Icons.make(button, "coin", { Position = UDim2.fromOffset(16, 7), Size = UDim2.fromOffset(36, 36) })
+	local coin = Icons.make(button, "coin", { Position = UDim2.fromOffset(16, 9), Size = UDim2.fromOffset(36, 36) })
 	local reward = Kit.text(button, {
-		Position = UDim2.fromOffset(58, 11),
+		Position = UDim2.fromOffset(58, 13),
 		Size = UDim2.fromOffset(86, 28),
 		Text = `+{Format.short(task.reward)}`,
 		TextColor3 = Theme.gold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	local check = Icons.make(button, "check", { Position = UDim2.fromOffset(61, 8), Size = UDim2.fromOffset(34, 34) })
+	local check = Icons.make(button, "check", { Position = UDim2.fromOffset(61, 10), Size = UDim2.fromOffset(34, 34) })
 	card = {
 		frame = frame,
 		fill = fill,
@@ -275,10 +275,11 @@ local function show(tasks: { Task })
 
 	holder = Kit.box(backdrop, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 8),
+		Position = UDim2.new(0.5, 0, 0.5, 3),
 		Size = UDim2.fromOffset(3 * CARD_WIDTH + 2 * CARD_GAP + 2 * EDGE, CARD_HEIGHT + 64 + EDGE),
 	})
-	Screen.fit(gui, holder, 714, 400, 0.55, 1.8)
+	-- tight, so that the buttons stay as big as a fingertip on the smallest phone
+	Screen.fit(gui, holder, 690, 372, 0.55, 1.8)
 	panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1) })
 	Kit.roof(panel, 660, 52, 9)
 	Kit.tassel(panel, 0.04, 34)
@@ -286,8 +287,8 @@ local function show(tasks: { Task })
 	Kit.blocker(panel)
 	Icons.make(panel, "tasks", { Position = UDim2.fromOffset(22, 12), Size = UDim2.fromOffset(44, 44) })
 	closeButton = Kit.button(panel, {
-		Position = UDim2.new(1, -62, 0, 11),
-		Size = UDim2.fromOffset(46, 46),
+		Position = UDim2.new(1, -66, 0, 7),
+		Size = UDim2.fromOffset(54, 54),
 		Tone = "red",
 		ZIndex = 7,
 	}, Daily.close)
