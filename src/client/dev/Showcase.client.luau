@@ -288,6 +288,28 @@ local REAL: { [string]: (...string?) -> () } = {
 			Book.open(region)
 		end
 	end,
+	-- three of the daily tasks, also while they are switched off: daily 1 to daily 4 | off
+	daily = function(which)
+		local Daily = require(script.Parent.Parent.ui.Daily :: any)
+		if which == "off" then
+			Daily.close()
+			return
+		end
+		local tasks, first = {}, ((tonumber(which) or 1) - 1) * 3
+		for i = 1, 3 do
+			local entry = Config.daily.tasks[first + i]
+			local need = if entry.id == "gold" then 48000 else entry.need
+			tasks[i] = {
+				id = entry.id,
+				species = if entry.id == "species" then "Cobra" elseif entry.id == "boss" then "SandColossus" else nil,
+				need = need,
+				have = if i == 3 then math.floor(need / 3) else need,
+				reward = 9600,
+				claimed = i == 1,
+			}
+		end
+		Daily.preview(tasks)
+	end,
 	board = function(count)
 		local names = { "PopularLoner11224", "Mia", "xX_DragonSlayer_Xx", "Leo", "SunnyDay", "Kai", "Noah7", "Zoe" }
 		local rows = {}

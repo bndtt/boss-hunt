@@ -159,6 +159,13 @@ function DevSpecs.list(cfg: any): { Spec }
 	add("offline.rate", "Offline gold", "Share of the farm's gold", offline.rate, 0, 1, 0.05)
 	add("offline.hours", "Offline gold", "Most hours paid", offline.hours, 0, 48, 1)
 	add("offline.notice", "Offline gold", "Card after (s) away", offline.notice, 0, 600, 5)
+	local daily = cfg.daily or {}
+	if daily.on then
+		add("daily.rewardSeconds", "Daily tasks", "Reward (s of farm gold)", daily.rewardSeconds, 0, 600, 5)
+		add("daily.floorSeconds", "Daily tasks", "Least reward (s of best beaten)", daily.floorSeconds, 0, 600, 5)
+		add("daily.goldSeconds", "Daily tasks", "Gold task takes (s)", daily.goldSeconds, 30, 1200, 10)
+		add("daily.overkill", "Daily tasks", "Strong hit, times health", daily.overkill, 1.5, 10, 0.5)
+	end
 	local world = cfg.world or {}
 	local points = world.points or {}
 	local function giant(key: string, name: string, min: number, max: number, step: number)

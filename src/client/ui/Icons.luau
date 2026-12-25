@@ -119,6 +119,17 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 		bar(holder, 0.66, 0.34, 0.66, 0.32, color or Color3.fromRGB(196, 206, 232), 45)
 		bar(holder, 0.66, 0.34, 0.12, 0.34, Theme.gold, 45)
 	end,
+	-- a list on a scroll, for the daily tasks
+	tasks = function(holder, color)
+		bar(holder, 0.5, 0.5, 0.7, 0.8, Theme.white)
+		for _, y in { 0.11, 0.89 } do
+			bar(holder, 0.5, y, 0.94, 0.16, color or Theme.red)
+		end
+		for _, y in { 0.31, 0.5, 0.69 } do
+			bar(holder, 0.29, y, 0.13, 0.1, Theme.gold)
+			bar(holder, 0.6, y, 0.36, 0.07, Theme.dim)
+		end
+	end,
 	lock = function(holder, color)
 		local c = color or Theme.white
 		ring(holder, 0.46, 0.34, c, 3)

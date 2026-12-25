@@ -111,6 +111,11 @@ function Net.equip(weaponId: string): (boolean, any)
 	return action("Equip", weaponId)
 end
 
+-- Collects a finished daily task.
+function Net.daily(taskId: string): (boolean, any)
+	return action("Daily", taskId)
+end
+
 -- value nil puts the default back.
 function Net.dev(path: string, value: number?): (boolean, any)
 	return action("Dev", path, value)
