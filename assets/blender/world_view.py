@@ -33,7 +33,7 @@ def place(me, pos, r, u, b, size):
     o = bpy.data.objects.new('o', me); bpy.context.scene.collection.objects.link(o)
     X, Y, Z = B(r) * size[0], -B(b) * size[2], B(u) * size[1]
     o.matrix_world = Matrix(((X[0], Y[0], Z[0], 0), (X[1], Y[1], Z[1], 0), (X[2], Y[2], Z[2], 0), (0, 0, 0, 1))); o.location = B(pos)
-n = 0
+n = 0; sc = bpy.context.scene
 for line in open(dump):
     w = line.split()
     if not w or w[0] != 'P': continue
@@ -49,6 +49,6 @@ for name, x, z, k, yaw in (('JadeGolem', -48, 92, 1.6, 90), ('MoonWolf', 40, 88,
     y = 6 if z < 0 else 0
     for sg, c, s, me in asset(name): place(me, Vector((x, y, z)) + m @ (Vector(c) * k), m @ Vector((1, 0, 0)), m @ Vector((0, 1, 0)), m @ Vector((0, 0, 1)), [a * k for a in s])
 for i, one in enumerate(view.split(';')):
-    e = [float(x) for x in one.split()]; path = ROOT / (out if i == 0 else out.replace('.png', f'{i + 1}.png'))
+    sc.view_settings.exposure = -.75; e = [float(x) for x in one.split()]; path = ROOT / (out if i == 0 else out.replace('.png', f'{i + 1}.png'))
     if i == 0: render(path, e[:3], e[3:], lens=float(lens), size=(1600, 900), bg=(.62, .74, .92), ground=False); continue
-    sc = bpy.context.scene; sc.camera.location = B(e[:3]); sc.camera.rotation_euler = (B(e[3:]) - B(e[:3])).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = str(path); bpy.ops.render.render(write_still=True)
+    sc.camera.location = B(e[:3]); sc.camera.rotation_euler = (B(e[3:]) - B(e[:3])).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = str(path); bpy.ops.render.render(write_still=True)

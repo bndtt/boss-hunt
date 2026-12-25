@@ -280,10 +280,9 @@ function Village.build(folder: Instance)
 		put("cherry", CFrame.new(tree.at) * CFrame.Angles(0, rnd:NextNumber(0, 6.28), 0), tree.scale)
 	end
 	for _, side in { -1, 1 } do
-		put("guardian", CFrame.new(side * 26, 0, 43) * CFrame.Angles(0, side * 0.25, 0))
+		put("guardian", CFrame.new(side * 24, 0, 45) * CFrame.Angles(0, side * 0.25, 0))
 		put("guardian", CFrame.new(side * 21, 0, Layout.VILLAGE_END - 6), 1.2)
 		banner("bannerA", side * 25, -40)
-		banner(if side < 0 then "bannerA" else "bannerB", side * 15.6, 66)
 		for i, z in { 133, STREAM + 74, Layout.VILLAGE_END - 17 } do
 			banner(if (i + (side + 1) / 2) % 2 == 0 then "bannerB" else "bannerA", side * 15.6, z - 4)
 		end
