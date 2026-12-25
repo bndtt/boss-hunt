@@ -152,6 +152,9 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - A gain during a gain takes over from what is on screen. When a region's power is reached, the bar fills up on that goal first and turns to the next creature afterwards. `Hud.isGaining()` is true until it is over; the reward card waits for it.
 - Times and amounts are dev settings (`Tune`, group "Gain").
 
+## Stats menu
+`ui/Stats.luau`, a Modal like the shop: `Stats.open()`, `close()`, `isOpen()`, `refresh(state)`. Opened by tapping the power panel, with T, or with up on a gamepad's D-pad. The strip under the boss pictures is kept free for a "train" button. Bosses come from `Config.regions`.
+
 ## World bosses
 The rules are in the wiki note `boss-hunt-design` ("World bosses, balanced for new players"). First one: `NineTails` (Nine-Tailed Fox).
 - **Place:** `Layout.WORLD_BOSS` (CFrame of its feet, at the far end of the village, facing it) and `Layout.WORLD_ARENA` (radius). Shared by everyone, unlike normal creatures: one position, one health bar.

@@ -9,6 +9,7 @@ local Flow = require(script.Parent.Flow)
 local Targets = require(script.Parent.Targets)
 local Hud = require(script.Parent.Parent.ui.Hud)
 local Shop = require(script.Parent.Parent.ui.Shop)
+local Stats = require(script.Parent.Parent.ui.Stats)
 local DevSpecs = require(ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("DevSpecs")) :: any
 
 local LiveConfig = {}
@@ -38,6 +39,7 @@ local function redraw()
 		return
 	end
 	Hud.update(state)
+	Stats.refresh(state)
 	Targets.refresh(state)
 	if not Flow.isBusy() then
 		Fx.gates(state)

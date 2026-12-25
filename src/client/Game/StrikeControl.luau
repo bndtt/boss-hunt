@@ -17,6 +17,7 @@ local ui = script.Parent.Parent.ui
 local Modal = require(ui.Modal)
 local TimingBar = require(ui.TimingBar)
 local Shop = require(ui.Shop)
+local Stats = require(ui.Stats)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
 local Book = require(ui.Book)
@@ -185,6 +186,11 @@ local function inputBegan(input: InputObject, processed: boolean)
 		RetireCard.close()
 		Reward.close()
 		Book.close()
+		Stats.close()
+		return
+	end
+	if key == Enum.KeyCode.T and not processed and Stats.isOpen() then
+		Stats.close()
 		return
 	end
 	if processed or blocked() then
@@ -202,6 +208,11 @@ local function inputBegan(input: InputObject, processed: boolean)
 			if spot then
 				Places.use(spot)
 			end
+		end
+	elseif key == Enum.KeyCode.T or key == Enum.KeyCode.DPadUp then
+		if not hold then
+			Sfx.play("click")
+			Stats.open()
 		end
 	elseif key == Enum.KeyCode.R or key == Enum.KeyCode.ButtonY then
 		local part = root()

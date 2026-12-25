@@ -1,5 +1,5 @@
 --!strict
--- Power, gold, the shop and travel buttons, the next goal and the region's seals. Nothing else.
+-- Power (tap it for the stats menu), gold, the shop and travel buttons, the next goal and the region's seals. Nothing else.
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
@@ -9,6 +9,7 @@ local Theme = require(script.Parent.Theme)
 local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Shop = require(script.Parent.Shop)
+local Stats = require(script.Parent.Stats)
 local Tags = require(script.Parent.Tags)
 local Sfx = require(script.Parent.Sfx)
 local RareNotice = require(script.Parent.RareNotice)
@@ -29,7 +30,7 @@ local started = false
 local powerText: TextLabel
 local goldText: TextLabel
 local rateText: TextLabel
-local powerRow: Frame
+local powerRow: TextButton
 local goalHolder: Frame
 local goalArt: Frame
 local goalFill: Frame
@@ -109,11 +110,27 @@ local function build()
 	})
 	Screen.fit(gui, stats, 800, 400, 0.8, 1.7)
 
-	powerRow = Kit.panel(stats, { Size = UDim2.fromOffset(152, 38), Frame = 0.8 })
+	-- jade and an arrow, like everything here that opens something
+	powerRow = Kit.button(stats, { Size = UDim2.fromOffset(152, 38), Frame = 0.8, Tone = "jade", Selectable = true }, function()
+		if not fighting then
+			Stats.open()
+		end
+	end)
+	local rest = powerRow:FindFirstChildOfClass("UIScale")
+	if rest then
+		-- a gain that lands in the middle of a press must not keep the pressed size
+		rest:SetAttribute("Rest", 1)
+	end
+	Icons.make(powerRow, "up", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(139, 19),
+		Size = UDim2.fromOffset(14, 14),
+		Rotation = 90,
+	}, Theme.white)
 	Icons.make(powerRow, "power", { Position = UDim2.fromOffset(-5, -9), Size = UDim2.fromOffset(48, 48) })
 	powerText = Kit.text(powerRow, {
 		Position = UDim2.fromOffset(46, 8),
-		Size = UDim2.fromOffset(98, 23),
+		Size = UDim2.fromOffset(84, 23),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 

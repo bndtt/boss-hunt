@@ -14,6 +14,7 @@ local Farm = require(script.Parent.Farm)
 local ui = script.Parent.Parent.ui
 local Hud = require(ui.Hud)
 local Shop = require(ui.Shop)
+local Stats = require(ui.Stats)
 local Choice = require(ui.Choice)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
@@ -119,6 +120,7 @@ local function run(body: (Alive) -> (() -> ())?)
 	end
 
 	Shop.close()
+	Stats.close()
 	RetireCard.close()
 	Reward.close()
 
