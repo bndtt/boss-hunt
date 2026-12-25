@@ -6,7 +6,7 @@ Done: three creatures of the Heavenly Palace, model + idle + walk (or hop). The 
 |---|---|---|---|---|
 | `CloudRam` | 9 | its wool is a thundercloud, lightning strikes out of the belly | lowers the horns, scrapes a hoof | trot |
 | `JadeRabbit` | 11 | hugs a glowing mortar, pestle as big as itself | three quick pounds, then a look around | hops; ears and scarf come down later |
-| `StormCrane` | 14 | every other wing feather is a flash of lightning | stands on one leg, sometimes the wings snap open | high steps, wings half folded |
+| `StormCrane` | 14.7 | every other wing feather is a flash of lightning | stands on one leg, sometimes the wings snap open | high steps, wings half folded |
 
 ## Files
 - New: `assets/blender/creatures_heaven1.py`, meshes `CloudRam`, `JadeRabbit`, `StormCrane` in `src/client/fx/meshes/`, previews of the same names, `tools/pose_dump.luau`.
