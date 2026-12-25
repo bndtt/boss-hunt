@@ -30,8 +30,8 @@ def b():
     """Under a blood moon, from the side: he leaps at the open jaws."""
     start('#4a1450', .5)
     fox((-17.5, -20, 12), rot(0, -34, 0), 1.45, fan=.12, pose={'chest': (-8, -4, 0), 'neck': (-10, -14, 0), 'head': (22, -14, 0), 'jaw': (-34, 0, 0), 'earR': (-14, 0, 0), 'earL': (-14, 0, 0)}, rim=[('#ffb060', 2.2, (.5, .5, .6), 1.8)], sat=1.15)
-    W = place(hero(side=.9, wind=.6), (22.5, 14.5, -16), rot(0, 70, 0) @ rot(-22, 0, 0), 1.75, pose={'armR': (-165, 0, 10), 'foreR': (-10, 0, 0), 'armL': (-120, 0, -10), 'legR': (78, 0, 0), 'shinR': (-80, 0, 0), 'legL': (-38, 0, 0), 'shinL': (-30, 0, 0), 'head': (10, 0, 0)}, rim=[('#ffd070', 1.6, (0, .5, .8), 1.8)])
-    hold(W, 'foreR', 'DragonScythe', rot(0, 0, 26) @ rot(0, 90, 0), 1.08, glow=4, rim=[('#ff9a70', .8, None, 3)])
+    W = place(hero(side=.9, wind=.6), (20.8, 14.2, -16), rot(0, 66, 0) @ rot(-22, 0, 0), 1.9, pose={'armR': (-165, 0, 10), 'foreR': (-10, 0, 0), 'armL': (-120, 0, -10), 'legR': (78, 0, 0), 'shinR': (-80, 0, 0), 'legL': (-38, 0, 0), 'shinL': (-30, 0, 0), 'head': (10, 0, 0)}, rim=[('#ffd070', 1.6, (0, .5, .8), 1.8)])
+    hold(W, 'foreR', 'DragonScythe', rot(0, 0, 22) @ rot(0, 90, 0), 1.04, glow=4, rim=[('#ff9a70', .8, None, 3)])
     sun((.7, .6, -.7), 1.8, '#ffe2cc', 5); sun((.3, .5, .9), 4, '#ff9a5a', 4)
     f = shoot((3, 18, -76), (0, 22, 0), 42)
     H, Wd = f.shape[:2]; bg = sky(H, Wd, [(0, '#1a0426'), (.5, '#6a0c34'), (1, '#a81230')]); halo(bg, .33, .45, .6, '#ff3a2a', .6); disc(bg, .33, .45, .36, '#ffe08a', '#ff7a2a', 1.1); n = np.clip((cloud(H, Wd, 5, 3) - .5) * 5, 0, 1) * np.clip((grid(H, Wd)[1] - .5) * 2.4, 0, 1); bg[..., :3] = bg[..., :3] * (1 - .8 * n[..., None]) + np.array(L('#5a0a34')) * .8 * n[..., None]
