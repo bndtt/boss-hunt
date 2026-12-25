@@ -1,5 +1,7 @@
 --!strict
 -- Weapons and farm slots.
+local GuiService = game:GetService("GuiService")
+
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
@@ -32,6 +34,8 @@ gui.ClipToDeviceSafeArea = false
 local root: TextButton? = nil
 local update: ((any) -> ())? = nil
 local requesting = false
+-- where a gamepad starts: the weapon in the hand, which a press does nothing to
+local start: TextButton? = nil
 
 -- One server request at a time, so a fast double tap cannot buy twice.
 local function request(successSound: string, send: () -> (boolean, any))
@@ -52,7 +56,7 @@ function Shop.close()
 	Modal.focus(nil)
 	Modal.set("shop", false)
 	root:Destroy()
-	root, update = nil, nil
+	root, update, start = nil, nil, nil
 end
 
 local function coinRow(parent: Frame, amount: number, affordable: boolean)
@@ -92,6 +96,10 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 
 	local art = Kit.box(card, { Position = UDim2.fromScale(0, -0.07), Size = UDim2.fromScale(1, 0.72) })
 	Fx.weaponIcon(id, art)
+	local now = Store.get()
+	if now and now.weapon == id then
+		start = card
+	end
 	local strength = Kit.box(card, { Size = UDim2.fromScale(0.6, 0.22), ZIndex = 3 })
 	Icons.make(strength, "power", { Size = UDim2.fromScale(0.36, 1), ZIndex = 3 })
 	Kit.text(strength, {
@@ -204,6 +212,9 @@ local function slotRow(panel: Frame): (any) -> ()
 		local cost = Data.Rules.slotPrice(Data.Config, state.slots)
 		buy.Visible = cost ~= nil
 		if not cost then
+			if GuiService.SelectedObject == buy then
+				Modal.focus(start)
+			end
 			return
 		end
 		local affordable = state.gold >= cost
@@ -284,7 +295,7 @@ function Shop.open()
 	end
 	Shop.refresh(Store.get())
 	Kit.pop(panel)
-	Modal.focus(close)
+	Modal.focus(start or close)
 end
 
 function Shop.refresh(state: any)
