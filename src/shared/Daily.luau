@@ -66,7 +66,7 @@ local function beatable(ctx: Context, profile: any, bosses: boolean): { string }
 			if
 				profile.seals[id]
 				and not ctx.rules.strikeRefusal(ctx.cfg, id, profile)
-				and ctx.rules.hint(ctx.cfg, profile.power, profile.weapon, id) ~= "no"
+				and ctx.rules.hint(ctx.cfg, profile.power, profile.weapon, id, profile.attachments) ~= "no"
 			then
 				table.insert(list, id)
 			end
@@ -97,7 +97,7 @@ local function make(ctx: Context, profile: any, task: any, random: () -> number)
 		need = round(income * settings.goldSeconds)
 	elseif task.id == "overkill" then
 		local weakest = rules.species(cfg, cfg.regions[1].species[1])
-		if rules.damage(cfg, profile.power, profile.weapon, "tap") < weakest.hp * settings.overkill then
+		if rules.damage(cfg, profile.power, profile.weapon, "tap", profile.attachments, weakest.id) < weakest.hp * settings.overkill then
 			return nil
 		end
 	elseif task.id == "world" then
