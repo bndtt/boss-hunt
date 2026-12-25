@@ -4,6 +4,7 @@ local ui = script.Parent.Parent:WaitForChild("ui")
 local Art, Format = require(ui:WaitForChild("Art")), require(ui:WaitForChild("Format"))
 local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
 local Mesh = require(script.Parent:WaitForChild("Mesh"))
+local RegionExtras = require(script.Parent:WaitForChild("RegionExtras"))
 local RegionLook = require(script.Parent:WaitForChild("RegionLook"))
 local Regions = require(script.Parent:WaitForChild("Regions"))
 
@@ -12,6 +13,9 @@ local rnd = Random.new(11)
 local root = Instance.new("Folder")
 root.Name = "Scenery"
 root.Parent = workspace
+local summit = Instance.new("Folder")
+summit.Name = "Summit"
+summit.Parent = root
 local signs: { [number]: { picture: ImageLabel, name: TextLabel, owner: Player? } } = {}
 
 -- Pieces that cast no shadow.
@@ -25,11 +29,11 @@ end
 
 -- Everything is first worked out as a list, in a fixed order, and put in place when its models are there. So the world
 -- looks the same whichever region loads first, and a region that was cleared comes back exactly as it was.
-type Put = { asset: string, seg: string, cf: CFrame, scale: number }
+type Put = { asset: string, seg: string, cf: CFrame, scale: number, parent: Instance }
 type Plan = { Put | () -> () }
 local plan: Plan = {}
-local function put(asset: string, seg: string, cf: CFrame, scale: number?)
-	table.insert(plan, { asset = asset, seg = seg, cf = cf, scale = scale or 1 })
+local function put(asset: string, seg: string, cf: CFrame, scale: number?, parent: Instance?)
+	table.insert(plan, { asset = asset, seg = seg, cf = cf, scale = scale or 1, parent = parent or root })
 end
 local function deco(seg: string, at: Vector3, scale: number?, yaw: number?)
 	put("Scenery", seg, CFrame.new(at) * CFrame.Angles(0, yaw or rnd:NextNumber(0, 6.28), 0), scale)
@@ -192,6 +196,11 @@ local function region(id: string)
 		end
 	end
 	local a, gate = Layout.arena(id), Layout.gate(id)
+	-- the ring round the arena stays open for whatever follows it: the next region, or the region's own palace
+	local closed = id == Layout.REGIONS[#Layout.REGIONS].id and not set.behind
+	RegionExtras.place(set :: any, id, function(seg, cf, scale)
+		put("Scenery", seg, cf, scale)
+	end)
 	for _, s in { -1, 1 } do
 		for x = 31, w, 26 do
 			put("Scenery", set.ledge, CFrame.new(s * x, a.Y - Layout.RISE - 0.15, gate.Z + 4.6) * CFrame.Angles(0, math.pi, 0), 0.98)
@@ -204,12 +213,12 @@ local function region(id: string)
 		local t = i / 16 * math.pi * 2
 		local dir = V(math.cos(t), 0, math.sin(t))
 		-- open towards the gate, and towards the next region if there is one
-		if dir.Z < 0.86 and (dir.Z > -0.95 or id == Layout.REGIONS[#Layout.REGIONS].id) then
+		if dir.Z < 0.86 and (dir.Z > -0.95 or closed) then
 			local pos = a + dir * (Layout.ARENA_RADIUS + 20) - V(0, 1, 0)
 			put("Scenery", set.cliffs[i % 2 + 1], CFrame.lookAt(pos, V(a.X, pos.Y, a.Z)), 0.95)
 			deco(set.lamp, a + dir * (Layout.ARENA_RADIUS - 8), 1.2)
 			-- not where the next region begins
-			if dir.Z > -0.6 or id == Layout.REGIONS[#Layout.REGIONS].id then
+			if dir.Z > -0.6 or closed then
 				deco(pick(set.far), a + dir * (Layout.ARENA_RADIUS + rnd:NextNumber(46, 90)), rnd:NextNumber(1.5, 2.1))
 			end
 		end
@@ -221,8 +230,8 @@ local function skyline()
 	-- the summit always stands beyond the last region, and grows with the distance so it looks the same from the plaza
 	local far = Layout.ROAD_END - 480
 	local grow = far / -1180
-	put("Landmarks", "palace", CFrame.new(0, 250 * grow, far) * CFrame.Angles(0, math.pi, 0), 1.9 * grow)
-	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow)
+	put("Landmarks", "palace", CFrame.new(0, 250 * grow, far) * CFrame.Angles(0, math.pi, 0), 1.9 * grow, summit)
+	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow, summit)
 	for _, r in Layout.REGIONS do
 		local look = RegionLook.of(r.id)
 		for _, f in look and look.skyline or {} do
@@ -295,7 +304,7 @@ local function place(job: Job)
 				p.Size = piece.size * item.scale
 				p.CFrame = item.cf * CFrame.new(piece.center * item.scale)
 				p.CastShadow = piece.mat ~= "g" and not FLAT[key]
-				p.Parent = root
+				p.Parent = item.parent
 				table.insert(items, p)
 			end
 		end
@@ -318,6 +327,8 @@ local function clear(job: Job)
 	placed -= #job.plan
 end
 
+local top = Layout.REGIONS[#Layout.REGIONS].id
+local topLook = RegionLook.of(top)
 local labelled = -math.huge
 while true do
 	local waiting = false
@@ -343,6 +354,10 @@ while true do
 	end
 	-- nil while something is still to come: the Studio tools wait for it
 	workspace:SetAttribute("SceneryReady", if waiting then nil else placed)
+	local character = Players.LocalPlayer.Character
+	if topLook and character then
+		summit.Parent = if RegionExtras.hidesSummit(topLook :: any, top, character:GetPivot().Position.Z) then nil else root
+	end
 	if os.clock() - labelled >= 2 then
 		labelled = os.clock()
 		label()

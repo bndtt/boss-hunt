@@ -109,6 +109,13 @@ local function partOf(m: any, job: Job): MeshPart
 	return m.part
 end
 
+local function file(name: string): any
+	-- a name nobody made must fail, not hold up everything that is loaded after it
+	local found = folder:WaitForChild(name, 10)
+	assert(found, `fx/meshes has no {name}`)
+	return require(found) :: any
+end
+
 local function prepare(part: MeshPart, m: any)
 	part.Name = m[1]
 	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
@@ -117,15 +124,15 @@ local function prepare(part: MeshPart, m: any)
 end
 
 local function read(name: string, job: Job): Asset
-	local main = require(folder:WaitForChild(name)) :: any
+	local main = file(name)
 	local asset: Asset = { segs = {}, order = {}, pieces = {} }
 	for _, s in main.segs do
 		asset.segs[s[1]] = { parent = s[2], pivot = Vector3.new(s[3], s[4], s[5]) }
 		table.insert(asset.order, s[1])
 	end
 	for i = 1, main.parts do
-		local file = if i == 1 then main else require(folder:WaitForChild(name .. "_" .. i)) :: any
-		for _, m in file.meshes do
+		local data = if i == 1 then main else file(name .. "_" .. i)
+		for _, m in data.meshes do
 			local part = partOf(m, job)
 			prepare(part, m)
 			table.insert(asset.pieces, { seg = m[1], mat = m[2], center = Vector3.new(m[3], m[4], m[5]), size = Vector3.new(m[6], m[7], m[8]), part = part })
@@ -151,10 +158,10 @@ function Mesh.segment(name: string, seg: string): { Piece }
 	end
 	local found: { Piece } = {}
 	local job: Job = { problem = nil, urgent = false }
-	local main = require(folder:WaitForChild(name)) :: any
+	local main = file(name)
 	for i = 1, main.parts do
-		local file = if i == 1 then main else require(folder:WaitForChild(name .. "_" .. i)) :: any
-		for _, m in file.meshes do
+		local data = if i == 1 then main else file(name .. "_" .. i)
+		for _, m in data.meshes do
 			if m[1] == seg then
 				local part = partOf(m, job)
 				prepare(part, m)

@@ -20,6 +20,9 @@ export type Look = {
 	skyline: { Far }?,
 	gate: { asset: string, lit: Color3 }, -- lit = the colour of a lit seal and of the veil that leads into this region
 	mood: Mood,
+	stairs: string?, -- laid over every ramp
+	behind: { seg: string, back: number, up: number, scale: number }?, -- a building past the boss arena, see fx/RegionExtras
+	water: any?, -- see fx/Water
 }
 
 local RegionLook = {}
