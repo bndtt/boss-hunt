@@ -26,6 +26,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
+	StarEmperor = { height = 58, radius = 12, span = 15, burst = Color3.fromRGB(150, 130, 255) },
 }
 Creatures.info = INFO
 
@@ -248,6 +249,27 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.bell = A(sin(t * 1.9) * 6, 0, sin(t * 1.4) * 8)
 		p.shideR, p.shideL = A(sin(t * 1.6) * 7, 0, 4), A(sin(t * 1.6 + 1) * 7, 0, -4)
 		return 0, 0
+	end,
+	StarEmperor = function(t, w, p)
+		-- the sky in his robe turns, the near stars faster than the far ones
+		p.starsA, p.starsB = A(0, t * 9 % 360, 0), A(0, -t * 5 % 360, 0)
+		p.ringA, p.ringB = A(0, 0, t * 12 % 360), A(0, sin(t * 0.5) * 14, 0) * A(0, 24, 0) * A(0, 0, -t * 20 % 360) * A(0, -24, 0)
+		p.crownStar = T(0, sin(t * 1.4) * 0.5, 0) * A(0, t * 40 % 360, 0)
+		p.galaxy = T(0, sin(t * 1.2) * 0.5, 0) * A(-50) * A(0, -t * 50 % 360, 0) * A(50)
+		p.moons = T(0, sin(t * 1.2 + 1.5) * 0.5, 0) * A(0, t * 34 % 360, 0)
+		local s = sin(t * 2)
+		p.legL, p.legR = A(w * s * 14), A(-w * s * 14)
+		p.robe = A(-w * 2, w * s * 3, sin(t * 0.7) * 0.8 + w * s * 1.6)
+		p.tabard = A(sin(t * 0.9) * 1 + w * (3 + math.abs(s) * 5), 0, sin(t * 0.7) * 1.5 - w * s * 2)
+		p.torso = A(sin(t * 0.8) * 1.2, sin(t * 0.4) * 5 - w * s * 5, 0)
+		p.head = A(-4 + sin(t * 0.8 + 1) * 3, sin(t * 0.45) * 12 * (1 - w * 0.6), sin(t * 0.6) * 2)
+		p.beard = A(sin(t * 1.1) * 3 + 2 - w * 5, 0, sin(t * 0.9) * 4)
+		-- one hand rises while the other sinks, as if weighing two skies
+		local weigh = sin(t * 0.65)
+		p.armR, p.armL = A(4 + weigh * 7 - w * s * 5, 0, 3 + weigh * 5), A(4 - weigh * 7 + w * s * 5, 0, -3 + weigh * 5)
+		p.handR, p.handL = A(-4 - weigh * 7), A(-4 + weigh * 7)
+		p.sashR, p.sashL = A(sin(t * 1.3) * 5 - w * 8, sin(t * 0.9) * 8, 0), A(sin(t * 1.3 + 1) * 5 - w * 8, -sin(t * 0.9 + 1) * 8, 0)
+		return w * math.abs(s) * 0.4, 0
 	end,
 	SandColossus = function(t, w, p)
 		p.storm, p.storm2 = A(0, -t * 46 % 360, 0), A(0, -t * 34 % 360, 0)
