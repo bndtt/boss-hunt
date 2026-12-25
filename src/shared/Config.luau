@@ -139,10 +139,10 @@ return {
 			{ id = "GoldToad", name = "Gold Toad", kind = "overkill", value = 3, price = 10000, region = "Desert" },
 			{ id = "PhoenixFeather", name = "Phoenix Feather", kind = "second", value = 0.15, charge = 5, starts = 5, price = 30000, region = "Desert" },
 			{ id = "CraneMirror", name = "Crane Mirror", kind = "perfect", value = 0.15, price = 40000, region = "Desert" },
-			{ id = "LuckyCat", name = "Lucky Cat", kind = "jackpot", value = 60, charge = 7, price = 100000, region = "Lava" },
+			{ id = "LuckyCat", name = "Lucky Cat", kind = "jackpot", value = 20, charge = 7, price = 100000, region = "Lava" },
 			{ id = "ThunderDrum", name = "Thunder Drum", kind = "drum", value = 2, charge = 4, price = 150000, region = "Lava" },
-			{ id = "DemonMask", name = "Demon Mask", kind = "boss", value = 0.3, price = 250000, region = "Lava" },
-			{ id = "DragonPearl", name = "Dragon Pearl", kind = "damage", value = 0.2, price = 500000, region = "Lava" },
+			{ id = "DemonMask", name = "Demon Mask", kind = "boss", value = 0.25, price = 250000, region = "Lava" },
+			{ id = "DragonPearl", name = "Dragon Pearl", kind = "damage", value = 0.15, price = 500000, region = "Lava" },
 		} :: { { id: string, name: string, kind: string, value: number, charge: number?, starts: number?, price: number, region: string? } },
 	},
 
