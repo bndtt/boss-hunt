@@ -343,6 +343,16 @@ test("a resident retired while its model loads does not stay on the farm", funct
 	Roblox.run(4)
 	equal(built, 1, "built")
 	equal(gone, 1, "taken away again")
+
+	state = { residents = { { id = "b", species = "MoonWolf", rarity = 1, size = 1, gold = 1 } } }
+	local over = false
+	task.spawn(function()
+		farm.release("b")
+		over = true
+	end)
+	equal(over, true, "release goes on while the model loads")
+	Roblox.run(4)
+	equal(built, 2, "built")
 end)
 
 -- NEXT
