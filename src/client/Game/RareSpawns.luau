@@ -22,7 +22,8 @@ type Out = {
 	rare: any,
 	position: Vector3,
 	endsAt: number,
-	removeBeam: (() -> ())?, -- set while it stands on the road, nil while its region is closed
+	placed: boolean, -- false while its region is closed
+	removeBeam: (() -> ())?,
 }
 
 local out: { [string]: Out } = {}
@@ -35,16 +36,27 @@ local function forget(id: string)
 		return
 	end
 	out[id] = nil
+	if entry.placed then
+		Targets.removeRare(id)
+	end
 	if entry.removeBeam then
 		entry.removeBeam()
-		Targets.removeRare(id)
 	end
 end
 
 local function place(entry: Out)
+	entry.placed = true
 	Targets.addRare(entry.rare, entry.position)
-	entry.removeBeam = Fx.rareBeam(entry.position, entry.rare.rarity)
 	Sfx.play("perfect")
+	-- right after joining the beam waits for its models, and the rare may be gone before it is there
+	task.spawn(function()
+		local remove = Fx.rareBeam(entry.position, entry.rare.rarity)
+		if out[entry.rare.id] == entry then
+			entry.removeBeam = remove
+		else
+			remove()
+		end
+	end)
 end
 
 -- Places those whose region has opened, drops those whose time is up, and points the notice at the nearest.
@@ -60,7 +72,7 @@ local function update()
 			forget(id)
 			continue
 		end
-		if not entry.removeBeam then
+		if not entry.placed then
 			if not state or not Data.Rules.regionOpen(Data.Config, entry.rare.region, state) then
 				continue
 			end
@@ -113,6 +125,7 @@ local function arrive(rare: any)
 		rare = rare,
 		position = Data.Layout.herd(rare.region, rare.step) + Vector3.new(rare.x, 0, rare.z),
 		endsAt = os.clock() + rare.endsIn,
+		placed = false,
 		removeBeam = nil,
 	}
 	update()

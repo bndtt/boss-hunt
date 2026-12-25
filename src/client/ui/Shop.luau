@@ -1,5 +1,7 @@
 --!strict
 -- Weapons and farm slots.
+local GuiService = game:GetService("GuiService")
+
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
@@ -7,6 +9,7 @@ local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Modal = require(script.Parent.Modal)
 local Sfx = require(script.Parent.Sfx)
+local Attach = require(script.Parent.Attach)
 local Data = require(script.Parent.Parent.Game.Data)
 local Store = require(script.Parent.Parent.Game.Store)
 local Net = require(script.Parent.Parent.Game.Net)
@@ -32,6 +35,8 @@ gui.ClipToDeviceSafeArea = false
 local root: TextButton? = nil
 local update: ((any) -> ())? = nil
 local requesting = false
+-- where a gamepad starts: the weapon in the hand, which a press does nothing to
+local start: TextButton? = nil
 
 -- One server request at a time, so a fast double tap cannot buy twice.
 local function request(successSound: string, send: () -> (boolean, any))
@@ -45,6 +50,7 @@ local function request(successSound: string, send: () -> (boolean, any))
 end
 
 function Shop.close()
+	Attach.close()
 	-- closing what is not open would take the gamepad's selection away from the menu that is
 	if not root then
 		return
@@ -52,7 +58,7 @@ function Shop.close()
 	Modal.focus(nil)
 	Modal.set("shop", false)
 	root:Destroy()
-	root, update = nil, nil
+	root, update, start = nil, nil, nil
 end
 
 local function coinRow(parent: Frame, amount: number, affordable: boolean)
@@ -92,6 +98,10 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 
 	local art = Kit.box(card, { Position = UDim2.fromScale(0, -0.07), Size = UDim2.fromScale(1, 0.72) })
 	Fx.weaponIcon(id, art)
+	local now = Store.get()
+	if now and now.weapon == id then
+		start = card
+	end
 	local strength = Kit.box(card, { Size = UDim2.fromScale(0.6, 0.22), ZIndex = 3 })
 	Icons.make(strength, "power", { Size = UDim2.fromScale(0.36, 1), ZIndex = 3 })
 	Kit.text(strength, {
@@ -161,6 +171,7 @@ local function slotRow(panel: Frame): (any) -> ()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 61),
 		Size = UDim2.fromOffset(190, 50),
+		Reach = { 8, 5, 8 },
 		Tone = "gold",
 	}, function()
 		local state = Store.get()
@@ -203,6 +214,9 @@ local function slotRow(panel: Frame): (any) -> ()
 		local cost = Data.Rules.slotPrice(Data.Config, state.slots)
 		buy.Visible = cost ~= nil
 		if not cost then
+			if GuiService.SelectedObject == buy then
+				Modal.focus(start)
+			end
 			return
 		end
 		local affordable = state.gold >= cost
@@ -240,10 +254,10 @@ function Shop.open()
 
 	local holder = Kit.box(backdrop, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 8),
+		Position = UDim2.new(0.5, 0, 0.5, 4),
 		Size = UDim2.fromOffset(WIDTH, HEIGHT),
 	})
-	-- the roof stands 43 above the panel; the tassels may hang over the edge of a small phone
+	-- the roof stands 43 above the panel, the tassels hang 35 below it
 	Screen.fit(gui, holder, 690, HEIGHT + 78, 0.55, 1.8)
 	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1) })
 	Kit.roof(panel, 676, 52, 9)
@@ -263,6 +277,7 @@ function Shop.open()
 	local close = Kit.button(panel, {
 		Position = UDim2.fromOffset(WIDTH - 58, 8),
 		Size = UDim2.fromOffset(42, 42),
+		Reach = { 12, 12, 7 },
 		Tone = "red",
 		ZIndex = 7,
 	}, Shop.close)
@@ -273,6 +288,13 @@ function Shop.open()
 		table.insert(updaters, weaponCard(panel, index, weapon))
 	end
 	table.insert(updaters, slotRow(panel))
+	local door = Attach.door(panel, { Position = UDim2.fromOffset(WIDTH - 200, 8), Size = UDim2.fromOffset(128, 42), ZIndex = 7 }, function()
+		Shop.close()
+		Attach.open(Shop.open)
+	end)
+	if door then
+		table.insert(updaters, door)
+	end
 
 	update = function(state: any)
 		gold.Text = Format.exact(state.gold)
@@ -282,10 +304,11 @@ function Shop.open()
 	end
 	Shop.refresh(Store.get())
 	Kit.pop(panel)
-	Modal.focus(close)
+	Modal.focus(start or close)
 end
 
 function Shop.refresh(state: any)
+	Attach.refresh(state)
 	if update and state then
 		update(state)
 	end

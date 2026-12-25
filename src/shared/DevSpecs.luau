@@ -140,6 +140,20 @@ function DevSpecs.list(cfg: any): { Spec }
 		amount(`slotPrices.{index}`, "Farm slots", `Slot {startSlots + index} price`, price, 0, 1000)
 	end
 
+	if cfg.attachments and cfg.attachments.on then
+		for _, entry in cfg.attachments.list do
+			local path = `attachments.list.{entry.id}`
+			local fine = entry.value < 1
+			add(`{path}.value`, "Attachments", `{entry.name} strength`, entry.value, 0, if fine then 2 else entry.value * 5, if fine then 0.05 else 1)
+			add(`{path}.charge`, "Attachments", `{entry.name} wins to charge`, entry.charge, 1, 20, 1)
+			amount(`{path}.price`, "Attachments", `{entry.name} price`, entry.price, 0, 1000)
+		end
+		local show = cfg.attachments.show
+		add("attachments.show.size", "Attachments", "Picture size when one works", show.size, 40, 260, 5)
+		add("attachments.show.seconds", "Attachments", "Picture stays for (s)", show.seconds, 0.4, 3, 0.1)
+		add("attachments.show.secondWait", "Attachments", "Pause before the second hit (s)", show.secondWait, 0, 2, 0.05)
+	end
+
 	local rare = cfg.rare or {}
 	local function seconds(key: string, name: string, min: number, room: number)
 		local value = rare[key]
@@ -159,6 +173,13 @@ function DevSpecs.list(cfg: any): { Spec }
 	add("offline.rate", "Offline gold", "Share of the farm's gold", offline.rate, 0, 1, 0.05)
 	add("offline.hours", "Offline gold", "Most hours paid", offline.hours, 0, 48, 1)
 	add("offline.notice", "Offline gold", "Card after (s) away", offline.notice, 0, 600, 5)
+	local daily = cfg.daily or {}
+	if daily.on then
+		add("daily.rewardSeconds", "Daily tasks", "Reward (s of farm gold)", daily.rewardSeconds, 0, 600, 5)
+		add("daily.floorSeconds", "Daily tasks", "Least reward (s of best beaten)", daily.floorSeconds, 0, 600, 5)
+		add("daily.goldSeconds", "Daily tasks", "Gold task takes (s)", daily.goldSeconds, 30, 1200, 10)
+		add("daily.overkill", "Daily tasks", "Strong hit, times health", daily.overkill, 1.5, 10, 0.5)
+	end
 	local world = cfg.world or {}
 	local points = world.points or {}
 	local function giant(key: string, name: string, min: number, max: number, step: number)

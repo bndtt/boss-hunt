@@ -69,9 +69,24 @@ function Net.hold(species: string)
 	holdRemote:FireServer(species)
 end
 
+-- Takes off the seconds a message has waited for this client to finish loading.
+local function aged(message: any): any
+	if type(message) == "table" and type(message.sentAt) == "number" then
+		local late = math.max(0, workspace:GetServerTimeNow() - message.sentAt)
+		for _, key in { "endsIn", "startsIn" } do
+			if message[key] then
+				message[key] = math.max(0, message[key] - late)
+			end
+		end
+	end
+	return message
+end
+
 -- Called with the rare spawn when one appears, and with nil and its id when it leaves.
 function Net.onRare(listener: (any, string?) -> ())
-	rareRemote.OnClientEvent:Connect(listener)
+	rareRemote.OnClientEvent:Connect(function(rare, gone)
+		listener(aged(rare), gone)
+	end)
 end
 
 function Net.strike(species: string, heldSeconds: number, rareId: string?): (boolean, any)
@@ -84,7 +99,9 @@ end
 
 -- Called with every message about the world boss, see docs/CONTRACT.md.
 function Net.onWorld(listener: (any) -> ())
-	worldRemote.OnClientEvent:Connect(listener)
+	worldRemote.OnClientEvent:Connect(function(message)
+		listener(aged(message))
+	end)
 end
 
 function Net.worldStrike(key: string, heldSeconds: number): (boolean, any)
@@ -109,6 +126,16 @@ end
 
 function Net.equip(weaponId: string): (boolean, any)
 	return action("Equip", weaponId)
+end
+
+-- Collects a finished daily task.
+function Net.daily(taskId: string): (boolean, any)
+	return action("Daily", taskId)
+end
+
+-- attachmentId nil empties the socket.
+function Net.fit(weaponId: string, socket: number, attachmentId: string?): (boolean, any)
+	return action("Fit", weaponId, socket, attachmentId)
 end
 
 -- value nil puts the default back.

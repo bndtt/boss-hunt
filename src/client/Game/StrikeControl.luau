@@ -1,5 +1,6 @@
 --!strict
--- Tap or hold on a creature (or E / gamepad X) to strike. Tap your own resident to retire it, or a plaza spot to use it.
+-- Tap or hold on a creature (or E / gamepad X or R2) to strike. Tap your own resident to retire it, or a plaza spot to use it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -19,6 +20,8 @@ local Modal = require(ui.Modal)
 local TimingBar = require(ui.TimingBar)
 local Shop = require(ui.Shop)
 local Stats = require(ui.Stats)
+local Choice = require(ui.Choice)
+local Daily = require(ui.Daily)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
 local WelcomeBack = require(ui.WelcomeBack)
@@ -101,6 +104,8 @@ local function begin(id: string, input: InputObject?, key: Enum.KeyCode?, from: 
 	if not character or not root() or not state or not target then
 		return
 	end
+	-- a key can start a strike while a finger is still down on something else, whose release would then go unseen
+	tap = nil
 	Net.hold(target.species)
 	owner(id).engage(id)
 	TimingBar.hide()
@@ -198,7 +203,13 @@ local function inputBegan(input: InputObject, processed: boolean)
 		Reward.close()
 		WelcomeBack.close()
 		Book.close()
+		Daily.close()
 		Stats.close()
+		Choice.back()
+		if not Modal.isOpen() then
+			-- the HUD, reached with the button that turns Roblox's selection on: the stick is for walking again
+			Modal.focus(nil)
+		end
 		return
 	end
 	if key == Enum.KeyCode.T and not processed and Stats.isOpen() then
@@ -222,7 +233,8 @@ local function inputBegan(input: InputObject, processed: boolean)
 			end
 		end
 	elseif key == Enum.KeyCode.T or key == Enum.KeyCode.DPadUp then
-		if not hold then
+		-- with a HUD button selected the D-pad moves between those
+		if not hold and not (key == Enum.KeyCode.DPadUp and GuiService.SelectedObject) then
 			Sfx.play("click")
 			Stats.open()
 		end
@@ -302,14 +314,27 @@ local function step()
 	end
 end
 
+-- On a PlayStation controller Roblox's X is the square, and its cross is another button.
+local PLAYSTATION: { [string]: string } = { ButtonSquare = "□", ButtonTriangle = "△" }
+
+local function padKey(key: Enum.KeyCode, xbox: string): string
+	return PLAYSTATION[UserInputService:GetStringForKeyCode(key)] or xbox
+end
+
 local function keyName(): string?
 	local preferred = UserInputService.PreferredInput
 	if preferred == Enum.PreferredInput.KeyboardAndMouse then
 		return "E"
 	elseif preferred == Enum.PreferredInput.Gamepad then
-		return "X"
+		return padKey(Enum.KeyCode.ButtonX, "X")
 	end
 	return nil
+end
+
+local function hintRetire(part: BasePart?)
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local catch = if pad and part and not blocked() then Farm.nearest(part.Position, Tune.get("retireReach")) else nil
+	Farm.setKey(if catch then catch.id else nil, if catch then padKey(Enum.KeyCode.ButtonY, "Y") else nil)
 end
 
 function StrikeControl.start()
@@ -317,6 +342,8 @@ function StrikeControl.start()
 	UserInputService.InputChanged:Connect(inputChanged)
 	UserInputService.InputEnded:Connect(inputEnded)
 	UserInputService.WindowFocusReleased:Connect(StrikeControl.cancel)
+	-- one that runs out of battery in the middle of a press would hold it for good
+	UserInputService.GamepadDisconnected:Connect(StrikeControl.cancel)
 	RunService.RenderStepped:Connect(step)
 
 	task.spawn(function()
@@ -329,6 +356,7 @@ function StrikeControl.start()
 			Targets.setKey(id, key)
 			WorldBosses.setKey(if worldId then key else nil)
 			Places.setKey(if id or worldId then nil else key)
+			hintRetire(part)
 		end
 	end)
 end

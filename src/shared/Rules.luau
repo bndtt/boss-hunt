@@ -55,9 +55,38 @@ function Rules.quality(cfg: any, heldSeconds: number): Quality
 	return "tap"
 end
 
--- Seconds until this player's next strike may land; 0 when it may land now.
-function Rules.strikeWait(cfg: any, now: number, struckAt: number, wonAt: number): number
-	return math.max(0, struckAt + cfg.timing.strikeCooldown - now, wonAt + cfg.timing.winCooldown - now)
+-- Seconds until this player's next strike may land; 0 when it may land now. bossWonAt is when they last beat the region
+-- boss they strike at, nil for any other creature.
+function Rules.strikeWait(cfg: any, now: number, struckAt: number, wonAt: number, bossWonAt: number?): number
+	local timing = cfg.timing
+	local boss = if bossWonAt then bossWonAt + timing.bossCooldown - now else 0
+	return math.max(0, struckAt + timing.strikeCooldown - now, wonAt + timing.winCooldown - now, boss)
+end
+
+-- Whether someone at x, z stands close enough to strike what lives in this area. The heights never matter: the road's
+-- steps are far apart.
+function Rules.inReach(cfg: any, x: number, z: number, centre: Spot, half: Spot): boolean
+	-- math.max drops a NaN, and a client may put its own character at one
+	if x ~= x or z ~= z then
+		return false
+	end
+	local offX = math.max(0, math.abs(x - centre.x) - half.x)
+	local offZ = math.max(0, math.abs(z - centre.z) - half.z)
+	return math.sqrt(offX * offX + offZ * offZ) <= cfg.reach
+end
+
+export type Allowance = { left: number, at: number }
+
+-- Takes one request out of a player's allowance; false when nothing is left. It fills up again with time.
+function Rules.allow(cfg: any, allowance: Allowance, now: number): boolean
+	local limits = cfg.limits
+	allowance.left = math.min(limits.burst, allowance.left + (now - allowance.at) * limits.perSecond)
+	allowance.at = now
+	if allowance.left < 1 then
+		return false
+	end
+	allowance.left -= 1
+	return true
 end
 
 -- How long the press lasted by the server's clock, nil without a matching Hold. The first call settles it, so a strike
@@ -88,9 +117,35 @@ function Rules.qualityBonus(cfg: any, quality: Quality): number
 	return 1
 end
 
-function Rules.damage(cfg: any, power: number, weaponId: string, quality: Quality): number
+-- How many times harder this hit lands through the attachments on that weapon. kit is the attachments field of a server
+-- profile or a client State; speciesId is who is hit, when that is known.
+function Rules.boost(cfg: any, kit: any, weaponId: string, quality: Quality, speciesId: string?): number
+	local fitted = if kit and cfg.attachments and cfg.attachments.on then kit.fitted[weaponId] else nil
+	if not fitted then
+		return 1
+	end
+	local more, times = 1, 1
+	for index = 1, cfg.attachments.sockets do
+		local entry = findById(cfg.attachments.list, fitted[index])
+		if not entry or not kit.owned[entry.id] then
+			continue
+		elseif entry.kind == "damage" or (entry.kind == "perfect" and quality == "perfect") then
+			more += entry.value
+		elseif entry.kind == "boss" then
+			local region, step = Rules.place(cfg, speciesId)
+			more += if region and not step then entry.value else 0
+		elseif entry.kind == "drum" and quality == "perfect" and (kit.charge[entry.id] or 0) >= entry.charge then
+			times *= entry.value
+		end
+	end
+	return more * times
+end
+
+-- kit and speciesId: see boost
+function Rules.damage(cfg: any, power: number, weaponId: string, quality: Quality, kit: any?, speciesId: string?): number
 	local weapon = Rules.weapon(cfg, weaponId)
-	return math.floor(power * weapon.damage * Rules.qualityBonus(cfg, quality) + EPSILON)
+	local boost = Rules.boost(cfg, kit, weaponId, quality, speciesId)
+	return math.floor(power * weapon.damage * Rules.qualityBonus(cfg, quality) * boost + EPSILON)
 end
 
 function Rules.isWin(damage: number, hp: number): boolean
@@ -101,13 +156,13 @@ function Rules.shortfall(damage: number, hp: number): number
 	return math.max(0, hp - damage)
 end
 
-function Rules.hint(cfg: any, power: number, weaponId: string, speciesId: string): Hint
+function Rules.hint(cfg: any, power: number, weaponId: string, speciesId: string, kit: any?): Hint
 	local hp = Rules.species(cfg, speciesId).hp
-	if Rules.isWin(Rules.damage(cfg, power, weaponId, "tap"), hp) then
+	if Rules.isWin(Rules.damage(cfg, power, weaponId, "tap", kit, speciesId), hp) then
 		return "yes"
-	elseif Rules.isWin(Rules.damage(cfg, power, weaponId, "good"), hp) then
+	elseif Rules.isWin(Rules.damage(cfg, power, weaponId, "good", kit, speciesId), hp) then
 		return "good"
-	elseif Rules.isWin(Rules.damage(cfg, power, weaponId, "perfect"), hp) then
+	elseif Rules.isWin(Rules.damage(cfg, power, weaponId, "perfect", kit, speciesId), hp) then
 		return "perfect"
 	end
 	return "no"
@@ -435,9 +490,9 @@ function Rules.goal(cfg: any, who: any): Goal?
 	return {
 		region = region.id,
 		species = speciesId,
-		value = Rules.damage(cfg, who.power, who.weapon, "tap"),
+		value = Rules.damage(cfg, who.power, who.weapon, "tap", who.attachments, speciesId),
 		max = Rules.species(cfg, speciesId).hp,
-		hint = Rules.hint(cfg, who.power, who.weapon, speciesId),
+		hint = Rules.hint(cfg, who.power, who.weapon, speciesId, who.attachments),
 	}
 end
 
@@ -585,7 +640,7 @@ end
 -- beats; while only power is missing for the next region, whatever can be beaten that gives the most of it.
 function Rules.guideSpecies(cfg: any, who: any): string?
 	local function hintFor(speciesId: string): Hint
-		return if Rules.strikeRefusal(cfg, speciesId, who) then "no" else Rules.hint(cfg, who.power, who.weapon, speciesId)
+		return if Rules.strikeRefusal(cfg, speciesId, who) then "no" else Rules.hint(cfg, who.power, who.weapon, speciesId, who.attachments)
 	end
 	if Rules.powerLock(cfg, who) then
 		local richest: any = nil

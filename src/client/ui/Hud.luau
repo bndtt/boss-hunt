@@ -9,7 +9,10 @@ local Theme = require(script.Parent.Theme)
 local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Shop = require(script.Parent.Shop)
+local Attach = require(script.Parent.Attach)
 local Stats = require(script.Parent.Stats)
+local Modal = require(script.Parent.Modal)
+local Daily = require(script.Parent.Daily)
 local Tags = require(script.Parent.Tags)
 local Sfx = require(script.Parent.Sfx)
 local RareNotice = require(script.Parent.RareNotice)
@@ -61,6 +64,9 @@ local sealRegion: string? = nil
 local homeButton: TextButton
 local gateButton: TextButton
 local gateRegion: string? = nil
+-- nil until the server has given tasks (Config.daily.on)
+local dailyButton: TextButton? = nil
+local dailyBadge: Frame
 local fighting = false
 local goalAside = false -- the world boss's bar stands in its place
 local travel: ((string?) -> ())? = nil
@@ -80,7 +86,12 @@ local function moodOf(value: number): string
 	elseif value >= goal.max then
 		return "yes"
 	end
-	return if goal.species and value * Data.Config.timing.perfectBonus >= goal.max then "timed" else "no"
+	-- what attachments add to a perfect hit alone
+	local kit = state and state.attachments
+	local more = if kit
+		then Data.Rules.boost(Data.Config, kit, state.weapon, "perfect", goal.species) / Data.Rules.boost(Data.Config, kit, state.weapon, "tap", goal.species)
+		else 1
+	return if goal.species and value * Data.Config.timing.perfectBonus * more >= goal.max then "timed" else "no"
 end
 
 local MOODS = { no = Theme.accent, timed = Theme.gold, yes = Theme.green }
@@ -104,6 +115,18 @@ local function setBar(value: number)
 	end
 end
 
+-- The reward and welcome cards leave the HUD in reach, a gamepad's selection reaches it behind any menu, and a strike
+-- waits here for the server's answer: a menu opened then would lie over another one, or over the scene.
+local function openMenu(open: () -> ())
+	if fighting or Modal.isOpen() then
+		Sfx.play("deny")
+	else
+		open()
+	end
+end
+
+local newSquare: (x: number, icon: string, tone: string, onActivate: () -> ()) -> TextButton
+
 local function build()
 	local stats = Kit.box(gui, {
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -113,10 +136,8 @@ local function build()
 	Screen.fit(gui, stats, 800, 400, 0.8, 1.7)
 
 	-- jade and an arrow, like everything here that opens something
-	powerRow = Kit.button(stats, { Size = UDim2.fromOffset(152, 38), Frame = 0.8, Tone = "jade", Selectable = true }, function()
-		if not fighting then
-			Stats.open()
-		end
+	powerRow = Kit.button(stats, { Size = UDim2.fromOffset(152, 38), Reach = { 4, 7, 4 }, Frame = 0.8, Tone = "jade", Selectable = true }, function()
+		openMenu(Stats.open)
 	end)
 	local rest = powerRow:FindFirstChildOfClass("UIScale")
 	if rest then
@@ -200,7 +221,7 @@ local function build()
 	})
 
 	-- children of the stats block, so they scale and move with it
-	local function travelButton(x: number, icon: string, tone: string, onActivate: () -> ()): TextButton
+	newSquare = function(x: number, icon: string, tone: string, onActivate: () -> ()): TextButton
 		local button = Kit.button(stats, {
 			Position = UDim2.fromOffset(x, 98),
 			Size = UDim2.fromOffset(52, 52),
@@ -211,12 +232,12 @@ local function build()
 		Icons.make(button, icon, { Position = UDim2.fromScale(0.06, 0.04), Size = UDim2.fromScale(0.88, 0.88) })
 		return button
 	end
-	homeButton = travelButton(0, "home", "night", function()
+	homeButton = newSquare(0, "home", "night", function()
 		if travel then
 			travel(nil)
 		end
 	end)
-	gateButton = travelButton(60, "shrine", "jade", function()
+	gateButton = newSquare(60, "shrine", "jade", function()
 		if travel and gateRegion then
 			travel(gateRegion)
 		end
@@ -242,7 +263,7 @@ local function build()
 	})
 	Screen.fit(gui, shopHolder, 800, 400, 0.8, 1.7)
 	local shopButton = Kit.button(shopHolder, { Size = UDim2.fromScale(1, 1), Selectable = true, Tone = "jade", Frame = 0.9 }, function()
-		Shop.open()
+		openMenu(Shop.open)
 	end)
 	Kit.frets(shopButton, 14, 7, { 1, 2, 3, 4 })
 	Kit.tassel(shopButton, 0.5, 26)
@@ -266,7 +287,7 @@ local function canAfford(): boolean
 		end
 	end
 	local slot = Data.Rules.slotPrice(Data.Config, state.slots)
-	return slot ~= nil and state.gold >= slot
+	return (slot ~= nil and state.gold >= slot) or Attach.canFill(state)
 end
 
 local function paintSeal(seal: Seal)
@@ -360,6 +381,43 @@ local function updateGate()
 	end
 end
 
+-- The day's tasks: a third square, next to the travel buttons.
+local function updateDaily()
+	local tasks = state.daily
+	if tasks and not dailyButton then
+		local button = newSquare(60, "tasks", "night", function()
+			openMenu(Daily.open)
+		end)
+		dailyButton = button
+		local rest = button:FindFirstChildOfClass("UIScale")
+		if rest then
+			rest:SetAttribute("Rest", 1)
+		end
+		dailyBadge = Kit.panel(button, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.94, 0.08),
+			Size = UDim2.fromScale(0.44, 0.44),
+			Tone = "gold",
+			Frame = 0.55,
+			ZIndex = 4,
+			Visible = false,
+		})
+		Icons.make(dailyBadge, "check", { Position = UDim2.fromScale(0.18, 0.16), Size = UDim2.fromScale(0.64, 0.64) }, Theme.white)
+	end
+	local button = dailyButton
+	if not button then
+		return
+	end
+	button.Visible = tasks ~= nil
+	-- the shrine button only appears once a gate is open
+	button.Position = UDim2.fromOffset(if gateButton.Visible then 120 else 60, 98)
+	local ready = Daily.isReady(tasks)
+	if ready and not dailyBadge.Visible then
+		Kit.pop(button)
+	end
+	dailyBadge.Visible = ready
+end
+
 local function drawGoalArt()
 	goalArt:ClearAllChildren()
 	if goal.species then
@@ -408,7 +466,7 @@ local function updateGoal()
 		if changed and goal then
 			-- the old strength, measured against the new goal
 			shownBar = if goal.species
-				then Data.Rules.damage(Data.Config, shownPower, state.weapon, "tap")
+				then Data.Rules.damage(Data.Config, shownPower, state.weapon, "tap", state.attachments, goal.species)
 				else shownPower
 			setBar(shownBar)
 		end
@@ -447,6 +505,7 @@ refresh = function()
 		updateGoal()
 		updateSeals()
 		updateGate()
+		updateDaily()
 	end
 end
 
@@ -519,6 +578,10 @@ function Hud.setFighting(value: boolean)
 	for _, button in { homeButton, gateButton } do
 		button.Interactable = not value
 		Kit.skin(button, if value then "dim" elseif button == gateButton then "jade" else "night")
+	end
+	if dailyButton then
+		dailyButton.Interactable = not value
+		Kit.skin(dailyButton, if value then "dim" else "night")
 	end
 	refresh()
 end

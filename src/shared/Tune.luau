@@ -98,6 +98,7 @@ Tune.specs = {
 	spec("Board", "boardEvery", "Seconds between updates", 1.5, 1, 5, 0.5),
 	spec("Board", "boardRows", "Rows", 8, 1, 8, 1),
 	spec("Board", "boardDistance", "Readable from", 220, 40, 500, 10),
+	spec("Controller", "padCardWait", "Seconds before A closes a card that came by itself", 0.8, 0, 3, 0.1),
 	spec("Welcome back", "welcomeWait", "Seconds before the card", 1.5, 0, 10, 0.5),
 	spec("Welcome back", "welcomeCount", "Seconds the gold counts up", 1.4, 0, 5, 0.1),
 	spec("Guide", "guideIdle", "Seconds lost before arrows appear", 8, 1, 60, 1),
