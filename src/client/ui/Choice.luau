@@ -1,5 +1,7 @@
 --!strict
 -- ABSORB or FARM. Buttons sit at the screen edges so the floating creature stays in view.
+local UserInputService = game:GetService("UserInputService")
+
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
@@ -25,10 +27,26 @@ local row: Frame? = nil
 local catchShown: any = nil
 local waiter: thread? = nil
 local armedAt = 0
+local farmButton: TextButton? = nil
+
+local function onGamepad(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+end
+
+local function tooEarly(): boolean
+	if os.clock() >= armedAt then
+		return false
+	end
+	-- a finger tapping the soul open is not on a button, but A always is: it has to stop before it counts
+	if onGamepad() then
+		armedAt = os.clock() + ARM_SECONDS
+	end
+	return true
+end
 
 function Choice.pick(mode: string, replaceId: string?)
 	local thread = waiter
-	if not thread or os.clock() < armedAt then
+	if not thread or tooEarly() then
 		return
 	end
 	waiter = nil
@@ -66,7 +84,8 @@ local function residentCard(
 	resident: any,
 	onSelect: () -> ()
 ): (TextButton, UIStroke)
-	local card = Kit.button(parent, { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(94, 130) }, onSelect)
+	-- the button under it is the one that does something, so a gamepad passes this one by
+	local card = Kit.button(parent, { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(94, 130), Selectable = false }, onSelect)
 	local stroke = Kit.outline(card, Theme.red, 4)
 	local picture = Kit.box(card, { Position = UDim2.fromScale(0.08, 0.02), Size = UDim2.fromScale(0.84, 0.54) })
 	Fx.picture(picture, resident.species, resident.rarity, resident.size)
@@ -96,7 +115,19 @@ local function residentCard(
 	return card, stroke
 end
 
--- The second page, only for a full farm: who lives there, and a button under each to absorb it for half its power. The new
+-- From the second page to the first; on the first there is nothing to go back to.
+function Choice.back()
+	if not row or not main then
+		return
+	end
+	row:Destroy()
+	row = nil
+	armedAt = os.clock() + 0.25
+	main.Visible = true
+	Modal.focus(farmButton)
+end
+
+-- The second page, for a full farm, or for a world boss that already lives there: who lives there, and a button under each to absorb it for half its power. The new
 -- creature then moves in.
 function Choice.showReplace()
 	local parent, catch = root, catchShown
@@ -113,13 +144,14 @@ function Choice.showReplace()
 	if main then
 		main.Visible = false
 	end
-	armedAt = os.clock() + 0.25
+	-- a second press of a gamepad's A would land on the first resident's button, which is selected below
+	armedAt = os.clock() + ARM_SECONDS
 
 	local page = Kit.box(parent, { Size = UDim2.fromScale(1, 1) })
 	row = page
 	local holder = Kit.box(page, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 14),
+		Position = UDim2.new(0.5, 0, 0.5, 4),
 		Size = UDim2.fromOffset(640, 278),
 	})
 	Screen.fit(gui, holder, 710, 352, 0.55, 1.7)
@@ -140,15 +172,17 @@ function Choice.showReplace()
 	})
 	Icons.make(panel, "up", { Position = UDim2.fromOffset(208, 20), Size = UDim2.fromOffset(28, 28), Rotation = 90 }, Theme.white)
 	Icons.make(panel, "home", { Position = UDim2.fromOffset(244, 6), Size = UDim2.fromOffset(54, 54) })
+	-- a farm holds one of each world boss, however much room it has
+	local double = Data.Rules.worldBoss(Data.Config, catch.species) ~= nil and #residents == 1 and residents[1].species == catch.species
 	Kit.text(panel, {
 		Position = UDim2.fromOffset(302, 18),
 		Size = UDim2.fromOffset(210, 30),
-		Text = `FARM FULL {#(state :: any).residents}/{(state :: any).slots}`,
+		Text = if double then "ONLY 1 PER FARM" else `FARM FULL {#(state :: any).residents}/{(state :: any).slots}`,
 	})
 	Kit.text(panel, {
 		Position = UDim2.fromOffset(60, 64),
 		Size = UDim2.fromOffset(520, 19),
-		Text = "ABSORB ONE FOR 50% TO MAKE ROOM",
+		Text = if double then "ABSORB THE OLD ONE FOR 50%" else "ABSORB ONE FOR 50% TO MAKE ROOM",
 		TextColor3 = Theme.accent,
 	})
 
@@ -163,6 +197,7 @@ function Choice.showReplace()
 		local take = Kit.button(panel, {
 			Position = UDim2.fromOffset(x, 222),
 			Size = UDim2.fromOffset(94, 44),
+			Reach = { 2, 0, 11 },
 			Tone = "jade",
 		}, function()
 			Choice.pick("farm", resident.id)
@@ -179,16 +214,10 @@ function Choice.showReplace()
 	local back = Kit.button(panel, {
 		Position = UDim2.fromOffset(580, 10),
 		Size = UDim2.fromOffset(44, 44),
+		Reach = { 12, 10, 10 },
 		Tone = "red",
 		ZIndex = 7,
-	}, function()
-		page:Destroy()
-		row = nil
-		if main then
-			main.Visible = true
-			Modal.focus(main:FindFirstChildWhichIsA("TextButton", true))
-		end
-	end)
+	}, Choice.back)
 	Icons.make(back, "cross", { Position = UDim2.fromScale(0.27, 0.27), Size = UDim2.fromScale(0.46, 0.46) }, Theme.white)
 
 	Kit.pop(panel)
@@ -208,7 +237,7 @@ function Choice.close()
 	if root then
 		root:Destroy()
 	end
-	root, main, row, catchShown = nil, nil, nil, nil
+	root, main, row, catchShown, farmButton = nil, nil, nil, nil, nil
 	local thread = waiter
 	waiter = nil
 	if thread then
@@ -242,7 +271,7 @@ function Choice.show(catch: any, withCard: boolean)
 
 	local right = sideHolder(mainFrame, true, 172, 188, 0.45)
 	local farm = bigButton(right, "gold", Color3.fromRGB(255, 240, 160), "FARM", function()
-		if os.clock() < armedAt then
+		if tooEarly() then
 			return
 		end
 		if isFull() then
@@ -251,6 +280,7 @@ function Choice.show(catch: any, withCard: boolean)
 			Choice.pick("farm", nil)
 		end
 	end)
+	farmButton = farm
 	Icons.make(farm, "home", { Position = UDim2.fromScale(0.08, 0.05), Size = UDim2.fromScale(0.56, 0.51) })
 	local picture = Kit.box(farm, { Position = UDim2.fromScale(0.52, 0.16), Size = UDim2.fromScale(0.42, 0.41), ZIndex = 2 })
 	Fx.picture(picture, catch.species, catch.rarity, catch.size)

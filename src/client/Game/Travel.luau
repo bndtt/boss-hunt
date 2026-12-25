@@ -58,6 +58,8 @@ local function jump(destination: CFrame, rise: number?)
 		Sfx.play("deny")
 		return
 	end
+	-- the button that was pressed for this would keep the stick from walking and A from jumping
+	Modal.focus(nil)
 	humanoid.Sit = false
 	character:PivotTo(destination)
 	root.AssemblyLinearVelocity = Vector3.zero

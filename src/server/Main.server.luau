@@ -140,12 +140,18 @@ local function findRare(rareId: string): any
 	return nil
 end
 
+-- For messages that carry a number of seconds: a client that is still loading reads them late, and has to know how late.
+local function stamped(message: any): any
+	message.sentAt = workspace:GetServerTimeNow()
+	return message
+end
+
 local function rarePayload(rare: any): any
 	local payload = table.clone(rare)
 	payload.endsIn = math.max(0, rare.expiresAt - os.clock())
 	payload.expiresAt = nil
 	payload.beatenBy = nil
-	return payload
+	return stamped(payload)
 end
 
 local function pay(record: Record)
@@ -174,6 +180,8 @@ local function fullState(record: Record): any
 end
 
 local function sendState(player: Player, record: Record)
+	-- for the other players, who draw it in this one's hand
+	player:SetAttribute("Weapon", record.profile.weapon)
 	remotes.State:FireClient(player, fullState(record))
 end
 
@@ -198,6 +206,15 @@ local function freePlot(): number?
 		end
 	end
 	return nil
+end
+
+local function givePlot(player: Player): boolean
+	local plot = freePlot()
+	if plot then
+		plots[player] = plot
+		player:SetAttribute("Plot", plot)
+	end
+	return plot ~= nil
 end
 
 local function placeAtSpawn(character: Model)
@@ -286,11 +303,7 @@ local function addPlayer(player: Player)
 	end
 	task.spawn(loadRecord, player)
 
-	local plot = freePlot()
-	if plot then
-		plots[player] = plot
-		player:SetAttribute("Plot", plot)
-	else
+	if not givePlot(player) then
 		warn(`[BossHunt] no free farm plot for {player.Name}; set the server size to {Layout.PLOT_COUNT}`)
 	end
 	for _, rare in rares do
@@ -314,6 +327,13 @@ local function removePlayer(player: Player)
 	end
 	records[player] = nil
 	analytics.leave(player)
+	-- somebody may have come in before the last of a full server was gone
+	for _, other in Players:GetPlayers() do
+		if other ~= player and vaultSessions[other] and not plots[other] then
+			givePlot(other)
+			break
+		end
+	end
 end
 
 remotes.Hold.OnServerEvent:Connect(function(player: Player, species: unknown)
@@ -549,7 +569,7 @@ do
 			elseif event.phase == "left" then
 				remotes.World:FireClient(player, { phase = "left", id = event.id })
 			else
-				remotes.World:FireClient(player, WorldBoss.message(world, os.clock(), player.UserId))
+				remotes.World:FireClient(player, stamped(WorldBoss.message(world, os.clock(), player.UserId)))
 			end
 			-- after the news that it fell, so the client shows the fall before the soul
 			if record and earned then
@@ -598,7 +618,7 @@ do
 	local function greet(player: Player)
 		local message = WorldBoss.message(world, os.clock(), player.UserId)
 		if message then
-			remotes.World:FireClient(player, message)
+			remotes.World:FireClient(player, stamped(message))
 		end
 	end
 	Players.PlayerAdded:Connect(greet)

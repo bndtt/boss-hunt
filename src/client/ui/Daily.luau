@@ -1,6 +1,8 @@
 --!strict
 -- The three small tasks of the day: a picture, a bar and the gold to collect. Shown only while the State carries tasks,
 -- which the server sends only when Config.daily.on.
+local GuiService = game:GetService("GuiService")
+
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
@@ -227,6 +229,9 @@ local function paintCard(card: Card, task: Task)
 	card.text.Text = `{Format.short(task.have)} / {Format.short(task.need)}`
 	Kit.skin(card.button, if done and not task.claimed then "gold" else "dim")
 	card.button.Interactable = done and not task.claimed
+	if not card.button.Interactable and GuiService.SelectedObject == card.button then
+		Modal.focus(closeButton)
+	end
 	card.coin.Visible = not task.claimed
 	card.reward.Visible = not task.claimed
 	card.reward.TextColor3 = if done then Theme.white else Theme.gold

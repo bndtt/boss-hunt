@@ -138,6 +138,8 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - Positions need not match between players. Distances and counts are dev settings in `Tune` (group "Neighbours"): appear within, leave beyond, most giants drawn at once (nearest and biggest first), and a cheaper far mode in which a giant stands still.
 - Each plot's sign shows the owner's total gold per second.
 
+The attribute `Weapon` names what is in a player's hand; `Game/OthersWeapons.luau` draws it for everyone else. `endsIn` and `startsIn` in `Rare` and `World` messages come with `sentAt` (server time), which `Net` uses to take off the time a loading client has waited.
+
 ## More than one region
 - `Config.regions = { { id, species, boss, reward: weaponId?, power: number? } }`, in road order. `power` is what a player needs to be let in, absent for the first. `reward` is the weapon for the first win over that boss; the Desert has none until Artemis chooses it. A weapon that is not for sale names its boss through this; `finalSpecies` and `rewardWeapon` are gone.
 - **A region is open to a player when the boss of the region before it is in their `seals` and they have `Config.regions[i].power`** (the first always is): `Rules.regionOpen(cfg, regionId, who)`, where `who` is a server profile or a client State (anything with `seals`, `power`, `opened`). Once open it stays open, even if the number is raised: the server keeps it in `profile.opened` (`Rules.recordOpened`, called by Session whenever seals or power change), and `State.opened` carries it.
@@ -159,6 +161,10 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - `ui/Gain.luau` is the show after the player is back in control: soul drops from the player into the power panel, the number counts up, then the bar at the top fills, with a "+N". Only the HUD calls it. `Hud.update` notices that `power` rose, finds the soul with `Rules.gainedFrom(before, after)`, and plays it as soon as the HUD is on screen and no fight runs; so absorbing, replacing and retiring need no call of their own.
 - A gain during a gain takes over from what is on screen. When a region's power is reached, the bar fills up on that goal first and turns to the next creature afterwards. `Hud.isGaining()` is true until it is over; the reward card waits for it.
 - Times and amounts are dev settings (`Tune`, group "Gain").
+
+## Gamepad
+- A opens and presses, B closes or goes back, X or R2 strikes, Y retires, D-pad up opens the stats. Home, shrine, shop and the boss card are reached with Roblox's own selection (View button).
+- A menu has its own ScreenGui, tells `Modal.set(name, open)` and calls `Modal.focus(button)`; that keeps the selection inside. A card that comes by itself passes `Tune.get("padCardWait")` as well. `Modal.focus(nil)` gives the stick back.
 
 ## Stats menu
 `ui/Stats.luau`, a Modal like the shop: `Stats.open()`, `close()`, `isOpen()`, `refresh(state)`. Opened by tapping the power panel, with T, or with up on a gamepad's D-pad. The strip under the boss pictures is kept free for a "train" button. Bosses come from `Config.regions`.

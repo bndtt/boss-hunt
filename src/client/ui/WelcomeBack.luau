@@ -116,7 +116,7 @@ function WelcomeBack.show(away: Away)
 
 	Kit.pop(panel)
 	Sfx.play("perfect")
-	Modal.focus(take)
+	Modal.focus(take, Tune.get("padCardWait"))
 end
 
 -- Call with every State. The first one that carries `away` is shown, once isFree has been true for a moment.

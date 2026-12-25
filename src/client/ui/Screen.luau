@@ -23,6 +23,12 @@ function Screen.gui(name: string, order: number): ScreenGui
 	}, playerGui)
 end
 
+-- What Screen.fit would scale something to on this screen.
+function Screen.scale(gui: ScreenGui, referenceWidth: number, referenceHeight: number, minimum: number, maximum: number): number
+	local size = gui.AbsoluteSize
+	return math.clamp(math.min(size.X / referenceWidth, size.Y / referenceHeight), minimum, maximum)
+end
+
 function Screen.fit(
 	gui: ScreenGui,
 	target: GuiObject,
@@ -37,7 +43,7 @@ function Screen.fit(
 		if size.X <= 0 or size.Y <= 0 then
 			return
 		end
-		local value = math.clamp(math.min(size.X / referenceWidth, size.Y / referenceHeight), minimum, maximum)
+		local value = Screen.scale(gui, referenceWidth, referenceHeight, minimum, maximum)
 		scale:SetAttribute("Rest", value)
 		scale.Scale = value
 	end
