@@ -26,6 +26,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
+	SeaDragonKing = { height = 56, radius = 15, burst = Color3.fromRGB(90, 235, 255) },
 }
 Creatures.info = INFO
 
@@ -258,6 +259,31 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.armL, p.armR = A(sin(t * 0.8) * 7, 0, -4 - sin(t * 0.7) * 5), A(sin(t * 0.8 + 1.1) * 7, 0, 4 + sin(t * 0.7) * 5)
 		p.handL, p.handR = T(0, sin(t * 1.2) * 0.6, 0) * A(8 + sin(t) * 8), T(0, sin(t * 1.2 + 1.6) * 0.6, 0) * A(8 + sin(t + 1.4) * 8)
 		return sin(t * 0.8) * 0.5 + 0.3 + w * 0.4, 0
+	end,
+	SeaDragonKing = function(t, w, p)
+		-- He rides his whirlpool. A turn runs up the coils, each a little later than the one below, so the body seems to
+		-- wind through them; walking makes the same wave stronger and faster.
+		local pace, reach = 0.9 + w * 1.5, 4 + w * 5
+		p.pool, p.waves = A(0, -t * (14 + w * 40) % 360, 0), A(0, -t * (22 + w * 50) % 360, 0) * T(0, sin(t * 1.6) * 0.35, 0)
+		p.pearl = T(0, sin(t * 1.1) * 0.35, 0) * A(0, t * 24 % 360, 0)
+		p.coilA = A(0, sin(t * pace) * reach, 0)
+		p.coilB = A(0, sin(t * pace - 0.9) * reach, 0)
+		p.coilC = A(0, sin(t * pace - 1.8) * reach, 0)
+		p.tail = A(sin(t * 1.3) * 5, 0, sin(t * 1.3 + 0.8) * (7 + w * 6))
+		-- the head keeps looking ahead whatever the coils do
+		local turned = (sin(t * pace) + sin(t * pace - 0.9) + sin(t * pace - 1.8)) * reach
+		p.chest = A(sin(t * 0.8) * 2 - w * 3, -turned * 0.4, sin(t * pace - 2.4) * (2 + w * 2))
+		p.neck = A(sin(t * 0.8 + 0.7) * 4, -turned * 0.3 + sin(t * 0.45) * 6 * (1 - w), sin(t * 0.6) * 3)
+		p.head = A(3 + sin(t * 0.8 + 1.4) * 5, -turned * 0.3 + sin(t * 0.45 + 0.6) * 9 * (1 - w), sin(t * 0.7) * 4)
+		-- modelled roaring, so at rest it is held half shut
+		p.jaw = A(7 + sin(t * 0.8) * 2 - 14 * math.max(0, sin(t * 0.55)) ^ 4)
+		p.mane = A(sin(t * 1.2) * 4 - w * 4, sin(t * 0.9) * 4, 0)
+		p.whiskR, p.whiskL = A(sin(t * 1.4) * 6, sin(t * 1.1) * 7, sin(t * 1.4) * 7), A(sin(t * 1.4 + 0.5) * 6, -sin(t * 1.1 + 0.5) * 7, -sin(t * 1.4 + 0.5) * 7)
+		local flick = math.max(0, sin(t * 1.5)) ^ 8
+		p.earR, p.earL = A(0, -6 - flick * 16, 0), A(0, 6 + flick * 16, 0)
+		p.armR, p.armL = A(sin(t * 0.9) * 6 + w * sin(t * pace) * 10, 0, 4 + sin(t * 0.8) * 5), A(sin(t * 0.9 + 1) * 6 - w * sin(t * pace) * 10, 0, -4 - sin(t * 0.8 + 1) * 5)
+		p.foreR, p.foreL = A(sin(t * 1.1) * 8, 0, sin(t * 0.9 + 0.5) * 6), A(sin(t * 1.1 + 1.6) * 8, 0, -sin(t * 0.9 + 1.5) * 6)
+		return 0, 0
 	end,
 }
 
