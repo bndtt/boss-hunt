@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/.." || exit 1
 test=$1
 set --
-for f in src/client/fx/*.luau src/client/fx/worldbosses/*.luau src/client/fx/regions/*.luau src/shared/regions/*.luau src/client/Game/Fx.luau src/client/Game/Safety.luau src/shared/Config.luau src/shared/Rules.luau src/shared/Layout.luau src/shared/Tune.luau; do
+for f in src/client/fx/*.luau src/client/fx/strikes/*.luau src/client/fx/worldbosses/*.luau src/client/fx/regions/*.luau src/shared/regions/*.luau src/client/Game/Fx.luau src/client/Game/Safety.luau src/shared/Config.luau src/shared/Rules.luau src/shared/Layout.luau src/shared/Tune.luau; do
 	set -- "$@" "$(echo "$f" | sed 's|^src/||; s|\.luau$||; s|\.client$||')" "$(cat "$f")"
 done
 for f in src/client/fx/meshes/*.luau; do

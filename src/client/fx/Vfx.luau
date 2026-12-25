@@ -123,7 +123,7 @@ local function share(count: number): number
 end
 
 -- Pieces thrown out with their own weight. Handles hundreds of pieces in one job.
-type ShardOpts = { shape: string?, count: number, color: Color3, color2: Color3?, speed: number, up: number?, gravity: number?, size: number, life: number, drag: number?, material: Enum.Material?, flat: boolean?, floor: number?, home: (() -> Vector3)?, spread: number? }
+type ShardOpts = { shape: string?, count: number, color: Color3, color2: Color3?, speed: number, up: number?, gravity: number?, size: number, life: number, drag: number?, material: Enum.Material?, flat: boolean?, floor: number?, home: (() -> Vector3)?, spread: number?, asset: string? }
 function Vfx.shards(at: Vector3, o: ShardOpts)
 	local list, parts, cfs = {}, {}, {}
 	for i = 1, share(o.count) do
@@ -133,7 +133,7 @@ function Vfx.shards(at: Vector3, o: ShardOpts)
 		end
 		local v = d * o.speed * rnd:NextNumber(0.35, 1) + UP * (o.up or 0) * rnd:NextNumber(0.5, 1)
 		local size = o.size * rnd:NextNumber(0.45, 1.25)
-		local p = Vfx.shape(o.shape or "shard", CFrame.new(at), size, { color = if o.color2 and i % 2 == 0 then o.color2 else o.color, material = o.material })
+		local p = Vfx.shape(o.shape or "shard", CFrame.new(at), size, { color = if o.color2 and i % 2 == 0 then o.color2 else o.color, material = o.material, asset = o.asset })
 		list[i] = { p = at + d * (o.spread or 0) * rnd:NextNumber(), v = v, r = CFrame.Angles(rnd:NextNumber(0, 6), rnd:NextNumber(0, 6), 0), w = rnd:NextUnitVector() * rnd:NextNumber(3, 14), s = size, life = o.life * rnd:NextNumber(0.6, 1), base = p:GetAttribute("Base") }
 		parts[i] = p
 		cfs[i] = p.CFrame
