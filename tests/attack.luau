@@ -35,6 +35,7 @@ end
 -- everything the server sent, by remote and player, when a test asks for it
 local sent: { [string]: number } = {}
 local lastState: { [any]: any } = {}
+local rare: any = nil
 probe.Instance.new = function(class: string): any
 	local made = Roblox.new(class)
 	if class == "RemoteEvent" then
@@ -45,7 +46,11 @@ probe.Instance.new = function(class: string): any
 				lastState[player] = first
 			end
 		end
-		made.FireAllClients = function() end
+		made.FireAllClients = function(self, first)
+			if self.Name == "Rare" and first then
+				rare = first
+			end
+		end
 	end
 	return made
 end
@@ -71,6 +76,22 @@ local Config = Roblox.require("shared/Config")
 local Rules = Roblox.require("shared/Rules")
 local Layout = Roblox.require("shared/Layout")
 local WorldBoss = Roblox.require("server/WorldBoss")
+-- the server's own store, made slow by the tests that need the time around a yield
+local storeSeconds = 0
+local Vault = Roblox.require("server/Vault")
+local memory = Vault.memory
+Vault.memory = function()
+	local store = memory()
+	return {
+		get = store.get,
+		update = function(key, transform)
+			if storeSeconds > 0 then
+				Roblox.task.wait(storeSeconds)
+			end
+			return store.update(key, transform)
+		end,
+	}
+end
 -- a script gives no value back, which the module loader cannot remember: loaded once here
 pcall(Roblox.require, "server/Main")
 pcall(Roblox.require, "server/Dev")
@@ -367,6 +388,113 @@ local function callBoss(): any
 	return live
 end
 
+test("a rare spawn is struck at its place, once, and not after it has left", function()
+	local player, late = join(), join()
+	local species = Rules.species(Config, "JellySpirit")
+	rare = nil
+	while not rare or rare.region ~= "Forest" do
+		Roblox.run(5)
+	end
+	-- others appear in other regions meanwhile
+	local rare = rare
+	local prey = Rules.species(Config, rare.species)
+	local hp = prey.hp
+	prey.hp = 1
+	local id = rare.id
+	stand(player, V.new(0, 4, 300))
+	equal(select(2, ask(player, "Strike", rare.species, 0, id)), "far", "from the village")
+	stand(player, near(rare.species))
+	local other = if rare.species == species.id then "WildBoar" else species.id
+	stand(player, near(other))
+	equal(select(2, ask(player, "Strike", other, 0, id)), "gone", "another creature under its id")
+	stand(player, near(rare.species))
+	equal(select(2, ask(player, "Strike", rare.species, 0, "rare999")), "gone", "an id that was never out")
+	local ok, result = ask(player, "Strike", rare.species, 0, id)
+	assert(ok and result.win, "taken once")
+	equal(result.catch.rarity, rare.rarity)
+	assert(ask(player, "Choose", result.catch.id, "absorb"))
+	Roblox.run(4)
+	equal(select(2, ask(player, "Strike", rare.species, 0, id)), "gone", "twice")
+	leave(player)
+	Roblox.run(1)
+	local again = join(player.UserId)
+	stand(again, near(rare.species))
+	equal(select(2, ask(again, "Strike", rare.species, 0, id)), "gone", "after joining again")
+	Roblox.run(Config.rare.life + Config.rare.grace)
+	stand(late, near(rare.species))
+	equal(select(2, ask(late, "Strike", rare.species, 0, id)), "gone", "after it left")
+	prey.hp = hp
+	leave(again)
+	leave(late)
+end)
+
+test("wins come no faster than the shortest honest round", function()
+	local player = join()
+	stand(player, near("JellySpirit"))
+	Roblox.run(1)
+	local wins = 0
+	for _ = 1, 60 * 5 do
+		local ok, result = ask(player, "Strike", "JellySpirit", 0)
+		if ok and result.win then
+			wins += 1
+			ask(player, "Choose", result.catch.id, "absorb")
+		end
+		Roblox.run(0.2)
+	end
+	print(`  a robot wins {wins} times a minute; the shortest honest round allows about 13`)
+	assert(wins <= 60 / Config.timing.winCooldown + 1, `{wins} wins`)
+	leave(player)
+end)
+
+test("two purchases in one moment buy one", function()
+	local player = join()
+	local slots, spear = Config.slotPrices, Rules.weapon(Config, "SunSpear")
+	local prices, price = table.clone(slots), spear.price
+	slots[1], slots[2], slots[3], spear.price = 0, 0, 0, 0
+	assert(ask(player, "Buy", "slot"))
+	equal(select(2, ask(player, "Buy", "slot")), "busy")
+	assert(ask(player, "Buy", "weapon", "SunSpear"))
+	equal(select(2, ask(player, "Buy", "weapon", "SunSpear")), "owned")
+	for _ = 1, 10 do
+		Roblox.run(1)
+		ask(player, "Buy", "slot")
+	end
+	equal(state(player).slots, Config.maxSlots)
+	table.move(prices, 1, 3, 1, slots)
+	spear.price = price
+	leave(player)
+end)
+
+test("a slow store gives no second copy of anything", function()
+	local player = join()
+	local first = win(player, "JellySpirit").catch
+	storeSeconds = 2
+	-- leaving starts the last save, and everything asked while it runs comes too late
+	leave(player)
+	equal(ask(player, "Choose", first.id, "farm"), false)
+	equal(ask(player, "Choose", first.id, "absorb"), false)
+	local again = join(player.UserId)
+	equal(ask(again, "Choose", first.id, "farm"), false, "still loading")
+	equal(ask(again, "GetState"), nil)
+	-- away before it has loaded, and back once more
+	leave(again)
+	local third = join(player.UserId)
+	Roblox.run(20)
+	assert(ask(third, "Choose", first.id, "farm"), "the soul is still there")
+	equal(ask(third, "Choose", first.id, "farm"), false)
+	leave(third)
+	Roblox.run(10)
+	local fourth = join(player.UserId)
+	Roblox.run(20)
+	local after = state(fourth)
+	equal(#after.residents, 1)
+	equal(after.pending, nil)
+	equal(after.power, Config.start.power)
+	storeSeconds = 0
+	leave(fourth)
+	Roblox.run(5)
+end)
+
 test("the world boss is struck from near, in its time, and at its pace", function()
 	local player = join()
 	equal(select(2, ask(player, "WorldStrike", "world1", 0)), "gone")
@@ -385,6 +513,9 @@ test("the world boss is struck from near, in its time, and at its pace", functio
 		Roblox.run(1 / 30)
 	end
 	assert(landed <= 2, `{landed} strikes in 3 seconds`)
+	-- a player who hits once and idles makes it bigger by one share, which one other can still bring down in its time
+	local shares = Config.world.life / Config.world.strikeEvery * Config.world.points.tap / Config.world.hpPerPlayer
+	assert(shares >= 7, `one player can make up for {shares} idle ones`)
 	local key = live.key
 	live.endsAt = -math.huge
 	Roblox.run(0.5)
