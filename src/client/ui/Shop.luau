@@ -9,6 +9,7 @@ local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Modal = require(script.Parent.Modal)
 local Sfx = require(script.Parent.Sfx)
+local Attach = require(script.Parent.Attach)
 local Data = require(script.Parent.Parent.Game.Data)
 local Store = require(script.Parent.Parent.Game.Store)
 local Net = require(script.Parent.Parent.Game.Net)
@@ -49,6 +50,7 @@ local function request(successSound: string, send: () -> (boolean, any))
 end
 
 function Shop.close()
+	Attach.close()
 	-- closing what is not open would take the gamepad's selection away from the menu that is
 	if not root then
 		return
@@ -286,6 +288,13 @@ function Shop.open()
 		table.insert(updaters, weaponCard(panel, index, weapon))
 	end
 	table.insert(updaters, slotRow(panel))
+	local door = Attach.door(panel, { Position = UDim2.fromOffset(WIDTH - 200, 8), Size = UDim2.fromOffset(128, 42), ZIndex = 7 }, function()
+		Shop.close()
+		Attach.open(Shop.open)
+	end)
+	if door then
+		table.insert(updaters, door)
+	end
 
 	update = function(state: any)
 		gold.Text = Format.exact(state.gold)
@@ -299,6 +308,7 @@ function Shop.open()
 end
 
 function Shop.refresh(state: any)
+	Attach.refresh(state)
 	if update and state then
 		update(state)
 	end

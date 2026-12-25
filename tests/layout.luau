@@ -25,6 +25,7 @@ Roblox.source("client/Game/Project", {})
 Roblox.source("client/Game/Data", {
 	Config = Config,
 	Rules = Rules,
+	Attachments = Roblox.require("shared/Attachments"),
 	BAR_SECONDS = 1,
 	species = function(id) return Rules.species(Config, id) end,
 	weapon = function(id) return Rules.weapon(Config, id) end,

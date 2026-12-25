@@ -35,6 +35,7 @@ Roblox.source("client/Game/Store", { get = function() return state end })
 Roblox.source("client/Game/Data", {
 	Config = Config,
 	Rules = Rules,
+	Attachments = Roblox.require("shared/Attachments"),
 	Layout = Layout,
 	BAR_SECONDS = 1,
 	species = function(id) return Rules.species(Config, id) end,
@@ -46,6 +47,7 @@ Roblox.source("client/Game/Net", setmetatable({
 		table.insert(world.chosen, { id = id, mode = mode, replace = replace })
 		return true
 	end,
+	daily = function(id) world.collected = id return true end,
 	buy = function(kind)
 		world.bought += 1
 		if kind == "slot" then
@@ -206,6 +208,8 @@ local Hud = Roblox.require("client/ui/Hud")
 local Shop = Roblox.require("client/ui/Shop")
 local Stats = Roblox.require("client/ui/Stats")
 local Book = Roblox.require("client/ui/Book")
+local Attach = Roblox.require("client/ui/Attach")
+local Daily = Roblox.require("client/ui/Daily")
 local Reward = Roblox.require("client/ui/Reward")
 local WelcomeBack = Roblox.require("client/ui/WelcomeBack")
 local RetireCard = Roblox.require("client/ui/RetireCard")
@@ -220,7 +224,8 @@ local function fresh()
 	state = {
 		power = 400, gold = 1e9, goldPerSec = 15, weapon = "SunSpear", owned = { JadeSaber = true, SunSpear = true },
 		slots = 3, residents = { resident(1), resident(2), resident(3) }, pending = nil, seen = {}, catches = 4,
-		seals = { JellySpirit = true, WildBoar = true, MoonWolf = true, BambooBear = true, JadeGolem = true }, opened = { Forest = true },
+		seals = { JellySpirit = true, WildBoar = true, MoonWolf = true, BambooBear = true, JadeGolem = true }, opened = { Forest = true, Desert = true },
+		attachments = { owned = {}, fitted = {}, charge = {} },
 	}
 	input.PreferredInput = Enum.PreferredInput.Gamepad
 	gui.SelectedObject = nil
@@ -252,7 +257,7 @@ local function test(name: string, body: () -> ())
 		failed += 1
 		print(`FAIL {name}: {problem}`)
 	end
-	for _, menu in { Shop, Stats, Book, Reward, WelcomeBack, RetireCard, Choice } do
+	for _, menu in { Shop, Attach, Daily, Stats, Book, Reward, WelcomeBack, RetireCard, Choice } do
 		menu.close()
 	end
 	Roblox.run(1)
@@ -263,8 +268,20 @@ local function equal(actual: any, expected: any, label: string)
 	end
 end
 
+-- both still switched off in the game
+Config.attachments.on = true
+local function tasks(): { any }
+	return {
+		{ id = "beat", have = 2, need = 5, reward = 900, claimed = false },
+		{ id = "perfect", have = 3, need = 3, reward = 900, claimed = false },
+		{ id = "farm", have = 0, need = 1, reward = 900, claimed = false },
+	}
+end
+
 local MENUS = {
 	{ name = "shop", open = Shop.open },
+	{ name = "attachments", open = function() Attach.open(Shop.open) end },
+	{ name = "daily tasks", open = function() Daily.preview(tasks()) end },
 	{ name = "stats", open = Stats.open },
 	{ name = "book", open = Book.open },
 	{ name = "reward card", open = function() Reward.show("JinguBang") end },
@@ -364,7 +381,7 @@ test("the right trigger presses nothing in a menu", function()
 		press("ButtonR2")
 		equal(Modal.isOpen(), true, `{menu.name} is open`)
 		equal(world.bought + world.equipped + world.retired, 0, `{menu.name}: bought`)
-		for _, other in { Shop, Stats, Book, Reward, WelcomeBack, RetireCard, Choice } do
+		for _, other in { Shop, Attach, Daily, Stats, Book, Reward, WelcomeBack, RetireCard, Choice } do
 			other.close()
 		end
 	end
@@ -409,7 +426,7 @@ test("the shop starts where a press does nothing, and keeps a selection when the
 	state.slots = Config.maxSlots - 1
 	Shop.refresh(state)
 	for _, button in buttons(playerGui:FindFirstChild("BossHuntShop")) do
-		if button.AbsoluteSize.X > button.AbsoluteSize.Y * 3 then
+		if button.AbsoluteSize.X > button.AbsoluteSize.Y * 3.5 then
 			gui.SelectedObject = button
 		end
 	end
@@ -418,6 +435,19 @@ test("the shop starts where a press does nothing, and keeps a selection when the
 	equal(world.bought, 1, "bought")
 	equal(state.slots, Config.maxSlots, "slots")
 	assert(usable(gui.SelectedObject), "the selection is on a button that is gone")
+end)
+
+test("collecting a daily task leaves the selection on a button that works", function()
+	state.daily = tasks()
+	Daily.open()
+	Roblox.run(1)
+	press("ButtonA")
+	equal(world.collected, "perfect", "collected")
+	local after = tasks()
+	after[2].claimed = true
+	state.daily = after
+	Daily.refresh(state)
+	assert(usable(gui.SelectedObject), "the selection is on a button that no longer works")
 end)
 
 local function hudButton(at: number): any

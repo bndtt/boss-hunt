@@ -1,6 +1,6 @@
 # gamepad: playing with a controller, and two players on one server
 
-Contains `servermerge` (cheats, store) and all of `uibugs`: merge those first. Each fix is its own commit.
+Contains `servermerge` (cheats, store, daily, attach) and `uibugs`, conflicts in `Hud` and `StrikeControl` solved. Merge those first or take this branch for all. The daily and attachments pages, still switched off, pass the same controller tests.
 
 **Controller, fixed** (`sh tests/pad.sh`: real menus and controls, Roblox's selection imitated)
 - Tapping the soul open with A went on to press ABSORB. The choice now waits until the tapping stops.

@@ -128,7 +128,7 @@ local function damageRow(panel: Frame)
 			})
 		end
 		live(Kit.text(tile, { Position = UDim2.fromOffset(8, 32), Size = UDim2.fromOffset(66, 21), TextColor3 = color }), function(state)
-			return Format.short(Data.Rules.damage(Data.Config, state.power, state.weapon, quality))
+			return Format.short(Data.Rules.damage(Data.Config, state.power, state.weapon, quality, state.attachments))
 		end)
 	end
 end

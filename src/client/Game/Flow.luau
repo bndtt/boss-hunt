@@ -16,9 +16,11 @@ local ui = script.Parent.Parent.ui
 local Hud = require(ui.Hud)
 local Shop = require(ui.Shop)
 local Stats = require(ui.Stats)
+local Daily = require(ui.Daily)
 local Choice = require(ui.Choice)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
+local Sparks = require(ui.Sparks)
 local Tags = require(ui.Tags)
 local Popup = require(ui.Popup)
 local Theme = require(ui.Theme)
@@ -139,6 +141,7 @@ local function run(body: (Alive) -> (() -> ())?)
 
 	Shop.close()
 	Stats.close()
+	Daily.close()
 	RetireCard.close()
 	Reward.close()
 	-- a HUD button a gamepad had selected would keep its selection behind the show, and take the stick and A after it
@@ -254,6 +257,17 @@ local function showReward(weaponId: string)
 	end)
 end
 
+-- The attachments of these kinds that worked in this hit.
+local function burst(result: any, kinds: { [string]: boolean })
+	local shown = 0
+	for _, id in result.fired or {} do
+		if kinds[Data.Attachments.find(Data.Config, id).kind] then
+			shown += 1
+			Sparks.show(id, shown)
+		end
+	end
+end
+
 local function showShortfall(id: string, shortfall: number)
 	-- a moment for the camera to come back before asking where the creature is
 	task.delay(0.15, function()
@@ -301,12 +315,28 @@ function Flow.strike(id: string, heldSeconds: number)
 
 		Targets.face(id)
 		showWorld(false)
+		if result.second then
+			-- the hit that was too weak is seen to fail first
+			local miss = table.clone(result)
+			miss.win, miss.catch, miss.reward, miss.firstKing = false, nil, nil, false
+			Fx.strike({ character = character, creature = target.creature, result = miss })
+			if not alive() then
+				return nil
+			end
+			Targets.face(id)
+			burst(result, { second = true })
+			task.wait(Data.Config.attachments.show.secondWait)
+			if not alive() then
+				return nil
+			end
+		end
 		Fx.strike({
 			character = character,
 			creature = target.creature,
 			result = result,
 			onImpact = function()
 				Sfx.play("impact")
+				burst(result, { drum = true })
 			end,
 		})
 		if not alive() then
@@ -344,6 +374,7 @@ function Flow.strike(id: string, heldSeconds: number)
 				Popup.screen(Hud.goldPoint(), { "coin" }, `+{Format.short(result.bonusGold)}`, Theme.gold)
 				Sfx.play("coin")
 			end
+			burst(result, { overkill = true, jackpot = true })
 			if result.reward then
 				showReward(result.reward)
 			end

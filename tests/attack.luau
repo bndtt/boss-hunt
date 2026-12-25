@@ -78,6 +78,7 @@ local Layout = Roblox.require("shared/Layout")
 local WorldBoss = Roblox.require("server/WorldBoss")
 -- the server's own store, made slow by the tests that need the time around a yield
 local storeSeconds = 0
+local storeDown = false
 local Vault = Roblox.require("server/Vault")
 local memory = Vault.memory
 Vault.memory = function()
@@ -88,13 +89,18 @@ Vault.memory = function()
 			if storeSeconds > 0 then
 				Roblox.task.wait(storeSeconds)
 			end
+			if storeDown then
+				error("the store is down", 0)
+			end
 			return store.update(key, transform)
 		end,
 	}
 end
 -- a script gives no value back, which the module loader cannot remember: loaded once here
-pcall(Roblox.require, "server/Main")
-pcall(Roblox.require, "server/Dev")
+for _, path in { "server/Main", "server/Dev" } do
+	local ok, problem = pcall(Roblox.require, path)
+	assert(ok, problem)
+end
 local net = original(probe.game, "ReplicatedStorage").BossHunt.Net
 
 local passed, failed = 0, 0
@@ -197,7 +203,7 @@ local ODD: { any } = {
 }
 
 test("the server is up", function()
-	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "GetState", "WorldStrike", "Dev" } do
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Fit", "Daily", "GetState", "WorldStrike", "Dev" } do
 		assert(net[name].OnServerInvoke, `{name} is not answered`)
 	end
 end)
@@ -205,7 +211,7 @@ end)
 test("odd arguments never error and never change anything", function()
 	local player = join()
 	local before = state(player)
-	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "WorldStrike", "Dev" } do
+	for _, name in { "Strike", "Choose", "Retire", "Buy", "Equip", "Fit", "Daily", "WorldStrike", "Dev" } do
 		local ok = ask(player, name)
 		equal(ok, false, name)
 		for _, a in ODD do
@@ -243,6 +249,8 @@ test("nothing answers before loading and after leaving", function()
 		equal(ask(who, "Retire", "1"), false)
 		equal(ask(who, "Buy", "slot"), false)
 		equal(ask(who, "Equip", "JadeSaber"), false)
+		equal(ask(who, "Daily", "beat"), false)
+		equal(ask(who, "Fit", "JadeSaber", 1), false)
 		equal(ask(who, "WorldStrike", "world1", 0), false)
 		equal(ask(who, "GetState"), nil)
 		hold(who, "JellySpirit")
@@ -495,6 +503,26 @@ test("a slow store gives no second copy of anything", function()
 	Roblox.run(5)
 end)
 
+test("a farm stops at the moment its owner leaves, however long the last save takes", function()
+	local player = join()
+	assert(ask(player, "Choose", win(player, "JellySpirit").catch.id, "farm"))
+	Roblox.run(60)
+	local before = state(player)
+	assert(before.goldPerSec > 0)
+	storeDown = true
+	leave(player)
+	Roblox.run(600)
+	storeDown = false
+	-- the next try of the last save, and then the farm away from home
+	Roblox.run(10)
+	local again = join(player.UserId)
+	Roblox.run(1)
+	local after = state(again)
+	local away = before.goldPerSec * Config.offline.rate * 612
+	assert(math.abs(after.gold - before.gold - away) < before.goldPerSec * 5, `{after.gold - before.gold} gold, {away} expected`)
+	leave(again)
+end)
+
 test("the world boss is struck from near, in its time, and at its pace", function()
 	local player = join()
 	equal(select(2, ask(player, "WorldStrike", "world1", 0)), "gone")
@@ -550,6 +578,160 @@ test("an honest burst after a frozen connection gets through", function()
 		assert(ask(player, "Equip", "JadeSaber"), `call {index}`)
 	end
 	leave(player)
+end)
+
+-- Everything that is still switched off in Config, switched on for one test.
+local function switchedOn(body: () -> ())
+	Config.attachments.on, Config.daily.on = true, true
+	local ok, problem = xpcall(body, debug.traceback)
+	Config.attachments.on, Config.daily.on = false, false
+	if not ok then
+		error(problem, 0)
+	end
+end
+local function give(price: number, body: () -> ())
+	local prices, regions = {}, {}
+	for _, entry in Config.attachments.list do
+		prices[entry.id], regions[entry.id] = entry.price, entry.region
+		entry.price, entry.region = price, nil
+	end
+	body()
+	for _, entry in Config.attachments.list do
+		entry.price, entry.region = prices[entry.id], regions[entry.id]
+	end
+end
+
+test("switched off, attachments and daily tasks answer bad and send nothing", function()
+	local player = join()
+	give(0, function()
+		equal(select(2, ask(player, "Buy", "attachment", "OniHorn")), "bad")
+	end)
+	equal(select(2, ask(player, "Fit", "JadeSaber", 1, "OniHorn")), "bad")
+	equal(select(2, ask(player, "Fit", "JadeSaber", 1)), "bad")
+	equal(select(2, ask(player, "Daily", "beat")), "bad")
+	local now = state(player)
+	equal(now.attachments, nil)
+	equal(now.daily, nil)
+	leave(player)
+end)
+
+test("switched on, odd arguments still change nothing", function()
+	switchedOn(function()
+		local player = join()
+		give(0, function()
+			assert(ask(player, "Buy", "attachment", "OniHorn"))
+			equal(select(2, ask(player, "Buy", "attachment", "OniHorn")), "owned")
+		end)
+		equal(select(2, ask(player, "Buy", "attachment", "LuckyCat")), "sealed")
+		local before = state(player)
+		for _, a in ODD do
+			equal(ask(player, "Buy", "attachment", a), false)
+			equal(ask(player, "Daily", a), false)
+			equal(ask(player, "Fit", a, 1, "OniHorn"), a == "JadeSaber", "weapon")
+			if a ~= 1 then
+				equal(ask(player, "Fit", "JadeSaber", a, "OniHorn"), false, "socket")
+			end
+			equal(ask(player, "Fit", "JadeSaber", 2, a), false, "attachment")
+			Roblox.run(0.3)
+		end
+		local after = state(player)
+		equal(after.power, before.power)
+		equal(after.gold, before.gold)
+		equal(table.concat(after.attachments.fitted.JadeSaber, "+"), "OniHorn+")
+		-- one attachment never counts twice on a weapon
+		assert(ask(player, "Fit", "JadeSaber", 2, "OniHorn"))
+		equal(table.concat(state(player).attachments.fitted.JadeSaber, "+"), "+OniHorn")
+		leave(player)
+	end)
+end)
+
+test("what attachments add stays inside the checks: reach, boss pace, one soul", function()
+	switchedOn(function()
+		local player = veteran()
+		give(0, function()
+			for _, id in { "PhoenixFeather", "DemonMask" } do
+				assert(ask(player, "Buy", "attachment", id))
+			end
+		end)
+		local king = Rules.species(Config, "ForestKing")
+		local hp = king.hp
+		local plain = Rules.damage(Config, state(player).power, "JadeSaber", "tap")
+		-- the mask alone is a little short, and the feather makes up for it
+		king.hp = math.floor(plain * 1.25 * 1.1)
+		Roblox.run(Config.timing.winCooldown)
+		stand(player, V.new(0, 4, 300))
+		equal(select(2, ask(player, "Strike", "ForestKing", 0)), "far")
+		equal(state(player).attachments.charge.PhoenixFeather, 5, "a refused strike uses no charge")
+		stand(player, near("ForestKing"))
+		local ok, result = ask(player, "Strike", "ForestKing", 0)
+		assert(ok and result.win and result.second, "the feather did not save it")
+		equal(result.damage, king.hp)
+		equal(state(player).attachments.charge.PhoenixFeather, 0)
+		equal(ask(player, "Strike", "ForestKing", 0), false, "a soul is waiting")
+		assert(ask(player, "Choose", result.catch.id, "absorb"))
+		equal(ask(player, "Choose", result.catch.id, "absorb"), false)
+		king.hp = 1
+		Roblox.run(Config.timing.winCooldown - 1)
+		equal(select(2, ask(player, "Strike", "ForestKing", 0)), "busy", "a second chance is a win like any other")
+		Roblox.run(Config.timing.bossCooldown)
+		assert(ask(player, "Strike", "ForestKing", 0))
+		king.hp = hp
+		leave(player)
+	end)
+end)
+
+test("a task is paid once, also around a rejoin while the store is down", function()
+	switchedOn(function()
+		local list = Config.daily.tasks
+		Config.daily.tasks = { { id = "beat", group = "beat", need = 1, name = "beat" } } :: any
+		local player = join()
+		give(0, function()
+			assert(ask(player, "Buy", "attachment", "OniHorn"))
+		end)
+		assert(ask(player, "Choose", win(player, "JellySpirit").catch.id, "absorb"))
+		local before = state(player)
+		equal(before.daily[1].have, 1)
+		assert(ask(player, "Daily", "beat"))
+		equal(select(2, ask(player, "Daily", "beat")), "gone")
+		equal(state(player).gold, before.gold + before.daily[1].reward)
+		storeDown = true
+		leave(player)
+		equal(select(2, ask(player, "Daily", "beat")), "busy")
+		local again = join(player.UserId)
+		Roblox.run(30)
+		equal(select(2, ask(again, "Daily", "beat")), "busy", "not before the last save is in")
+		storeDown = false
+		Roblox.run(30)
+		equal(select(2, ask(again, "Daily", "beat")), "gone")
+		local after = state(again)
+		equal(after.gold, before.gold + before.daily[1].reward)
+		equal(after.attachments.fitted.JadeSaber[1], "OniHorn")
+		leave(again)
+		Config.daily.tasks = list
+	end)
+end)
+
+test("the new requests share the limit of the old ones", function()
+	switchedOn(function()
+		local player = join()
+		give(0, function()
+			assert(ask(player, "Buy", "attachment", "OniHorn"))
+		end)
+		Roblox.run(5)
+		local fitted, refused = 0, 0
+		for index = 1, 300 do
+			if ask(player, "Fit", "JadeSaber", index % 2 + 1, "OniHorn") then
+				fitted += 1
+			end
+			if select(2, ask(player, "Daily", "nothing")) == "busy" then
+				refused += 1
+			end
+		end
+		assert(fitted <= Config.limits.burst, `{fitted} in one moment`)
+		assert(refused > 200, `{refused} refused`)
+		equal(ask(player, "GetState"), nil, "the same purse")
+		leave(player)
+	end)
 end)
 
 test("coming and going leaves nothing behind", function()

@@ -1,16 +1,21 @@
 --!strict
--- A player's profile as plain data to store, and back. Pure Luau. ctx is the server's context with one field more:
--- { cfg = Config, rules = Rules, session = Session }. Stored data is never trusted: whatever is wrong with it, unpack
--- keeps the rest. Only names, tiers and amounts are stored; what a catch is worth always comes from Config.
+-- A player's profile as plain data to store, and back. Pure Luau. ctx is the server's context:
+-- { cfg = Config, rules = Rules, session = Session, daily = Daily }. Stored data is never trusted: whatever is
+-- wrong with it, unpack keeps the rest. Only names, tiers and amounts are stored; what a catch is worth always comes from Config.
 local Save = {}
 
 export type Away = { seconds: number, gold: number }
 
 -- Raise it when the shape below changes, and add the step from the old number to migrations.
-Save.VERSION = 1
+Save.VERSION = 2
 
 -- [n] gets a shallow copy of data at version n and returns it at version n + 1.
-Save.migrations = {} :: { [number]: (any) -> any }
+Save.migrations = {
+	-- 2 adds attachments and daily tasks; a save without them stays at 1
+	function(data)
+		return data
+	end,
+} :: { [number]: (any) -> any }
 
 -- the largest number that still counts in ones
 local LARGEST = 2 ^ 53
@@ -105,8 +110,64 @@ local function sortedKeys(set: { [string]: any }): { string }
 	return list
 end
 
+-- Without a purchase there is nothing to store, and the save stays readable for a server from before attachments.
+local function packKit(kit: any): any
+	if not kit then
+		return nil
+	end
+	local fitted = {}
+	for weaponId, sockets in kit.fitted do
+		fitted[weaponId] = table.clone(sockets)
+	end
+	local charge = {}
+	for id, wins in kit.charge do
+		charge[id] = count(wins)
+	end
+	return { owned = sortedKeys(kit.owned), fitted = fitted, charge = charge }
+end
+
+-- Ids this version does not know are kept as they are: Attachments and Rules pass over them.
+local function readKit(cfg: any, stored: any): any
+	local owned, held = {}, 0
+	for _, id in each(each(stored).owned) do
+		if isId(id) and not owned[id] and held < MOST_UNKNOWN then
+			owned[id] = true
+			held += 1
+		end
+	end
+	if held == 0 then
+		return nil
+	end
+	local fitted, weapons = {}, 0
+	local most = if cfg.attachments then cfg.attachments.sockets else 0
+	for weaponId, sockets in each(each(stored).fitted) do
+		if isId(weaponId) and weapons < MOST_UNKNOWN then
+			local list, used = {}, {}
+			for socket = 1, most do
+				local id = each(sockets)[socket]
+				local fits = type(id) == "string" and owned[id] and not used[id]
+				list[socket] = if fits then id else ""
+				if fits then
+					used[id] = true
+				end
+			end
+			if next(used) then
+				fitted[weaponId] = list
+				weapons += 1
+			end
+		end
+	end
+	local charge = {}
+	for id, wins in each(each(stored).charge) do
+		if type(id) == "string" and owned[id] then
+			charge[id] = count(wins)
+		end
+	end
+	return { owned = owned, fitted = fitted, charge = charge }
+end
+
 -- now is in Unix seconds. The profile's farm must be paid up to this moment.
-function Save.pack(_ctx: any, profile: any, now: number): any
+function Save.pack(ctx: any, profile: any, now: number): any
 	local residents = {}
 	for _, resident in profile.residents do
 		table.insert(residents, packCatch(resident))
@@ -129,8 +190,12 @@ function Save.pack(_ctx: any, profile: any, now: number): any
 	for _, catch in profile.queue do
 		table.insert(queue, packCatch(catch))
 	end
+	local kit = packKit(profile.attachments)
+	local daily = if ctx.daily then ctx.daily.pack(profile.daily) else nil
 	return {
-		version = Save.VERSION,
+		-- the oldest version that can hold all of this: an older server must not open the save and so lose attachments,
+		-- or a day's tasks, which could then be paid twice
+		version = if kit or daily then 2 else 1,
 		at = math.floor(now),
 		-- a store refuses the whole save over one NaN, so a broken amount is left out instead
 		power = amount(profile.power),
@@ -146,6 +211,8 @@ function Save.pack(_ctx: any, profile: any, now: number): any
 		rolled = profile.rolled,
 		seals = sortedKeys(seals),
 		opened = sortedKeys(profile.opened),
+		daily = daily,
+		attachments = kit,
 	}
 end
 
@@ -331,11 +398,16 @@ function Save.unpack(ctx: any, stored: any, now: number): (any, Away?, string?)
 	end
 	profile.rolled = math.min(count(data.rolled) or profile.catches, profile.catches)
 
+	profile.attachments = readKit(cfg, data.attachments)
+
 	if next(unknown.owned) or next(unknown.seals) or next(unknown.seen) then
 		profile.unknown = unknown
 	end
 
 	rules.recordOpened(cfg, profile)
+	if ctx.daily then
+		profile.daily = ctx.daily.read(cfg, data.daily)
+	end
 
 	local offline = cfg.offline
 	-- a clock that went back, or a save without a time, counts as no time away
