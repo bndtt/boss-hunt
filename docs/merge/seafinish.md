@@ -14,7 +14,7 @@
 
 **When merging**
 - Merge `seasouls` too: it brings the two models and `Weapons.color`. Without it the scenes fail to find their weapon.
-- `Weapons.color` has fallbacks here, so the order does not matter. `skyfinish` may have its own hook in `Strikes.luau`: keep one loop with both file names.
+- `Weapons.color` has fallbacks here, so the order does not matter. `skyfinish` adds its own hook at the same spots of `Strikes.luau`, `tests/fx.sh` and `tests/fx.luau`: keep both blocks, they serve different weapons.
 
 **Look at in Studio**
 - `strike TideTrident VolcanoDragon full boss 0 0 0 1 Lava`, the same with `AbyssAnchor`, and once with a small creature on the road.
