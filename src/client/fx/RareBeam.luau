@@ -20,7 +20,7 @@ function RareBeam.show(position: Vector3, rarity: number): () -> ()
 		p.Parent = Vfx.lasting
 	end
 	Vfx.ring(foot + V(0, 0.5, 0), 2, 34, 0.9, color, "ringFat", 1)
-	Snd.play("rush", 0.8, 0.5, 1.4)
+	Snd.at("rare_spawn", "rush", 0.8, 0.5, 1.4)
 	local alive, born = true, Clock.t
 	Clock.each(function()
 		if not alive then

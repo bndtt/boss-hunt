@@ -287,7 +287,7 @@ local function celebrate(seal: Seal)
 		end
 		paintSeal(seal)
 		Kit.pop(seal.box)
-		Sfx.play("perfect")
+		Sfx.play("perfect", 1, "seal")
 		local ring = Kit.box(sealRow, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = seal.box.Position,

@@ -44,7 +44,7 @@ end
 local function place(entry: Out)
 	Targets.addRare(entry.rare, entry.position)
 	entry.removeBeam = Fx.rareBeam(entry.position, entry.rare.rarity)
-	Sfx.play("perfect")
+	Sfx.play("perfect", 1, "rare_spawn", true)
 end
 
 -- Places those whose region has opened, drops those whose time is up, and points the notice at the nearest.

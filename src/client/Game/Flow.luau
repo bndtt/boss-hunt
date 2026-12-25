@@ -24,6 +24,7 @@ local Popup = require(ui.Popup)
 local Theme = require(ui.Theme)
 local Format = require(ui.Format)
 local Sfx = require(ui.Sfx)
+local OwnSound = require(script.Parent.Parent.fx.OwnSound)
 local Modal = require(ui.Modal)
 local Tune = require(ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune")) :: any
 
@@ -288,7 +289,9 @@ function Flow.strike(id: string, heldSeconds: number)
 			creature = target.creature,
 			result = result,
 			onImpact = function()
-				Sfx.play("impact")
+				if not OwnSound.hit(result.weapon, result.quality) then
+					Sfx.play("impact")
+				end
 			end,
 		})
 		if not alive() then
@@ -324,7 +327,7 @@ function Flow.strike(id: string, heldSeconds: number)
 		return function()
 			if result.bonusGold > 0 then
 				Popup.screen(Hud.goldPoint(), { "coin" }, `+{Format.short(result.bonusGold)}`, Theme.gold)
-				Sfx.play("coin")
+				Sfx.play("coin", 1, "coins")
 			end
 			if result.reward then
 				showReward(result.reward)

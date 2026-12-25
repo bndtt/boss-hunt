@@ -130,7 +130,7 @@ end
 
 local function warned(message: any)
 	bell = { id = message.id, arrivesAt = os.clock() + message.startsIn }
-	Sfx.play("perfect")
+	Sfx.play("perfect", 1, "boss_bell", true)
 	Fx.worldWarn(message.id, message.startsIn)
 end
 

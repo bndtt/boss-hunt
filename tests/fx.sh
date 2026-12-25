@@ -3,7 +3,7 @@
 # source. Mesh data is replaced by one letter: only names and sizes matter here.
 cd "$(dirname "$0")/.." || exit 1
 set --
-for f in src/client/fx/*.luau src/client/Game/Fx.luau src/client/Game/Safety.luau src/shared/Config.luau src/shared/Rules.luau src/shared/Layout.luau src/shared/Tune.luau; do
+for f in src/client/fx/*.luau src/client/Game/Fx.luau src/client/Game/Safety.luau src/shared/Config.luau src/shared/Rules.luau src/shared/Layout.luau src/shared/Tune.luau src/shared/SoundBank.luau; do
 	set -- "$@" "$(echo "$f" | sed 's|^src/||; s|\.luau$||; s|\.client$||')" "$(cat "$f")"
 done
 for f in src/client/fx/meshes/*.luau; do

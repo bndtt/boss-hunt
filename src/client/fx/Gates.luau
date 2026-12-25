@@ -154,7 +154,7 @@ local function buildExit(entry: any, beyond: any, color: Color3)
 end
 
 local function dissolve(exit: Exit)
-	Snd.play("boom", 0.7, 0.7)
+	Snd.at("gate_dissolve", "boom", 0.7, 0.7)
 	Vfx.shards(exit.cf.Position + V(0, 12, 0), { count = 40, color = exit.color, color2 = Color3.new(1, 1, 1), speed = 30, up = 14, gravity = 30, size = 1.6, life = 1.6, spread = 10 })
 	Clock.go(0.8, function(a)
 		for i, sheet in exit.sheets do
@@ -221,7 +221,7 @@ local function swing(gate: Gate, animate: boolean)
 		pose(1)
 		return
 	end
-	Snd.play("boom", 0.55, 0.9)
+	Snd.at("gate_open", "boom", 0.55, 0.9)
 	Stage.shake(0.7)
 	Vfx.burst(gate.cf.Position + V(0, 3, 0), "dust", 40, Color3.fromRGB(230, 214, 190), 3)
 	Clock.go(Tune.get("gateSeconds"), function(a)

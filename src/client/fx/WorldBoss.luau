@@ -55,7 +55,7 @@ function WorldBoss.warn(_id: string, seconds: number)
 	-- the bell in the plaza, three slow strokes
 	for i = 0, 2 do
 		task.delay(i * 1.3, function()
-			Snd.play("boom", 2.1, 0.5)
+			Snd.at("boss_bell", "boom", 2.1, 0.5)
 			Vfx.ring(Layout.BELL * CFrame.new(0, 8, 0) * CFrame.Angles(math.rad(90), 0, 0), 2, 22, 1, PALE)
 		end)
 	end
@@ -115,7 +115,7 @@ function WorldBoss.show(id: string)
 	mood(true, 1.2)
 	local h, r = c.height, c.radius
 	c.lift = -h
-	Snd.play("rush", 0.55, 0.7, 2)
+	Snd.at("boss_rise", "rush", 0.55, 0.7, 2)
 	Vfx.ring(CFrame.new(at + UP * 0.4), 4, Layout.WORLD_ARENA, 1.1, FIRE, "ringFat", 1)
 	Vfx.fangs(at, r + 12, 18, 7, 1.6)
 	Clock.go(1.5, function(a)
@@ -129,7 +129,7 @@ function WorldBoss.show(id: string)
 			return
 		end
 		c.lift, c.shake = 0, 0
-		Snd.play("boom", 0.55, 0.9)
+		Snd.at("boss_land", "boom", 0.55, 0.9)
 		Vfx.burst(at + UP * 3, "dust", 50, Color3.fromRGB(200, 210, 240), 3)
 		for i = 1, 3 do
 			Vfx.ring(CFrame.new(at + UP * (h * 0.2 * i)), r, r + 30, 0.6 + i * 0.12, if i == 2 then PALE else FIRE)
@@ -164,7 +164,7 @@ function Boss:setHealth(fraction: number)
 		if on ~= was then
 			if not on then
 				Vfx.shards(self:flame(n), { shape = "spark", count = 14, color = FIRE, color2 = WHITE, speed = 26, gravity = 12, size = 1.5, life = 0.7 })
-				Snd.play("tick", 0.5, 0.5)
+				Snd.at("boss_flame", "tick", 0.5, 0.5)
 			end
 			for _, k in self.flames[n] or {} do
 				puppet.base[k] = if on then 0 else 1
@@ -206,14 +206,14 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 		end)
 		Clock.wait(0.12)
 		Vfx.burst(from + UP * 0.5, "dust", 14, Color3.fromRGB(210, 210, 235), 0.8)
-		Snd.play("whoosh", 0.7, 0.8)
+		Snd.at(Snd.name(weapon, "swing"), "whoosh", 0.7, 0.8)
 		rig:pose(Strikes.POSE.overhead, 0.12)
 		Clock.run(0.26, function(a)
 			rig:place(towards(from:Lerp(chest, Ease.both(a)) + UP * math.sin(a * math.pi) * 9))
 		end)
 		rig:pose(Strikes.POSE.slam, 0.04)
 		local power = if perfect then 1.5 else 1
-		Snd.play("boom", if perfect then 0.9 else 1.3, 0.8)
+		Snd.at(if perfect then "boss_hit_perfect" else "boss_hit", "boom", if perfect then 0.9 else 1.3, 0.8)
 		Vfx.slash(CFrame.lookAt(chest, chest - out) * CFrame.Angles(0, 0, math.rad(rnd:NextNumber(-55, 55))), 15 * power, 0.32, color, "slash", 2)
 		Vfx.star(chest, 13 * power, 0.32, WHITE, 8)
 		Vfx.ring(CFrame.lookAt(chest, chest + out) * CFrame.Angles(math.rad(90), 0, 0), 1, 20 * power, 0.4, color)
@@ -265,7 +265,7 @@ function Boss:fall()
 	self:setHealth(0)
 	self:clean()
 	c.lift = 0
-	Snd.play("rush", 0.7, 0.6, 1.4)
+	Snd.at("boss_dying", "rush", 0.7, 0.6, 1.4)
 	c.extra = function(p)
 		p.head = CFrame.Angles(math.rad(-34), 0, 0)
 		p.neck = CFrame.Angles(math.rad(-16), 0, 0)
@@ -276,7 +276,7 @@ function Boss:fall()
 		c.squash = V(1 + 0.05 * a, 1 - 0.1 * a, 1 + 0.05 * a)
 	end)
 	local M = at + UP * h * 0.45
-	Snd.play("boom", 0.45, 1)
+	Snd.at("boss_fall", "boom", 0.45, 1)
 	c:play("hidden")
 	Vfx.play("beam", 1.6, { color = FIRE, trans = 0.3 }, function(a)
 		local s = (r + 6) * (1 - a) ^ 1.5
@@ -299,7 +299,7 @@ end
 function Boss:leave()
 	local c, at, h = self.creature, self.position, self.height
 	self:clean()
-	Snd.play("rush", 0.8, 0.5, 1.4)
+	Snd.at("boss_leave", "rush", 0.8, 0.5, 1.4)
 	local smoke, stop = Vfx.stream(CFrame.new(at + UP * h * 0.3), "dust", 90, Color3.fromRGB(150, 170, 230), 3, V(40, h * 0.6, 24))
 	smoke.Name = "WorldSmoke"
 	Clock.wait(0.7)

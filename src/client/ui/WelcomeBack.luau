@@ -94,7 +94,7 @@ function WelcomeBack.show(away: Away)
 	local take = Kit.button(panel, { Position = UDim2.fromOffset(20, 190), Size = UDim2.fromOffset(190, 58), Tone = "jade" }, function()
 		WelcomeBack.close()
 		Popup.screen(Hud.goldPoint(), { "coin" }, `+{Format.short(away.gold)}`, Theme.gold)
-		Sfx.play("coin")
+		Sfx.play("coin", 1, "coins")
 	end)
 	Icons.make(take, "check", { Position = UDim2.fromScale(0.39, 0.16), Size = UDim2.fromScale(0.22, 0.68) })
 
@@ -115,7 +115,7 @@ function WelcomeBack.show(away: Away)
 	end)
 
 	Kit.pop(panel)
-	Sfx.play("perfect")
+	Sfx.play("perfect", 1, "welcome")
 	Modal.focus(take)
 end
 
