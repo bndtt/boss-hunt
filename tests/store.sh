@@ -6,4 +6,5 @@ bad() { echo "FAIL $1"; exit 1; }
 [ "$(grep -rnE 'ENABLED *= ' src | wc -l)" = "$(grep -rnE 'enabled = RealStore.ENABLED|^[^:]*:[0-9]*:RealStore.ENABLED = false$' src | wc -l)" ] || bad "something else sets ENABLED"
 [ "$(grep -rl 'GetService("DataStoreService")' src)" = src/server/Main.server.luau ] || bad "another file fetches DataStoreService"
 [ "$(grep -rnE 'GetDataStore|GetOrderedDataStore|GetGlobalDataStore|FindService|MemoryStoreService' src | grep -v '^src/server/RealStore.luau' | wc -l)" = 0 ] || bad "another file reaches a data store"
+tools/bin/luau tests/main_store.luau -a "$(cat src/server/Main.server.luau)" || exit 1
 exec tools/bin/luau tests/store.luau
