@@ -121,7 +121,7 @@ def boom(d, f0, f1, tau, drive=3.0):
     x = np.sin(glide(d, f0, f1, 0.35)) * decay(d, tau, 0.002)
     x = (np.tanh(drive * x + 0.7) - np.tanh(0.7)) * np.exp(-times(d) / (tau * 2.5))
     # the deep note keeps only a share, the overtones carry the hit
-    return 1.9 * spectrum(x, lambda w: 0.2 + 0.8 / (1 + (330 / np.maximum(w, 1e-3)) ** 4))
+    return 1.9 * spectrum(x, lambda w: 0.12 + 0.88 / (1 + (330 / np.maximum(w, 1e-3)) ** 4))
 
 
 def crack(d, low, high, tau):
@@ -159,7 +159,7 @@ def growl(d, f0, f1, rough=27):
     p = glide(d, f0, f1)
     x = sum(np.sin(k * p + 0.6 * np.sin(2 * np.pi * rough * t)) / k for k in range(1, 26))
     x = spectrum(x, lambda w: 0.06 + np.exp(-((w - 520) / 220) ** 2) + 0.8 * np.exp(-((w - 1250) / 380) ** 2))
-    return x * (0.75 + 0.25 * np.sin(2 * np.pi * rough * t)) * 0.7
+    return highpass(x, 170, 3) * (0.75 + 0.25 * np.sin(2 * np.pi * rough * t)) * 0.7
 
 
 def bubbles(d, count, low=350, high=1400):
@@ -245,7 +245,7 @@ def spear_impact(d):
 @sound("strikes", 0.95)
 def hammer_windup(d):
     drum = [(t, 0.55 + 0.45 * t / 0.7, boom(0.3, 340, 170, 0.07, 3)) for t in (0, 0.2, 0.36, 0.49, 0.59, 0.67, 0.74)]
-    return room(mix(d, *drum, (0, 0.35, bolt(d, 500, 9) * swell(d, 0.9, 2))), 0.4, 0.2)
+    return room(mix(d, *drum, (0, 0.7, bolt(d, 500, 9) * swell(d, 0.9, 1.6))), 0.4, 0.2)
 
 
 @sound("strikes", 0.55)
@@ -330,7 +330,7 @@ def scythe_bite(d):
 
 @sound("impacts", 1.5)
 def scythe_impact(d):
-    return room(mix(d, (0, 0.7, crack(0.25, 500, 9000, 0.05)), (0, 1.1, boom(0.9, 260, 78, 0.26, 5)), (0, 0.55, growl(d, 210, 80, 29) * decay(d, 0.35, 0.02)),
+    return room(mix(d, (0, 0.7, crack(0.25, 500, 9000, 0.05)), (0, 1.1, boom(0.9, 260, 98, 0.26, 5)), (0, 0.55, growl(d, 210, 80, 29) * decay(d, 0.35, 0.02)),
                     (0.02, 1.0, fire(d - 0.02, 110) * decay(d - 0.02, 0.4)), (0, 0.4, blade(d, 1050, 0.4))), 0.8, 0.25)
 
 
@@ -381,7 +381,7 @@ def maw_rise(d):
 
 @sound("impacts", 1.6)
 def maw_impact(d):
-    return room(mix(d, (0, 0.8, crack(0.12, 500, 7000, 0.02)), (0.05, 0.6, crack(0.2, 300, 5000, 0.04)), (0, 1.1, boom(1, 250, 76, 0.3, 5)),
+    return room(mix(d, (0, 0.8, crack(0.12, 500, 7000, 0.02)), (0.05, 0.6, crack(0.2, 300, 5000, 0.04)), (0, 1.1, boom(1, 250, 98, 0.3, 5)),
                     (0.04, 0.75, growl(d - 0.04, 240, 75, 26) * decay(d - 0.04, 0.42, 0.02)), (0.04, 0.8, fire(d - 0.04, 100) * decay(d - 0.04, 0.4))), 0.9, 0.3)
 
 
@@ -642,7 +642,7 @@ def boss_rise(d):
 
 @sound("world", 2.0, 2)
 def boss_land(d):
-    return room(mix(d, (0, 0.7, crack(0.3, 250, 5000, 0.06)), (0, 1.2, boom(1.2, 230, 70, 0.34, 6)), (0.1, 0.9, growl(1.7, 190, 95, 24) * swell(1.7, 0.2, 1)),
+    return room(mix(d, (0, 0.7, crack(0.3, 250, 5000, 0.06)), (0, 1.2, boom(1.2, 230, 96, 0.34, 6)), (0.1, 0.9, growl(1.7, 190, 95, 24) * swell(1.7, 0.2, 1)),
                     (0.05, 1, air(d - 0.05, [(0, 800), (1, 240)], 0.9) * decay(d - 0.05, 0.4))), 1.2, 0.3)
 
 
@@ -681,7 +681,7 @@ def boss_leave(d):
 
 @sound("world", 0.13, -9)
 def step_small(d):
-    return mix(d, (0, 0.8, boom(d, 330, 190, 0.022, 2)), (0, 0.5, crack(0.05, 400, 3500, 0.009)))
+    return mix(d, (0, 0.8, boom(d, 330, 190, 0.022, 2)), (0, 0.8, crack(0.05, 400, 3500, 0.009)))
 
 
 @sound("world", 0.28, -5)
@@ -792,7 +792,7 @@ def phoenix_cry(d):
 
 @sound("spare", 1.0, 1)
 def thunder_drum(d):
-    skin = partials(d, 185, [(1, 1, 0.22), (1.59, 0.8, 0.14), (2.14, 0.7, 0.12), (2.65, 0.5, 0.08), (3.6, 0.35, 0.05)])
+    skin = partials(d, 185, [(1, 0.6, 0.22), (1.59, 1, 0.16), (2.14, 0.9, 0.13), (2.65, 0.7, 0.1), (3.6, 0.5, 0.06)])
     return room(mix(d, (0, 1, skin), (0, 0.8, boom(0.7, 270, 100, 0.13, 4)), (0, 0.4, crack(0.06, 400, 5000, 0.012)), (0.02, 0.35, bolt(0.5, 900, 0.1))), 0.8, 0.25)
 
 
