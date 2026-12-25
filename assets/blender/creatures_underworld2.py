@@ -25,7 +25,7 @@ for a0 in (0, 1):
 for i in range(12): a = i / 12 * math.tau; x, y = math.cos(a), math.sin(a); s.add('abdomen', spike((x * 3.1, 9.4 + y * 2.9, 6.6), (x * 4.4, 9.5 + y * 4.2, 8.0), .34, BONE, (0, 0, 0), 1, 5, 3)) if y > -.6 else None
 s.add('cocoon', tube([(0, 8.7, 10.6), (0, 7.4, 11.3), (0, 6.2, 11.2)], [.08, .06, .06], '#e8dcff', 4, 4, 1, (1, 0, 0))); s.add('cocoon', lathe([(.05, 6.4), (.55, 6.0), (.85, 5.0), (.7, 3.9), (.25, 3.2), (.02, 3.0)], lambda p, n: mix(rgb('#8a78b8'), rgb('#fbf4ff'), .5 + .4 * math.sin(p[1] * 8 + p[0] * 3) + .2 * n[1]), 11, (0, 0, 11.2))); s.add('cocoon', ball((0, 4.9, 10.5), (.42, .5, .3), FIRE, sub=2), 'g')
 for nm, x, z, yaw, L in LEGS:
-    d = rot(0, yaw, 0) @ Vector((1, 0, 0)); o = Vector((x, 7.0, z)); d = Vector((d.x, 0, -d.z)) if False else Vector((math.cos(math.radians(yaw)), 0, math.sin(math.radians(yaw)))); up = Vector((0, 1, 0)); K, E, F = o + d * L * .42 + up * 6.0, o + d * L * .78 + up * .4, o + d * L * .93 - up * 6.95
+    o = Vector((x, 7.0, z)); d = Vector((math.cos(math.radians(yaw)), 0, math.sin(math.radians(yaw)))); up = Vector((0, 1, 0)); K, E, F = o + d * L * .42 + up * 6.0, o + d * L * .78 + up * .4, o + d * L * .93 - up * 6.95
     for sh in bone(o - d * .5, K, .62, knob=1.5): s.add2('leg' + nm, sh)
     for sh in bone(K, E, .5, knob=1.5): s.add2('leg' + nm, sh)
     s.add2('leg' + nm, tube([E, (E + F) / 2 + d * .5, F], [.62, .42, .02], plum, 7, 6)); s.add2('leg' + nm, spike(K, K + up * 2.0 + d * .5, .42, plum, (0, 0, 0), 1, 6, 3)); s.add2('leg' + nm, ring(.68, .2, VIOLET, tuple(E), Matrix((d.cross(up), up, d)).transposed() @ rot(20, 0, 0), 12, 4), 'g')

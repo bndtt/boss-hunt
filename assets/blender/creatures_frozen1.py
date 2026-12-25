@@ -28,8 +28,7 @@ m.add2('leg', tube([(1.1, 2.0, 0), (1.25, 1.2, -.1), (1.2, .5, 0)], [.62, .52, .
 out['SnowMonkey'] = m
 
 # ------------------------------------------------------------------ Tusk Seal: a walrus who has slid down the mountain so often that the sled stuck to him
-w = Asset('TuskSeal').seg('body', (0, 2.6, 1.0)).seg('chest', (0, 4.4, -1.6), 'body').seg('head', (0, 7.4, -2.8), 'chest').seg('jaw', (0, 6.6, -4.2), 'head').seg('tail', (0, 1.8, 6.0), 'body').seg('pack', (0, 5.6, 1.6), 'body').seg('bell', (0, 5.0, -4.4), 'chest').seg2('legF', (2.6, 3.4, -1.8)).seg('dummy', (0, 0, 0))
-w.segs.pop('dummy'); w.order.remove('dummy')
+w = Asset('TuskSeal').seg('body', (0, 2.6, 1.0)).seg('chest', (0, 4.4, -1.6), 'body').seg('head', (0, 7.4, -2.8), 'chest').seg('jaw', (0, 6.6, -4.2), 'head').seg('tail', (0, 1.8, 6.0), 'body').seg('pack', (0, 5.6, 1.6), 'body').seg('bell', (0, 5.0, -4.4), 'chest').seg2('legF', (2.6, 3.4, -1.8))
 hide = fur('#2f5a9a', '#9cc8f4', '#e8f6ff')
 w.add('body', blob([ball((0, 3.1, .6), (3.3, 2.7, 3.4), hide), ball((0, 2.4, 3.8), (2.3, 1.9, 2.6), hide), ball((0, 1.7, 6.0), (1.1, 1.0, 1.4), hide), ball((0, 4.0, -1.4), (2.8, 2.6, 2.2), hide)], .34, 1000, 5))
 w.add('chest', blob([ball((0, 5.0, -2.0), (2.5, 2.6, 2.1), hide), ball((0, 6.8, -2.6), (2.0, 1.9, 1.8), hide)], .28, 620, 5)); w.add('head', blob([ball((0, 8.2, -3.0), (1.75, 1.6, 1.6), hide), ball((.75, 7.3, -4.4), (.95, .8, .85), '#f4fbff'), ball((-.75, 7.3, -4.4), (.95, .8, .85), '#f4fbff')], .2, 620, 3, .15)); w.add('head', ball((0, 7.95, -4.75), (.48, .34, .32), '#16264e', sub=2))

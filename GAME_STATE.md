@@ -7,7 +7,7 @@ Updated 2026-12-25. One page about what the game is, how it plays today, and wha
 ## In one paragraph
 Boss Hunt is a Roblox game in an anime-mythology style. You walk up one long mountain road, destroy giant creatures in **one cinematic hit**, tap their soul open to see how rare it is, and then make one choice: **absorb** it for power, or **farm** it so the giant walks around your plot and earns gold. More power and better weapons let you take on bigger creatures, up to a boss at the end of each region.
 
-**Status:** playable in Roblox Studio, not published. No real player has tried it yet; pace and balance come from simulations. Artemis has not played the five-region version yet.
+**Status:** playable in Roblox Studio, not published. No real player has tried it yet; pace and balance come from simulations. Artemis has not played the five-region version yet. Until then only regions and creatures are added, no new mechanics (Artemis, 2026-12-25).
 
 ## What Artemis wants
 - **Goal:** a game that makes good money, with kids as the main audience and cool enough for teenagers.
@@ -49,11 +49,20 @@ One road that climbs a mountain. Behind the start is the **farm village**: 8 pla
 | Underwater Palace | Pearl Crab, Lantern Fish, Sea Horse, Shark Guard, Tide Kraken | Sea Dragon King | Tide Trident x24 | Abyss Anchor x32 | 15 million |
 | Heavenly Palace | Cloud Ram, Jade Rabbit, Storm Crane, Lion Dog, Heaven Guard | Star Emperor | Cloud Fan x48 | Star Bow x64 | 750 million |
 
+**Built but locked (2026-12-25): four more regions, 24 more creatures.** Players can't see or reach them yet. They come after Heaven, in this order, as future updates. Each has five steps, a gate and a boss like the others; their weapons are not made yet.
+
+| Region | Look | Creatures, weakest first | Boss |
+|---|---|---|---|
+| Underworld | Night. Red spider lilies, a river of souls, bones of giants, lantern street; the road ends at a hall built round a demon's skull | Candle Imp, Grave Toad, Ferryman (rows a boat of ribs over land), Skull Spider, Soul Warden | Soul Judge, a giant skeleton in a judge's hat who drags himself along on his hands, souls burning in his ribs |
+| Celestial | Space. Moon meadow, meteors, crystals, an observatory; the road ends at a black hole | Planet Snail, Moon Moth, Star Stag, Eclipse Keeper, Nova Samurai | Star Whale, a whale with wings, after the old story of the Kunpeng |
+| Frozen Peaks | Sunny winter afternoon. Snowy pines, hot springs, frozen lake, ice caves; northern lights over a winter palace | Snow Monkey (in a hot tub), Tusk Seal, Frost Owl, Lantern Yeti, Snow Maiden | Glacier Mammoth, with a palace on its back |
+| Spirit Festival | Evening. Cherry lane, food stalls, goldfish pond, stage of masks, fireworks hill; a castle of paper and light | Umbrella Imp, Drum Tanuki, Koi Kite, Mask Dancer, Firework Oni | Fortune Cat, a giant lucky cat on a parade float full of gold |
+
 Players start with the Jade Saber (x1). A region also needs the boss before it to be beaten. In simulations each region takes about 6 to 7 minutes, so **the whole road is only about half an hour for a player who never pauses and always chooses well.** Real players will be slower; nobody has measured it. The reason is a design choice, not a limit: Artemis asked for a Forest of about 7 minutes, and every later region was then tuned to the same length. Longer regions are easy to make with different numbers, but they need more to do, or they just mean more repeats of the same fight.
 
 **Decided, not built yet:** the Forest stays at about 7 minutes and every later region gets clearly longer, for example 7, 15, 30, 60 and 120 minutes, about 4 hours in total.
 
-**Launch plan:** all five regions. New regions and events follow as updates.
+**Launch plan:** the first five regions. The four locked ones are ready-made updates for afterwards.
 
 ### Things that happen on the road
 - **Rare spawn:** every 2 to 3 minutes a golden or giant creature appears for 60 seconds under a beam of light. Everyone gets their own fight with it.
@@ -99,7 +108,7 @@ Shop, stats menu, soul book (which creatures and rarities you have found, no rew
 ## How to help
 - Talk ideas through with Artemis: ask what they like about an idea, offer two or three clearly different directions, and say which you would pick and why.
 - Say how an idea gives players **more to do**, and what it does to the loop, the economy and new players.
-- Prefer ideas that reuse what exists: 30 creatures, 12 weapons, farms, souls, world bosses.
+- Prefer ideas that reuse what exists: 30 creatures, 12 weapons, farms, souls, world bosses, and the 24 creatures waiting in the locked regions.
 - New creatures, weapons and scenes are made by the coding agent in Blender and code, so new content is possible, but each piece takes work and phones limit how much can be on screen.
 - When an idea is ready, write it as a short brief Artemis can paste to the coding agent: what the player sees and does, the rules, first numbers, what it should feel like, and what is still undecided.
 - Don't treat this page as finished design. Artemis decides.

@@ -24,6 +24,11 @@ Forest: `JellySpirit`, `WildBoar`, `MoonWolf`, `BambooBear`, `JadeGolem`, boss `
 Lava: `FireLizard`, `MagmaTurtle`, `LavaHound`, `ObsidianKnight`, `BullDemon`, boss `VolcanoDragon`.
 Underwater: `PearlCrab`, `LanternFish`, `SeaHorse`, `SharkGuard`, `TideKraken`, boss `SeaDragonKing`.
 Heaven: `CloudRam`, `JadeRabbit`, `StormCrane`, `LionDog`, `HeavenGuard`, boss `StarEmperor`.
+Built, closed, in this order after Heaven:
+Underworld: `CandleImp`, `GraveToad`, `Ferryman`, `SkullSpider`, `SoulWarden`, boss `SoulJudge`.
+Celestial: `PlanetSnail`, `MoonMoth`, `StarStag`, `EclipseKeeper`, `NovaSamurai`, boss `StarWhale`.
+Frozen: `SnowMonkey`, `TuskSeal`, `FrostOwl`, `LanternYeti`, `SnowMaiden`, boss `GlacierMammoth`.
+Festival: `UmbrellaImp`, `DrumTanuki`, `KoiKite`, `MaskDancer`, `FireworkOni`, boss `FortuneCat`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
@@ -151,6 +156,9 @@ The attribute `Weapon` names what is in a player's hand; `Game/OthersWeapons.lua
 - `StrikeResult.firstKing` = this strike was the first win over any boss. `StrikeResult.reward` = the weapon id it gave, or nil. `State.kingBeaten` is gone; use `seals`.
 - **Rare spawns:** each region has its own, on its own timer, with ids that never repeat across regions. `Net.Rare` server -> client: `(Rare)` when one appears, `(nil, id)` when that one leaves. A client only shows rares of regions open to it; with two out, the notice card follows the nearer one.
 - `Layout.REGIONS` is made from `Config.regions`. A region's look is one table in `fx/regions/<Region>.luau` (type in `fx/RegionLook`), its ground colours are in `shared/regions/<Region>.luau`; Scenery, Gates, Mood and World read those. `fx/Regions` loads the models by distance (dev settings, group "Regions"); `Mesh.get(name)` loads a missing one at once, `Mesh.get(name, true)` behind everything somebody waits for. The barrier between a boss arena and the next region is drawn and blocked on the client by `fx/Gates` from the State.
+- **Closed regions:** `Config.locked` lists them (same shape), for `src/server/Locked.server.luau` only: it destroys their models when the server starts, so players never download them. Everything else must behave as if they don't exist.
+- **Time of day:** a region's `mood` may have `clock` and `brightness` (else the day of `World.light`). Such a region also hides the white mountain at the end of the road.
+- `behind` (the building past the arena) stands beside the arena once another region follows, because the road goes on where it stood.
 - Travel: the shrine button goes to the furthest open gate, as before.
 
 ## Soul book, board and guide

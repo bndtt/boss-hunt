@@ -75,11 +75,10 @@ def chain(path, r, color=None, n=10, thick=.3):
         out.append(ring(r, r * thick, color or IRON, tuple((P[i] + P[i + 1]) / 2), m @ Matrix.Diagonal((L * .72 / r, 1, .72)), 10, 4))
     return out
 
-def tail(names, frm=None): return [q for q in names if q not in ('look', 'back')]
 def finish(out, heights, argv, bg=(.13, .11, .24)):
     """Exports the named creatures (all without names) and draws each. "look" only draws, "back" adds a picture from behind."""
     names = argv[argv.index('--') + 1:] if '--' in argv else []; look, back = 'look' in names, 'back' in names
-    for q in tail(names) or list(out):
+    for q in [q for q in names if q not in ('look', 'back')] or list(out):
         fresh(); a = out[q].bake()
         if not look: a.export()
         P = np.concatenate([m_['V'] for m_ in a.meshes]); print(q, a.tris(), 'tris', len(a.meshes), 'meshes; low', P.min(0).round(1), 'high', P.max(0).round(1)); a.to_scene(); hh = heights[q]
