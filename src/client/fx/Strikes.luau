@@ -1371,6 +1371,11 @@ local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thun
 -- A model only the full scene uses: a first kill made before it has loaded gets the short cut and keeps the full one for later.
 local NEEDS = { JadeSaber = "DragonSpirit", ScarabSickle = "Scarab", Dragonmaw = "DragonSpirit" }
 
+local Heaven = require(script.Parent:WaitForChild("strikes"):WaitForChild("Heaven"))({ impact = impact, afterimage = afterimage, POSE = POSE })
+for id, scene in Heaven.scene do
+	SCENE[id], NIGHT[id], NEAR[id] = scene, Heaven.night[id], true
+end
+
 -- The scene that is playing. Everyone back to normal, with the hunter standing at `at`.
 local active: any = nil
 -- Lanterns, bowls and bushes vanish while the camera stands right behind them. Cliffs and buildings are too big for that:
@@ -1406,6 +1411,9 @@ end
 local function leave(ctx, at: Vector3)
 	active = nil
 	ctx.restoreView()
+	if ctx.undo then
+		ctx.undo()
+	end
 	local c = ctx.creature
 	c.squash, c.shake, c.lift, c.extra, c.still = Vector3.one, 0, 0, nil, false
 	c:flood(nil)
@@ -1456,7 +1464,7 @@ function Strikes.play(q: Request)
 	local ctx = {
 		char = q.character, creature = c, result = result, onImpact = q.onImpact, full = full,
 		G = cf.Position, M = c:center(), F = flat(cf.LookVector), R = flat(cf.RightVector) * side, h = c.height, r = c.radius, ahead = ahead, behind = behind,
-		stay = nil :: Vector3?, rig = nil :: any, restoreView = nil :: any, cutOff = false,
+		undo = nil :: (() -> ())?, stay = nil :: Vector3?, rig = nil :: any, restoreView = nil :: any, cutOff = false,
 	}
 	Stage.begin()
 	Stage.subject = ctx.M
@@ -1495,6 +1503,11 @@ function Strikes.charge(character: Model, weapon: string)
 	local motes, stopMotes = Vfx.stream(root.CFrame, "mote", 10, color, 0.7, V(6, 5, 6))
 	local value, alive, peaked = 0, true, false
 	local ring = Vfx.shape("circle", root.CFrame, 0.1, { color = color, trans = 0.2 })
+	local wind = Heaven.wind[weapon]
+	local gather, scatter
+	if wind then
+		gather, scatter = wind(root)
+	end
 	Clock.each(function()
 		if not alive or not root.Parent then
 			return true
@@ -1508,6 +1521,9 @@ function Strikes.charge(character: Model, weapon: string)
 	return {
 		set = function(_, a: number)
 			value = math.clamp(a, 0, 1)
+			if gather then
+				gather(value)
+			end
 			if value >= 0.55 and not peaked then
 				peaked = true
 				local cf = Weapons.handCFrame(character)
@@ -1521,6 +1537,9 @@ function Strikes.charge(character: Model, weapon: string)
 			p.rush = 1
 			stopMotes()
 			ring:Destroy()
+			if scatter then
+				scatter()
+			end
 		end,
 	}
 end
