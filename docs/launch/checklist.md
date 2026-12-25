@@ -229,7 +229,7 @@ Official documents, in the version Roblox published on 2026-12-24:
 - [Paid random items](https://create.roblox.com/docs/production/monetization/paid-random-items)
 
 Roblox staff on the DevForum:
-- [Making Publishing Easier](https://devforum.roblox.com/t/making-publishing-easier-our-vision-and-whats-coming/4865780): 250 down to 100 in November 2026, early testing, express fee 50,000
-- [Kids and Select Global Launch](https://devforum.roblox.com/t/roblox-kids-and-select-global-launch-upcoming-updates-to-eligibility-ads-manager-and-expedited-review/4685717): the older 500 (update of 2026-07-16), and 25 to stay in
+- [Making Publishing Easier](https://devforum.roblox.com/t/making-publishing-easier-our-vision-and-whats-coming/4865780), 2026-09-11: 250 down to 100 in November 2026, early testing, express fee 50,000
+- [Kids and Select Global Launch](https://devforum.roblox.com/t/roblox-kids-and-select-global-launch-upcoming-updates-to-eligibility-ads-manager-and-expedited-review/4685717), 2026-06-16: the older 500 (update of 2026-07-16), and 25 to stay in
 
 Not official: [forum thread on small server sizes in Studio](https://devforum.roblox.com/t/unable-to-set-server-sizes-to-below-11/2486632).
