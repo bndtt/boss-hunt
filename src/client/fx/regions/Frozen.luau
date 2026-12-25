@@ -22,5 +22,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "winterpalace", back = 200, up = -1, scale = 1.3 },
 	gate = { asset = "FrozenGate", lit = rgb(120, 236, 255) },
-	mood = { ambient = rgb(110, 120, 160), outdoor = rgb(130, 144, 190), air = rgb(255, 206, 214), decay = rgb(150, 130, 200), haze = 1.6, density = 0.28, clock = 17.3, brightness = 2.1 },
+	mood = { ambient = rgb(110, 120, 160), outdoor = rgb(130, 144, 190), air = rgb(255, 206, 214), decay = rgb(150, 130, 200), haze = 1.6, density = 0.28, clock = 17.3, brightness = 1.8 },
 }

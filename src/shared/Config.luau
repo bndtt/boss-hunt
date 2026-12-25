@@ -289,8 +289,11 @@ local Config = {
 	limits = { burst = 60, perSecond = 20 },
 }
 
+-- what server/Locked keeps from being downloaded; nothing else may look at it
+local locked = {}
 for number = #Config.regions, OPEN + 1, -1 do
 	local region = table.remove(Config.regions, number) :: any
+	table.insert(locked, region)
 	for index = #Config.species, 1, -1 do
 		local id = Config.species[index].id
 		if id == region.boss or table.find(region.species, id) then
@@ -304,5 +307,7 @@ for number = #Config.regions, OPEN + 1, -1 do
 		end
 	end
 end
+
+(Config :: any).locked = locked
 
 return Config

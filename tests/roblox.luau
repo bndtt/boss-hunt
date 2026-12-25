@@ -556,7 +556,10 @@ local function holder(name: string)
 end
 local keys = holder("keypoint")
 local env = {
-	game = { GetService = function(_, name) return services[name] or new(name) end },
+	game = { GetService = function(_, name)
+		services[name] = services[name] or new(name)
+		return services[name]
+	end },
 	workspace = workspace, task = task, Enum = Enum, Vector3 = Vector3, CFrame = CFrame,
 	Color3 = { new = color, fromRGB = function(r, g, b) return color(r / 255, g / 255, b / 255) end },
 	Vector2 = { new = flat, zero = flat(0, 0), one = flat(1, 1) }, UDim = holder("UDim"), ColorSequenceKeypoint = keys, ColorSequence = holder("ColorSequence"),
@@ -625,6 +628,13 @@ end
 function Roblox.require(path: string): any
 	return env.require(folder(path))
 end
+-- The instance behind a path, to hang it somewhere else in the tree.
+function Roblox.item(path: string): any
+	return folder(path)
+end
+function Roblox.service(name: string): any
+	return env.game:GetService(name)
+end
 -- Forgets a loaded module, to run it again under other circumstances.
 function Roblox.forget(path: string)
 	loaded[folder(path)] = nil
@@ -635,5 +645,6 @@ function Roblox.dead(instance: any): boolean
 end
 Roblox.Vector2 = env.Vector2
 Roblox.sound = services.SoundService
+Roblox.new = new
 Roblox.task, Roblox.Vector3, Roblox.CFrame, Roblox.Enum = task, Vector3, CFrame, Enum
 return Roblox

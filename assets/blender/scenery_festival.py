@@ -100,7 +100,7 @@ for nm, sd in (('cliffS1', 5), ('cliffS2', 9)):
         w, h, d = r.uniform(7.6, 9.4), r.uniform(12, 23), 9; c = (('#5a2c3a', '#c07a68'), ('#3a2a60', '#8a78c0'), ('#6a2440', '#d0708a'))[(i + sd) % 3]; z = r.uniform(-1.5, 2.5); S.add(nm, box((x, h / 2 - 1, z), (w, h, d), tone(*c))); lv = max(2, int(h / 6))
         for k in range(lv):
             y = 3.2 + k * 6.0
-            if y < h - 3: S.add(nm, box((x, y, z - d / 2 - .06), (w * .78, 2.9, .2), lambda p, n, x=x, w=w: mix(rgb('#b8481c'), rgb('#ff9a4a'), .5 + .5 * math.cos((p[0] - x) / w * 9))), 'g'); S.add(nm, box((x, y, z - d / 2 - .2), (w * .09, 3.3, .3), tone(*c)))
+            if y < h - 3: S.add(nm, box((x, y, z - d / 2 - .06), (w * .78, 2.9, .2), lambda p, n, x=x, w=w: mix(rgb('#cc6426'), rgb('#ffae5e'), .5 + .5 * math.cos((p[0] - x) / w * 9))), 'g'); S.add(nm, box((x, y, z - d / 2 - .2), (w * .09, 3.3, .3), tone(*c)))
             if k: S.add(nm, box((x, y - 2.6, z - d / 2 - .9), (w * 1.04, .4, 2.2), tile if (i + k) % 2 else tileR, rot(-14, 0, 0)))
         S.add(nm, lite_roof((x, h - 1.2, z), w * 1.34, d * 1.4, r.uniform(3.6, 5), tile if i % 2 else tileR, 1.7))
         if h > 18: S.add(nm, box((x, h + 5.2, z), (w * .6, 5.4, d * .55), tone(*c))); S.add(nm, box((x, h + 5.4, z - d * .28), (w * .4, 2.4, .3), '#e07a34'), 'g'); S.add(nm, lite_roof((x, h + 7.6, z), w * .94, d * .9, 3.4, tile, 1.5))
@@ -124,7 +124,7 @@ for i, w in enumerate((13, 11, 9.2, 7.4, 5.6)): S.add(nm, box((0, y + 3.4, 0), (
 S.add(nm, spike((0, y - 1, 0), (0, y + 6, 0), .8, GOLD, (0, 0, 0), 1, 5, 3, V3))
 
 # ---- behind the arena: a castle of paper and light, a great fox mask over its door, fireworks over its roofs
-nm = seg('papercastle'); S.add(nm, box((0, 5, 12), (140, 12, 74), stone2, None, .6)); S.add(nm, box((0, 11.4, 12), (143, 1.4, 77), LACQ, None, .3)); lit = lambda p, n: mix(rgb('#b8481c'), rgb('#ffa858'), .5 + .5 * math.sin(p[0] * .35) * math.sin(p[1] * .5))
+nm = seg('papercastle'); S.add(nm, box((0, 5, 12), (140, 12, 74), stone2, None, .6)); S.add(nm, box((0, 11.4, 12), (143, 1.4, 77), LACQ, None, .3)); lit = lambda p, n: mix(rgb('#cc6426'), rgb('#ffb468'), .5 + .5 * math.sin(p[0] * .35) * math.sin(p[1] * .5))
 for i in range(10): S.add(nm, box((0, .8 + i * 1.18, -48 + i * 2.7), (26, 1.5, 6), stone if i % 2 else stone2)); S.add(nm, box((0, .92 + i * 1.18, -48.1 + i * 2.7), (9, 1.5, 6), LACQ))
 y = 12
 for k, (w, h) in enumerate(((80, 19), (60, 16), (43, 14), (28, 12), (16, 10))):
