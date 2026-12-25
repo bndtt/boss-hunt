@@ -12,6 +12,7 @@ local Fx = require(script.Parent.Fx)
 local Flow = require(script.Parent.Flow)
 local Targets = require(script.Parent.Targets)
 local StrikeControl = require(script.Parent.StrikeControl)
+local WorldBosses = require(script.Parent.WorldBosses)
 local ui = script.Parent.Parent.ui
 local Kit = require(ui.Kit)
 local Icons = require(ui.Icons)
@@ -349,7 +350,8 @@ local function decide()
 		resting = false
 	end
 	local from = feet()
-	if not state or not from or Flow.isBusy() or Modal.isOpen() or StrikeControl.isHolding() then
+	-- with the world boss in reach there is nothing better to point at
+	if not state or not from or Flow.isBusy() or Modal.isOpen() or StrikeControl.isHolding() or WorldBosses.near(from) then
 		rest()
 		return
 	end

@@ -14,7 +14,8 @@ local Travel = {}
 
 local player = Players.LocalPlayer
 
-local function jump(destination: CFrame)
+-- rise tilts the view up, in studs of camera height lost; without it the camera looks down over the shoulder.
+local function jump(destination: CFrame, rise: number?)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -34,7 +35,7 @@ local function jump(destination: CFrame)
 	if camera then
 		local focus = destination.Position + Vector3.new(0, 1.5, 0)
 		local back = Tune.get("travelCameraDistance")
-		camera.CFrame = CFrame.lookAt(focus - destination.LookVector * back + Vector3.new(0, back * 0.45, 0), focus)
+		camera.CFrame = CFrame.lookAt(focus - destination.LookVector * back + Vector3.new(0, if rise then -rise else back * 0.45, 0), focus)
 	end
 	Sfx.play("appear")
 end
@@ -54,7 +55,7 @@ end
 function Travel.worldBoss()
 	local boss = Data.Layout.WORLD_BOSS
 	local at = boss.Position + boss.LookVector * Tune.get("worldStandOff") + Vector3.new(0, 4, 0)
-	jump(CFrame.lookAt(at, at - boss.LookVector))
+	jump(CFrame.lookAt(at, at - boss.LookVector), Tune.get("worldLookUp"))
 end
 
 return Travel
