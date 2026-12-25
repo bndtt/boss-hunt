@@ -446,7 +446,24 @@ local strategies = {
 	{ "mix tap, Hammer only", "mix", "tap", { weapons = { "ThunderHammer" } } },
 	{ "mix tap, no rares", "mix", "tap", { noRares = true } },
 	{ "mix tap, keeps farm", "mix", "tap", { noSwap = true } },
+	{ "mix tap, world bosses", "mix", "tap", { world = true } },
+	{ "mix perfect, world", "mix", "perfect", { world = true } },
 }
+if #Config.regions > TODAY then
+	local old = {}
+	for _, weapon in Config.weapons do
+		local number = nil
+		for index, region in Config.regions do
+			if region.id == weapon.region then
+				number = index
+			end
+		end
+		if weapon.price and (not number or number <= TODAY) then
+			table.insert(old, weapon.id)
+		end
+	end
+	table.insert(strategies, { "mix tap, skips new shop", "mix", "tap", { weapons = old } })
+end
 
 local results = {}
 for _, strategy in strategies do
@@ -475,11 +492,11 @@ local function report()
 	local region = Config.regions[number]
 	local bossName = Rules.species(Config, region.boss).name
 	print(`==== {region.id} ====`)
-	print(`strategy               {bossName} p10  median    p90  fights  rares  gold med  weapons  slots  streak med  p90`)
+	print(`strategy                 {bossName} p10  median    p90  fights  rares  gold med  weapons  slots  streak med  p90`)
 	for _, strategy in strategies do
 		local runs = results[strategy[1] :: any][number]
 		print(string.format(
-			`%-21s  %{#bossName + 4}s  %6s  %5s  %6d  %5d  %8d  %7d  %5d  %10d  %3d`,
+			`%-23s  %{#bossName + 4}s  %6s  %5s  %6d  %5d  %8d  %7d  %5d  %10d  %3d`,
 			strategy[1] :: any,
 			clock(percentile(runs, "time", 0.1)),
 			clock(percentile(runs, "time", 0.5)),
@@ -628,6 +645,37 @@ for later = 2, #Config.regions do
 		worstHere > bestBefore
 	)
 
+	local shopWeapon = SHOP[number]
+	if shopWeapon then
+		local share50 = median("mix tap", "shopShare")
+		print(
+			`      {shopWeapon} is bought at {clock(median("mix tap", "shopAt"))} (mix tap), {clock(median("mix perfect", "shopAt"))} (mix perfect), `
+				.. `{clock(median("farm tap", "shopAt"))} (farm tap)`
+		)
+		if number > TODAY then
+			check(`{shopWeapon} is bought around the middle ({math.floor(share50 * 100 + 0.5)}% of the way)`, share50 >= 0.35 and share50 <= 0.65)
+			local without = median("mix tap, skips new shop", "time")
+			check(`{shopWeapon} is worth buying ({clock(without)} without)`, without >= time * 1.1)
+		end
+	end
+	local withWorld = median("mix tap, world bosses", "time")
+	check(
+		`world bosses do not break the pace ({clock(withWorld)} with their {WORLD_SECONDS} s each)`,
+		withWorld >= time * 0.85 and withWorld <= time * 1.2
+	)
+	print(
+		`      let in {clock(median("mix tap", "unlockedAt"))} after the boss before (mix tap; p90 {clock(percentile(results["mix tap"][number], "unlockedAt", 0.9))}), `
+			.. `{clock(median("mix perfect", "unlockedAt"))} (mix perfect), {clock(median("mix perfect, world", "unlockedAt"))} (mix perfect, world), `
+			.. `{clock(median("absorb tap", "unlockedAt"))} (absorb tap), {clock(median("farm tap", "unlockedAt"))} (farm tap)`
+	)
+	if number > TODAY then
+		local absorbs, farms = median("absorb tap", "time"), median("farm tap", "time")
+		check(
+			`absorbing and farming are about equally good ({clock(absorbs)} and {clock(farms)})`,
+			math.max(absorbs, farms) <= math.min(absorbs, farms) * 1.15
+		)
+	end
+
 	local left = {}
 	for slots = median("mix tap", "slots"), Config.maxSlots - 1 do
 		table.insert(left, Rules.slotPrice(Config, slots))
@@ -638,11 +686,11 @@ for later = 2, #Config.regions do
 	end
 	print("")
 	print(
-		`Gold has no other use than weapons and slots, and no weapon is sold here. A normal run (mix tap) ends the region `
+		`Gold has no other use than weapons and slots. A normal run (mix tap) ends the region `
 			.. `with {math.floor(median("mix tap", "endGold"))} gold it cannot spend ({unbought} of slots still unbought).`
 	)
 	print("Gold and farm (medians):")
-	for _, name in { "mix tap", "mix perfect", "absorb tap", "farm tap", "mix tap, keeps farm" } do
+	for _, name in { "mix tap", "mix perfect", "absorb tap", "farm tap", "mix tap, keeps farm", "mix tap, world bosses" } do
 		print(
 			`  {name}: arrives with {math.floor(median(name, "arrivalGold"))}, earns {math.floor(median(name, "earned"))}, `
 				.. `spends {median(name, "spent")} (last buy {clock(median(name, "lastBuy"))}), ends with {math.floor(median(name, "endGold"))}; `
