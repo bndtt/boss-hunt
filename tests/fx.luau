@@ -231,6 +231,23 @@ test("soul opening", function()
 		return nil
 	end)
 end)
+test("the soul of every world boss opens with each rarity", function()
+	local before = mark()
+	for _, boss in Config.world.bosses do
+		for _, rarity in { 1, 4, 7 } do
+			local reveal
+			task.spawn(function()
+				reveal = Fx.openSoul({ character = character, from = at.Position, catch = { id = "1", species = boss.id, rarity = rarity, size = 3 } })
+			end)
+			Roblox.run(40)
+			assert(reveal and reveal.creature, `{boss.id}, rarity {rarity}`)
+			Fx.dropReveal(reveal)
+			Stage.reset()
+			Roblox.run(3)
+			same(before, `{boss.id}, rarity {rarity}`)
+		end
+	end
+end)
 for _, ending in { "absorb", "toFarm" } do
 	test(ending, function()
 		cutEverywhere(ending, function()
