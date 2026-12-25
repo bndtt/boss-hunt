@@ -45,11 +45,11 @@ for i in range(13):
 for i in range(9):
     a = i / 9 * math.tau + .3; s.add('d1', rock((math.cos(a) * 2.3, -2.12, math.sin(a) * 2.3), (.34, .3, .34), W, i, 10), 'g')
 
-# Seven flames shaped like feathers, first at the sides in front, the last one tallest at the back
-for n, (deg, h, w) in enumerate(((-72, 2.5, .5), (72, 2.5, .5), (-46, 3.5, .58), (46, 3.5, .58), (-22, 4.4, .64), (22, 4.4, .64), (0, 5.3, .7)), 1):
-    a = math.radians(deg); sg = 1 if deg > 0 else -1 if deg < 0 else 0; d = Vector((math.sin(a), 0, math.cos(a) * .55 + .2)); b0 = d * 2.35 + Vector((0, -2.35, 0)); lean = Vector((math.sin(a) * 1.15, 0, .1))
-    pts = [b0, b0 + Vector((0, h * .3, 0)) + lean * .75, b0 + Vector((0, h * .66, 0)) + lean * 1.0, b0 + Vector((0, h, 0)) + lean * .55]; s.seg(f'f{n}', tuple(b0))
-    s.add(f'f{n}', tube(pts, [w * .3, w * .85, w, w * .8, w * .45, .01], W, 8, 12, .4, (0, 0, 1)), 'g'); s.add('d1', tube([pts[0], pts[0].lerp(pts[1], .6), pts[1]], [w * .3, w * .4, .02], CHAR, 6, 5, .4, (0, 0, 1)))
+# Seven feathers of flame, a pair of wings held round the egg: the lowest catch fire first, the one above the egg last
+for n, (x, y, bow, w) in enumerate(((-4.5, .1, 1.0, .42), (4.5, .1, 1.0, .42), (-4.05, 1.95, 1.15, .46), (4.05, 1.95, 1.15, .46), (-2.95, 3.45, 1.35, .5), (2.95, 3.45, 1.35, .5), (0, 4.75, 0, .62)), 1):
+    sg = 1 if x > 0 else -1 if x < 0 else 0; z = .75 + .3 * ((n + 1) // 2 % 2); b0 = Vector((sg * (2.35 - .22 * ((n - 1) // 2)), -2.3, z)) if sg else Vector((0, 2.1, 1.0)); tip = Vector((x, y, z)); mid = b0.lerp(tip, .5) + Vector((sg * bow * .75, -bow * .32, 0))
+    pts = [b0, b0.lerp(mid, .55) + Vector((sg * .2, 0, 0)), mid, mid.lerp(tip, .55) + Vector((sg * .12, 0, 0)), tip]; s.seg(f'f{n}', tuple(b0))
+    s.add(f'f{n}', tube(pts, [w * .3, w * .6, w, w * 1.05, w * .7, .01], W, 8, 14, .4, (0, 0, 1)), 'g'); s.add('d1', tube([p + Vector((0, 0, .1)) for p in pts], [w * .2, w * .4, w * .72, w * .74, w * .45, .01], CHAR, 6, 10, .3, (0, 0, 1)))
 
 # Flakes of ash and small feathers circle it
 for i in range(7):
