@@ -1,9 +1,16 @@
--- nice -n 19 tools/bin/luau tools/sim_economy.luau
+-- nice -n 19 tools/bin/luau tools/sim_economy.luau            the regions that are open today
+-- nice -n 19 tools/bin/luau tools/sim_economy.luau -a new     with the new regions of shared/NewRegions opened
 -- Whole runs from a new player to the last open boss, using the real Config, Rules and Session. Each region is timed
 -- from the boss before it to its own, and reported on its own.
 local Config = require("../src/shared/Config")
 local Rules = require("../src/shared/Rules")
 local Session = require("../src/server/Session")
+local NewRegions = require("../src/shared/NewRegions")
+
+local TODAY = #Config.regions
+if table.find({ ... }, "new") then
+	NewRegions.apply(Config)
+end
 
 local RUNS = 300
 local FIGHT_SECONDS = 6
@@ -13,7 +20,9 @@ local SEED = 20261224
 -- the mix keeps a catch on the farm when it earns at least this many times its creature's base gold (4 = Rare)
 local KEEP_AT = 4
 -- how long each later region should take a normal run (mix tap), in seconds after the boss before it
-local WINDOWS: { [string]: { number } } = { Desert = { 345, 450 }, Lava = { 360, 450 } }
+local WINDOWS: { [string]: { number } } = { Desert = { 345, 450 }, Lava = { 360, 450 }, Underwater = { 360, 450 }, Heaven = { 360, 450 } }
+-- what one world boss takes out of a run: the jump there, a fight alone or with friends, the soul, and the jump back
+local WORLD_SECONDS = 45
 
 -- studs of road from the spawn to each step and then the boss of the first region, as laid out in shared/Layout;
 -- every later region lies REGION_LENGTH further on
@@ -31,6 +40,16 @@ for number, region in Config.regions do
 	table.insert(LADDER, region.boss)
 	BOSS[number] = #LADDER
 	AT[#LADDER] = ROAD[#ROAD] + (number - 1) * REGION_LENGTH
+end
+
+-- the weapon each later region sells
+local SHOP: { [number]: string } = {}
+for number, region in Config.regions do
+	for _, weapon in Config.weapons do
+		if weapon.region == region.id then
+			SHOP[number] = weapon.id
+		end
+	end
 end
 
 local function hpOf(index: number): number
@@ -144,6 +163,23 @@ local function retireToAdvance(ctx, profile, quality, number: number): number
 	return choose(profile, profile.power, quality, number)
 end
 
+-- a world boss takes room like anything else, but only one of each kind lives on a farm
+local function chooseWorld(profile, catch): (string, string?)
+	for _, resident in profile.residents do
+		if resident.species == catch.species then
+			return if catch.gold > resident.gold then "farm" else "absorb", resident.id
+		end
+	end
+	if #profile.residents < profile.slots then
+		return "farm", nil
+	end
+	local worst = worstResident(profile)
+	if catch.gold >= worst.gold * 2 then
+		return "farm", worst.id
+	end
+	return "absorb", nil
+end
+
 -- keeps a Rare or better one when there is room, or when it earns far more than the weakest resident
 local function keepGood(profile, catch): (string, string?)
 	if catch.gold / Rules.species(Config, catch.species).gold < KEEP_AT then
@@ -188,7 +224,7 @@ local policies = {
 	end,
 }
 
-type Options = { weapons: { string }?, noRares: boolean?, noSwap: boolean? }
+type Options = { weapons: { string }?, noRares: boolean?, noSwap: boolean?, world: boolean? }
 
 local function inRegion(number: number, speciesId: string): boolean
 	local region = Config.regions[number]
@@ -205,6 +241,8 @@ local function playOnce(policyName: string, quality: string, options: Options)
 	-- a boss's soul is chosen on the way into the next region, so adding a region leaves the report of the one before it
 	-- as it was
 	local bossSoul = nil
+	local worldAt = if options.world then math.random() * Config.world.every else math.huge
+	local worldCount = 0
 
 	local function nextGap(): number
 		return Config.rare.minEvery + math.random() * (Config.rare.maxEvery - Config.rare.minEvery)
@@ -235,16 +273,34 @@ local function playOnce(policyName: string, quality: string, options: Options)
 		local rareAt = if number == 1 then nextGap() else elapsed + math.random() * Config.rare.maxEvery
 		local rare = nil
 		local lastBuy = 0
+		local shopAt = nil
+		local unlockedAt = nil
 		-- the farm at its best: the last fights before a boss are often reached by retiring all of it
 		local peakRate, peakNative = 0, 0
 
 		while not profile.seals[region.boss] and elapsed - began < TIME_LIMIT do
+			if elapsed >= worldAt then
+				worldAt += Config.world.every
+				worldCount += 1
+				local bosses = Config.world.bosses
+				pass(WORLD_SECONDS)
+				position = AT[boss]
+				local catch = Session.earnWorld(ctx, profile, bosses[(worldCount - 1) % #bosses + 1].id)
+				local mode, replaceId = chooseWorld(profile, catch)
+				assert(Session.choose(ctx, profile, catch.id, mode, replaceId))
+			end
 			local goldBefore = profile.gold
 			shop(ctx, profile, policyName ~= "absorb", options.weapons)
 			equipBest(ctx, profile)
 			if profile.gold < goldBefore then
 				spent += goldBefore - profile.gold
 				lastBuy = elapsed - began
+			end
+			if not shopAt and SHOP[number] and profile.owned[SHOP[number]] then
+				shopAt = elapsed - began
+			end
+			if not unlockedAt and Rules.regionOpen(Config, region.id, profile) then
+				unlockedAt = elapsed - began
 			end
 			goldBefore = profile.gold
 
@@ -333,6 +389,9 @@ local function playOnce(policyName: string, quality: string, options: Options)
 			endPower = profile.power,
 			endGold = profile.gold,
 			lastBuy = lastBuy,
+			shopAt = shopAt or TIME_LIMIT,
+			shopShare = (shopAt or elapsed - began) / (elapsed - began),
+			unlockedAt = unlockedAt or TIME_LIMIT,
 			peakRate = peakRate,
 			peakNative = peakNative,
 		}
