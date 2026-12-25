@@ -36,6 +36,26 @@ V3.__div = function(a, b) return a * (1 / b) end
 V3.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
 local Vector3 = { new = function(x, y, z) return vec(x or 0, y or 0, z or 0) end, zero = vec(0, 0, 0), one = vec(1, 1, 1), xAxis = vec(1, 0, 0), yAxis = vec(0, 1, 0), zAxis = vec(0, 0, 1) }
 
+local V2 = {}
+local function flat(x: number?, y: number?): any
+	return setmetatable({ X = x or 0, Y = y or 0 }, V2)
+end
+V2.__index = function(v, key)
+	if key == "Magnitude" then
+		return math.sqrt(v.X ^ 2 + v.Y ^ 2)
+	end
+	return if key == "Lerp" then function(a, b, t) return a + (b - a) * t end else nil
+end
+V2.__add = function(a, b) return flat(a.X + b.X, a.Y + b.Y) end
+V2.__sub = function(a, b) return flat(a.X - b.X, a.Y - b.Y) end
+V2.__mul = function(a, b)
+	if type(b) == "number" then
+		return flat(a.X * b, a.Y * b)
+	end
+	return if type(a) == "number" then b * a else flat(a.X * b.X, a.Y * b.Y)
+end
+V2.__div = function(a, b) return a * (1 / b) end
+
 local CF = {}
 local function cframe(p, r, u, l): any
 	return setmetatable({ Position = p, RightVector = r, UpVector = u, LookVector = l, X = p.X, Y = p.Y, Z = p.Z }, CF)
@@ -428,7 +448,7 @@ local env = {
 	game = { GetService = function(_, name) return services[name] or new(name) end },
 	workspace = workspace, task = task, Enum = Enum, Vector3 = Vector3, CFrame = CFrame,
 	Color3 = { new = color, fromRGB = function(r, g, b) return color(r / 255, g / 255, b / 255) end },
-	Vector2 = { new = function(x, y) return { X = x or 0, Y = y or 0 } end }, UDim = holder("UDim"), ColorSequenceKeypoint = keys, ColorSequence = holder("ColorSequence"),
+	Vector2 = { new = flat, zero = flat(0, 0), one = flat(1, 1) }, UDim = holder("UDim"), ColorSequenceKeypoint = keys, ColorSequence = holder("ColorSequence"),
 	UDim2 = { new = function(...) return { ... } end, fromScale = function(x, y) return { x, 0, y, 0 } end, fromOffset = function(x, y) return { 0, x, 0, y } end },
 	TweenInfo = { new = function(seconds) return { seconds = seconds or 1 } end },
 	NumberRange = { new = function(a, b) return { Min = a, Max = b or a } end },

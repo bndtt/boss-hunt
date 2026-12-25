@@ -119,6 +119,78 @@ test("a rare that leaves while its beam is still loading leaves nothing behind",
 	equal(world.beams, 0, "beams left")
 end)
 
+-- ---------------------------------------------------------------- pressing and tapping
+local function signal(): any
+	local listener: any
+	return {
+		Connect = function(_, f) listener = f end,
+		Fire = function(_, ...) task.spawn(listener, ...) end,
+	}
+end
+local input = Roblox.UserInputService
+for _, name in { "InputBegan", "InputChanged", "InputEnded", "WindowFocusReleased" } do
+	input[name] = signal()
+end
+local function pointer(x: number, y: number): any
+	return { UserInputType = Enum.UserInputType.MouseButton1, KeyCode = Enum.KeyCode.Unknown, Position = { X = x, Y = y } }
+end
+local function key(name: string): any
+	return { UserInputType = Enum.UserInputType.Keyboard, KeyCode = (Enum.KeyCode :: any)[name], Position = { X = 0, Y = 0 } }
+end
+
+-- One creature that only keys reach, and one resident under every screen point.
+local function control(): (any, any)
+	character()
+	local world: any = { strikes = 0, cards = 0, modal = false, busy = false }
+	local module = use("client/Game/StrikeControl", {
+		["client/Game/Data"] = { Config = {}, BAR_SECONDS = 1, Rules = { quality = function() return "tap" end } },
+		["client/Game/Net"] = fake(),
+		["client/Game/Store"] = { get = function() return { weapon = "JadeSaber" } end },
+		["client/Game/Fx"] = { charge = function() return { set = function() end, stop = function() end } end },
+		["client/Game/Flow"] = fake({
+			isBusy = function() return world.busy end,
+			strike = function() world.strikes += 1 end,
+		}),
+		["client/Game/Targets"] = fake({
+			pick = function() return nil, math.huge end,
+			nearest = function() return "boar" end,
+			get = function() return { species = "WildBoar", alive = true } end,
+		}),
+		["client/Game/Farm"] = fake({ pick = function() return { id = "c1" }, 10 end }),
+		["client/Game/Places"] = fake({ pick = function() return nil, math.huge end }),
+		["client/Game/WorldBosses"] = fake({
+			is = function() return false end,
+			pick = function() return nil, math.huge end,
+		}),
+		["client/ui/Modal"] = { isOpen = function() return world.modal end },
+		["client/ui/TimingBar"] = fake(),
+		["client/ui/Shop"] = fake(),
+		["client/ui/Stats"] = fake(),
+		["client/ui/RetireCard"] = fake({ open = function() world.cards += 1 end }),
+		["client/ui/Reward"] = fake(),
+		["client/ui/WelcomeBack"] = fake(),
+		["client/ui/Book"] = fake(),
+		["client/ui/Sfx"] = fake(),
+		["client/ui/Popup"] = fake(),
+		["client/ui/Theme"] = {},
+	})
+	module.start()
+	return module, world
+end
+
+test("a key pressed during a tap takes over, and the next tap works again", function()
+	local _, world = control()
+	input.InputBegan:Fire(pointer(10, 10), false)
+	input.InputBegan:Fire(key("E"), false)
+	input.InputEnded:Fire(pointer(10, 10), false)
+	input.InputEnded:Fire(key("E"), false)
+	equal(world.strikes, 1, "strikes")
+	equal(world.cards, 0, "cards opened by the tap that was given up")
+	input.InputBegan:Fire(pointer(300, 200), false)
+	input.InputEnded:Fire(pointer(300, 200), false)
+	equal(world.cards, 1, "cards opened by the next tap")
+end)
+
 -- NEXT
 
 print(`{passed} passed, {failed} failed`)
