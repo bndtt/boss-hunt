@@ -2,13 +2,13 @@
 return {
 	-- absorb and gold are what a Normal catch of that creature is worth
 	species = {
-		{ id = "JellySpirit", name = "Jelly Spirit", hp = 100, absorb = 10, gold = 1 },
-		{ id = "WildBoar", name = "Wild Boar", hp = 260, absorb = 16, gold = 2 },
-		{ id = "MoonWolf", name = "Moon Wolf", hp = 750, absorb = 24, gold = 3 },
-		{ id = "BambooBear", name = "Bamboo Bear", hp = 2000, absorb = 60, gold = 5 },
-		{ id = "JadeGolem", name = "Jade Golem", hp = 5000, absorb = 200, gold = 8 },
+		{ id = "JellySpirit", name = "Jelly Spirit", hp = 100, absorb = 12, gold = 1 },
+		{ id = "WildBoar", name = "Wild Boar", hp = 240, absorb = 18, gold = 2 },
+		{ id = "MoonWolf", name = "Moon Wolf", hp = 650, absorb = 24, gold = 3 },
+		{ id = "BambooBear", name = "Bamboo Bear", hp = 1600, absorb = 60, gold = 5 },
+		{ id = "JadeGolem", name = "Jade Golem", hp = 3500, absorb = 200, gold = 8 },
 		{ id = "BullDemon", name = "Bull Demon", hp = 5000, absorb = 150, gold = 5 },
-		{ id = "ForestKing", name = "Forest King", hp = 16000, absorb = 1000, gold = 10 },
+		{ id = "ForestKing", name = "Forest King", hp = 11000, absorb = 1000, gold = 10 },
 	},
 	finalSpecies = "ForestKing",
 
@@ -36,7 +36,7 @@ return {
 	-- price is absent on the reward weapon, which is what keeps it out of the shop
 	weapons = {
 		{ id = "JadeSaber", name = "Jade Saber", damage = 1, price = 0 },
-		{ id = "SunSpear", name = "Sun Spear", damage = 1.5, price = 1000 },
+		{ id = "SunSpear", name = "Sun Spear", damage = 1.5, price = 600 },
 		{ id = "ThunderHammer", name = "Thunder Hammer", damage = 2.5, price = 2000 },
 		{ id = "JinguBang", name = "Ruyi Jingu Bang", damage = 4 },
 	} :: { { id: string, name: string, damage: number, price: number? } },

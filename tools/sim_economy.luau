@@ -332,12 +332,43 @@ end
 
 check("the first hit on a Jelly Spirit wins", Rules.damage(Config, Config.start.power, Config.start.weapon, "tap") >= hpOf(1))
 local mix = median("mix tap", "time")
-check(`Forest King at 9-11 min (mix tap, median {clock(mix)})`, mix >= 540 and mix <= 660)
--- At 6 s a fight this pulls against the time goal: 12 in a row on each of five creatures, plus the boss, is only
--- about 7 minutes. The shipped numbers keep the time and let the streak run over.
-check(`longest streak about 12 (mix tap, median {median("mix tap", "worst")})`, median("mix tap", "worst") <= 13)
+local perfect = median("mix perfect", "time")
+check(`Forest King at 6:30-7:30 (mix tap, median {clock(mix)})`, mix >= 390 and mix <= 450)
+check(
+	`perfect hits are clearly faster but do not skip the road (mix perfect {clock(perfect)})`,
+	perfect <= mix * 0.85 and perfect >= 285
+)
+for _, name in { "mix tap", "mix perfect" } do
+	check(`at most 12 in a row on one creature ({name}, median {median(name, "worst")})`, median(name, "worst") <= 12)
+	local shortest = math.huge
+	for index = 2, #REGION.species do
+		shortest = math.min(shortest, median(name, `streak{index}`))
+	end
+	check(`no creature after the first is over in under 4 fights ({name}, shortest {shortest})`, shortest >= 4)
+end
 check(`weapons matter (no shop {clock(median("mix tap, no shop", "time"))})`, median("mix tap, no shop", "time") >= mix * 1.2)
+check(
+	`both weapons are bought in a normal run (median {median("mix tap", "weapons")} tap, {median("mix perfect", "weapons")} perfect)`,
+	median("mix tap", "weapons") == 2 and median("mix perfect", "weapons") == 2
+)
 check(
 	`Hammer can be bought without the Spear (Hammer only {clock(median("mix tap, Hammer only", "time"))})`,
 	median("mix tap, Hammer only", "time") <= median("mix tap, no shop", "time")
 )
+for _, name in { "absorb tap", "farm tap" } do
+	local time = median(name, "time")
+	check(`{name} is slower than mixing but not hopeless ({clock(time)})`, time > mix and time < mix * 1.6)
+end
+
+local rising, biggestJump = true, true
+for index = 2, #LADDER do
+	local low, high = Rules.species(Config, LADDER[index - 1]), Rules.species(Config, LADDER[index])
+	rising = rising and high.hp > low.hp and high.absorb > low.absorb and high.gold > low.gold
+	if index < #LADDER then
+		biggestJump = biggestJump
+			and hpOf(#LADDER) / hpOf(#LADDER - 1) > high.hp / low.hp
+			and hpOf(#LADDER) - hpOf(#LADDER - 1) > high.hp - low.hp
+	end
+end
+check("hp, absorb and gold all rise along the road", rising)
+check("the boss is the biggest jump in hp", biggestJump)
