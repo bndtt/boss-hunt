@@ -12,6 +12,7 @@ local Weapons = require(script.Parent.Weapons)
 local shared = game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared")
 local Layout = require(shared:WaitForChild("Layout"))
 local Config = require(shared:WaitForChild("Config")) :: any
+local Tune = require(shared:WaitForChild("Tune"))
 
 local Ease = Clock.Ease
 local Strikes = {}
@@ -1372,8 +1373,39 @@ local NEEDS = { JadeSaber = "DragonSpirit", ScarabSickle = "Scarab", Dragonmaw =
 
 -- The scene that is playing. Everyone back to normal, with the hunter standing at `at`.
 local active: any = nil
+-- Lanterns, bowls and bushes vanish while the camera stands right behind them. Cliffs and buildings are too big for that:
+-- Layout.fightFacing keeps the camera away from those. Returns the function that brings everything back.
+local function clearView(centre: Vector3): () -> ()
+	local scenery = workspace:FindFirstChild("Scenery")
+	local small: { BasePart } = {}
+	for _, p in if scenery then scenery:GetChildren() else {} do
+		if p:IsA("BasePart") and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 30 and (p.Position - centre).Magnitude < 130 then
+			table.insert(small, p)
+		end
+	end
+	local hidden: { [BasePart]: boolean } = {}
+	local stop = Clock.each(function()
+		local eye, reach = workspace.CurrentCamera.CFrame.Position, Tune.get("cameraClears")
+		for _, p in small do
+			local near = ((p.Position - eye) * V(1, 0, 1)).Magnitude < reach
+			if near ~= (hidden[p] == true) then
+				hidden[p] = near or nil
+				p.LocalTransparencyModifier = if near then 1 else 0
+			end
+		end
+		return
+	end)
+	return function()
+		stop()
+		for p in hidden do
+			p.LocalTransparencyModifier = 0
+		end
+	end
+end
+
 local function leave(ctx, at: Vector3)
 	active = nil
+	ctx.restoreView()
 	local c = ctx.creature
 	c.squash, c.shake, c.lift, c.extra, c.still = Vector3.one, 0, 0, nil, false
 	c:flood(nil)
@@ -1424,12 +1456,13 @@ function Strikes.play(q: Request)
 	local ctx = {
 		char = q.character, creature = c, result = result, onImpact = q.onImpact, full = full,
 		G = cf.Position, M = c:center(), F = flat(cf.LookVector), R = flat(cf.RightVector) * side, h = c.height, r = c.radius, ahead = ahead, behind = behind,
-		stay = nil :: Vector3?, rig = nil :: any, cutOff = false,
+		stay = nil :: Vector3?, rig = nil :: any, restoreView = nil :: any, cutOff = false,
 	}
 	Stage.begin()
 	Stage.subject = ctx.M
 	Stage.bars(true)
 	ctx.rig = Rig.new(q.character)
+	ctx.restoreView = clearView(ctx.G)
 	active = ctx
 	Creatures.solo(c)
 	if result.win and full then
