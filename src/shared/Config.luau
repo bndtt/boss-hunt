@@ -123,6 +123,29 @@ return {
 	-- notice seconds it is paid without a word
 	offline = { rate = 0.5, hours = 8, notice = 60 },
 
+	-- prototype, switched off: weapon attachments, bought with gold. While on is false nothing of it shows and every
+	-- request answers "bad". One attachment serves all of a player's weapons, sockets of them at a time on each.
+	-- region: sold once that region is open. kind says what value does:
+	--   damage   every hit is this much stronger (0.1 = +10%)       boss     the same, against a region's boss
+	--   perfect  the same, for perfect hits                         drum     once charged, a perfect hit is this many times stronger
+	--   second   once charged, a hit that misses by up to this share of the health still wins
+	--   overkill the gold of overkill, times this                   jackpot  once charged, a win pays this many seconds of the farm
+	-- charge: wins it takes to charge (perfect ones for the drum); starts: the charge it is sold with
+	attachments = {
+		on = false,
+		sockets = 2,
+		list = {
+			{ id = "OniHorn", name = "Oni Horn", kind = "damage", value = 0.1, price = 15000, region = "Desert" },
+			{ id = "GoldToad", name = "Gold Toad", kind = "overkill", value = 3, price = 10000, region = "Desert" },
+			{ id = "PhoenixFeather", name = "Phoenix Feather", kind = "second", value = 0.15, charge = 5, starts = 5, price = 30000, region = "Desert" },
+			{ id = "CraneMirror", name = "Crane Mirror", kind = "perfect", value = 0.15, price = 40000, region = "Desert" },
+			{ id = "LuckyCat", name = "Lucky Cat", kind = "jackpot", value = 60, charge = 7, price = 100000, region = "Lava" },
+			{ id = "ThunderDrum", name = "Thunder Drum", kind = "drum", value = 2, charge = 4, price = 150000, region = "Lava" },
+			{ id = "DemonMask", name = "Demon Mask", kind = "boss", value = 0.3, price = 250000, region = "Lava" },
+			{ id = "DragonPearl", name = "Dragon Pearl", kind = "damage", value = 0.2, price = 500000, region = "Lava" },
+		} :: { { id: string, name: string, kind: string, value: number, charge: number?, starts: number?, price: number, region: string? } },
+	},
+
 	timing = {
 		goodMin = 0.40,
 		goodMax = 0.80,

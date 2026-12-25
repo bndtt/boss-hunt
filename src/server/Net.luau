@@ -25,6 +25,7 @@ export type Remotes = {
 	Retire: RemoteFunction,
 	Buy: RemoteFunction,
 	Equip: RemoteFunction,
+	Fit: RemoteFunction,
 	GetState: RemoteFunction,
 	Dev: RemoteFunction,
 }
@@ -44,6 +45,7 @@ function Net.create(): Remotes
 		Retire = child(folder, "RemoteFunction", "Retire"),
 		Buy = child(folder, "RemoteFunction", "Buy"),
 		Equip = child(folder, "RemoteFunction", "Equip"),
+		Fit = child(folder, "RemoteFunction", "Fit"),
 		GetState = child(folder, "RemoteFunction", "GetState"),
 		Dev = child(folder, "RemoteFunction", "Dev"),
 	}

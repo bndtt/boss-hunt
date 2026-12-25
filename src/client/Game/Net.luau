@@ -111,6 +111,11 @@ function Net.equip(weaponId: string): (boolean, any)
 	return action("Equip", weaponId)
 end
 
+-- attachmentId nil empties the socket.
+function Net.fit(weaponId: string, socket: number, attachmentId: string?): (boolean, any)
+	return action("Fit", weaponId, socket, attachmentId)
+end
+
 -- value nil puts the default back.
 function Net.dev(path: string, value: number?): (boolean, any)
 	return action("Dev", path, value)

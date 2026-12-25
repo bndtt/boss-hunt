@@ -12,6 +12,7 @@ local modules = ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"
 local Config = require(modules:WaitForChild("Config")) :: any
 local Rules = require(modules:WaitForChild("Rules")) :: any
 local Layout = require(modules:WaitForChild("Layout")) :: any
+local Attachments = require(modules:WaitForChild("Attachments")) :: any
 local Session = require(script.Parent.Session)
 local Save = require(script.Parent.Save)
 local Vault = require(script.Parent.Vault)
@@ -23,6 +24,7 @@ local ctx = {
 	cfg = Config,
 	rules = Rules,
 	session = Session,
+	attachments = Attachments,
 	random = function(): number
 		return rng:NextNumber()
 	end,
@@ -346,6 +348,12 @@ end
 remotes.Equip.OnServerInvoke = function(player: Player, weaponId: unknown)
 	return act(player, function(record)
 		return Session.equip(ctx, record.profile, weaponId)
+	end)
+end
+
+remotes.Fit.OnServerInvoke = function(player: Player, weaponId: unknown, socket: unknown, id: unknown)
+	return act(player, function(record)
+		return Session.fit(ctx, record.profile, weaponId, socket, id)
 	end)
 end
 
