@@ -15,6 +15,7 @@ local Layout = require(modules:WaitForChild("Layout")) :: any
 local Session = require(script.Parent.Session)
 local Save = require(script.Parent.Save)
 local Vault = require(script.Parent.Vault)
+local RealStore = require(script.Parent.RealStore)
 local Analytics = require(script.Parent.Analytics)
 local WorldBoss = require(script.Parent.WorldBoss)
 
@@ -63,8 +64,25 @@ local LOAD_PROBLEMS: { [string]: string } = {
 -- Shutting down has 30 seconds in all.
 local SHUTDOWN_SECONDS = 25
 
--- Kept in this server's memory only: a permanent store needs Artemis' approval, and would replace this one line.
-local store = Vault.memory()
+-- In this server's memory, unless Artemis has turned RealStore.ENABLED on.
+local store = RealStore.choose({
+	enabled = RealStore.ENABLED,
+	studio = RunService:IsStudio(),
+	service = function()
+		return game:GetService("DataStoreService")
+	end,
+	updateRequest = function()
+		return Enum.DataStoreRequestType.UpdateAsync
+	end,
+	memory = Vault.memory,
+	now = os.clock,
+	wait = function(seconds)
+		task.wait(seconds)
+	end,
+	spawn = function(body)
+		task.spawn(body)
+	end,
+})
 
 local vault = Vault.new({
 	store = store,
@@ -83,6 +101,14 @@ local vault = Vault.new({
 		for player, own in vaultSessions do
 			if own == session then
 				player:Kick("Your farm was opened on another server.")
+			end
+		end
+	end,
+	-- the player's own client says it on screen
+	onTrouble = function(session, troubled)
+		for player, own in vaultSessions do
+			if own == session then
+				player:SetAttribute("SaveTrouble", troubled or nil)
 			end
 		end
 	end,
