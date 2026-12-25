@@ -132,16 +132,16 @@ for i in range(3): both(g, 'torso', tube([(1.35 + i * .28, 11.9 - i * .42, -1.35
 # breastplate, belt and skirt
 g.add('torso', plate([(-1.9, 1.4), (0, .9), (1.9, 1.4), (2.0, -.2), (1.2, -1.6), (0, -2.2), (-1.2, -1.6), (-2.0, -.2)], .7, GOLD, rot(-4, 0, 0), (0, 9.4, -2.15), .45), 'c'); g.add('torso', ball((0, 9.25, -2.6), (.62, .62, .34), AQUA, sub=2), 'g')
 for i in range(3): both(g, 'torso', spike((.7, 9.25 + (i - 1) * .55, -2.55), (1.75, 9.35 + (i - 1) * 1.0, -2.3), .2, gc, (0, .05, -.1), .6))
-g.add('hips', ball((0, 5.6, 0), (2.3, 1.4, 1.95), hide, sub=3)); g.add('hips', lathe([(2.35, -.42), (2.62, -.3), (2.62, .3), (2.35, .42)], GOLD, 18, (0, 6.2, 0)), 'c'); g.add('hips', ball((0, 6.2, -2.55), (.7, .7, .36), '#ffb8c8', sub=2), 'g')
+g.add('hips', ball((0, 5.6, 0), (2.3, 1.4, 1.95), hide, sub=3)); g.add('hips', lathe([(2.35, -.42), (2.62, -.3), (2.62, .3), (2.35, .42)], GOLD, 18, (0, 6.2, 0)), 'c'); g.add('hips', ball((0, 6.2, -2.55), (.7, .7, .36), '#ff8fb4', sub=2), 'g')
 for i in range(9):
     a = (i - 4) * .56; q = Matrix.Rotation(-a, 3, 'Y') @ rot(-14, 0, 0); at = (math.sin(a) * 2.25, 6.0, -math.cos(a) * 2.15); g.add('hips', plate([(-.72, 0), (.72, 0), (.82, -1.9), (0, -2.6), (-.82, -1.9)], .3, jade if i % 2 else gc, q, at, .4)); g.add('hips', plate([(-.82, -1.75), (0, -2.45), (.82, -1.75), (.82, -2.05), (0, -2.8), (-.82, -2.05)], .4, GOLD, q, at), 'c')
 # shoulder guards: scallop shells
 for i in range(6):
-    a = math.radians(-70 + i * 28); v = Vector((.75 + .25 * math.cos(a), .35 * math.cos(a), math.sin(a))); b0 = Vector((2.6, 11.7, 0)); g.add2('arm', tube([b0, b0 + Vector((v.x * 1.2, .35, v.z * 1.0)), b0 + Vector((v.x * 2.35, -.75, v.z * 1.9))], [.35, .62, .4], gc if i % 2 else PEARL, 7, 6, .8))
-g.add2('arm', ball((2.6, 11.85, 0), .5, GOLD, sub=2), 'c')
+    a = math.radians(-70 + i * 28); v = Vector((.75 + .25 * math.cos(a), .35 * math.cos(a), math.sin(a))); b0 = Vector((2.55, 11.35, 0)); g.add2('arm', tube([b0, b0 + Vector((v.x * 1.2, .35, v.z * 1.0)), b0 + Vector((v.x * 2.35, -.75, v.z * 1.9))], [.35, .62, .4], gc if i % 2 else PEARL, 7, 6, .8))
+g.add2('arm', ball((2.55, 11.55, 0), .5, GOLD, sub=2), 'c')
 # head
 hd = blob([tube([(0, 11.0, .2), (0, 12.4, -.4), (0, 13.3, -1.6)], [1.75, 1.7, 1.6], hide, 12, 6), tube([(-4.3, 13.75, -1.9), (-2.2, 13.75, -2.5), (0, 13.75, -2.9), (2.2, 13.75, -2.5), (4.3, 13.75, -1.9)], [1.05, 1.0, 1.35, 1.0, 1.05], back, 12, 14, .62), ball((0, 13.2, -2.5), (1.55, 1.0, 1.3), hide)], .2, 1300, soft=.3); g.add('head', hd)
-for q, mt in ((ball((4.75, 13.8, -2.35), (.6, .62, .62), '#ffe04a', sub=2), 'g'), (ball((4.95, 13.75, -2.85), (.24, .42, .2), '#141a3a', sub=1), 'm'), (tube([(3.6, 14.35, -3.0), (4.7, 14.55, -2.7), (5.55, 14.75, -1.6)], [.12, .34, .06], back, 6, 6, .7), 'm'), (ball((.62, 13.75, -4.15), (.17, .12, .1), '#143a5c', sub=1), 'm')): both(g, 'head', q, mt)
+for q, mt in ((ball((4.75, 13.8, -2.35), (.6, .62, .62), '#ffe04a', sub=2), 'g'), (ball((4.95, 13.75, -2.85), (.24, .42, .2), '#141a3a', sub=1), 'm'), (tube([(3.6, 14.35, -3.0), (4.7, 14.55, -2.7), (5.55, 14.75, -1.6)], [.12, .34, .06], back, 6, 6, .7), 'm')): both(g, 'head', q, mt)
 g.add('head', tube([(-1.35, 12.65, -2.7), (-.9, 12.6, -3.5), (0, 12.6, -3.85), (.9, 12.6, -3.5), (1.35, 12.65, -2.7)], [.16, .2, .2, .2, .16], '#ff6f8d', 6, 12))
 for x, z in ((.25, -3.8), (.72, -3.62), (1.1, -3.2)): both(g, 'head', tube([(x, 12.6, z), (x, 12.0, z + .05)], [.2, .015], TOOTH, 5, 3, 1, (0, 0, 1)))
 g.add('jaw', blob([tube([(0, 12.0, -1.0), (0, 11.65, -2.4), (0, 11.7, -3.3)], [1.35, 1.2, .75], lambda p, n: rgb('#e4f3fb'), 10, 6, .45)], .16, 260)); g.add('jaw', tube([(0, 12.2, -1.3), (0, 11.95, -2.4), (0, 11.95, -3.1)], [.95, .9, .5], '#ff4f7c', 7, 6, .4), 'g')
@@ -180,7 +180,7 @@ for i in range(nr):
     for j in (0, na): bm.faces.new((F_[i][j], F_[i + 1][j], K_[i + 1][j], K_[i][j]))
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
 def clam(p, n): r_ = (Vector(p) - C0).length; return mix(mix(rgb('#ff8fa6'), rgb('#fff2ea'), .5 + .5 * math.sin(r_ * 2.6)), rgb('#fff8f0'), .45 * smooth(4.6, 6.2, r_))
-g.add('shield', _finish(bm, clam, 25)); g.add('shield', ball(C0 + Vector((0, 3.0, -1.75)), 1.05, '#9ffcff', sub=3), 'g'); g.add('shield', ring(1.15, .22, GOLD, tuple(C0 + Vector((0, 3.0, -1.65))), rot(90, 0, 0), 18, 5), 'c')
+g.add('shield', _finish(bm, clam, 25)); g.add('shield', ball(C0 + Vector((0, 3.0, -2.0)), (1.05, 1.05, .8), '#4fe4ff', sub=3), 'g'); g.add('shield', ring(1.15, .22, GOLD, tuple(C0 + Vector((0, 3.0, -1.65))), rot(90, 0, 0), 18, 5), 'c')
 for i in range(5): a = math.radians(-60 + 30 * i); v = Vector((math.sin(a), math.cos(a), 0)); g.add('shield', spike(C0 + Vector((0, 3.0, -1.6)) + v * 1.15, C0 + Vector((0, 3.0, -1.35)) + v * 2.3, .3, GOLD, (0, 0, -.12), .6, up=(0, 0, 1)), 'c')
 g.add('shield', tube([tuple(C0 + Vector((-1.5, .1, 0))), tuple(C0 + Vector((0, -.35, -.2))), tuple(C0 + Vector((1.5, .1, 0)))], [.25, .5, .25], GOLD, 7, 8), 'c')
 out['SharkGuard'] = g

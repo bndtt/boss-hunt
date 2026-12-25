@@ -26,7 +26,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
-	SharkGuard = { height = 16, radius = 4.6, long = 13, burst = Color3.fromRGB(110, 215, 255) },
+	SharkGuard = { height = 16, radius = 4.6, long = 15, burst = Color3.fromRGB(110, 215, 255) },
 	TideKraken = { height = 19.5, radius = 7, span = 9.5, burst = Color3.fromRGB(255, 120, 160) },
 	SeaDragonKing = { height = 56, radius = 15, burst = Color3.fromRGB(90, 235, 255) },
 }
