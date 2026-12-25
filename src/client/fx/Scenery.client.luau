@@ -43,6 +43,12 @@ local function plaza()
 	put("Landmarks", "book", Layout.BOOK)
 	put("Landmarks", "bell", Layout.BELL)
 	put("Landmarks", "board", Layout.BOARD)
+	-- the list of the richest farms is drawn on this by Game/Board
+	local face = Instance.new("Part")
+	face.Name = "BoardFace"
+	face.Anchored, face.CanCollide, face.CanQuery, face.CanTouch, face.Transparency = true, false, false, false, 1
+	face.Size, face.CFrame = V(13, 6.4, 0.1), Layout.BOARD * CFrame.new(0, 6.6, -0.45)
+	face.Parent = root
 	deco("torii", V(0, 0, -44), 1, 0)
 	deco("torii", V(0, 0, 50), 0.9, math.pi)
 	for _, s in { -1, 1 } do

@@ -20,7 +20,7 @@ end
 Palette.soul = {
 	JellySpirit = { asset = "Soul", scale = 1 },
 	MoonWolf = { asset = "SoulMoon", scale = 1 },
-	WildBoar = { asset = "SoulHeart", scale = 0.95 },
+	WildBoar = { asset = "SoulAcorn", scale = 0.95 },
 	BambooBear = { asset = "SoulBamboo", scale = 0.95 },
 	JadeGolem = { asset = "SoulStar", scale = 0.95 },
 	BullDemon = { asset = "SoulHeart", scale = 0.95 },
