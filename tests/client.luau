@@ -58,6 +58,7 @@ end
 local function character(): any
 	local model, humanoid, root = Roblox.new("Model"), Roblox.new("Humanoid"), Roblox.new("Part")
 	humanoid.Health = 100
+	humanoid.Died = { Once = function() end }
 	root.Name = "HumanoidRootPart"
 	humanoid.Parent, root.Parent = model, model
 	Roblox.player.Character = model
