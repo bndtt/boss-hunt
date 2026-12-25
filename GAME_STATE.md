@@ -49,7 +49,7 @@ One road that climbs a mountain. Behind the start is the **farm village**: 8 pla
 | Underwater Palace | Pearl Crab, Lantern Fish, Sea Horse, Shark Guard, Tide Kraken | Sea Dragon King | Tide Trident x24 | Abyss Anchor x32 | 15 million |
 | Heavenly Palace | Cloud Ram, Jade Rabbit, Storm Crane, Lion Dog, Heaven Guard | Star Emperor | Cloud Fan x48 | Star Bow x64 | 750 million |
 
-**Built but locked (2026-12-25): four more regions, 24 more creatures.** Players can't see or reach them yet. They come after Heaven, in this order, as future updates. Each has five steps, a gate and a boss like the others; their weapons are not made yet.
+**Built but locked (2026-12-25): seven more regions, 42 more creatures.** Players can't see or reach them yet. They come after Heaven, in this order, as future updates. Each has five steps, a gate and a boss like the others; their weapons are not made yet.
 
 | Region | Look | Creatures, weakest first | Boss |
 |---|---|---|---|
@@ -57,12 +57,15 @@ One road that climbs a mountain. Behind the start is the **farm village**: 8 pla
 | Celestial | Space. Moon meadow, meteors, crystals, an observatory; the road ends at a black hole | Planet Snail, Moon Moth, Star Stag, Eclipse Keeper, Nova Samurai | Star Whale, a whale with wings, after the old story of the Kunpeng |
 | Frozen Peaks | Sunny winter afternoon. Snowy pines, hot springs, frozen lake, ice caves; northern lights over a winter palace | Snow Monkey (in a hot tub), Tusk Seal, Frost Owl, Lantern Yeti, Snow Maiden | Glacier Mammoth, with a palace on its back |
 | Spirit Festival | Evening. Cherry lane, food stalls, goldfish pond, stage of masks, fireworks hill; a castle of paper and light | Umbrella Imp, Drum Tanuki, Koi Kite, Mask Dancer, Firework Oni | Fortune Cat, a giant lucky cat on a parade float full of gold |
+| Clockwork City | Bright morning in a toy town of brass and turquoise. Trees with winding keys, a puppet workshop, a water clock, giant clocks, a theatre street; the great clock at the end | Tea Page (two faces, one kind, one furious), Wooden Ox (after the old legend of the self-walking ox), Cog Peacock, String Ronin (a puppet whose strings nobody holds), Hour Golem (strikes the hour on his own head; a tiny bird drives him) | Clockwork Empress, a porcelain lady on a walking roundabout; her face opens and shows the machine inside |
+| Ink Scroll | A world painted in black ink on paper, with one red. Bamboo, plum garden, empty lake, library, a page that was never finished; a painted screen as wide as a valley | Blot (half hare, half cat, half fish: nobody had decided yet), Paper Tiger, Stamp Lion (hops and stamps red seals), Scroll Serpent, Mountain Elder (the mountain from the background of every painting) | Ink Qilin, whose hind half is only a sketch; a giant brush keeps trying to finish it |
+| Giant's Garden | A summer morning seen by an ant. Grass as high as trees, mushrooms, a puddle, a flower bed, a vegetable patch; the gardener's shed as high as a mountain | Dew Ladybug (balances on a rolling dewdrop), Toadstool Caterpillar, Thorn Bee, Peony Snapper (a flower with teeth, walking in its pot), Orchid Mantis (always bows first) | Scarecrow King, hops on one pole; put there to frighten the insects, who made him their king |
 
 Players start with the Jade Saber (x1). A region also needs the boss before it to be beaten. In simulations each region takes about 6 to 7 minutes, so **the whole road is only about half an hour for a player who never pauses and always chooses well.** Real players will be slower; nobody has measured it. The reason is a design choice, not a limit: Artemis asked for a Forest of about 7 minutes, and every later region was then tuned to the same length. Longer regions are easy to make with different numbers, but they need more to do, or they just mean more repeats of the same fight.
 
 **Decided, not built yet:** the Forest stays at about 7 minutes and every later region gets clearly longer, for example 7, 15, 30, 60 and 120 minutes, about 4 hours in total.
 
-**Launch plan:** the first five regions. The four locked ones are ready-made updates for afterwards.
+**Launch plan:** the first five regions. The seven locked ones are ready-made updates for afterwards.
 
 ### Things that happen on the road
 - **Rare spawn:** every 2 to 3 minutes a golden or giant creature appears for 60 seconds under a beam of light. Everyone gets their own fight with it.
@@ -108,7 +111,7 @@ Shop, stats menu, soul book (which creatures and rarities you have found, no rew
 ## How to help
 - Talk ideas through with Artemis: ask what they like about an idea, offer two or three clearly different directions, and say which you would pick and why.
 - Say how an idea gives players **more to do**, and what it does to the loop, the economy and new players.
-- Prefer ideas that reuse what exists: 30 creatures, 12 weapons, farms, souls, world bosses, and the 24 creatures waiting in the locked regions.
+- Prefer ideas that reuse what exists: 30 creatures, 12 weapons, farms, souls, world bosses, and the 42 creatures waiting in the locked regions.
 - New creatures, weapons and scenes are made by the coding agent in Blender and code, so new content is possible, but each piece takes work and phones limit how much can be on screen.
 - When an idea is ready, write it as a short brief Artemis can paste to the coding agent: what the player sees and does, the rules, first numbers, what it should feel like, and what is still undecided.
 - Don't treat this page as finished design. Artemis decides.

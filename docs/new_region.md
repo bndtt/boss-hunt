@@ -1,6 +1,6 @@
 # Building a new region
 
-How regions 6 to 9 were made on 2026-12-25, one after the other by one agent. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best example to copy: the Spirit Festival (`*festival*`), the newest and lightest for its look.
+How regions 6 to 12 were made on 2026-12-25, one after the other by one agent. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best example to copy: the Giant's Garden (`*garden*`), the newest. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
@@ -9,12 +9,12 @@ A region = 5 creatures and a boss with walks, one shared soul and one boss soul,
 2. **Theme:** another palette, time of day and skyline than its neighbours. Six creatures with six different silhouettes and ways of moving (walks, crawls, hops, floats, rolls, flies). One idea per creature that fits in a sentence.
 3. **Creatures:** `assets/blender/creatures_<theme>1.py` (the first three) and `2.py` (the two strongest and the boss). Add `-- look back Name` to only draw. Look at every picture.
 4. **Walks:** `src/client/fx/Creatures.luau`: one line each in `INFO` and `GAIT`, one function in `MOVES`. Then `python3 tools/soles.py`, `sh tests/walk.sh` three times (it starts at random moments), and pictures of the walk: `sh tests/strips.sh all > .tmp/poses.txt; python3 tools/walkstrips.py .tmp/poses.txt Name ...` → `assets/preview/walk/`.
-5. **Souls:** `assets/blender/souls_<theme>.py`, two of them, "shards fly", `f1`..`f9` light up. Register all six creatures in `Palette.soul`.
+5. **Souls:** `assets/blender/souls_<theme>.py`, two of them, "shards fly", `f1`..`f9` light up. `region_add.py` registers them.
 6. **Scenery and gate:** `assets/blender/scenery_<theme>.py`, with `region_kit` for stairs, sockets and pictures. Pieces: 2 tall, 3 to 4 low and 2 big per step, two cliffs, ledge, lamp, 2 to 3 far pieces, one great building for `behind`, and the gate.
-7. **Data:** `src/client/fx/regions/<Id>.luau` (look, light), `src/shared/regions/<Id>.luau` (ground), and in `Config.luau` the six species and the region at the end of their lists. **Don't touch `OPEN`.**
+7. **Data:** `src/client/fx/regions/<Id>.luau` (look, light), `src/shared/regions/<Id>.luau` (ground), and once `python3 tools/region_add.py <Id> <SharedSoul> <BossSoul> "Id=Name" x6`: that writes the numbers below into `Config.luau` and the souls into `Palette.luau`. **Don't touch `OPEN`.**
 8. **Check:** `sh tools/region_build.sh <Id> <theme> [night]`, `python3 tools/region_cost.py`, `sh tests/all.sh`.
 9. **Commit, then in the main folder** `git merge --ff-only <name>`. Rojo passes it on.
-10. **Studio:** `sh tools/studio_open.sh <n>` (Edit mode), `python3 tools/region_shots.py .tmp/x.png <n> step1,step2,step3,step4,step5,gate,boss`, stop Play (`python3 tools/studio.py stop`), `sh tools/studio_open.sh 5`. Studio decides about light: try moods live with `tools/region_mood.py`. The first photo of a run often still has the light of the region before.
+10. **Studio:** `sh tools/studio_open.sh <n>` (Edit mode), `python3 tools/region_shots.py .tmp/x.png <n> gate,step1,step2,step3,step4,step5,boss,side`, stop Play (`python3 tools/studio.py stop`), `sh tools/studio_open.sh 5`. Studio decides about light: try moods live with `tools/region_mood.py`. The first photo of a run often still has the light of the region before.
 11. **Notes:** `GAME_STATE.md`, `docs/CONTRACT.md` (ids), `HANDOFF.md`, wiki `boss-hunt-design` and `boss-hunt-ideas`.
 
 ## Sizes
@@ -31,9 +31,14 @@ Steps from one creature to the next, starting at the boss before. Not simulated;
 | absorb x | 1.05 | 1.65 | 1.6 | 1.6 | 4.2 | 2.4 |
 | gold x | 1.3 | 1.3 | 1.3 | 1.3 | 1.3 | 1.5 |
 
-Power lock: x43 the region before. Number names go up to Sx (`ui/Format.luau`).
+Power lock: x43 the region before. Number names go up to Dc (`ui/Format.luau`), which lasts until about region 20.
 
 ## Traps
+- **Haze does nothing without a Sky object** (Roblox ignores the whole Atmosphere). So `air`, `decay`, `haze` and `density` only work in a region whose mood has `sky = "paper"` (plain white) or `"day"` (the usual blue). Every other region was made to look right with perfectly clear air: in the Forest haze would even hide the palace on the summit.
+- **Repeated pieces decide the weight:** cliffs 1,200 to 1,450 triangles, ledge 550 to 700, far pieces 400 to 1,000. `ball(sub=1)` is 20 to 80 triangles, `sub=2` 80 to 320.
+- Ground, path and stairs come out much brighter than written: the path below 190, stairs' light colour below 190.
+- Far pieces stand close behind the cliffs and are turned at random: anything reaching more than about 27 to the side sticks into the play area.
+- Creatures' `t` runs up to twice as fast as the clock: a half turn needs more than a second.
 - **Legs under a body that sways slide.** Give them no parent (`seg2('leg', pivot)`), or the test says "skates".
 - **A part may turn 9 degrees a frame at most.** Usual causes: a leg that is nearly straight (put the knee pivot forward), a beat that starts at once, a spin that depends on `w`.
 - `legs()` is for legs that hang down, `crawl()` for legs to the side (add those to `SPRAWL` in `tools/soles.py`). An arm can be a leg: the Soul Judge.
