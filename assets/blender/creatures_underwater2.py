@@ -202,19 +202,19 @@ for nm, deg in legs.items():
     a = math.radians(deg); v = Vector((math.cos(a), 0, math.sin(a))); w = Vector((-v.z, 0, v.x)); q = lambda o, y, s_=0: tuple(v * o + w * s_ + Vector((0, y, 0)))
     t_.seg2('leg' + nm, q(2.2, 4.4), 'body').seg2('tip' + nm, q(5.6, 2.7), 'leg' + nm)
     arm = Limb([q(1.6, 4.6), q(3.6, 4.7), q(5.6, 2.7), q(7.3, .95), q(8.8, .7, .6), q(9.4, 1.7, 1.7), q(8.6, 2.6, 2.1), q(8.1, 2.1, 1.9)], [1.55, 1.4, 1.15, .95, .75, .52, .32, .1], up=tuple(w), seg=10)
-    t_.add2('leg' + nm, arm.band(0, 2.05 / 7, kr, 6, start=True)); t_.add2('tip' + nm, arm.band(2 / 7, 1, kr, 14)); t_.add2('tip' + nm, ring(1.06, .12, AQUA, q(6.15, 2.1), Matrix.Rotation(-a, 3, 'Y') @ rot(0, 0, -42), 14, 5), 'g')
+    t_.add2('leg' + nm, arm.band(0, 2.05 / 7, kr, 6, start=True)); t_.add2('tip' + nm, arm.band(2 / 7, 1, kr, 14)); t_.add2('tip' + nm, ring(arm.r(2.1 / 7) * 1.06, .14, AQUA, arm.pos(2.1 / 7), Vector((0, 1, 0)).rotation_difference(arm.frame(2.1 / 7)[0]).to_matrix(), 14, 5), 'g')
     for i in range(6):
         u = (2.6 + i * .8) / 7; t_.add2('tip' + nm, ball(arm.pos(u) + (w * .7 + Vector((0, -.35, 0))) * arm.r(u), arm.r(u) * .34, suck, sub=1))
 # two arms carry the sea
 up_ = Limb([(1.9, 5.2, -.4), (4.6, 6.1, -.9), (6.6, 8.4, -1.0), (7.1, 11.0, -.8), (6.2, 13.4, -.6), (4.3, 14.3, -.7), (3.3, 15.4, -1.9), (2.5, 16.8, -2.6)], [1.5, 1.35, 1.15, .98, .82, .66, .45, .1], up=(0, 0, 1), seg=10)
 t_.add2('lift', up_.band(0, 2.05 / 7, kr, 6, start=True)); t_.add2('liftB', up_.band(2 / 7, 4.05 / 7, kr, 7)); t_.add2('liftC', up_.band(4 / 7, 1, kr, 9))
 for i in range(9): u = (1.6 + i * .58) / 7; tt, sd, o_ = up_.frame(u); inn = sd if sd.x < 0 else -sd; t_.add2('lift' if u < 2 / 7 else 'liftB' if u < 4 / 7 else 'liftC', ball(up_.pos(u) + (inn * .82 + Vector((0, 0, -.5))) * up_.r(u), up_.r(u) * .34, suck, sub=1))
-for u, sg in ((1.2 / 7, 'lift'), (2.9 / 7, 'liftB')): tt, sd, o_ = up_.frame(u); t_.add2(sg, ring(up_.r(u) * 1.04, .12, AQUA, up_.pos(u), Vector((0, 1, 0)).rotation_difference(tt).to_matrix(), 14, 5), 'g')
+for u, sg in ((2.1 / 7, 'liftB'), (4.1 / 7, 'liftC')): tt, sd, o_ = up_.frame(u); t_.add2(sg, ring(up_.r(u) * 1.04, .12, AQUA, up_.pos(u), Vector((0, 1, 0)).rotation_difference(tt).to_matrix(), 14, 5), 'g')
 OC = Vector((0, 16.6, -.4)); t_.add('orb', ball(OC, 3.0, lambda p, n: mix(rgb('#0f6fe0'), rgb('#9ff4ff'), .5 + .5 * n[1]), sub=3), 't')
 for i in range(3):
     m = Matrix.Rotation(i * 2.1, 3, 'Y') @ rot(28 + i * 14, 0, 0); t_.add('orb', tube([OC + m @ Vector((math.cos(b) * (3.12 + .3 * math.sin(b * .5)), .12 * b, math.sin(b) * (3.12 + .3 * math.sin(b * .5)))) for b in [k_ * .62 for k_ in range(7)]], [.03, .28, .36, .3, .03], FOAM if i % 2 else AQUA, 6, 16, .5), 'g')
 for i in range(3):
-    a = i / 3 * math.tau; m = Matrix.Rotation(-a, 3, 'Y'); f0 = lambda x, y, z: tuple(OC + m @ Vector((x + 1.7, y + (i - 1) * .8, z))); t_.add('fish', tube([f0(0, 0, -.8), f0(.08, 0, -.2), f0(.05, 0, .5), f0(-.1, 0, .85)], [.05, .34, .2, .04], '#ffd34a', 6, 6, .6), 'g'); t_.add('fish', plate([(0, 0), (.45, .35), (.35, 0), (.45, -.35)], .1, '#ff7f9c', m @ rot(0, -90, 0), f0(-.1, 0, .7)), 'g')
+    a = i / 3 * math.tau; m = Matrix.Rotation(-a, 3, 'Y'); f0 = lambda x, y, z: tuple(OC + m @ Vector((x * 1.7 + 2.8 - abs(i - 1) * .3, y * 1.7 + (i - 1) * 1.1, z * 1.7))); t_.add('fish', tube([f0(0, 0, -.8), f0(.08, 0, -.2), f0(.05, 0, .5), f0(-.1, 0, .85)], [.08, .56, .34, .06], '#ffc21f', 6, 6, .6), 'g'); t_.add('fish', plate([(0, 0), (.85, .65), (.6, 0), (.85, -.65)], .16, '#ff5f86', m @ rot(0, -90, 0), f0(-.1, 0, .7)), 'g')
 for x, y, z, r_ in ((2.9, 19.0, 1.0, .34), (-2.4, 19.4, -.8, .25), (3.7, 17.9, -1.4, .2)): t_.add('orb', ball((x, y, z), r_, AQUA, sub=1), 'g')
 out['TideKraken'] = t_
 
