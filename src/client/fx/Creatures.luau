@@ -67,6 +67,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	MaskDancer = { height = 16.2, radius = 4.6, span = 8.2, burst = Color3.fromRGB(255, 110, 190) },
 	FireworkOni = { height = 19.4, radius = 5.4, span = 6.6, burst = Color3.fromRGB(110, 255, 190) },
 	FortuneCat = { height = 63, radius = 18, long = 55, span = 21.5, burst = Color3.fromRGB(255, 210, 90) },
+	TeaPage = { height = 10.7, radius = 3, burst = Color3.fromRGB(255, 140, 110) },
+	WoodenOx = { height = 12, radius = 4, long = 15.3, burst = Color3.fromRGB(255, 190, 110) },
+	CogPeacock = { height = 15.6, radius = 4.4, span = 8.9, burst = Color3.fromRGB(80, 235, 210) },
+	StringRonin = { height = 20, radius = 4.6, span = 7.8, burst = Color3.fromRGB(90, 240, 210) },
+	HourGolem = { height = 22, radius = 6, span = 10, burst = Color3.fromRGB(255, 200, 90) },
+	ClockworkEmpress = { height = 62, radius = 17, span = 22, burst = Color3.fromRGB(255, 140, 120) },
 }
 Creatures.info = INFO
 
@@ -141,6 +147,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	FireworkOni = { leg = 7.2, swing = 22 },
 	-- once round its wheels, 5.2 high in the middle
 	FortuneCat = { stride = 32.7 },
+	-- once round its wheels, 0.95 high in the middle
+	TeaPage = { stride = 5.97 },
+	WoodenOx = { leg = 4.6, swing = 22 },
+	CogPeacock = { leg = 5.4, swing = 21, bend = -1 },
+	StringRonin = { stride = 10 },
+	HourGolem = { leg = 7.4, swing = 20 },
+	ClockworkEmpress = { leg = 12.1, swing = 15 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -1224,6 +1237,156 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.coins = T(0, sin(t * 0.7) * 1.4, 0) * A(0, t * 24 % 360, 0)
 		p.banners = A(sin(t * 1.6) * 5 + w * 4, sin(t * 1.2) * 9, 0)
 		return w * math.abs(sin(g * 4)) * 0.15, 0
+	end,
+	TeaPage = function(t, w, p, g)
+		-- the kind face, and every ten seconds or so the other one
+		local calm = 1 - w
+		local roll = -math.deg(g) % 360
+		p.wheelR, p.wheelL = A(roll), A(roll)
+		local turn = t * 0.1 % 1
+		local ease = function(from: number): number
+			return (1 - cos(math.clamp((turn - from) / 0.12, 0, 1) * math.pi)) * 90
+		end
+		local angry = if turn > 0.6 and turn < 0.88 then sin((turn - 0.6) / 0.28 * math.pi) else 0
+		p.robe = A(sin(t * 1.3) * 1.5 * calm - w * 5 + angry * 3, 0, sin(t * 1.0) * 2 * calm + w * sin(g * 2) * 3)
+		p.head = A(sin(t * 1.3 + 0.5) * 3 * (1 - angry), (ease(0.5) + ease(0.86) + sin(t * 0.6) * 10 * calm) % 360, sin(t * 0.8) * 5 + angry * sin(t * 23) * 2)
+		p.lid = T(0, angry * (0.35 + 0.3 * math.abs(sin(t * 11))), 0) * A(angry * sin(t * 13) * 7, 0, angry * sin(t * 17) * 7)
+		p.tray = T(0, sin(t * 1.3) * 0.05, 0) * A(-sin(t * 1.3) * 1.5 + w * 4, 0, angry * sin(t * 19) * 3)
+		p.steam = T(0, sin(t * 1.9) * 0.08 + angry * 0.3, 0) * A(-w * 10, sin(t * 1.1) * 12, sin(t * 1.5) * 5)
+		p.key = A(0, 0, t * 55 % 360)
+		p.sleeveR, p.sleeveL = A(sin(t * 1.3) * 1.5), A(sin(t * 1.3) * 1.5)
+		return 0, 0
+	end,
+	WoodenOx = function(t, w, p, g)
+		local calm = 1 - w
+		local bob = legs("WoodenOx", PAIRS, w, g, p)
+		-- wood does not bend: everything moves in small stiff nods
+		p.body = A(w * sin(g * 2) * 1.6, 0, w * sin(g) * 2.2 + sin(t * 0.9) * 0.5 * calm)
+		p.gearR, p.gearL = A((math.deg(g) + t * 14) % 360), A((math.deg(g) + t * 14) % 360)
+		local nod = math.max(0, sin(t * 0.8)) ^ 4 * calm
+		p.neck = A(-nod * 16 + sin(t * 0.7) * 1.5 + w * sin(g * 2 - 0.5) * 4, sin(t * 0.45) * 12 * calm, 0)
+		p.head = A(nod * 9 + w * sin(g * 2 - 1) * 4, sin(t * 0.45 + 0.4) * 10 * calm, sin(t * 0.6) * 3)
+		p.jaw = A(-3 - math.abs(sin(t * 1.9)) * 7)
+		local flick = math.max(0, sin(t * 1.5)) ^ 10
+		p.earR, p.earL = A(0, 0, -8 - flick * 26), A(0, 0, 8 + math.max(0, sin(t * 1.3 + 1)) ^ 10 * 26)
+		p.load = A(w * sin(g * 2 - 0.6) * 1.2, 0, -w * sin(g - 0.5) * 2)
+		p.lamp = A(sin(t * 1.7) * 8 + w * sin(g * 2 - 1) * 12, 0, sin(t * 1.3) * 8 - w * sin(g - 0.8) * 12)
+		p.tail = A(sin(t * 1.2) * 5 + w * 6, 0, sin(t * 1.6) * 18)
+		p.key = A(0, 0, t * 48 % 360)
+		return bob, 0
+	end,
+	CogPeacock = function(t, w, p, g)
+		-- standing it shows everything it has; walking it folds most of it away
+		local calm, s = 1 - w, sweep(g)
+		local show = math.max(0, sin(t * 0.6)) ^ 2 * calm
+		local shut = 0.4 * w + (0.24 - show * 0.24) * calm
+		local rattle = show * sin(t * 24) * 1.1
+		local tilt = A(w * 34 - 16 - show * 3)
+		p.body = A(sin(t * 1.0) * 1.2 - w * 2, w * s * 3, w * sin(g) * 2)
+		p.fanM = tilt * A(16) * A(0, 0, rattle)
+		for i = 1, 4 do
+			local turn = i * 22 * shut + rattle * i * 0.5
+			p["fanR" .. i], p["fanL" .. i] = tilt * A(0, 0, turn) * A(16), tilt * A(0, 0, -turn) * A(16)
+		end
+		p.wingR, p.wingL = A(0, 0, 3 + show * 16 + sin(t * 1.0) * 2), A(0, 0, -3 - show * 16 - sin(t * 1.0) * 2)
+		-- a head that waits at every step, then catches up
+		p.neck = A(sin(t * 0.9) * 2 + w * sin(g * 2) * 7 + show * 5, sin(t * 0.5) * 14 * calm, 0)
+		p.head = A(-sin(t * 0.9) * 2 - w * sin(g * 2) * 7 - show * 3, sin(t * 0.5 + 0.4) * 18 * calm, sin(t * 0.8) * 4)
+		p.crest = A(sin(t * 2.2) * 3 + w * sin(g * 2 - 0.6) * 5, 0, sin(t * 1.7) * 3)
+		return legs("CogPeacock", TWO, w, g, p), 0
+	end,
+	StringRonin = function(t, w, p, g)
+		-- the cross tips from side to side and everything below it follows a moment later
+		local calm, sway = 1 - w, w * sin(g)
+		p.cross = T(0, sin(t * 1.2) * 0.15 + math.abs(sway) * 0.25, 0) * A(w * cos(g * 2) * 3, sway * 6, sin(t * 0.9) * 3 * calm + sway * 9)
+		local torso = A(sin(t * 1.0) * 2 - w * 7, sin(t * 0.5) * 9 * calm - sway * 7, sin(t * 0.9 - 0.5) * 2.5 * calm + sway * 4)
+		p.torso = T(0, math.abs(sway) * 0.3, 0) * torso
+		-- now and then someone up there lets go of the head
+		local drop = math.max(0, sin(t * 0.47)) ^ 14 * calm
+		p.head = A(sin(t * 1.0 + 0.7) * 3 - drop * 34 + w * 4, sin(t * 0.5 + 0.5) * 14 * calm * (1 - drop), sin(t * 0.7) * 5 + drop * 12)
+		p.jaw = A(-3 - drop * 20 - math.max(0, sin(t * 0.9)) ^ 6 * 13)
+		p.knot = A(sin(t * 1.3) * 5 - w * 12, 0, sin(t * 1.1) * 5 - sway * 8)
+		p.hips = A(sin(t * 1.0 - 0.6) * 2 + w * 4, sway * 9, -sway * 3)
+		p.thighR, p.thighL = A(4 + sin(t * 1.1) * 4 * calm + sway * 32 + w * 6), A(2 + sin(t * 1.1 + 1.3) * 4 * calm - sway * 32 + w * 6)
+		p.calfR = A(-8 - sin(t * 1.1 - 0.8) * 5 * calm - w * (18 + math.max(0, cos(g)) * 34))
+		p.calfL = A(-6 - sin(t * 1.1 + 0.5) * 5 * calm - w * (18 + math.max(0, -cos(g)) * 34))
+		p.plateR, p.plateL = A(sway * 14 + w * 6, 0, 2 + math.abs(sway) * 7), A(-sway * 14 + w * 6, 0, -2 - math.abs(sway) * 7)
+		p.sash = A(sin(t * 1.4) * 6 - w * 14, 0, sin(t * 1.1) * 6)
+		p.padR, p.padL = A(0, 0, sin(t * 1.0) * 2), A(0, 0, -sin(t * 1.0) * 2)
+		-- one blade up, one down, then the other way round
+		local guard = sin(t * 0.55)
+		local armR, armL = A(guard * 9 * calm - sway * 14, 0, 4 + guard * 9), A(-guard * 9 * calm + sway * 14, 0, -4 + guard * 9)
+		local foreR, foreL = A(guard * 15 * calm - sway * 9, 0, 0), A(-guard * 15 * calm + sway * 9, 0, 0)
+		p.armR, p.armL, p.foreR, p.foreL = armR, armL, foreR, foreL
+		-- a string always hangs straight
+		p.stringAR, p.stringAL = (torso * armR * foreR):Inverse(), (torso * armL * foreL):Inverse()
+		p.stringH = torso:Inverse()
+		return sin(t * 1.2) * 0.15 + math.abs(sway) * 0.35, 0
+	end,
+	HourGolem = function(t, w, p, g)
+		-- three strokes on his own head, a rest, and then the lid goes up to see where he is walking
+		local calm, s = 1 - w, sweep(g)
+		local round = t * 0.09 % 1
+		local stroke, ring = 0, 0
+		for i = 0, 2 do
+			local u = (round - 0.12 - i * 0.075) / 0.075
+			if u >= 0 and u < 1 then
+				stroke = if u < 0.38 then -(1 - cos(u / 0.38 * math.pi)) * 5
+					elseif u < 0.68 then -10 + (1 - cos((u - 0.38) / 0.3 * math.pi)) * 17
+					else (1 + cos((u - 0.68) / 0.32 * math.pi)) * 12
+			end
+			if u >= 0.66 then
+				ring = math.max(ring, math.exp(-(u - 0.66) * 2.4))
+			end
+		end
+		stroke, ring = stroke * calm, ring * calm
+		local open = math.clamp(math.min((round - 0.52) / 0.08, (0.92 - round) / 0.08), 0, 1)
+		open = (1 - cos(open * math.pi)) / 2 * calm
+		p.torso = A(sin(t * 1.0) * 1 - w * 3, w * s * 6, w * s * 3 + ring * sin(t * 22) * 0.8)
+		p.minH, p.hourH = A(0, 0, -t * 30 % 360), A(0, 0, -t * 2.5 % 360)
+		p.pendulum = A(0, 0, sin(t * 2.6) * 17)
+		p.key = A(0, 0, t * 40 % 360)
+		p.deck = A(0, sin(t * 0.5) * 9 * calm - w * s * 5, 0)
+		p.bell = A(open * 58 + ring * sin(t * 19) * 1.5, 0, ring * sin(t * 22) * 4)
+		p.bird = T(0, open * 0.35 + open * math.abs(sin(t * 5)) * 0.15, 0) * A(0, open * sin(t * 1.9) * 42, 0)
+		p.armR, p.foreR = A(-w * s * 9 + sin(t * 1.0) * 1.5, 0, stroke * 0.25), A(sin(t * 1.0 + 0.7) * 1.5, 0, stroke)
+		p.armL, p.foreL = A(w * s * 16 + sin(t * 1.0 + 1) * 3, 0, -4 - sin(t * 1.0) * 2), A(8 + sin(t * 1.0 + 1.5) * 4 + w * s * 6, 0, 0)
+		p.shield = A(0, 0, t * 35 % 360)
+		return legs("HourGolem", TWO, w, g, p), 0
+	end,
+	ClockworkEmpress = function(t, w, p, g)
+		crawl("ClockworkEmpress", SIX, w, g, p)
+		local calm = 1 - w
+		for i, item in SIX do
+			-- standing, the shoes keep time with the music
+			p[item[1]] *= A(0, 0, (if item[1]:sub(-1) == "R" then 1 else -1) * calm * math.max(0, sin(t * 2.2 + i * 2.1)) ^ 6 * 4)
+		end
+		p.base = T(0, sin(t * 1.1) * 0.25 * calm + w * sin(g * 2) * 0.3, 0) * A(w * sin(g * 2) * 0.8, 0, sin(t * 0.8) * 0.8 + w * sin(g) * 1.2)
+		p.carousel = A(0, t * 20 % 360, 0)
+		p.canopy = A(sin(t * 0.9) * 0.6, sin(t * 0.6) * 3, 0)
+		p.drapeR, p.drapeL = A(sin(t * 1.2) * 4 - w * 6, sin(t * 0.9) * 5, 0), A(sin(t * 1.2 + 1) * 4 - w * 6, -sin(t * 0.9 + 1) * 5, 0)
+		-- the smile parts in the middle, and what winds the music looks out
+		local round = t * 0.065 % 1
+		local open = math.clamp(math.min((round - 0.62) / 0.05, (0.92 - round) / 0.06), 0, 1)
+		open = (1 - cos(open * math.pi)) / 2
+		p.torso = A(sin(t * 0.8) * 1.2 - open * 5, sin(t * 0.55) * 7 * calm, sin(t * 0.8 + 0.6) * 2)
+		p.neck = A(sin(t * 0.8 + 0.5) * 1.5 - open * 6, sin(t * 0.55 + 0.4) * 6 * calm, 0)
+		p.head = A(sin(t * 0.8 + 0.8) * 2 + open * 4, sin(t * 0.55 + 0.7) * 9 * calm * (1 - open), sin(t * 0.7) * 6 * (1 - open) + open * sin(t * 21) * 1)
+		p.faceR, p.faceL = A(0, -82 * open, 0), A(0, 82 * open, 0)
+		p.jaw = A(-open * (12 + 9 * sin(t * 12)))
+		p.hair = A(sin(t * 0.8) * 0.6, 0, 0)
+		p.pinR, p.pinL = A(0, 0, sin(t * 1.1) * 3 - open * 9), A(0, 0, -sin(t * 1.1) * 3 + open * 9)
+		p.orb = A(0, t * 32 % 360, 0)
+		p.key = A(0, 0, t * 45 % 360)
+		-- one hand up, one hand down, and two little people dance below
+		local lift = sin(t * 1.6)
+		local armR, armL = A(lift * 4, 0, lift * 6), A(-lift * 4, 0, lift * 6)
+		local handR, handL = A(sin(t * 1.6 - 0.5) * 6, 0, sin(t * 3.2) * 4), A(-sin(t * 1.6 - 0.5) * 6, 0, sin(t * 3.2 + 1) * 4)
+		p.armR, p.armL, p.handR, p.handL = armR, armL, handR, handL
+		p.sleeveR, p.sleeveL = A(sin(t * 1.3) * 5 - w * 8, 0, -lift * 5), A(sin(t * 1.3 + 1) * 5 - w * 8, 0, -lift * 5)
+		p.dollR = (armR * handR):Inverse() * A(sin(t * 3.2) * 4 - w * 7, sin(t * 1.6) * 34, sin(t * 3.2 + 0.8) * 7)
+		p.dollL = (armL * handL):Inverse() * A(sin(t * 3.2 + 2) * 4 - w * 7, -sin(t * 1.6 + 0.6) * 34, sin(t * 3.2 + 2.4) * 7)
+		return 0, 0
 	end,
 }
 

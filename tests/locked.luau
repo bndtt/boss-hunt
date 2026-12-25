@@ -49,17 +49,18 @@ local all = 0
 for _ in files:gmatch("[%w_]+%.luau") do
 	all += 1
 end
+local _, built = texts["shared/Config"]:match("\n\tregions = {(.-)\n\t} ::"):gsub('\n\t\t\tid = "', "")
 -- most first: what was thrown away does not come back
 local before = math.huge
-for open = 9, 3, -1 do
+for open = built, 3, -1 do
 	local left, config = run(open)
 	local palette = Roblox.require("client/fx/Palette")
 	local count = 0
 	for _ in left do
 		count += 1
 	end
-	check(`{open} open: fewer models than with one more region`, count < before or open == 9)
-	check("all open: nothing is thrown away", open < 9 or count == all)
+	check(`{open} open: fewer models than with one more region`, count < before or open == built)
+	check("all open: nothing is thrown away", open < built or count == all)
 	before = count
 	for index, region in config.regions do
 		local look = Roblox.require(`client/fx/regions/{region.id}`)
