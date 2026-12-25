@@ -154,6 +154,7 @@ end)
 
 test("a full profile comes back the same, and is small", function()
 	local profile = rich()
+	Rules.recordOpened(Config, profile)
 	same(reload(profile), profile, "profile")
 	local small, full = json(Save.pack(ctx, Session.new(ctx), NOW)), json(Save.pack(ctx, profile, NOW))
 	print(`a new profile takes {#small} bytes, a full one {#full}`)

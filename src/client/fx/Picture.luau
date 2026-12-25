@@ -70,7 +70,7 @@ function Picture.creature(parent: GuiObject, species: string, rarity: number?, _
 	end, Vector3.new(wide, h, wide), Vector3.new(0, h * 0.5, 0))
 end
 
-local SPAN = { JadeSaber = { -3.6, 9.2 }, SunSpear = { -1.5, 10 }, ThunderHammer = { -3, 9 }, JinguBang = { -6.6, 6.6 } }
+local SPAN = { JadeSaber = { -3.6, 9.2 }, SunSpear = { -1.5, 10 }, ThunderHammer = { -3, 9 }, JinguBang = { -6.6, 6.6 }, StormRing = { -2.4, 9.3 }, DragonScythe = { -6.6, 11.6 }, ScarabSickle = { -2.2, 10.4 }, Dragonmaw = { -3.2, 12 } }
 function Picture.weapon(parent: GuiObject, weapon: string)
 	local s = SPAN[weapon]
 	local len = s[2] - s[1]

@@ -51,6 +51,7 @@ type State = {
 	kingBeaten: boolean, catches: number,
 	seals: { [string]: boolean },  -- species beaten at least once; all five of a region open its boss gate for this player
 	away: { seconds: number, gold: number }?,  -- see Saves groundwork
+	opened: { [string]: boolean }, -- regions that have let this player in; they stay open
 }
 -- What the once-a-second State holds. Store.set lays it over the State it has; in a full State a missing field is nil.
 type Tick = { partial: true, gold: number, goldPerSec: number }
@@ -78,7 +79,7 @@ type Rare = {   -- one golden or giant creature on the road, the same for everyo
 | `Dev` | RemoteFunction | see Dev menu | `(ok, reason?)` |
 | `State` | RemoteEvent | server -> client `(State)` after loading and after every change, `(Tick)` once a second while gold is earned | |
 
-Until a player's save has been read, every request answers `busy`. Reasons are short codes: `sealed` (boss gate not open for this player), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `one` (this world boss already lives on the farm), `far` (world boss out of reach), `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later (only a resident world boss is worth more once its owner opens a region). With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
+Until a player's save has been read, every request answers `busy`. Reasons are short codes: `sealed` (boss gate not open for this player), `power` (the region wants more power), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `one` (this world boss already lives on the farm), `far` (world boss out of reach), `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later (only a resident world boss is worth more once its owner opens a region). With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
 
 Every player fights their **own** copy of each creature, drawn on their own client, so nobody can take a kill.
 
@@ -103,7 +104,7 @@ SoulOpening.play({ character: Model, from: Vector3, catch: Catch }): Reveal
 -- fx/Picture
 Picture.creature(parent: GuiObject, species, rarity, size)   -- a live picture for buttons and cards
 -- fx/Gates: the boss gates, drawn and blocked on this client only
-Gates.update(seals: { [string]: boolean })          -- lights the seals and opens a gate whose five are lit; call on every State
+Gates.update(state)                                 -- State, or its seals, power and opened: lights the seals, opens a gate whose five are lit and an exit whose next region is open; call on every State
 Gates.onOpen(listener: (regionId) -> ())            -- the moment a gate opens in front of the player
 -- fx/RareBeam: the light beam over a rare spawn
 RareBeam.show(position: Vector3, rarity: number): () -> ()   -- returns the function that removes it
@@ -135,18 +136,29 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - Each plot's sign shows the owner's total gold per second.
 
 ## More than one region
-- `Config.regions = { { id, species, boss, reward: weaponId? } }`, in road order. `reward` is the weapon for the first win over that boss; the Desert has none until Artemis chooses it. A weapon that is not for sale names its boss through this; `finalSpecies` and `rewardWeapon` are gone.
-- **A region is open to a player when the boss of the region before it is in their `seals`** (the first always is): `Rules.regionOpen(cfg, regionId, seals)`. `strikeRefusal` answers `sealed` for every creature of a region that is not open, and for its boss until its five seals are lit.
+- `Config.regions = { { id, species, boss, reward: weaponId?, power: number? } }`, in road order. `power` is what a player needs to be let in, absent for the first. `reward` is the weapon for the first win over that boss; the Desert has none until Artemis chooses it. A weapon that is not for sale names its boss through this; `finalSpecies` and `rewardWeapon` are gone.
+- **A region is open to a player when the boss of the region before it is in their `seals` and they have `Config.regions[i].power`** (the first always is): `Rules.regionOpen(cfg, regionId, who)`, where `who` is a server profile or a client State (anything with `seals`, `power`, `opened`). Once open it stays open, even if the number is raised: the server keeps it in `profile.opened` (`Rules.recordOpened`, called by Session whenever seals or power change), and `State.opened` carries it.
+- `Rules.strikeRefusal(cfg, species, who)` answers `sealed` for every creature of a region whose boss before it still stands, `power` when only power is missing, and `sealed` for a boss until its five seals are lit.
+- `Rules.powerLock(cfg, who)` is the region that only wants power, or nil. `Rules.goal(cfg, who)` is what the bar at the top measures: damage against the next creature, or power against that region. `Rules.guideSpecies(cfg, who)` then names the beatable creature that gives the most power, bosses included.
+- The sign on the exit's veil shows the needed power and a bar; the power numbers are in the dev menu (`regions.Desert.power`).
 - `StrikeResult.firstKing` = this strike was the first win over any boss. `StrikeResult.reward` = the weapon id it gave, or nil. `State.kingBeaten` is gone; use `seals`.
 - **Rare spawns:** each region has its own, on its own timer, with ids that never repeat across regions. `Net.Rare` server -> client: `(Rare)` when one appears, `(nil, id)` when that one leaves. A client only shows rares of regions open to it; with two out, the notice card follows the nearer one.
-- `Layout.REGIONS` (orchestrator) has the same ids in the same order. The barrier between a boss arena and the next region is drawn and blocked on the client by `fx/Gates` from `seals`.
+- `Layout.REGIONS` (orchestrator) has the same ids in the same order. The barrier between a boss arena and the next region is drawn and blocked on the client by `fx/Gates` from the State.
 - Travel: the shrine button goes to the furthest open gate, as before.
 
 ## Soul book, board and guide
 - **Book** (`ui/Book.luau`, a Modal like the shop): a page per region in `Config.regions`, a card per creature (five and the boss) with its picture, black until it has been caught once, seven rarity pips lit from `State.seen` and the biggest size caught as stars. No rewards. A closed region's page shows only black shapes. Opened by standing at `Layout.BOOK` and pressing the interact key, or by tapping the book.
 - **Places** (`Game/Places.luau`): the interactive spots of the plaza: the book opens the book, the smith (`Layout.SHOP`) opens the shop. One floating icon over a spot when the player is near; the same tap, E and gamepad X as creatures, a creature in reach always wins.
 - **Board** (`Game/Board.luau`): the richest farms on this server, from the `FarmGold` attribute of every player, at most eight rows: head picture, name, gold per second. Drawn on a SurfaceGui that `fx/Scenery` provides: `workspace.Scenery.BoardFace` (a Part, front face), found with WaitForChild.
-- **Guide** (`Game/Guide.luau`): wordless help until the player has beaten the second species, then never again this session. Before the first strike: a bouncing arrow over the nearest creature that can be beaten. Before the first held hit: a pulsing ring on the tag when the goal needs a timed hit. Afterwards, whenever the player has done nothing useful for a while: a trail of small arrows on the ground towards the next goal (`Rules.nextGoal`) or an open gate. Times and distances are dev settings (`Tune`, group "Guide").
+- **Guide** (`Game/Guide.luau`): wordless help until the player has beaten the second species, and again whenever only power keeps the next region shut. Before the first strike: a bouncing arrow over the nearest creature that can be beaten. Before the first held hit: a pulsing ring on the tag when the goal needs a timed hit. Afterwards, whenever the player has done nothing useful for a while: a trail of small arrows on the ground towards the next goal (`Rules.nextGoal`) or an open gate. Times and distances are dev settings (`Tune`, group "Guide").
+
+## Gain in power
+- `ui/Gain.luau` is the show after the player is back in control: soul drops from the player into the power panel, the number counts up, then the bar at the top fills, with a "+N". Only the HUD calls it. `Hud.update` notices that `power` rose, finds the soul with `Rules.gainedFrom(before, after)`, and plays it as soon as the HUD is on screen and no fight runs; so absorbing, replacing and retiring need no call of their own.
+- A gain during a gain takes over from what is on screen. When a region's power is reached, the bar fills up on that goal first and turns to the next creature afterwards. `Hud.isGaining()` is true until it is over; the reward card waits for it.
+- Times and amounts are dev settings (`Tune`, group "Gain").
+
+## Stats menu
+`ui/Stats.luau`, a Modal like the shop: `Stats.open()`, `close()`, `isOpen()`, `refresh(state)`. Opened by tapping the power panel, with T, or with up on a gamepad's D-pad. The strip under the boss pictures is kept free for a "train" button. Bosses come from `Config.regions`.
 
 ## World bosses
 The rules are in the wiki note `boss-hunt-design` ("World bosses, balanced for new players"). First one: `NineTails` (Nine-Tailed Fox).

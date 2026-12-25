@@ -23,6 +23,7 @@ local Guide = require(gameFolder.Guide)
 local LiveConfig = require(gameFolder.LiveConfig)
 local Hud = require(ui.Hud)
 local Shop = require(ui.Shop)
+local Stats = require(ui.Stats)
 local Book = require(ui.Book)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
@@ -51,6 +52,7 @@ local function interrupt()
 	StrikeControl.cancel()
 	Flow.abort()
 	Shop.close()
+	Stats.close()
 	Book.close()
 	RetireCard.close()
 	Reward.close()
@@ -68,7 +70,7 @@ local function characterAdded(character: Model)
 	equip()
 	if Store.get() then
 		-- an interrupted show may have left the gates behind
-		Fx.gates(Store.get().seals)
+		Fx.gates(Store.get())
 	end
 	task.delay(1, Flow.checkPending)
 end
@@ -105,7 +107,7 @@ end)
 Flow.onFinished(function()
 	equip()
 	-- held back during the show, so that a gate swings open where it can be seen
-	Fx.gates(Store.get().seals)
+	Fx.gates(Store.get())
 end)
 
 -- Nothing is going on that a card would cover, and no soul is about to ask for a choice.
@@ -124,11 +126,12 @@ end
 local function apply(state: any)
 	Hud.update(state)
 	Shop.refresh(state)
+	Stats.refresh(state)
 	Book.refresh(state)
 	Targets.refresh(state)
 	Farm.sync(state)
 	if not Flow.isBusy() then
-		Fx.gates(state.seals)
+		Fx.gates(state)
 	end
 	Flow.dropStale(state)
 	equip()

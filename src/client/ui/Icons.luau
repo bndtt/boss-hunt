@@ -100,6 +100,20 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 			bar(holder, x, 0.55, 0.22, 0.07, Theme.dim)
 		end
 	end,
+	sword = function(holder, color)
+		bar(holder, 0.6, 0.4, 0.2, 0.92, color or Color3.fromRGB(226, 234, 255), 45)
+		bar(holder, 0.62, 0.38, 0.05, 0.78, Theme.white, 45)
+		bar(holder, 0.31, 0.69, 0.56, 0.15, Theme.gold, 45)
+		bar(holder, 0.18, 0.82, 0.15, 0.34, Color3.fromRGB(190, 122, 70), 45)
+	end,
+	paw = function(holder, color)
+		local c = color or Color3.fromRGB(255, 196, 140)
+		for _, pad in { { 0.5, 0.69, 0.56, 0.46 }, { 0.17, 0.46, 0.22, 0.28 }, { 0.38, 0.22, 0.22, 0.3 }, { 0.62, 0.22, 0.22, 0.3 }, { 0.83, 0.46, 0.22, 0.28 } } do
+			local frame = bar(holder, pad[1], pad[2], pad[3], pad[4], c)
+			local corner = frame:FindFirstChildOfClass("UICorner") :: UICorner
+			corner.CornerRadius = UDim.new(0.5, 0)
+		end
+	end,
 	hammer = function(holder, color)
 		bar(holder, 0.42, 0.6, 0.17, 0.78, Color3.fromRGB(190, 122, 70), 45)
 		bar(holder, 0.66, 0.34, 0.66, 0.32, color or Color3.fromRGB(196, 206, 232), 45)

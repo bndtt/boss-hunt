@@ -175,12 +175,13 @@ function Fx.expectedRadius(species: string, scale: number): number?
 	return if info then info.radius * scale * (info.base or 1) else nil
 end
 
-function Fx.gates(seals: { [string]: boolean })
+-- state is the latest State: its seals, power and opened regions.
+function Fx.gates(state: any)
 	local module = load("Gates")
 	if module then
 		-- the first call builds the gates and may yield
 		task.spawn(quick, "Gates.update", function()
-			module.update(seals)
+			module.update(state)
 		end)
 	end
 end

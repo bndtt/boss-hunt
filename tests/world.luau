@@ -308,7 +308,7 @@ test("the soul is worth twice the best normal creature its owner has beaten", fu
 	local scarab = Rules.species(Config, DESERT.species[1])
 	local catch = Rules.makeWorldCatch(Config, "1", FOX, 1, {})
 	equal(catch.gold, jelly.gold * world.worth, "a beginner's is small")
-	equal(catch.absorb, jelly.absorb * world.worth)
+	equal(catch.absorb, jelly.absorb * world.worthPower)
 	equal(catch.retire, catch.absorb / 2)
 	equal(catch.size, world.size)
 	equal(catch.species, FOX)
@@ -320,7 +320,7 @@ test("the soul is worth twice the best normal creature its owner has beaten", fu
 	seals[FOREST.boss] = true
 	equal(Rules.makeWorldCatch(Config, "1", FOX, 1, seals).gold, golem.gold * world.worth, "bosses do not count")
 	seals[scarab.id] = true
-	equal(Rules.makeWorldCatch(Config, "1", FOX, 4, seals).absorb, scarab.absorb * world.worth * Config.rarities[4].absorb)
+	equal(Rules.makeWorldCatch(Config, "1", FOX, 4, seals).absorb, scarab.absorb * world.worthPower * Config.rarities[4].absorb)
 	equal(Rules.makeWorldCatch(Config, "1", FOX, 4, seals).gold, scarab.gold * world.worth * Config.rarities[4].gold)
 end)
 

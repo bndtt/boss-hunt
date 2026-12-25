@@ -237,6 +237,12 @@ function Rules.readFarm(cfg: any, list: any): { Showing }
 	return result
 end
 
+-- Whether the smith sells it to this player yet. A boss's weapon is never for sale.
+function Rules.weaponSold(cfg: any, weaponId: any, who: any): boolean
+	local weapon = Rules.weapon(cfg, weaponId)
+	return weapon ~= nil and weapon.price ~= nil and (not weapon.region or Rules.regionOpen(cfg, weapon.region, who))
+end
+
 -- nil when the weapon cannot be bought
 function Rules.weaponPrice(cfg: any, weaponId: any): number?
 	local weapon = Rules.weapon(cfg, weaponId)
@@ -277,13 +283,43 @@ function Rules.place(cfg: any, speciesId: any): (any, number?)
 	return nil, nil
 end
 
--- A region opens once the boss of the one before it on the road has been beaten.
-function Rules.regionOpen(cfg: any, regionId: string, seals: { [string]: boolean }): boolean
-	local _, index = findById(cfg.regions, regionId)
-	if not index then
-		return false
+-- What decides how far the road is open. A server profile and a client State both are one.
+export type Progress = { seals: { [string]: boolean }, power: number, opened: { [string]: boolean } }
+
+local function closed(cfg: any, regionId: any, who: Progress): string?
+	local region, index = findById(cfg.regions, regionId)
+	if not region or not index then
+		return "sealed"
+	elseif index == 1 or who.opened[region.id] then
+		return nil
+	elseif not who.seals[cfg.regions[index - 1].boss] then
+		return "sealed"
 	end
-	return index == 1 or seals[cfg.regions[index - 1].boss] == true
+	return if who.power < (region.power or 0) then "power" else nil
+end
+
+-- A region opens once the boss of the one before it is beaten and the player has its power, and then stays open.
+function Rules.regionOpen(cfg: any, regionId: string, who: Progress): boolean
+	return closed(cfg, regionId, who) == nil
+end
+
+-- Remembers every region that is open now. Only the server keeps this.
+function Rules.recordOpened(cfg: any, who: Progress)
+	for _, region in cfg.regions do
+		if Rules.regionOpen(cfg, region.id, who) then
+			who.opened[region.id] = true
+		end
+	end
+end
+
+-- The region whose boss before it is beaten and which only wants more power, or nil.
+function Rules.powerLock(cfg: any, who: Progress): any
+	for _, region in cfg.regions do
+		if closed(cfg, region.id, who) == "power" then
+			return region
+		end
+	end
+	return nil
 end
 
 -- The strongest normal creature this player has beaten, or the very first one. No boss counts.
@@ -304,7 +340,7 @@ end
 function Rules.makeWorldCatch(cfg: any, id: string, bossId: string, rarity: number, seals: { [string]: boolean }): Catch
 	local base = Rules.strongestBeaten(cfg, seals)
 	local worth, tier = cfg.world.worth, cfg.rarities[rarity]
-	local retire = math.floor(base.absorb * worth * tier.absorb / 2 + 0.5 + EPSILON)
+	local retire = math.floor(base.absorb * cfg.world.worthPower * tier.absorb / 2 + 0.5 + EPSILON)
 	return {
 		id = id,
 		species = bossId,
@@ -349,15 +385,16 @@ function Rules.sealsLit(cfg: any, regionId: string, seals: { [string]: boolean }
 end
 
 -- nil when it may be struck, otherwise the reason code.
-function Rules.strikeRefusal(cfg: any, speciesId: any, seals: { [string]: boolean }): string?
+function Rules.strikeRefusal(cfg: any, speciesId: any, who: Progress): string?
 	local region, step = Rules.place(cfg, speciesId)
 	if not region then
 		return "bad"
 	end
-	if not Rules.regionOpen(cfg, region.id, seals) or (step == nil and not Rules.sealsLit(cfg, region.id, seals)) then
-		return "sealed"
+	local reason = closed(cfg, region.id, who)
+	if reason then
+		return reason
 	end
-	return nil
+	return if step == nil and not Rules.sealsLit(cfg, region.id, who.seals) then "sealed" else nil
 end
 
 -- The first region whose boss is still standing, or the last one.
@@ -379,6 +416,47 @@ function Rules.nextGoal(cfg: any, regionId: string, seals: { [string]: boolean }
 		end
 	end
 	return if seals[region.boss] then nil else region.boss
+end
+
+export type Goal = { region: string, species: string?, value: number, max: number, hint: Hint }
+
+-- What the bar at the top measures: one tap against the next creature's health, or, with species nil, the player's
+-- power against what the next region asks. nil when every boss is beaten.
+function Rules.goal(cfg: any, who: any): Goal?
+	local locked = Rules.powerLock(cfg, who)
+	if locked then
+		return { region = locked.id, species = nil, value = who.power, max = locked.power, hint = "no" :: Hint }
+	end
+	local region = Rules.currentRegion(cfg, who.seals)
+	local speciesId = Rules.nextGoal(cfg, region.id, who.seals)
+	if not speciesId then
+		return nil
+	end
+	return {
+		region = region.id,
+		species = speciesId,
+		value = Rules.damage(cfg, who.power, who.weapon, "tap"),
+		max = Rules.species(cfg, speciesId).hp,
+		hint = Rules.hint(cfg, who.power, who.weapon, speciesId),
+	}
+end
+
+-- The soul that raised the power between two States: absorbed, or sent off the farm. nil when neither explains it.
+function Rules.gainedFrom(before: any, after: any): Catch?
+	local kept: { [string]: boolean } = {}
+	for _, resident in after.residents do
+		kept[resident.id] = true
+	end
+	for _, resident in before.residents do
+		if not kept[resident.id] then
+			return resident
+		end
+	end
+	local pending = before.pending
+	if pending and not kept[pending.id] and not (after.pending and after.pending.id == pending.id) then
+		return pending
+	end
+	return nil
 end
 
 -- The furthest region whose gate is open.
@@ -503,18 +581,29 @@ function Rules.board(farmers: { Farmer }, limit: number): { Ranked }
 	return list
 end
 
--- Where the guide sends a player: the next goal, or, while that is still too strong, the strongest creature that one
--- tap beats.
-function Rules.guideSpecies(cfg: any, power: number, weaponId: string, seals: { [string]: boolean }): string?
-	local region = Rules.currentRegion(cfg, seals)
-	local goal = Rules.nextGoal(cfg, region.id, seals)
-	if goal and not Rules.strikeRefusal(cfg, goal, seals) and Rules.hint(cfg, power, weaponId, goal) ~= "no" then
+-- Where the guide sends a player: the next goal; while that is still too strong, the strongest creature that one tap
+-- beats; while only power is missing for the next region, whatever can be beaten that gives the most of it.
+function Rules.guideSpecies(cfg: any, who: any): string?
+	local function hintFor(speciesId: string): Hint
+		return if Rules.strikeRefusal(cfg, speciesId, who) then "no" else Rules.hint(cfg, who.power, who.weapon, speciesId)
+	end
+	if Rules.powerLock(cfg, who) then
+		local richest: any = nil
+		for _, species in cfg.species do
+			if hintFor(species.id) ~= "no" and (not richest or species.absorb >= richest.absorb) then
+				richest = species
+			end
+		end
+		return if richest then richest.id else nil
+	end
+	local goal = Rules.nextGoal(cfg, Rules.currentRegion(cfg, who.seals).id, who.seals)
+	if goal and hintFor(goal) ~= "no" then
 		return goal
 	end
 	local best: string? = nil
 	for _, open in cfg.regions do
 		for _, speciesId in open.species do
-			if not Rules.strikeRefusal(cfg, speciesId, seals) and Rules.hint(cfg, power, weaponId, speciesId) == "yes" then
+			if hintFor(speciesId) == "yes" then
 				best = speciesId
 			end
 		end

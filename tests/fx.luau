@@ -5,11 +5,18 @@ local arguments = { ... }
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end
-Roblox.source("client/ui/Theme", { rarity = {} })
-Roblox.source("client/ui/Kit", {})
+-- the interface only has to exist here: every call gives a frame, every colour is white
+local frame = function()
+	local made = Instance.new("Frame")
+	Instance.new("UIStroke").Parent = made
+	return made
+end
+Roblox.source("client/ui/Theme", setmetatable({ rarity = {} }, { __index = function() return Color3.new(1, 1, 1) end }))
+Roblox.source("client/ui/Kit", setmetatable({}, { __index = function() return frame end }))
 Roblox.source("client/ui/Modal", { apply = function() end })
 
 Roblox.source("client/ui/Art", { set = function() end })
+Roblox.source("client/ui/Icons", { make = function() return Instance.new("Frame") end })
 Roblox.source("client/ui/Format", { short = tostring })
 
 local passed, failed = 0, 0
@@ -325,12 +332,12 @@ test("a gate whose model fails does not stop the others, and comes later", funct
 		return n
 	end
 	local restore = shortOfMemory("ForestGate")
-	gates.update({})
+	gates.update({ seals = {}, power = 0, opened = {} })
 	equal(count("GateBlock"), #Config.regions - 1, "gates while one fails")
 	equal(count("ExitForest"), 1, "exit")
 	restore()
-	gates.update({})
-	gates.update({})
+	gates.update({ seals = {}, power = 0, opened = {} })
+	gates.update({ seals = {}, power = 0, opened = {} })
 	equal(count("GateBlock"), #Config.regions, "gates afterwards")
 	equal(count("ExitForest"), 1, "exit, once")
 end)

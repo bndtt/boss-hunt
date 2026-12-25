@@ -96,12 +96,19 @@ end
 -- A dark seal that can be lit now comes first, then the boss, then the strongest beatable anywhere behind.
 local function choose(profile, power: number, quality, number: number): number
 	for index = FIRST[number], BOSS[number] - 1 do
+		if Rules.strikeRefusal(Config, LADDER[index], { seals = profile.seals, power = power, opened = profile.opened }) then
+			break
+		end
 		if not profile.seals[LADDER[index]] and beats(profile, power, quality, index) then
 			return index
 		end
 	end
 	local region = Config.regions[number]
 	local top = if Rules.sealsLit(Config, region.id, profile.seals) then BOSS[number] else BOSS[number] - 1
+	-- too little power to be let in yet: back to what is already open
+	if not Rules.regionOpen(Config, region.id, { seals = profile.seals, power = power, opened = profile.opened }) then
+		top = BOSS[number - 1]
+	end
 	for index = top, 1, -1 do
 		if beats(profile, power, quality, index) then
 			return index
@@ -256,7 +263,8 @@ local function playOnce(policyName: string, quality: string, options: Options)
 			end
 
 			local attempt = nil
-			if rare and target ~= boss and beats(profile, profile.power, quality, first + rare.step - 1) then
+			local open = Rules.regionOpen(Config, region.id, profile)
+			if rare and open and target ~= boss and beats(profile, profile.power, quality, first + rare.step - 1) then
 				local index = first + rare.step - 1
 				local walk = math.abs(AT[index] - position) / WALK_SPEED
 				if elapsed + walk < rare.expiresAt then

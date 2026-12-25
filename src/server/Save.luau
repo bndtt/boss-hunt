@@ -145,6 +145,7 @@ function Save.pack(_ctx: any, profile: any, now: number): any
 		catches = profile.catches,
 		rolled = profile.rolled,
 		seals = sortedKeys(seals),
+		opened = sortedKeys(profile.opened),
 	}
 end
 
@@ -211,6 +212,12 @@ function Save.unpack(ctx: any, stored: any, now: number): (any, Away?, string?)
 			else
 				keep(unknown.seals, id, true)
 			end
+		end
+	end
+
+	for _, id in each(data.opened) do
+		if isId(id) and rules.region(cfg, id) then
+			profile.opened[id] = true
 		end
 	end
 
@@ -327,6 +334,8 @@ function Save.unpack(ctx: any, stored: any, now: number): (any, Away?, string?)
 	if next(unknown.owned) or next(unknown.seals) or next(unknown.seen) then
 		profile.unknown = unknown
 	end
+
+	rules.recordOpened(cfg, profile)
 
 	local offline = cfg.offline
 	-- a clock that went back, or a save without a time, counts as no time away

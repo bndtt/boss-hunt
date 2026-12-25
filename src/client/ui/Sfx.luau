@@ -16,12 +16,14 @@ local SPECS: { [string]: Spec } = {
 	buy = { file = "volume_slider.ogg", speed = 1.6, volume = 0.8 },
 	impact = { file = "impact_explosion_03.mp3", speed = 0.9, volume = 0.7 },
 	absorb = { file = "action_jump.mp3", speed = 0.7, volume = 0.8 },
+	tick = { file = "volume_slider.ogg", speed = 1.1, volume = 0.45 },
 	appear = { file = "action_jump_land.mp3", speed = 1.5, volume = 0.3 },
 }
 
 local sounds: { [string]: Sound } = {}
 
-function Sfx.play(name: string)
+-- speed multiplies the sound's own.
+function Sfx.play(name: string, speed: number?)
 	local spec = SPECS[name]
 	if not spec then
 		return
@@ -32,11 +34,11 @@ function Sfx.play(name: string)
 			sound = Instance.new("Sound")
 			sound.Name = `BossHunt_{name}`
 			sound.SoundId = `rbxasset://sounds/{spec.file}`
-			sound.PlaybackSpeed = spec.speed
 			sound.Volume = spec.volume
 			sound.Parent = SoundService
 			sounds[name] = sound
 		end
+		sound.PlaybackSpeed = spec.speed * (speed or 1)
 		SoundService:PlayLocalSound(sound)
 	end)
 end

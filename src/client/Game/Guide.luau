@@ -1,6 +1,7 @@
 --!strict
--- Wordless help until the second species is beaten: an arrow over the first creature, a ring round the tag of the
--- first one that needs a timed hit, and arrows on the road for a player who seems lost.
+-- Wordless help until the second species is beaten, and again whenever only power keeps the next region shut: an arrow
+-- over the first creature, a ring round the tag of the first one that needs a timed hit, and arrows on the road for a
+-- player who seems lost.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -37,7 +38,7 @@ type Chevron = { parts: { BasePart }, offsets: { CFrame }, scale: number }
 
 local struck = false
 local heldHit = false
-local done = false
+local resting = false -- nothing to help with, and everything it drew is gone
 local forced: string? = nil
 local lastUseful = os.clock()
 local progress = ""
@@ -337,15 +338,15 @@ end
 local function decide()
 	local state = Store.get()
 	if not forced then
-		if done then
-			return
-		end
 		local second = Data.Config.regions[1].species[2]
-		if state and state.seals[second] then
-			done = true
-			destroy()
+		if state and state.seals[second] and not Data.Rules.powerLock(Data.Config, state) then
+			if not resting then
+				resting = true
+				destroy()
+			end
 			return
 		end
+		resting = false
 	end
 	local from = feet()
 	if not state or not from or Flow.isBusy() or Modal.isOpen() or StrikeControl.isHolding() then
@@ -353,7 +354,7 @@ local function decide()
 		return
 	end
 
-	local species = Data.Rules.guideSpecies(Data.Config, state.power, state.weapon, state.seals)
+	local species = Data.Rules.guideSpecies(Data.Config, state)
 	local goal = if species then locate(species, from) else nil
 	if not species or not goal then
 		rest()
@@ -401,7 +402,7 @@ local function decide()
 	local ring: Goal? = nil
 	local region = Data.Rules.currentRegion(Data.Config, state.seals)
 	local nextId = Data.Rules.nextGoal(Data.Config, region.id, state.seals)
-	if not heldHit and nextId and not Data.Rules.strikeRefusal(Data.Config, nextId, state.seals) then
+	if not heldHit and nextId and not Data.Rules.strikeRefusal(Data.Config, nextId, state) then
 		local hint = Data.Rules.hint(Data.Config, state.power, state.weapon, nextId)
 		if hint == "good" or hint == "perfect" then
 			local timed = locate(nextId, from)
@@ -428,7 +429,7 @@ function Guide.preview(part: string?)
 	forced = part
 	if not part then
 		rest()
-		if done then
+		if resting then
 			destroy()
 		end
 	end

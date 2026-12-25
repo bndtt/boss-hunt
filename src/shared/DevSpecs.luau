@@ -131,6 +131,10 @@ function DevSpecs.list(cfg: any): { Spec }
 		amount(`{path}.price`, "Weapons", `{weapon.name} price`, weapon.price, 0, 1000)
 	end
 
+	for _, region in cfg.regions or {} do
+		amount(`regions.{region.id}.power`, "Regions", `{region.id} opens at power`, region.power, 0, 1000)
+	end
+
 	local startSlots = if cfg.start then cfg.start.slots else 0
 	for index, price in cfg.slotPrices or {} do
 		amount(`slotPrices.{index}`, "Farm slots", `Slot {startSlots + index} price`, price, 0, 1000)
@@ -171,7 +175,8 @@ function DevSpecs.list(cfg: any): { Spec }
 	giant("minStrikes", "Strikes that earn the soul", 1, 8, 1)
 	giant("strikeEvery", "Between strikes (s)", 0.5, 10, 0.1)
 	giant("reach", "Strike reach (studs)", 20, 300, 5)
-	giant("worth", "Worth, times the best normal", 0.5, 10, 0.5)
+	giant("worth", "Gold, times the best beaten", 0.5, 10, 0.5)
+	giant("worthPower", "Power, times the best beaten", 0.5, 10, 0.5)
 	giant("size", "Size, for looks", 1, #(cfg.sizes or {}), 1)
 
 	local timing = cfg.timing or {}

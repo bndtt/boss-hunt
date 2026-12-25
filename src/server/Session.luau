@@ -21,6 +21,8 @@ export type Profile = {
 	seals: { [string]: boolean },
 	-- what a save held that this version does not know, kept for the version that does. Set by Save.unpack
 	unknown: { owned: { [string]: boolean }, seals: { [string]: boolean }, seen: { [string]: string } }?,
+	-- regions that have let this player in once; a later, higher power number never shuts them again
+	opened: { [string]: boolean },
 }
 
 -- A strike at the rare spawn: the id the client sent, the one the server has on the road, and who strikes. The rare
@@ -29,7 +31,7 @@ export type Attempt = { id: any, rare: any, now: number, player: any }
 
 function Session.new(ctx: Context): Profile
 	local start = ctx.cfg.start
-	return {
+	local profile: Profile = {
 		power = start.power,
 		gold = start.gold,
 		weapon = start.weapon,
@@ -42,7 +44,10 @@ function Session.new(ctx: Context): Profile
 		catches = 0,
 		rolled = 0,
 		seals = {},
+		opened = {},
 	}
+	ctx.rules.recordOpened(ctx.cfg, profile)
+	return profile
 end
 
 -- Call before anything that changes the farm, so elapsed time is paid at the rate that applied to it.
@@ -74,7 +79,8 @@ function Session.strike(
 	if not species or type(heldSeconds) ~= "number" or heldSeconds ~= heldSeconds or heldSeconds < 0 then
 		return false, "bad"
 	end
-	local refusal = rules.strikeRefusal(cfg, speciesId, profile.seals)
+	rules.recordOpened(cfg, profile)
+	local refusal = rules.strikeRefusal(cfg, speciesId, profile)
 	if refusal then
 		return false, refusal
 	end
@@ -125,6 +131,7 @@ function Session.strike(
 	local firstWin = not profile.seals[speciesId]
 	local firstKing = region.boss == speciesId and firstWin
 	profile.seals[speciesId] = true
+	rules.recordOpened(cfg, profile)
 	profile.seen[rules.seenKey(speciesId, catch.rarity, catch.size)] = true
 	result.catch = table.clone(catch)
 
@@ -198,6 +205,7 @@ function Session.choose(ctx: Context, profile: Profile, catchId: any, mode: any,
 	end
 
 	profile.pending = table.remove(profile.queue, 1)
+	ctx.rules.recordOpened(ctx.cfg, profile)
 	return true, nil
 end
 
@@ -208,6 +216,7 @@ function Session.retire(ctx: Context, profile: Profile, residentId: any): (boole
 	end
 	local resident = table.remove(profile.residents, index) :: any
 	profile.power += resident.retire
+	ctx.rules.recordOpened(ctx.cfg, profile)
 	return true, nil
 end
 
@@ -219,6 +228,8 @@ function Session.buy(ctx: Context, profile: Profile, kind: any, id: any): (boole
 			return false, "owned"
 		elseif not price then
 			return false, "bad"
+		elseif not rules.weaponSold(cfg, id, profile) then
+			return false, "sealed"
 		elseif rules.spendable(profile.gold) < price then
 			return false, "poor"
 		end
@@ -266,6 +277,7 @@ function Session.snapshot(ctx: Context, profile: Profile): any
 		seen = table.clone(profile.seen),
 		catches = profile.catches,
 		seals = table.clone(profile.seals),
+		opened = table.clone(profile.opened),
 	}
 end
 

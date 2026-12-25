@@ -1,6 +1,7 @@
 --!strict
 return {
-	-- absorb and gold are what a Normal catch of that creature is worth
+	-- absorb and gold are what a Normal catch of that creature is worth. hp is measured by the simulation for a player who
+	-- buys each region's shop weapon and wins its boss's
 	species = {
 		{ id = "JellySpirit", name = "Jelly Spirit", hp = 100, absorb = 12, gold = 1 },
 		{ id = "WildBoar", name = "Wild Boar", hp = 240, absorb = 18, gold = 2 },
@@ -8,23 +9,23 @@ return {
 		{ id = "BambooBear", name = "Bamboo Bear", hp = 1600, absorb = 60, gold = 5 },
 		{ id = "JadeGolem", name = "Jade Golem", hp = 3500, absorb = 200, gold = 8 },
 		{ id = "ForestKing", name = "Forest King", hp = 11000, absorb = 1000, gold = 10 },
-		{ id = "Scarab", name = "Scarab", hp = 17000, absorb = 1100, gold = 14 },
-		{ id = "Scorpion", name = "Scorpion", hp = 50000, absorb = 1800, gold = 20 },
-		{ id = "Cobra", name = "Cobra", hp = 130000, absorb = 3000, gold = 28 },
-		{ id = "JackalGuard", name = "Jackal Guard", hp = 260000, absorb = 5000, gold = 40 },
-		{ id = "StoneSphinx", name = "Stone Sphinx", hp = 480000, absorb = 20000, gold = 56 },
-		{ id = "SandColossus", name = "Sand Colossus", hp = 1500000, absorb = 60000, gold = 90 },
-		-- Lava is measured for the Storm Ring in hand (x6): the same pace as before with 1.5 times the health
-		{ id = "FireLizard", name = "Fire Lizard", hp = 2550000, absorb = 70000, gold = 120 },
-		{ id = "MagmaTurtle", name = "Magma Turtle", hp = 6000000, absorb = 110000, gold = 150 },
-		{ id = "LavaHound", name = "Lava Hound", hp = 12000000, absorb = 170000, gold = 200 },
-		{ id = "ObsidianKnight", name = "Obsidian Knight", hp = 22500000, absorb = 260000, gold = 250 },
-		{ id = "BullDemon", name = "Bull Demon", hp = 39000000, absorb = 800000, gold = 320 },
-		{ id = "VolcanoDragon", name = "Volcano Dragon", hp = 97500000, absorb = 2500000, gold = 500 },
+		{ id = "Scarab", name = "Scarab", hp = 21000, absorb = 1100, gold = 14 },
+		{ id = "Scorpion", name = "Scorpion", hp = 61000, absorb = 1800, gold = 20 },
+		{ id = "Cobra", name = "Cobra", hp = 140000, absorb = 3000, gold = 28 },
+		{ id = "JackalGuard", name = "Jackal Guard", hp = 270000, absorb = 5000, gold = 40 },
+		{ id = "StoneSphinx", name = "Stone Sphinx", hp = 660000, absorb = 20000, gold = 56 },
+		{ id = "SandColossus", name = "Sand Colossus", hp = 2200000, absorb = 60000, gold = 90 },
+		{ id = "FireLizard", name = "Fire Lizard", hp = 2900000, absorb = 70000, gold = 120 },
+		{ id = "MagmaTurtle", name = "Magma Turtle", hp = 10000000, absorb = 110000, gold = 150 },
+		{ id = "LavaHound", name = "Lava Hound", hp = 21000000, absorb = 170000, gold = 200 },
+		{ id = "ObsidianKnight", name = "Obsidian Knight", hp = 45000000, absorb = 260000, gold = 250 },
+		{ id = "BullDemon", name = "Bull Demon", hp = 74000000, absorb = 800000, gold = 320 },
+		{ id = "VolcanoDragon", name = "Volcano Dragon", hp = 190000000, absorb = 2500000, gold = 500 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
-	-- creature at index k lives on step k of the road. reward is the weapon for the first win over the boss
+	-- creature at index k lives on step k of the road. reward is the weapon for the first win over the boss. power is what
+	-- a player needs, besides that boss, before the region lets them in
 	regions = {
 		{
 			id = "Forest",
@@ -34,17 +35,19 @@ return {
 		},
 		{
 			id = "Desert",
+			power = 5000,
 			species = { "Scarab", "Scorpion", "Cobra", "JackalGuard", "StoneSphinx" },
 			boss = "SandColossus",
 			reward = "StormRing",
 		},
 		{
 			id = "Lava",
+			power = 350000,
 			species = { "FireLizard", "MagmaTurtle", "LavaHound", "ObsidianKnight", "BullDemon" },
 			boss = "VolcanoDragon",
 			reward = "DragonScythe",
 		},
-	} :: { { id: string, species: { string }, boss: string, reward: string? } },
+	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
 	-- the golden or giant creature on the road. Every is measured from one appearance to the next; grace lets a
 	-- hit that was started in time still count
@@ -59,8 +62,8 @@ return {
 	},
 
 	-- the giant every player on the server fights together. every runs from one arrival to the next, and the bell rings
-	-- warn seconds before it; hpPerPlayer is added by each player's first strike. worth is times the strongest normal
-	-- creature of the furthest region a player has open; size is only for looks
+	-- warn seconds before it; hpPerPlayer is added by each player's first strike. worth (gold) and worthPower (absorb)
+	-- are times those of the strongest normal creature the player has beaten; size is only for looks
 	world = {
 		bosses = {
 			{ id = "NineTails", name = "Nine-Tailed Fox" },
@@ -75,18 +78,22 @@ return {
 		strikeEvery = 2,
 		reach = 110,
 		worth = 2,
+		-- twice the power would do the work of 10 to 34 fights at once (simulated)
+		worthPower = 1,
 		size = 3,
 	},
 
-	-- price is absent on the reward weapon, which is what keeps it out of the shop
+	-- price is absent on a boss's reward, which is what keeps it from being sold. region: sold once that region is open
 	weapons = {
 		{ id = "JadeSaber", name = "Jade Saber", damage = 1, price = 0 },
 		{ id = "SunSpear", name = "Sun Spear", damage = 1.5, price = 600 },
 		{ id = "ThunderHammer", name = "Thunder Hammer", damage = 2.5, price = 2000 },
 		{ id = "JinguBang", name = "Ruyi Jingu Bang", damage = 4 },
-		{ id = "StormRing", name = "Eye of the Storm", damage = 6 },
-		{ id = "DragonScythe", name = "Dragonfang Scythe", damage = 9 },
-	} :: { { id: string, name: string, damage: number, price: number? } },
+		{ id = "ScarabSickle", name = "Scarab Sickle", damage = 6, price = 20000, region = "Desert" },
+		{ id = "StormRing", name = "Eye of the Storm", damage = 8 },
+		{ id = "Dragonmaw", name = "Dragonmaw", damage = 12, price = 200000, region = "Lava" },
+		{ id = "DragonScythe", name = "Dragonfang Scythe", damage = 16 },
+	} :: { { id: string, name: string, damage: number, price: number?, region: string? } },
 
 	rarities = {
 		{ name = "Normal", chance = 60, absorb = 1, gold = 1 },

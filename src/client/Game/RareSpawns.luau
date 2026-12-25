@@ -61,7 +61,7 @@ local function update()
 			continue
 		end
 		if not entry.removeBeam then
-			if not state or not Data.Rules.regionOpen(Data.Config, entry.rare.region, state.seals) then
+			if not state or not Data.Rules.regionOpen(Data.Config, entry.rare.region, state) then
 				continue
 			end
 			place(entry)

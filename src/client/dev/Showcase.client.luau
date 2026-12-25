@@ -5,6 +5,8 @@
 --   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm [resident id to replace]     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     book Desert | off     board 8     guide arrow | ring | trail | off     menu (dev menu)
 --   world [seconds of bell] (calls the world boss for real)     world go     world hit 0.6     ui world (its bar and card)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
+--   gain 499 1499 ForestKing 5 [last creature beaten] [new] (the HUD only: power from, to, whose soul, its rarity; new = that creature's seal is lit by it)
+--   stats [full] (full = as if far into the game)     veil 0.6 [Forest] (stands you before that arena's exit with this part of the power; 1 opens it for good)
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
 local RunService = game:GetService("RunService")
 if not RunService:IsStudio() then
@@ -76,7 +78,7 @@ local function run(line: string)
 				end
 				seals[region.boss] = true
 			end
-			Gates.update(seals)
+			Gates.update({ seals = seals, power = math.huge, opened = {} })
 		elseif w[1] == "herd" then
 			local id = w[3] or "Forest"
 			local spot = Layout.herd(id, 1)
@@ -146,7 +148,74 @@ local function run(line: string)
 end
 
 -- The real game, not a staged scene: same modules, same server requests, HUD left alone.
-local REAL: { [string]: (string?, string?, string?) -> () } = {
+-- the current State as if every creature up to this one had been beaten
+local function pretend(last: string?): any
+	local state = table.clone(require(gameFolder.Store).get())
+	state.seals, state.seen, state.opened, state.pending = table.clone(state.seals), table.clone(state.seen), {}, nil
+	if last then
+		table.clear(state.seals)
+		for _, region in Config.regions do
+			for _, species in region.species do
+				state.seals[species] = true
+				if species == last then return state end
+			end
+			state.seals[region.boss] = true
+			if region.boss == last then return state end
+		end
+	end
+	return state
+end
+
+local REAL: { [string]: (...string?) -> () } = {
+	gain = function(from, to, species, rarity, last, new)
+		local Hud = require(script.Parent.Parent.ui.Hud) :: any
+		local before, after = pretend(last), pretend(last)
+		before.power, after.power = tonumber(from) or 100, tonumber(to) or 200
+		before.pending = { id = "show", species = species or "JellySpirit", rarity = tonumber(rarity) or 1, size = 1 }
+		if new and last then
+			before.seals[last] = nil
+		end
+		Hud.update(before)
+		task.wait(1.2)
+		Hud.update(after)
+		task.wait(4)
+		Hud.update(require(gameFolder.Store).get())
+	end,
+	stats = function(full)
+		local Stats = require(script.Parent.Parent.ui.Stats) :: any
+		if Stats.isOpen() then
+			Stats.close()
+			return
+		end
+		Stats.open()
+		if full then
+			local state = pretend("SandColossus")
+			state.power, state.weapon, state.slots, state.goldPerSec, state.catches = 4812650, "JinguBang", 6, 48250, 1284
+			state.residents = { { id = "a", species = "StoneSphinx", rarity = 6, size = 3, gold = 10080 }, { id = "b", species = "Cobra", rarity = 3, size = 1, gold = 112 } }
+			for i, region in Config.regions do
+				for j, species in region.species do
+					state.seen[`{species}:{(i + j) % 7 + 1}:1`] = true
+				end
+			end
+			Stats.refresh(state)
+		end
+	end,
+	veil = function(part, id)
+		local at = 1
+		for i, region in Config.regions do
+			at = if region.id == id then i else at
+		end
+		local beyond = assert(Config.regions[at + 1], "nothing behind that arena")
+		local state = pretend(nil)
+		state.seals[Config.regions[at].boss] = true
+		state.power = (tonumber(part) or 0) * beyond.power
+		local exit = Layout.exit(Config.regions[at].id)
+		local stand = exit.Position + exit.LookVector * 34 + Vector3.new(0, 4, 0)
+		assert(player.Character):PivotTo(CFrame.lookAt(stand, stand - exit.LookVector))
+		workspace.CurrentCamera.CFrame = CFrame.lookAt(stand + exit.LookVector * 14 + Vector3.new(0, 5, 0), stand + Vector3.new(0, 4, 0))
+		task.wait(0.3)
+		Gates.update(state)
+	end,
 	hunt = function(held)
 		local Targets, Flow, Net = require(gameFolder.Targets), require(gameFolder.Flow), require(gameFolder.Net)
 		local char = player.Character :: Model
@@ -252,7 +321,7 @@ workspace:GetAttributeChangedSignal("Show"):Connect(function()
 	local real = REAL[w[1]]
 	if real then
 		workspace:SetAttribute("ShowState", "running")
-		local ok, err = pcall(real, w[2], w[3], w[4])
+		local ok, err = pcall(real, table.unpack(w, 2))
 		workspace:SetAttribute("ShowState", if ok then "done" else "error " .. tostring(err))
 	else
 		run(line)
