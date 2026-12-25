@@ -1,6 +1,6 @@
 # phones: less work for weak devices
 
-Counts, changes and what to measure on a real phone: `docs/performance.md`. **Already contains `walk`, `walkreview` and `regions`** (their commits up to 03:06), so merge those first; then only later edits of theirs can still conflict.
+Counts, changes and what to measure on a real phone: `docs/performance.md`. **Already contains `main` up to 09158d2** (walk, walkreview, regions, server and menu fixes), so it should merge without conflicts from there.
 
 **New files**: `fx/Detail.luau` (who is posed how often), `fx/Thin.client.luau` (hides tiny far scenery, off on computers), `tools/count_cost.py` + `.luau`, `tests/power.luau` (`sh tests/fx.sh tests/power.luau`).
 
