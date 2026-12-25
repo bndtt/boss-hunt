@@ -27,6 +27,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 	PearlCrab = { height = 8.9, radius = 4.8, burst = Color3.fromRGB(110, 245, 230) },
+	LanternFish = { height = 11.7, radius = 4.2, long = 17, burst = Color3.fromRGB(255, 176, 70) },
 }
 Creatures.info = INFO
 
@@ -276,6 +277,22 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.clawR, p.clawL = A(0, 0, 10 + sin(t * 1.4) * 5 - snap * 26), A(0, 0, -10 - sin(t * 1.4 + 1) * 5 + snap * 26)
 		p.eyeR, p.eyeL = A(sin(t * 1.2) * 7, sin(t * 0.6) * 14, -sin(t * 0.9) * 6), A(sin(t * 1.2 + 0.8) * 7, sin(t * 0.6) * 14, sin(t * 0.9) * 6)
 		return w * math.abs(sin(t * 8)) * 0.2, 0
+	end,
+	LanternFish = function(t, w, p)
+		-- the swing starts at the nose and runs back to the tail fin
+		local beat, wide = 1.8 + w * 4.2, 0.45 + w * 0.55
+		p.body = A(sin(t * 1.1) * 2 - w * 3, sin(t * beat) * 6 * wide, sin(t * 0.8) * 2)
+		p.tailA = A(0, sin(t * beat - 0.9) * 20 * wide, 0)
+		p.tailB = A(0, sin(t * beat - 1.8) * 30 * wide, 0)
+		p.sail = A(0, 0, sin(t * beat - 0.6) * 7 * wide)
+		p.finR, p.finL = A(0, -w * 14, sin(t * (2.2 + w * 3)) * 18 - 4), A(0, w * 14, -sin(t * (2.2 + w * 3)) * 18 + 4)
+		p.footR, p.footL = A(sin(t * 2.6) * 12 - w * 18, 0, 5), A(sin(t * 2.6 + 1.4) * 12 - w * 18, 0, -5)
+		p.rod = A(sin(t * 1.3) * 3 - w * 4, sin(t * beat - 0.5) * -4 * wide, 0)
+		p.lamp = A(sin(t * 1.3 + 0.9) * 8 + w * 10, 0, sin(t * beat - 1) * 10 * wide)
+		p.fry = A(0, t * 70 % 360, 0)
+		-- a slow gape, then a snap shut
+		p.jaw = A(-3 - 15 * math.max(0, sin(t * 0.8)) ^ 3 * (1 - w) - w * 2 * sin(t * 3))
+		return sin(t * 1.5) * 0.35 + 0.15, 0
 	end,
 }
 

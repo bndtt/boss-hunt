@@ -33,12 +33,12 @@ c.add2('eye', plate([(-.62, -.22), (.68, .32), (.5, .72), (-.1, .72), (-.6, .3)]
 def claw(k):
     e = Vector((2.5, 2.4, -1.5)); s = lambda v: tuple(e + (Vector(v) - e) * k)
     return ((tube([(2.4, 2.4, -1.4), s((3.6, 2.3, -2.3)), s((4.2, 3.2, -3.2))], [.62 * k, .6 * k, .6 * k], limb, 9, 7), 'arm'), (blob([ball(s((4.15, 3.95, -3.6)), (1.15 * k, 1.15 * k, .95 * k), limb), ball(s((4.6, 4.7, -3.8)), (.75 * k, .8 * k, .7 * k), limb)], .16, 380), 'arm'),
-        (tube([s((4.75, 4.7, -3.8)), s((5.35, 5.9, -4.05)), s((4.55, 7.3, -4.4))], [.72 * k, .58 * k, .03], lambda p, n: mix(limb(p, n), tip(p, n), smooth(5.2, 6.3, p[1])), 9, 10, .8), 'arm'), (ring(.62 * k, .15 * k, gold, s((3.85, 2.85, -2.85)), rot(40, 0, -30), 16, 5), 'arm'),
+        (tube([s((4.75, 4.7, -3.8)), s((5.35, 5.9, -4.05)), s((4.55, 7.3, -4.4))], [.72 * k, .58 * k, .03], lambda p, n: mix(limb(p, n), tip(p, n), smooth(5.2, 6.3, p[1])), 9, 10, .8), 'arm'), (ring(.72 * k, .15 * k, gold, s((3.85, 2.85, -2.85)), rot(40, 0, -30), 16, 5), 'arm'),
         (tube([s((3.6, 4.4, -3.75)), s((3.05, 5.5, -4.0)), s((3.8, 6.75, -4.35))], [.5 * k, .44 * k, .03], lambda p, n: mix(limb(p, n), tip(p, n), smooth(5.0, 6.0, p[1])), 8, 9, .8), 'claw')) + tuple((ball(s(q), .16 * k, tip, sub=1), g) for q, g in (((4.75, 5.7, -4.05), 'arm'), ((3.55, 5.45, -4.05), 'claw')))
 for sh, g in claw(1.02): c.add(g + 'R', sh)
 for sh, g in claw(.8): c.add(g + 'L', mirror(sh))
 for g, z0, z1, L in (('legA', -.4, -1.1, 5.1), ('legB', .8, 1.0, 5.5), ('legC', 1.8, 3.0, 4.9)):
-    zm = (z0 + z1) / 2; c.add2(g, tube([(2.5, 2.4, z0), (3.7, 3.0, zm), (4.5, 2.5, z1 * .9)], [.5, .48, .4], limb, 8, 7)); c.add2(g, tube([(4.4, 2.6, z1 * .88), (L, 1.4, z1), (L + .15, .02, z1 * 1.1)], [.4, .3, .03], lambda p, n: mix(limb(p, n), tip(p, n), smooth(1.3, .5, p[1])), 7, 7)); c.add2(g, ball((4.45, 2.6, z1 * .89), .5, gold, sub=1))
+    zm = (z0 + z1) / 2; c.add2(g, tube([(2.5, 2.4, z0), (3.7, 3.0, zm), (4.5, 2.5, z1 * .9)], [.5, .48, .4], limb, 8, 7)); c.add2(g, tube([(4.4, 2.6, z1 * .88), (L, 1.4, z1), (L + .15, .02, z1 * 1.1)], [.4, .3, .03], lambda p, n: mix(limb(p, n), tip(p, n), smooth(1.3, .5, p[1])), 7, 7)); c.add2(g, ball((4.45, 2.6, z1 * .89), .58, gold, sub=1))
 H_ = (0, 0, .5)
 c.add('house', lathe([(2.15, 3.4), (2.2, 3.85), (1.85, 3.95), (1.85, 4.25), (1.6, 4.32), (.02, 4.34)], pearl, 16, H_)); c.add('house', ring(2.12, .13, gold, (0, 3.9, .5), None, 24, 5)); c.add('house', ring(1.72, .09, gold, (0, 4.3, .5), None, 20, 5))
 for x in (1.12, -1.12):
@@ -50,6 +50,49 @@ c.add('house', lathe([(.2, 8.05), (.3, 8.2), (.12, 8.35), (.02, 8.4)], gold, 8, 
 c.add('pearl', ball((0, 5.35, .5), .92, PEARL, sub=2), 'g'); c.add('house', lathe([(.75, 4.3), (.95, 4.55), (.6, 4.62), (.02, 4.6)], gold, 10, H_))
 coral(c, 'body', (2.35, 3.0, 1.7), 1.0, '#ffb63d', .3); coral(c, 'body', (-2.3, 3.1, 1.2), .85, '#ffb63d', -.35); coral(c, 'body', (-1.5, 3.0, 2.4), .8, '#8f6bff', -.2); c.add('body', spike((.6, 3.0, 2.4), (.9, 4.0, 3.2), .45, '#8f6bff', (0, .1, 0), .8))
 out['PearlCrab'] = c
+
+def web(r0, r1, tips, color, notch=.8, bend=(0, 0, 0), th=.07, n=4, pleat=.1, hard=24):
+    """A webbed fin: rays from the root line r0-r1 to the tips, with the skin between them cut back to `notch`."""
+    r0, r1, bend = Vector(r0), Vector(r1), Vector(bend); T_ = [Vector(t) for t in tips]; N = len(T_); cols = []
+    for i in range(2 * N - 1):
+        u = i / (2 * N - 2); a = r0.lerp(r1, u); b = T_[i // 2] if i % 2 == 0 else a + ((T_[i // 2] + T_[i // 2 + 1]) / 2 - a) * notch; cols.append([a.lerp(b, s / n) + bend * (s / n) ** 2 for s in range(n + 1)])
+    nor = (cols[0][n] - cols[0][0]).cross(cols[-1][n] - cols[0][0]); nor = nor.normalized() if nor.length > 1e-6 else Vector((1, 0, 0)); bm = bmesh.new(); F, K = [], []
+    for i, c in enumerate(cols):
+        h = lambda s: nor * ((pleat if i % 2 == 0 else 0) * min(1, 2.5 * (1 - s / n)) + th * (1 - .8 * s / n))
+        F.append([bm.verts.new(B(q + h(s))) for s, q in enumerate(c)]); K.append([bm.verts.new(B(q - h(s))) for s, q in enumerate(c)])
+    for i in range(len(cols) - 1):
+        for s in range(n): bm.faces.new((F[i][s], F[i + 1][s], F[i + 1][s + 1], F[i][s + 1])); bm.faces.new((K[i][s], K[i][s + 1], K[i + 1][s + 1], K[i + 1][s]))
+        for s in (0, n): bm.faces.new((F[i][s], K[i][s], K[i + 1][s], F[i + 1][s]))
+    for i in (0, -1):
+        for s in range(n): bm.faces.new((F[i][s], F[i][s + 1], K[i][s + 1], K[i][s]))
+    bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+def fade(at, d0, d1, a, b): at = Vector(at); a, b = rgb(a), rgb(b); return lambda p, n: mix(a, b, smooth(d0, d1, (Vector(p) - at).length))
+
+# ------------------------------------------------------------------ Lantern Fish: the angler that lights the palace road
+l = Asset('LanternFish').seg('body', (0, 4.9, .6)).seg('jaw', (0, 4.1, -.3), 'body').seg('tailA', (0, 5.0, 3.4), 'body').seg('tailB', (0, 5.1, 5.3), 'tailA').seg('sail', (0, 7.4, .6), 'body').seg('rod', (0, 7.6, -1.4), 'body').seg('lamp', (0, 10.7, -5.6), 'rod').seg('fry', (0, 8.9, -5.6), 'lamp').seg2('fin', (2.6, 4.3, .5), 'body').seg2('foot', (1.4, 2.6, 1.0), 'body')
+sk = lambda p, n: mix(mix(mix(rgb('#5426b4'), rgb('#b562ff'), .5 + .5 * n[1] + .1 * n[0]), rgb('#ff6fae'), .8 * smooth(5.2, 3.6, p[1] - .25 * abs(p[2]))), rgb('#ffd9b0'), .8 * smooth(-.35, -.9, n[1])); FIN = '#ff5f9e'; FINL = '#ffd2b4'; dark = two2('#1c0a36', '#3a1450')
+l.add('body', blob([ball((0, 5.9, -.6), (2.75, 2.2, 2.7), sk), ball((0, 5.0, 1.3), (2.6, 2.5, 2.8), sk), ball((0, 4.9, 3.0), (1.5, 1.6, 1.5), sk), ball((1.7, 5.4, -1.2), (1.3, 1.2, 1.5), sk), ball((-1.7, 5.4, -1.2), (1.3, 1.2, 1.5), sk)], .24, 1100, soft=.3))
+l.add('body', ball((0, 4.1, -1.0), (2.35, 1.2, 2.1), dark, sub=2)); l.add('body', tube([(2.75, 4.0, -.2), (2.55, 4.75, -2.0), (1.5, 5.0, -3.2), (0, 5.1, -3.65), (-1.5, 5.0, -3.2), (-2.55, 4.75, -2.0), (-2.75, 4.0, -.2)], [.3, .44, .46, .44, .46, .44, .3], sk, 8, 20))
+l.add('jaw', blob([ball((0, 3.05, -1.5), (2.5, .95, 2.35), sk), ball((0, 2.9, .2), (2.1, 1.0, 1.6), sk), tube([(2.75, 3.8, -.4), (2.6, 3.45, -2.3), (1.5, 3.4, -3.8), (0, 3.4, -4.35), (-1.5, 3.4, -3.8), (-2.6, 3.45, -2.3), (-2.75, 3.8, -.4)], [.4, .52, .55, .55, .55, .52, .4], sk, 8, 18)], .2, 900, soft=.3)); l.add('jaw', ball((0, 3.75, -1.8), (1.0, .35, 1.6), '#ff4f8f', rot(-6, 0, 0), 2))
+ivory = two2('#d9c9b8', '#fffdf0')
+for a, L in ((-72, .8), (-50, 1.25), (-27, .9), (-8, 1.35), (13, .85), (34, 1.3), (56, .9)):
+    q = math.radians(a); x, z = math.sin(q) * 2.45, -math.cos(q) * 3.9 - .1; l.add('jaw', tube([(x, 3.7, z), (x * 1.02, 3.75 + L * .55, z - .22), (x * .94, 3.75 + L, z - .05)], [.26, .19, .01], ivory, 6, 4))
+for a, L in ((-60, .75), (-38, 1.0), (-17, .7), (3, .9), (24, .7), (45, 1.05), (66, .75)):
+    q = math.radians(a); x, z = math.sin(q) * 2.3, -math.cos(q) * 3.25 - .1; l.add('body', tube([(x, 4.85, z), (x, 4.7 - L, z + .05)], [.22, .01], ivory, 6, 3))
+for x, y, z, r in ((2.62, 5.1, .4, .24), (2.62, 5.15, 1.3, .27), (2.4, 5.2, 2.2, .24), (1.95, 5.2, 3.0, .2), (2.3, 6.4, .6, .16), (2.1, 6.6, 1.5, .18)): both(l, 'body', ball((x, y, z), (r * .6, r, r), AQUA, sub=1), 'g')
+for sh, mt in ((ball((1.72, 6.65, -2.35), (.85, .9, .75), '#fffdf2', sub=2), 'm'), (ball((1.84, 6.55, -2.98), (.36, .54, .22), '#ffb52e', rot(0, -22, 0), 2), 'g'), (ball((1.86, 6.55, -3.12), (.15, .36, .14), '#160a30', rot(0, -22, 0), 2), 'm'), (plate([(-1.0, -.42), (1.0, .42), (.85, 1.0), (-.1, 1.1), (-.95, .5)], .8, sk, rot(16, -20, 0), (1.76, 6.98, -2.62), .55), 'm'), (spike((2.3, 7.3, -1.8), (3.3, 8.5, -.6), .4, FIN, (0, .2, 0), .5), 'm')): both(l, 'body', sh, mt)
+l.add('rod', tube([(0, 7.4, -1.2), (0, 9.6, -1.0), (0, 11.2, -2.6), (0, 11.4, -4.6), (0, 10.75, -5.6)], [.42, .32, .24, .18, .1], lambda p, n: mix(sk(p, n), rgb('#ffcf4a'), smooth(9.2, 11, p[1])), 8, 16, up=(1, 0, 0))); l.add('rod', ring(.42, .12, gold, (0, 8.4, -1.06), None, 14, 5))
+lm = (0, 0, -5.6); l.add('lamp', ring(.2, .07, gold, (0, 10.6, -5.6), rot(90, 0, 0), 10, 5))
+l.add('lamp', lathe([(.02, 7.85), (.62, 7.9), (1.12, 8.35), (1.32, 8.9), (1.12, 9.45), (.62, 9.95), (.02, 10.0)], lambda p, n: mix(rgb('#ff5a1c'), rgb('#ffb030'), smooth(1.2, 0, abs(p[1] - 8.9))), 12, lm), 'g')
+for h, r in ((8.35, 1.14), (8.9, 1.35), (9.45, 1.14)): l.add('lamp', ring(r, .06, '#c22238', (0, h, -5.6), None, 16, 4))
+l.add('lamp', lathe([(.4, 10.45), (.5, 10.3), (.95, 9.95), (.85, 9.8), (.02, 9.8)], gold, 10, lm)); l.add('lamp', lathe([(.02, 7.95), (.75, 7.95), (.8, 7.8), (.4, 7.6), (.02, 7.6)], gold, 10, lm)); l.add('lamp', ball((0, 7.4, -5.6), .22, PEARL, sub=1), 'g'); l.add('lamp', tube([(0, 7.25, -5.6), (0, 6.7, -5.6), (0, 6.1, -5.6)], [.16, .2, .3], '#e0263c', 7, 3, up=(0, 0, 1)))
+for i in range(3):
+    a = i / 3 * math.tau; at = Vector((math.cos(a) * 2.15, 8.9 + .45 * math.sin(a * 2 + 1), -5.6 + math.sin(a) * 2.15)); f_ = Vector((math.sin(a), 0, -math.cos(a))); l.add('fry', tube([at + f_ * .42, at + f_ * .1, at - f_ * .3, at - f_ * .42], [.04, .19, .07, .05], AQUA, 6, 6), 'g'); l.add('fry', tube([at - f_ * .38, at - f_ * .6, at - f_ * .75], [.05, .2, .02], AQUA, 5, 3, .25, (1, 0, 0)), 'g')
+l.add('sail', web((0, 7.6, -.3), (0, 6.3, 3.0), [(0, 9.6, .3), (0, 10.4, 1.7), (0, 9.9, 3.1), (0, 8.9, 4.2), (0, 7.6, 4.7)], fade((0, 7, 1.2), .6, 3.4, FIN, FINL), .78)); [l.add('sail', tube([(0, y0, z0), (0, y1, z1)], [.17, .03], '#8a2fd0', 5, 3)) for y0, z0, y1, z1 in ((7.6, -.2, 9.75, .35), (7.5, .6, 10.55, 1.75), (7.1, 1.4, 10.05, 3.2), (6.6, 2.2, 9.05, 4.3))]
+l.add('tailA', tube([(0, 4.95, 3.0), (0, 5.0, 4.2), (0, 5.1, 5.5)], [1.4, 1.0, .72], sk, 10, 6)); l.add('tailA', ring(.92, .17, gold, (0, 5.05, 4.75), rot(90, 0, 0), 16, 5)); l.add('tailA', ball((0, 6.08, 4.75), .24, PEARL, sub=1), 'g')
+for s_, k in ((1, 1), (-1, .85)): l.add('tailB', web((0, 5.1 + s_ * .55, 5.2), (0, 5.1, 5.7), [(0, 5.1 + s_ * 3.6 * k, 6.6), (0, 5.1 + s_ * 3.9 * k, 8.3), (0, 5.1 + s_ * 2.6 * k, 9.2), (0, 5.1 + s_ * 1.2 * k, 8.6), (0, 5.1, 7.6)], fade((0, 5.1, 5.4), .5, 4, FIN, FINL), .8, (.3 * s_, 0, 0)))
+l.add2('fin', web((2.35, 5.0, .3), (2.35, 3.8, 1.1), [(4.9, 6.2, .8), (5.6, 5.2, 1.7), (5.5, 4.0, 2.5), (4.7, 3.0, 2.9), (3.6, 2.6, 2.7)], fade((2.4, 4.4, .7), .5, 3.4, FIN, FINL), .8, (0, -.2, .4))); l.add2('foot', web((1.3, 2.6, .5), (1.2, 2.6, 1.6), [(2.0, 1.0, .6), (2.2, .9, 1.7), (1.9, 1.3, 2.7)], fade((1.3, 2.5, 1), .3, 1.9, FIN, FINL), .8))
+out['LanternFish'] = l
 
 names = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 look = 'look' in names; names = [q for q in names if q != 'look'] or list(out)
