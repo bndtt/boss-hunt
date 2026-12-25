@@ -20,6 +20,7 @@ import numpy as np
 SR = 44100
 HERE = Path(__file__).resolve().parent
 OUT, PREVIEW = HERE / "sfx", HERE / "preview"
+FADE = int(0.02 * SR)
 PEAK = 10 ** (-1.5 / 20)  # vorbis overshoots a little when decoded
 
 # Loudest tenth of a second in each group, in dB (K-weighted), so nothing jumps out when sounds follow each other.
@@ -185,8 +186,11 @@ def mix(d, *layers):
     out = np.zeros(int(d * SR))
     for start, gain, x in layers:
         i = int(start * SR)
-        x = x[:len(out) - i]
-        out[i:i + len(x)] += gain * x
+        x = gain * x[:len(out) - i]
+        # a layer that stops while it still rings would click
+        n = min(FADE, len(x))
+        x[len(x) - n:] *= np.linspace(1, 0, n)
+        out[i:i + len(x)] += x
     return out
 
 
