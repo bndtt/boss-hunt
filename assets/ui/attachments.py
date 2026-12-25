@@ -7,7 +7,7 @@ OUT.mkdir(parents=True, exist_ok=True); sheet = []
 for f in sorted((HERE / 'attachments').glob('*.png')):
     p = str(TMP / f.name); sheet.append(p)
     # a dark rim keeps every shape apart from the card behind it
-    run('magick', str(f), '-trim', '+repage', '-modulate', '108,112', '-resize', '168x168', '-gravity', 'center', '-background', 'none', '-extent', '180x180',
+    run('magick', str(f), '-trim', '+repage', '-modulate', '106,128', '-resize', '168x168', '-gravity', 'center', '-background', 'none', '-extent', '180x180',
         '(', '+clone', '-alpha', 'extract', '-morphology', 'Dilate', 'Disk:3', '-blur', '0x0.7', '-background', '#1c0716', '-alpha', 'shape', ')', '+swap', '-compose', 'over', '-composite', p)
     # colour is kept under see-through edges, or they would darken when the picture is scaled
     raw = run('magick', p, '(', p, '-blur', '0x3', '-alpha', 'off', ')', '-compose', 'DstOver', '-composite', p, '-compose', 'CopyOpacity', '-composite', '-depth', '8', 'rgba:-')
