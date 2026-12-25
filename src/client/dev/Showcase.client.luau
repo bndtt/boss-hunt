@@ -2,7 +2,7 @@
 --   look 0 20 60 0 10 0 (camera at, looking at)
 --   gate 3 [Desert] (lights that many seals; 5 opens it)     herd [walk|idle Desert] (one of each creature on step 1)
 --   strike JadeSaber BullDemon full [step x z degrees size region]     (full, tap or weak)
---   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     menu (dev menu)
+--   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     book Desert | off     board 8     guide arrow | ring | trail | off     menu (dev menu)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
 local RunService = game:GetService("RunService")
@@ -189,6 +189,30 @@ local REAL: { [string]: (string?) -> () } = {
 			Popup.screen(Vector2.new(500, 300), { "cross", "power" }, "+242", Theme.red, true)
 			Popup.screen(Vector2.new(500, 420), { "coin" }, "+18", Theme.gold)
 		end
+	end,
+	book = function(region)
+		local Book = require(script.Parent.Parent.ui.Book :: any)
+		if region == "off" then
+			Book.close()
+		else
+			Book.open(region)
+		end
+	end,
+	board = function(count)
+		local names = { "PopularLoner11224", "Mia", "xX_DragonSlayer_Xx", "Leo", "SunnyDay", "Kai", "Noah7", "Zoe" }
+		local rows = {}
+		for i = 1, tonumber(count) or 8 do
+			rows[i] = { userId = i, name = names[i], gold = 12600 / i ^ 2 }
+		end
+		require(gameFolder.Board).preview(rows)
+	end,
+	-- which of the things that hold the interface back is on
+	why = function()
+		local ui = script.Parent.Parent.ui :: any
+		workspace:SetAttribute("Why", `fight {require(gameFolder.Flow).isBusy()} menu {require(ui.Modal).isOpen()} holding {require(gameFolder.StrikeControl).isHolding()} tags {require(ui.Tags).isVisible()}`)
+	end,
+	guide = function(state)
+		require(gameFolder.Guide).preview(if state == "off" then nil else state)
 	end,
 	home = function()
 		require(gameFolder.Travel).home()

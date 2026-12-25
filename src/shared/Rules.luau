@@ -375,4 +375,146 @@ function Rules.rareRefusal(
 	return nil
 end
 
+export type BookEntry = { rarities: { [number]: boolean }, size: number }
+
+-- size is the biggest caught, 0 while never caught. The two numbers count creature and rarity pairs: found, of all.
+function Rules.book(cfg: any, seen: { [string]: boolean }): ({ [string]: BookEntry }, number, number)
+	local entries: { [string]: BookEntry } = {}
+	local total = 0
+	local function add(speciesId: string)
+		entries[speciesId] = { rarities = {}, size = 0 }
+		total += #cfg.rarities
+	end
+	for _, region in cfg.regions do
+		for _, speciesId in region.species do
+			add(speciesId)
+		end
+		add(region.boss)
+	end
+	local found = 0
+	for key, value in seen do
+		local speciesId, rarityText, sizeText = string.match(key, "^(.-):(%d+):(%d+)$")
+		local entry = if speciesId then entries[speciesId] else nil
+		local rarity, size = tonumber(rarityText), tonumber(sizeText)
+		if value and entry and rarity and size and cfg.rarities[rarity] and cfg.sizes[size] then
+			if not entry.rarities[rarity] then
+				entry.rarities[rarity] = true
+				found += 1
+			end
+			entry.size = math.max(entry.size, size)
+		end
+	end
+	return entries, found, total
+end
+
+export type Farmer = { userId: number, name: string, gold: number }
+export type Ranked = { userId: number, name: string, gold: number, rank: number }
+
+-- The richest first. Equal farms share a rank and stand in a fixed order, so rows never swap about.
+function Rules.board(farmers: { Farmer }, limit: number): { Ranked }
+	local list: { Ranked } = {}
+	for _, farmer in farmers do
+		table.insert(list, { userId = farmer.userId, name = farmer.name, gold = farmer.gold, rank = 0 })
+	end
+	table.sort(list, function(a, b)
+		if a.gold ~= b.gold then
+			return a.gold > b.gold
+		elseif a.name ~= b.name then
+			return a.name < b.name
+		end
+		return a.userId < b.userId
+	end)
+	for index, entry in list do
+		local above = list[index - 1]
+		entry.rank = if above and above.gold == entry.gold then above.rank else index
+	end
+	for index = #list, limit + 1, -1 do
+		list[index] = nil
+	end
+	return list
+end
+
+-- Where the guide sends a player: the next goal, or, while that is still too strong, the strongest creature that one
+-- tap beats.
+function Rules.guideSpecies(cfg: any, power: number, weaponId: string, seals: { [string]: boolean }): string?
+	local region = Rules.currentRegion(cfg, seals)
+	local goal = Rules.nextGoal(cfg, region.id, seals)
+	if goal and not Rules.strikeRefusal(cfg, goal, seals) and Rules.hint(cfg, power, weaponId, goal) ~= "no" then
+		return goal
+	end
+	local best: string? = nil
+	for _, open in cfg.regions do
+		for _, speciesId in open.species do
+			if not Rules.strikeRefusal(cfg, speciesId, seals) and Rules.hint(cfg, power, weaponId, speciesId) == "yes" then
+				best = speciesId
+			end
+		end
+	end
+	return best or goal
+end
+
+export type Spot = { x: number, z: number }
+
+-- A walk that keeps to the road. ramps holds the z each ramp starts at (z falls along the road); villageZ is where
+-- the village road begins and roadHalf half its width.
+function Rules.roadPath(
+	ramps: { number },
+	rampLength: number,
+	villageZ: number,
+	roadHalf: number,
+	from: Spot,
+	to: Spot
+): { Spot }
+	local points: { Spot } = { from }
+	if from.z > villageZ and math.abs(from.x) > roadHalf then
+		table.insert(points, { x = 0, z = from.z })
+	end
+	local low, high = math.min(from.z, to.z), math.max(from.z, to.z)
+	local ends: { number } = {}
+	for _, start in ramps do
+		for _, z in { start, start - rampLength } do
+			if z > low and z < high then
+				table.insert(ends, z)
+			end
+		end
+	end
+	local forward = to.z < from.z
+	table.sort(ends, function(a, b)
+		if forward then
+			return a > b
+		end
+		return a < b
+	end)
+	for _, z in ends do
+		table.insert(points, { x = 0, z = z })
+	end
+	table.insert(points, to)
+	return points
+end
+
+function Rules.pathLength(points: { Spot }): number
+	local length = 0
+	for index = 2, #points do
+		local a, b = points[index - 1], points[index]
+		length += math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2)
+	end
+	return length
+end
+
+-- The point so far along a path, and the unit direction of travel there. nil past its end.
+function Rules.along(points: { Spot }, distance: number): (Spot?, Spot?)
+	local left = distance
+	for index = 2, #points do
+		local a, b = points[index - 1], points[index]
+		local x, z = b.x - a.x, b.z - a.z
+		local length = math.sqrt(x * x + z * z)
+		if length > 0 and left <= length then
+			local t = left / length
+			return { x = a.x + x * t, z = a.z + z * t }, { x = x / length, z = z / length }
+		end
+		left -= length
+	end
+	return nil, nil
+end
+
 return Rules

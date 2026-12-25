@@ -90,6 +90,21 @@ local draw: { [string]: (Frame, Color3?) -> () } = {
 		bar(holder, 0.15, 0.76, 0.14, 0.32, c)
 		bar(holder, 0.85, 0.76, 0.14, 0.32, c)
 	end,
+	book = function(holder, color)
+		bar(holder, 0.5, 0.55, 0.96, 0.72, color or Theme.red)
+		bar(holder, 0.29, 0.49, 0.38, 0.66, Theme.white, 4)
+		bar(holder, 0.71, 0.49, 0.38, 0.66, Theme.white, -4)
+		bar(holder, 0.5, 0.53, 0.08, 0.72, Theme.gold)
+		for _, x in { 0.29, 0.71 } do
+			bar(holder, x, 0.37, 0.22, 0.07, Theme.dim)
+			bar(holder, x, 0.55, 0.22, 0.07, Theme.dim)
+		end
+	end,
+	hammer = function(holder, color)
+		bar(holder, 0.42, 0.6, 0.17, 0.78, Color3.fromRGB(190, 122, 70), 45)
+		bar(holder, 0.66, 0.34, 0.66, 0.32, color or Color3.fromRGB(196, 206, 232), 45)
+		bar(holder, 0.66, 0.34, 0.12, 0.34, Theme.gold, 45)
+	end,
 	lock = function(holder, color)
 		local c = color or Theme.white
 		ring(holder, 0.46, 0.34, c, 3)

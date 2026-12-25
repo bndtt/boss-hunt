@@ -57,10 +57,27 @@ local function stopSkip()
 	end
 end
 
+-- The dev menu lies over the show, and a tap on it is meant for it alone.
+local function onDevMenu(input: InputObject): boolean
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	if not playerGui then
+		return false
+	end
+	for _, object in playerGui:GetGuiObjectsAtPosition(input.Position.X, input.Position.Y) do
+		if object:FindFirstAncestor("BossHuntDev") then
+			return true
+		end
+	end
+	return false
+end
+
 local function listenSkip()
 	stopSkip()
 	skipConnection = UserInputService.InputBegan:Connect(function(input, processed)
 		local kind, key = input.UserInputType, input.KeyCode
+		if (kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1) and onDevMenu(input) then
+			return
+		end
 		-- pointer taps count even when "processed": the show may cover the screen with its own gui
 		if
 			kind == Enum.UserInputType.Touch

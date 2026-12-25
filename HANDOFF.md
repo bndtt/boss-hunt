@@ -3,7 +3,7 @@
 Updated 2026-12-24, night. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Right now
-**All three launch regions are built: Forest, Desert, Lava.** The road can be played from the first Jelly Spirit to the Volcano Dragon. Palace-style interface, dev menu, and everyone sees everyone's giants. Session-only: nothing is saved yet.
+**All three launch regions are built: Forest, Desert, Lava.** The road can be played from the first Jelly Spirit to the Volcano Dragon. Palace-style interface, dev menu, soul book, smith and richest-farms board in the plaza, wordless guide for the first minutes, and everyone sees everyone's giants. Session-only: nothing is saved yet.
 
 - Studio is open on `~/Documents/BossHunt/BossHunt.rbxl` with Rojo connected on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis then types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - Local git repository on `main`, no remote. Commit each finished, tested piece. No push.
@@ -17,7 +17,7 @@ Updated 2026-12-24, night. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Checked in Studio, night of 2026-12-24
 - Whole road through real server requests (`tools/check.py road_run`): 128 catches, all seals, gates, region locks, rares per region, rewards once.
-- Real mouse and keyboard: strike by tap and by holding, tapping the soul open, Farm and Absorb, shop, Home, F4 dev menu, slider, walking.
+- Real mouse and keyboard: strike by tap and by holding, tapping the soul open, Farm and Absorb, shop, Home, F4 dev menu, slider, walking, soul book and its pages, smith, E at a spot, retiring a farm creature.
 - Phone view (iPhone with a notch): HUD, choice, shop and all cards fit.
 - All new creatures standing, gates lighting and opening, the veil out of the Forest King's arena, five of the six new souls opening, a fight in each region.
 - Neighbours' giants (three pretend farms, 18 giants), signs with gold per second.
@@ -30,18 +30,16 @@ Updated 2026-12-24, night. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Known problems
 - The Hammer alone is as fast as both shop weapons. Farming is slower than absorbing everything in the Desert and Lava.
-- Tapping the dev menu during a soul opening also skips a step.
 - Server doesn't check distance to a creature, because herds only exist on each client.
 - Server size must be set to 8 in Studio's game settings.
-- Smith, soul book, bell and board are scenery only. The Boar shares the Bull Demon's soul.
+- The bell is scenery only (meant for world bosses).
 - Sounds are Roblox's few built-in ones.
 - On the Remote screen Studio draws only 2560 px wide; the black strip on the right is not the game.
 
 ## Next steps, in order
 1. Artemis' answers above, then a gold sink and boss weapons.
-2. Soul book, server board of richest farms, first-minute guidance (no saves needed).
-3. World bosses by the balance rules in the design; simulate rule 3 first.
-4. Launch must-haves: saves (then offline gold), sound, phones, analytics.
+2. World bosses by the balance rules in the design; simulate rule 3 first.
+3. Launch must-haves: saves (then offline gold), sound, phones, analytics.
 
 ## Commands
 - Compile check and place file: `tools/build.sh`. Rules tests: `tools/bin/luau tests/run.luau`

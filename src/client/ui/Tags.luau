@@ -69,14 +69,16 @@ function Tags.setCeiling(source: () -> number)
 	ceiling = source
 end
 
--- Puts the anchor at the top of something tall, or lower when the tag would then cover the HUD.
-function Tags.place(billboard: BillboardGui, anchor: BasePart, feet: Vector3, height: number)
+-- Puts the anchor at the top of something tall, or lower when the tag would then cover the HUD. room = pixels to keep
+-- free above the anchor, the tag's own height unless given.
+function Tags.place(billboard: BillboardGui, anchor: BasePart, feet: Vector3, height: number, room: number?)
 	local top = feet + Vector3.new(0, height, 0)
 	local crowded = false
 	local camera = workspace.CurrentCamera
 	if camera and ceiling then
 		local point = camera:WorldToScreenPoint(top)
-		local limit = ceiling() + billboard.AbsoluteSize.Y
+		local lowest = ceiling()
+		local limit = lowest + (room or billboard.AbsoluteSize.Y)
 		if point.Z > 0 and point.Y < limit then
 			-- the world height that shows at the limit, on the upright plane through the creature
 			local look = camera.CFrame.LookVector
@@ -85,9 +87,9 @@ function Tags.place(billboard: BillboardGui, anchor: BasePart, feet: Vector3, he
 			local facing = ray.Direction:Dot(normal)
 			if facing > 0.05 then
 				local y = (ray.Origin + ray.Direction * ((top - ray.Origin):Dot(normal) / facing)).Y
-				top = Vector3.new(top.X, math.clamp(y, feet.Y + 1, top.Y), top.Z)
-				-- far off, even its feet are up there: no tag until the player is closer
-				crowded = y < feet.Y + 1
+				top = Vector3.new(top.X, math.min(y, top.Y), top.Z)
+				-- all of it is behind the HUD: no tag until the player is closer
+				crowded = camera:WorldToScreenPoint(feet).Y < lowest
 			end
 		end
 	end

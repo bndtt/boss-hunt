@@ -1018,6 +1018,110 @@ test("another player's list keeps only what can be drawn", function()
 	equal(#Rules.readFarm(Config, many), Config.maxSlots)
 end)
 
+test("the book counts creature and rarity pairs, and keeps the biggest size", function()
+	local entries, found, total = Rules.book(Config, {})
+	equal(found, 0)
+	equal(total, 126)
+	equal(entries.JellySpirit.size, 0)
+	equal(entries.VolcanoDragon.size, 0)
+
+	entries, found = Rules.book(Config, {
+		["JellySpirit:1:1"] = true,
+		["JellySpirit:1:3"] = true,
+		["JellySpirit:7:2"] = true,
+		["ForestKing:2:4"] = true,
+		["Dragon:1:1"] = true,
+		["WildBoar:8:1"] = true,
+		["WildBoar:1:5"] = true,
+		["WildBoar"] = true,
+	})
+	equal(found, 3)
+	equal(entries.JellySpirit.size, 3)
+	equal(entries.JellySpirit.rarities[1], true)
+	equal(entries.JellySpirit.rarities[2], nil)
+	equal(entries.JellySpirit.rarities[7], true)
+	equal(entries.ForestKing.size, 4)
+	equal(entries.WildBoar.size, 0)
+end)
+
+test("a catch shows up in the book", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	local entries, found = Rules.book(Config, Session.snapshot(ctx, profile).seen)
+	equal(found, 1)
+	equal(entries.JellySpirit.size, 1)
+end)
+
+test("the board puts the richest first, shares equal ranks and keeps eight", function()
+	local function farmer(userId: number, name: string, gold: number)
+		return { userId = userId, name = name, gold = gold }
+	end
+	local list = Rules.board({ farmer(1, "bo", 5), farmer(2, "al", 20), farmer(3, "al", 5), farmer(4, "cy", 0) }, 8)
+	equal(#list, 4)
+	equal(list[1].userId, 2)
+	equal(list[2].userId, 3)
+	equal(list[3].userId, 1)
+	equal(list[4].userId, 4)
+	equal(list[1].rank, 1)
+	equal(list[2].rank, 2)
+	equal(list[3].rank, 2)
+	equal(list[4].rank, 4)
+
+	local same = Rules.board({ farmer(9, "x", 1), farmer(4, "x", 1) }, 8)
+	equal(same[1].userId, 4)
+
+	local many = {}
+	for index = 1, 12 do
+		many[index] = farmer(index, "p", index)
+	end
+	local top = Rules.board(many, 8)
+	equal(#top, 8)
+	equal(top[1].gold, 12)
+	equal(top[8].gold, 5)
+	equal(#Rules.board({}, 8), 0)
+end)
+
+test("the guide sends a player to the goal only once it can be beaten", function()
+	equal(Rules.guideSpecies(Config, 100, "JadeSaber", {}), "JellySpirit")
+	equal(Rules.guideSpecies(Config, 112, "JadeSaber", { JellySpirit = true }), "JellySpirit")
+	equal(Rules.guideSpecies(Config, 160, "JadeSaber", { JellySpirit = true }), "WildBoar")
+	equal(Rules.guideSpecies(Config, 300, "JadeSaber", { JellySpirit = true }), "WildBoar")
+end)
+
+test("a guided walk keeps to the road and takes every ramp in between", function()
+	local ramps = { -46, -140, -234 }
+	local function path(fx: number, fz: number, tx: number, tz: number): string
+		local points = Rules.roadPath(ramps, 16, 46, 14, { x = fx, z = fz }, { x = tx, z = tz })
+		local parts = {}
+		for _, point in points do
+			table.insert(parts, `{point.x},{point.z}`)
+		end
+		return table.concat(parts, " ")
+	end
+	equal(path(0, 12, 20, -100), "0,12 0,-46 0,-62 20,-100")
+	equal(path(30, -90, 20, -100), "30,-90 20,-100")
+	equal(path(0, 12, 0, -200), "0,12 0,-46 0,-62 0,-140 0,-156 0,-200")
+	equal(path(0, -200, 5, -100), "0,-200 0,-156 0,-140 5,-100")
+	equal(path(52, 200, 20, -100), "52,200 0,200 0,-46 0,-62 20,-100")
+	-- halfway up a ramp: on to its top, not back to its foot
+	equal(path(0, -50, 20, -100), "0,-50 0,-62 20,-100")
+end)
+
+test("points along a path turn its corners and stop at its end", function()
+	local points = { { x = 0, z = 0 }, { x = 0, z = -10 }, { x = 0, z = -10 }, { x = 5, z = -10 } }
+	equal(Rules.pathLength(points), 15)
+	local point, way = Rules.along(points, 4)
+	assert(point and way)
+	near(point.z, -4)
+	near(way.z, -1)
+	point, way = Rules.along(points, 12)
+	assert(point and way)
+	near(point.x, 2)
+	near(way.x, 1)
+	equal(Rules.along(points, 16), nil)
+end)
+
 print(`{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed", 0)

@@ -1,5 +1,5 @@
 --!strict
--- Tap or hold on a creature (or E / gamepad X) to strike. Tap your own resident to retire it.
+-- Tap or hold on a creature (or E / gamepad X) to strike. Tap your own resident to retire it, or a plaza spot to use it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -12,12 +12,14 @@ local Fx = require(script.Parent.Fx)
 local Flow = require(script.Parent.Flow)
 local Targets = require(script.Parent.Targets)
 local Farm = require(script.Parent.Farm)
+local Places = require(script.Parent.Places)
 local ui = script.Parent.Parent.ui
 local Modal = require(ui.Modal)
 local TimingBar = require(ui.TimingBar)
 local Shop = require(ui.Shop)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
+local Book = require(ui.Book)
 local Sfx = require(ui.Sfx)
 local Popup = require(ui.Popup)
 local Theme = require(ui.Theme)
@@ -41,10 +43,11 @@ type Hold = {
 	started: number,
 	charge: Fx.Charge,
 }
-type ResidentTap = { input: InputObject, from: Vector2, catch: any }
+type Tap = { input: InputObject, from: Vector2, act: () -> () }
 
 local hold: Hold? = nil
-local tap: ResidentTap? = nil
+local tap: Tap? = nil
+local releaseListeners: { (number) -> () } = {}
 
 local function root(): BasePart?
 	local character = player.Character
@@ -61,6 +64,11 @@ end
 
 function StrikeControl.isHolding(): boolean
 	return hold ~= nil
+end
+
+-- Told how long the press was, every time one is let go as a strike.
+function StrikeControl.onRelease(listener: (number) -> ())
+	table.insert(releaseListeners, listener)
 end
 
 local function screenPoint(input: InputObject): Vector2
@@ -116,6 +124,9 @@ local function release()
 	local held = os.clock() - current.started
 	current.charge.stop()
 	TimingBar.finish(Data.Rules.quality(Data.Config, held))
+	for _, listener in releaseListeners do
+		task.spawn(listener, held)
+	end
 	task.spawn(Flow.strike, current.id, held)
 end
 
@@ -136,9 +147,20 @@ local function pointerDown(input: InputObject)
 	local point = screenPoint(input)
 	local id, depth = Targets.pick(point)
 	local catch, catchDepth = Farm.pick(point)
-	if id and depth <= catchDepth then
-		local part = root()
-		if part and Targets.distance(id, part.Position) <= Tune.get("tapReach") then
+	local spot, spotDepth = Places.pick(point)
+	local part = root()
+	local inReach = id ~= nil and part ~= nil and Targets.distance(id, part.Position) <= Tune.get("tapReach")
+	-- a creature in reach always wins over a spot; one too far off does not get in a nearer spot's way
+	if spot and not inReach and spotDepth < catchDepth and (not id or spotDepth < depth) then
+		tap = {
+			input = input,
+			from = point,
+			act = function()
+				Places.tap(spot, point)
+			end,
+		}
+	elseif id and depth <= catchDepth then
+		if inReach then
 			begin(id, input, nil, point)
 		else
 			-- too far: an arrow says "walk up to it"
@@ -146,7 +168,13 @@ local function pointerDown(input: InputObject)
 			Popup.screen(point, { "up" }, "", Theme.gold)
 		end
 	elseif catch then
-		tap = { input = input, from = point, catch = catch }
+		tap = {
+			input = input,
+			from = point,
+			act = function()
+				openRetire(catch)
+			end,
+		}
 	end
 end
 
@@ -156,6 +184,7 @@ local function inputBegan(input: InputObject, processed: boolean)
 		Shop.close()
 		RetireCard.close()
 		Reward.close()
+		Book.close()
 		return
 	end
 	if processed or blocked() then
@@ -168,6 +197,11 @@ local function inputBegan(input: InputObject, processed: boolean)
 		local id = part and Targets.nearest(part.Position, Tune.get("keyReach"))
 		if id and not hold then
 			begin(id, nil, key, nil)
+		elseif part and not id and not hold then
+			local spot = Places.nearest(part.Position)
+			if spot then
+				Places.use(spot)
+			end
 		end
 	elseif key == Enum.KeyCode.R or key == Enum.KeyCode.ButtonY then
 		local part = root()
@@ -221,7 +255,7 @@ local function inputEnded(input: InputObject)
 	if pending and matches(pending.input, input) then
 		tap = nil
 		if not blocked() and not strayed(pending.input, pending.from, input) then
-			openRetire(pending.catch)
+			pending.act()
 		end
 	end
 end
@@ -266,7 +300,9 @@ function StrikeControl.start()
 			task.wait(0.25)
 			local part = root()
 			local id = if part and not blocked() then Targets.nearest(part.Position, Tune.get("keyReach")) else nil
-			Targets.setKey(id, keyName())
+			local key = keyName()
+			Targets.setKey(id, key)
+			Places.setKey(if id then nil else key)
 		end
 	end)
 end
