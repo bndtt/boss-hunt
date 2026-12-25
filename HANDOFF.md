@@ -42,7 +42,6 @@ Updated 2026-12-25, 02:10. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - A normal player ends Lava with about 694K gold and nothing to buy.
 - Server doesn't check distance to normal creatures, because herds only exist on each client.
 - Sounds are Roblox's few built-in ones.
-- In dev play the gear button covers the seconds on the world-boss bar.
 
 ## Next steps, in order
 1. What Artemis says after playing; then the gold idea.

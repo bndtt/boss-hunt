@@ -231,7 +231,7 @@ local function showReward(weaponId: string)
 	task.spawn(function()
 		repeat
 			task.wait(0.1)
-		until not busy and not Hud.isGaining()
+		until not busy and not Hud.isGaining() and not Modal.isOpen()
 		Reward.show(weaponId)
 	end)
 end

@@ -448,7 +448,7 @@ local function close()
 	gear.Visible = true
 end
 
--- Panel width, height and scale, and the gear's place beside the goal bar at the top.
+-- Panel width, height and scale, and the gear's place beside the wider of the two bars at the top.
 local function measure(size: Vector2): (number, number, number, number)
 	local hud = math.clamp(math.min(size.X / 800, size.Y / 400), 0.8, 1.7)
 	local scale = math.clamp(math.min(size.X / 800, size.Y / 400), 1, 1.4)
@@ -456,7 +456,7 @@ local function measure(size: Vector2): (number, number, number, number)
 	local free = size.X / 2 - 125 * hud - 6
 	local width = math.floor(math.clamp(math.min(free, size.X * 0.4), 200, 270 * scale))
 	local height = math.floor(size.Y - 8)
-	return width, height, scale, math.floor(149 * hud + 4)
+	return width, height, scale, math.floor(188 * hud + 4)
 end
 
 local function open()
