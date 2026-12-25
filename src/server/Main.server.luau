@@ -164,6 +164,8 @@ local function fullState(record: Record): any
 end
 
 local function sendState(player: Player, record: Record)
+	-- for the other players, who draw it in this one's hand
+	player:SetAttribute("Weapon", record.profile.weapon)
 	remotes.State:FireClient(player, fullState(record))
 end
 

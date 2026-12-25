@@ -123,7 +123,7 @@ local net = storage.BossHunt.Net
 local function quiet(known: any): any
 	return setmetatable(known, { __index = function() return function() end end })
 end
-local CLIENT = { "Net", "Store", "Wander", "Neighbours", "RareSpawns", "WorldBosses", "Farm", "Board" }
+local CLIENT = { "Net", "Store", "Wander", "Neighbours", "RareSpawns", "WorldBosses", "Farm", "Board", "OthersWeapons" }
 local board = Roblox.new("Folder")
 board.Name = "Scenery"
 board.Parent = Roblox.workspace
@@ -136,7 +136,7 @@ face.Parent = board
 local function load(client: Client)
 	local player = client.player
 	client.drawn, client.shows, client.card, client.bar, client.notice = {}, 0, nil, nil, nil
-	client.rares, client.ends = {}, {}
+	client.rares, client.ends, client.hands, client.equips = {}, {}, {}, 0
 	local own = Roblox.new("Folder")
 	for _, remote in net:GetChildren() do
 		local mine = Roblox.new(remote.ClassName)
@@ -181,6 +181,10 @@ local function load(client: Client)
 				if method == "destroy" then
 					client.drawn[creature] = nil
 				end
+			end,
+			equip = function(character, weapon)
+				client.hands[character] = weapon
+				client.equips += 1
 			end,
 			height = function() return 6 end,
 			radius = function() return 3 end,
@@ -258,7 +262,7 @@ local function load(client: Client)
 		loaded.Farm.sync(state)
 	end
 	loaded.Store.changed(apply)
-	for _, name in { "Neighbours", "RareSpawns", "WorldBosses", "Farm", "Board" } do
+	for _, name in { "Neighbours", "RareSpawns", "WorldBosses", "Farm", "Board", "OthersWeapons" } do
 		loaded[name].start()
 	end
 	if loaded.Store.get() then
@@ -280,6 +284,9 @@ local function join(how: Joining?): Client
 	local character, humanoid, root = Roblox.new("Model"), Roblox.new("Humanoid"), Roblox.new("Part")
 	humanoid.Health = 100
 	root.Name = "HumanoidRootPart"
+	local hand = Roblox.new("Part")
+	hand.Name = "RightHand"
+	hand.Parent = character
 	humanoid.Parent, root.Parent = character, character
 	player.Character = character
 	player.Parent = players
@@ -577,6 +584,48 @@ test("both strike the same kind of creature at once: each has its own", function
 	local b, second = two.game.Net.strike("JellySpirit", 0)
 	assert(a and b and first.win and second.win, "both win")
 	assert(one.state.pending.id == first.catch.id and two.state.pending.id == second.catch.id, "each its own soul")
+end)
+
+test("a farm whose attributes come late, or in another order, is drawn all the same", function()
+	local one, two = join(), join()
+	farm(one, "JellySpirit")
+	local plot, list = one.player:GetAttribute("Plot"), one.player:GetAttribute("Farm")
+	one.player:SetAttribute("Plot", nil)
+	one.player:SetAttribute("Farm", nil)
+	Roblox.run(1)
+	equal(drawn(two), 0, "with nothing known")
+	one.player:SetAttribute("Farm", list)
+	Roblox.run(1)
+	equal(drawn(two), 0, "without a plot")
+	one.player:SetAttribute("Plot", plot)
+	Roblox.run(1)
+	equal(drawn(two), 1, "with both")
+end)
+
+test("everyone sees the weapon in the others' hands, also after a change and a new body", function()
+	local one = join()
+	local two = join({ loading = 3 })
+	Roblox.run(1)
+	equal(two.hands[one.player.Character], "JadeSaber", "seen by the later one")
+	equal(one.hands[two.player.Character], "JadeSaber", "seen by the first")
+	equal(one.hands[one.player.Character], nil, "one's own is not its business")
+	local spear = Rules.weapon(Config, "SunSpear")
+	local price = spear.price
+	spear.price = 0
+	assert(one.game.Net.buy("weapon", "SunSpear"))
+	spear.price = price
+	Roblox.run(1)
+	equal(two.hands[one.player.Character], "SunSpear", "after buying")
+	local body = one.player.Character:Clone()
+	body:FindFirstChild("RightHand"):Destroy()
+	one.player.Character = body
+	Roblox.run(1)
+	equal(two.hands[body], nil, "a body without hands yet")
+	local hand = Roblox.new("Part")
+	hand.Name, hand.Parent = "RightHand", body
+	Roblox.run(1)
+	equal(two.hands[body], "SunSpear", "the new body")
+	equal(two.equips, 3, "drawn once each time")
 end)
 
 -- NEXT
