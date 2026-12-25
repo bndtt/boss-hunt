@@ -130,7 +130,7 @@ def anchor():
     branch(a, 'squeeze', (.1, 10.2, 1.9), (.3, 1, .3), .7, .16, 2, rnd); branch(a, 'squeeze', (-.2, 10.3, -1.9), (-.4, 1, -.2), .5, .13, 1, rnd)
 
     # the chain hangs free between the ring and the shank, so it can swing about the line between both ends
-    P = catmull([(0, -2.3, .1), (0, -2.55, 1.6), (0, -1.2, 3.3), (0, 1.2, 4.5), (0, 3.6, 4.2), (0, 4.7, 2.4), (0, 4.9, .75)], 200); L = [0]
+    P = catmull([(0, -2.3, .1), (0, -2.05, 1.6), (0, -.8, 3.3), (0, 1.2, 4.5), (0, 3.6, 4.2), (0, 4.7, 2.4), (0, 4.9, .75)], 200); L = [0]
     for p, q in zip(P, P[1:]): L.append(L[-1] + (q - p).length)
     n = round(L[-1] / .66)
     for i in range(n):

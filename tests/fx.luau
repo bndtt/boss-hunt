@@ -131,6 +131,19 @@ Stage.night(Vector3.zero, 0)
 Stage.night(nil, 0)
 Roblox.run(3)
 
+test("the underwater weapons are carried", function()
+	for _, weapon in { "TideTrident", "AbyssAnchor" } do
+		Weapons.equip(character, weapon)
+		Roblox.run(1)
+		local held = Weapons.held(character)
+		equal(held.kind, weapon)
+		equal(held.model.Parent, workspace, weapon)
+		equal(held.shown ~= nil or held.sized ~= nil, true, `{weapon} was placed`)
+	end
+	Weapons.equip(character, "JadeSaber")
+	Roblox.run(1)
+end)
+
 type Mark = { [string]: any }
 local function mark(): Mark
 	return {
