@@ -1,5 +1,5 @@
 --!strict
--- A small card while a rare spawn is out: its picture, the seconds left, and which way and how far.
+-- A small card for one rare spawn that is out: its picture, the seconds left, and which way and how far.
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)

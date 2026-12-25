@@ -37,9 +37,12 @@ Layout.REGION_RISE = Layout.RISE * (Layout.STEPS + 1)
 
 export type Region = { id: string, z: number, y: number }
 -- z, y = where the region's first ramp starts.
-Layout.REGIONS = {
-	{ id = "Forest", z = -Layout.PLAZA_RADIUS, y = 0 },
-} :: { Region }
+Layout.REGIONS = {} :: { Region }
+for i, id in { "Forest", "Desert" } do
+	Layout.REGIONS[i] = { id = id, z = -Layout.PLAZA_RADIUS - (i - 1) * Layout.REGION_LENGTH, y = (i - 1) * Layout.REGION_RISE }
+end
+-- Where the road stops for now.
+Layout.ROAD_END = -Layout.PLAZA_RADIUS - #Layout.REGIONS * Layout.REGION_LENGTH
 
 function Layout.region(id: string): Region
 	for _, r in Layout.REGIONS do
@@ -78,9 +81,16 @@ function Layout.boss(regionId: string): CFrame
 	return CFrame.lookAt(at, at + V(0, 0, 1))
 end
 
+-- The way out at the back of a boss arena, into the next region: closed until that boss is beaten. Faces the arena.
+Layout.EXIT_WIDTH = 26
+function Layout.exit(regionId: string): CFrame
+	return CFrame.new(Layout.arena(regionId) - V(0, 0, Layout.ARENA_RADIUS + 2)) * CFrame.Angles(0, math.pi, 0)
+end
+
 -- Ground height under a point on the road, ramps included.
 function Layout.ground(at: Vector3): number
-	for _, r in Layout.REGIONS do
+	for i = #Layout.REGIONS, 1, -1 do
+		local r = Layout.REGIONS[i]
 		local into = r.z - at.Z
 		if into > 0 then
 			local k = math.min(math.floor(into / PITCH), Layout.STEPS)

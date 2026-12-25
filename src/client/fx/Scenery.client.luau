@@ -13,7 +13,7 @@ root.Parent = workspace
 local placed = 0
 local signs: { [number]: { picture: ImageLabel, name: TextLabel, owner: Player? } } = {}
 
-local SMALL = { grass = true, flowerA = true, flowerB = true, fern = true, shroom = true, fence = true, cloud = true, peak1 = true, peak2 = true, palace = true }
+local SMALL = { grass = true, flowerA = true, flowerB = true, fern = true, shroom = true, fence = true, drygrass = true, bloom = true, cloud = true, peak1 = true, peak2 = true, palace = true }
 local function put(asset: string, seg: string, cf: CFrame, scale: number?)
 	local k = scale or 1
 	for _, piece in Mesh.get(asset).pieces do
@@ -33,6 +33,7 @@ end
 local function deco(seg: string, at: Vector3, scale: number?, yaw: number?)
 	put("Scenery", seg, CFrame.new(at) * CFrame.Angles(0, yaw or rnd:NextNumber(0, 6.28), 0), scale)
 end
+local putFrom = put
 local function pick(list: { string }): string
 	return list[rnd:NextInteger(1, #list)]
 end
@@ -135,7 +136,7 @@ local function village()
 end
 
 -- Every step of the Forest has its own trees, so you can tell where you are without a sign.
-local THEME = {
+local FOREST = {
 	{ tall = { "blossom", "blossom", "pine2" }, low = { "grass", "grass", "flowerA", "flowerB", "flowerB" }, big = { "bush", "rock1" } },
 	{ tall = { "maple", "maple", "pine2" }, low = { "grass", "fern", "shroom", "shroom" }, big = { "bush", "rock1" } },
 	{ tall = { "pine1", "pine1", "pine2" }, low = { "fern", "fern", "grass", "shroom" }, big = { "rock1", "rock2" } },
@@ -143,29 +144,49 @@ local THEME = {
 	{ tall = { "pine1", "rock2", "rock2" }, low = { "fern", "grass", "shroom" }, big = { "rock2", "rock1" } },
 }
 
+local DESERT = {
+	{ tall = { "palm1", "palm2", "rockD2" }, low = { "drygrass", "drygrass", "drygrass", "bloom" }, big = { "rockD1", "cactus" } },
+	{ tall = { "cactus", "rockD2", "rockD2" }, low = { "drygrass" }, big = { "rockD1", "bones", "cactus" } },
+	{ tall = { "palm1", "palm1", "palm2" }, low = { "bloom", "bloom", "drygrass" }, big = { "palm2", "pot" } },
+	{ tall = { "obelisk", "column", "broken" }, low = { "drygrass", "pot", "drygrass" }, big = { "ruin", "broken" } },
+	{ tall = { "column", "obelisk", "column" }, low = { "pot", "drygrass", "drygrass" }, big = { "ruin", "bones" } },
+}
+-- What a region is dressed in. small = how many of the low plants a step gets.
+local SET = {
+	Forest = { asset = "Scenery", steps = FOREST, cliffs = { "cliff1", "cliff2" }, ledge = "ledge", lamp = "lantern", far = { "pine1", "pine2" }, small = 46 },
+	Desert = { asset = "DesertScenery", steps = DESERT, cliffs = { "cliffD1", "cliffD2" }, ledge = "ledgeD", lamp = "brazier", far = { "palm1", "rockD2", "rockD2", "obelisk" }, small = 26 },
+}
+
 local function region(id: string)
+	local set = SET[id]
+	local function put(_: string, seg: string, cf: CFrame, scale: number?)
+		return putFrom(set.asset, seg, cf, scale)
+	end
+	local function deco(seg: string, at: Vector3, scale: number?, yaw: number?)
+		putFrom(set.asset, seg, CFrame.new(at) * CFrame.Angles(0, yaw or rnd:NextNumber(0, 6.28), 0), scale)
+	end
 	local w = Layout.HALF_WIDTH
 	for k = 1, Layout.STEPS do
 		local at, half = Layout.step(id, k)
-		local theme = THEME[k]
+		local theme = set.steps[k]
 		for _, s in { -1, 1 } do
 			for j = -1, 1 do
 				local z = at.Z - 8 + j * 32 + rnd:NextNumber(-3, 3)
 				local pos = V(s * (w + 11), at.Y - 1, z)
-				put("Scenery", if (j + k) % 2 == 0 then "cliff1" else "cliff2", CFrame.lookAt(pos, pos - V(s, 0, 0)), rnd:NextNumber(0.85, 1.1))
-				deco(pick({ "pine1", "pine2" }), V(s * rnd:NextNumber(136, 200), at.Y, z), rnd:NextNumber(1.3, 1.9))
+				put("Scenery", set.cliffs[(j + k) % 2 + 1], CFrame.lookAt(pos, pos - V(s, 0, 0)), rnd:NextNumber(0.85, 1.1))
+				deco(pick(set.far), V(s * rnd:NextNumber(136, 200), at.Y, z), rnd:NextNumber(1.3, 1.9))
 			end
 			for j = 0, 3 do
 				deco(pick(theme.tall), V(s * rnd:NextNumber(76, 92), at.Y, at.Z + half.Z - 8 - j * 21 + rnd:NextNumber(-5, 5)), rnd:NextNumber(0.85, 1.25))
 			end
 			-- the face of the step, with the ramp left open
 			for x = 31, w, 26 do
-				put("Scenery", "ledge", CFrame.new(s * x, at.Y - Layout.RISE - 0.15, at.Z + half.Z + 0.6) * CFrame.Angles(0, math.pi, 0), 0.98)
+				put("Scenery", set.ledge, CFrame.new(s * x, at.Y - Layout.RISE - 0.15, at.Z + half.Z + 0.6) * CFrame.Angles(0, math.pi, 0), 0.98)
 			end
-			deco("lantern", V(s * 20, at.Y, at.Z + half.Z - 3), 0.95, 0)
+			deco(set.lamp, V(s * 20, at.Y, at.Z + half.Z - 3), 0.95, 0)
 			deco(pick(theme.big), V(s * rnd:NextNumber(66, 78), at.Y, at.Z + rnd:NextNumber(-30, 30)), rnd:NextNumber(0.8, 1.2))
 		end
-		for _ = 1, 46 do
+		for _ = 1, set.small do
 			local x = rnd:NextNumber(13, 97) * (if rnd:NextNumber() < 0.5 then -1 else 1)
 			deco(pick(theme.low), V(x, at.Y, at.Z + rnd:NextNumber(-half.Z, half.Z)), rnd:NextNumber(0.7, 1.25))
 		end
@@ -173,29 +194,39 @@ local function region(id: string)
 	local a, gate = Layout.arena(id), Layout.gate(id)
 	for _, s in { -1, 1 } do
 		for x = 31, w, 26 do
-			put("Scenery", "ledge", CFrame.new(s * x, a.Y - Layout.RISE - 0.15, gate.Z + 4.6) * CFrame.Angles(0, math.pi, 0), 0.98)
+			put("Scenery", set.ledge, CFrame.new(s * x, a.Y - Layout.RISE - 0.15, gate.Z + 4.6) * CFrame.Angles(0, math.pi, 0), 0.98)
 		end
 		for i, x in { 52, 88 } do
-			put("Scenery", if i == 1 then "cliff1" else "cliff2", CFrame.new(s * x, a.Y - 1, gate.Z - 8) * CFrame.Angles(0, math.pi, 0), 1)
+			put("Scenery", set.cliffs[i], CFrame.new(s * x, a.Y - 1, gate.Z - 8) * CFrame.Angles(0, math.pi, 0), 1)
 		end
 	end
 	for i = 0, 15 do
 		local t = i / 16 * math.pi * 2
 		local dir = V(math.cos(t), 0, math.sin(t))
-		if dir.Z < 0.86 then
+		-- open towards the gate, and towards the next region if there is one
+		if dir.Z < 0.86 and (dir.Z > -0.95 or id == Layout.REGIONS[#Layout.REGIONS].id) then
 			local pos = a + dir * (Layout.ARENA_RADIUS + 20) - V(0, 1, 0)
-			put("Scenery", if i % 2 == 0 then "cliff1" else "cliff2", CFrame.lookAt(pos, V(a.X, pos.Y, a.Z)), 0.95)
-			deco("lantern", a + dir * (Layout.ARENA_RADIUS - 8), 1.2)
-			deco(pick({ "pine1", "pine2" }), a + dir * (Layout.ARENA_RADIUS + rnd:NextNumber(46, 90)), rnd:NextNumber(1.5, 2.1))
+			put("Scenery", set.cliffs[i % 2 + 1], CFrame.lookAt(pos, V(a.X, pos.Y, a.Z)), 0.95)
+			deco(set.lamp, a + dir * (Layout.ARENA_RADIUS - 8), 1.2)
+			-- not where the next region begins
+			if dir.Z > -0.6 or id == Layout.REGIONS[#Layout.REGIONS].id then
+				deco(pick(set.far), a + dir * (Layout.ARENA_RADIUS + rnd:NextNumber(46, 90)), rnd:NextNumber(1.5, 2.1))
+			end
 		end
 	end
 end
 
 -- The road goes on: peaks around, and the palace glowing at the summit from the first minute.
 local function skyline()
-	put("Landmarks", "palace", CFrame.new(0, 250, -1180) * CFrame.Angles(0, math.pi, 0), 1.9)
-	put("Landmarks", "peak1", CFrame.new(0, -20, -1230), 1.75)
-	for i, q in { { -330, -980, 1.5 }, { 340, -1010, 1.6 }, { -620, -700, 1.7 }, { 640, -640, 1.5 }, { -700, -160, 1.3 }, { 720, -80, 1.4 }, { -640, 420, 1.4 }, { 660, 480, 1.2 }, { -260, 880, 1.5 }, { 280, 900, 1.6 } } do
+	-- the summit always stands beyond the last region, and grows with the distance so it looks the same from the plaza
+	local far = Layout.ROAD_END - 480
+	local grow = far / -1180
+	put("Landmarks", "palace", CFrame.new(0, 250 * grow, far) * CFrame.Angles(0, math.pi, 0), 1.9 * grow)
+	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow)
+	for i, q in { { -430, -930, 1.05 }, { 470, -1060, 1.3 }, { -520, -1330, 1.4 }, { 440, -1420, 1 } } do
+		put("DesertScenery", "pyramid", CFrame.new(q[1], 10, q[2]) * CFrame.Angles(0, i * 0.4, 0), q[3])
+	end
+	for i, q in { { -620, -700, 1.7 }, { 640, -640, 1.5 }, { -700, -160, 1.3 }, { 720, -80, 1.4 }, { -640, 420, 1.4 }, { 660, 480, 1.2 }, { -260, 880, 1.5 }, { 280, 900, 1.6 } } do
 		put("Landmarks", if i % 2 == 0 then "peak1" else "peak2", CFrame.new(q[1], -20, q[2]) * CFrame.Angles(0, i * 1.7, 0), q[3])
 	end
 	for i = 1, 16 do
@@ -203,7 +234,7 @@ local function skyline()
 		deco("cloud", V(math.cos(t) * rnd:NextNumber(420, 620), rnd:NextNumber(120, 240), -260 + math.sin(t) * rnd:NextNumber(620, 820)), rnd:NextNumber(2, 4))
 	end
 	for i = 1, 5 do
-		deco("cloud", V(rnd:NextNumber(-170, 170), rnd:NextNumber(205, 260), -1060 + rnd:NextNumber(-30, 30)), rnd:NextNumber(1.6, 2.8))
+		deco("cloud", V(rnd:NextNumber(-170, 170) * grow, rnd:NextNumber(205, 260) * grow, far + 120 * grow + rnd:NextNumber(-30, 30)), rnd:NextNumber(1.6, 2.8) * grow)
 	end
 end
 

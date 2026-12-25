@@ -14,20 +14,22 @@ local Vfx = require(script.Parent.Vfx)
 
 local Gates = {}
 local V = Vector3.new
-local LIT = Color3.fromRGB(150, 255, 110)
-local ASSET = { Forest = "ForestGate" }
+local LOOK = {
+	Forest = { asset = "ForestGate", lit = Color3.fromRGB(150, 255, 110) },
+	Desert = { asset = "DesertGate", lit = Color3.fromRGB(110, 250, 255) },
+}
 
 type Socket = { species: string, at: CFrame, glow: MeshPart, statue: any, lit: boolean? }
-type Gate = { id: string, cf: CFrame, puppet: any, block: Part, sockets: { Socket }, open: boolean }
+type Gate = { id: string, lit: Color3, cf: CFrame, puppet: any, block: Part, sockets: { Socket }, open: boolean }
 local gates: { Gate } = {}
 local building = false
 local listeners: { (string) -> () } = {}
 
 local function build(entry: any)
 	local cf = Layout.gate(entry.id)
-	local puppet = Mesh.puppet(ASSET[entry.id])
+	local puppet = Mesh.puppet(LOOK[entry.id].asset)
 	puppet.cf = cf
-	local gate: Gate = { id = entry.id, cf = cf, puppet = puppet, block = Instance.new("Part"), sockets = {}, open = false }
+	local gate: Gate = { id = entry.id, lit = LOOK[entry.id].lit, cf = cf, puppet = puppet, block = Instance.new("Part"), sockets = {}, open = false }
 	local socketParts = {}
 	for i, piece in puppet.asset.pieces do
 		if piece.seg:sub(1, 6) == "socket" then
@@ -58,7 +60,7 @@ local function build(entry: any)
 				-- a little statue in each socket: a black shape until its creature has been beaten
 				local info = Creatures.info[species]
 				local statue = Mesh.puppet(species, puppet.model)
-				statue.scale = 4.3 / math.max(info.height, info.radius * 2)
+				statue.scale = 4.3 / math.max(info.height, info.radius * 2, info.long or 0)
 				statue.cf = at * CFrame.new(0, -info.height * statue.scale / 2, -0.9 - info.radius * statue.scale * 0.35) * CFrame.Angles(0, math.rad(-22), 0)
 				statue:apply()
 				table.insert(gate.sockets, { species = species, at = at, glow = p, statue = statue, lit = nil })
@@ -68,12 +70,68 @@ local function build(entry: any)
 	table.insert(gates, gate)
 end
 
-local function near(gate: Gate): boolean
+-- The way out of a boss arena: a veil of light between two pillars until that boss is beaten.
+type Exit = { boss: string, cf: CFrame, color: Color3, veil: Model, block: Part, sheets: { Part } }
+local exits: { Exit } = {}
+
+local function buildExit(entry: any, color: Color3)
+	local cf = Layout.exit(entry.id)
+	local model = Instance.new("Model")
+	model.Name = "Exit" .. entry.id
+	local function part(size: Vector3, at: CFrame, look: Color3, o: { [string]: any }): Part
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CastShadow = true, false, false, false
+		p.Size, p.CFrame, p.Color = size, cf * at, look
+		for k, v in o do
+			(p :: any)[k] = v
+		end
+		p.Parent = model
+		return p
+	end
+	local exit: Exit = { boss = entry.boss, cf = cf, color = color, veil = model, block = Instance.new("Part"), sheets = {} }
+	for i = 0, 5 do
+		local w = Layout.EXIT_WIDTH / 6
+		table.insert(exit.sheets, part(V(w - 0.3, 30, 0.6), CFrame.new((i - 2.5) * w, 15, (i % 2) * 0.8), Vfx.tone(color, true), { Material = Enum.Material.Neon, Transparency = 0.74 }))
+	end
+	local block = exit.block
+	block.Name, block.Anchored, block.Transparency, block.CanQuery, block.CastShadow = "ExitBlock", true, 1, false, false
+	block.Size, block.CFrame = V(Layout.EXIT_WIDTH + 2, 60, 4), cf * CFrame.new(0, 30, 0)
+	block.Parent = model
+	model.Parent = workspace
+	for _, p in Mesh.get("Scenery").pieces do
+		if p.seg == "torii" then
+			local q = p.part:Clone()
+			q.Size, q.CFrame = p.size * 1.55, cf * CFrame.new(p.center * 1.55)
+			q.Parent = workspace
+		end
+	end
+	table.insert(exits, exit)
+end
+
+local function dissolve(exit: Exit, animate: boolean)
+	exit.block:Destroy()
+	if not animate then
+		exit.veil:Destroy()
+		return
+	end
+	Snd.play("boom", 0.7, 0.7)
+	Vfx.shards(exit.cf.Position + V(0, 12, 0), { count = 40, color = exit.color, color2 = Color3.new(1, 1, 1), speed = 30, up = 14, gravity = 30, size = 1.6, life = 1.6, spread = 10 })
+	Clock.go(0.8, function(a)
+		for i, sheet in exit.sheets do
+			sheet.CFrame = exit.cf * CFrame.new((i - 3.5) * Layout.EXIT_WIDTH / 6, 15 + a * 26 * (1 + i % 3 * 0.3), 0)
+			sheet.Transparency = 0.74 + 0.26 * a
+		end
+	end, function()
+		exit.veil:Destroy()
+	end)
+end
+
+local function near(gate: { cf: CFrame }): boolean
 	local character = Players.LocalPlayer.Character
 	return character ~= nil and (character:GetPivot().Position - gate.cf.Position).Magnitude < 150
 end
 
-local function paint(socket: Socket, lit: boolean)
+local function paint(socket: Socket, lit: boolean, LIT: Color3)
 	socket.glow.Color = if lit then Vfx.tone(LIT) else Color3.fromRGB(40, 36, 58)
 	socket.glow.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	socket.statue:light(if lit then nil else Color3.fromRGB(16, 13, 28), Enum.Material.SmoothPlastic)
@@ -116,11 +174,21 @@ function Gates.update(seals: { [string]: boolean })
 	if #gates == 0 then
 		building = true
 		for _, entry in Config.regions or {} do
-			if ASSET[entry.id] then
+			if LOOK[entry.id] then
 				build(entry)
 			end
 		end
+		for i, entry in Config.regions do
+			if Config.regions[i + 1] and LOOK[Config.regions[i + 1].id] then
+				buildExit(entry, LOOK[Config.regions[i + 1].id].lit)
+			end
+		end
 		building = false
+	end
+	for _, exit in exits do
+		if seals[exit.boss] and exit.veil.Parent then
+			dissolve(exit, near(exit))
+		end
 	end
 	for _, gate in gates do
 		local all, first = true, gate.sockets[1].lit == nil
@@ -128,7 +196,7 @@ function Gates.update(seals: { [string]: boolean })
 			local lit = seals[socket.species] == true
 			all = all and lit
 			if socket.lit ~= lit then
-				paint(socket, lit)
+				paint(socket, lit, gate.lit)
 			end
 		end
 		if all and not gate.open then
@@ -141,6 +209,18 @@ function Gates.update(seals: { [string]: boolean })
 		end
 	end
 end
+
+-- Every frame would be wasted on it from far away, so it only stirs while the player can see it.
+Clock.each(function()
+	for _, exit in exits do
+		if exit.veil.Parent and near(exit) then
+			for i, sheet in exit.sheets do
+				sheet.Transparency = 0.74 + 0.12 * math.sin(Clock.t * 1.7 + i * 1.3)
+			end
+		end
+	end
+	return nil
+end)
 
 function Gates.onOpen(listener: (string) -> ())
 	table.insert(listeners, listener)

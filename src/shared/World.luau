@@ -82,10 +82,20 @@ local function village()
 	wall(0, 0, Layout.VILLAGE_END + 6, 200, 4)
 end
 
-local function region(id: string)
-	local r = Layout.region(id)
+-- Colours of a region: its five steps, the patches on them, and the arena.
+local LOOK = {
+	Forest = { steps = { GRASS, Color3.fromRGB(186, 186, 78), DARK, Color3.fromRGB(142, 200, 78), MOSS }, patch = Color3.fromRGB(255, 250, 170), wild = DARK, stone = STONE, stone2 = STONE2, path = PATH, path2 = PATH2, seat = Color3.fromRGB(86, 74, 112) },
+	Desert = {
+		steps = { Color3.fromRGB(246, 206, 128), Color3.fromRGB(236, 172, 104), Color3.fromRGB(176, 202, 108), Color3.fromRGB(240, 198, 140), Color3.fromRGB(226, 160, 100) },
+		patch = Color3.fromRGB(255, 240, 190), wild = Color3.fromRGB(238, 190, 116), stone = Color3.fromRGB(226, 190, 132), stone2 = Color3.fromRGB(186, 134, 82), path = Color3.fromRGB(232, 200, 142), path2 = Color3.fromRGB(196, 142, 84), seat = Color3.fromRGB(38, 72, 150),
+	},
+}
+
+local function region(id: string, last: boolean)
+	local r, look = Layout.region(id), LOOK[id]
+	local STONE, STONE2, PATH, PATH2 = look.stone, look.stone2, look.path, look.path2
 	local ramp, rise, pitch = Layout.RAMP_LENGTH, Layout.RISE, Layout.STEP_LENGTH + Layout.RAMP_LENGTH
-	local tint = { GRASS, Color3.fromRGB(186, 186, 78), DARK, Color3.fromRGB(142, 200, 78), MOSS }
+	local tint = look.steps
 	local function climb(k: number)
 		-- slope from level k - 1 up to level k; its foot stands on the ground of the step below
 		local z0, y0 = r.z - (k - 1) * pitch, r.y + (k - 1) * rise
@@ -110,14 +120,15 @@ local function region(id: string)
 		end
 		for _ = 1, 12 do
 			local x = rnd:NextNumber(20, 88) * (if rnd:NextNumber() < 0.5 then -1 else 1)
-			disc(rnd:NextNumber(4, 11), at.Y + 0.04 + rnd:NextNumber(0, 0.02), x, at.Z + rnd:NextNumber(-30, 30), tint[k]:Lerp(Color3.fromRGB(255, 250, 170), rnd:NextNumber(0.1, 0.24)))
+			disc(rnd:NextNumber(4, 11), at.Y + 0.04 + rnd:NextNumber(0, 0.02), x, at.Z + rnd:NextNumber(-30, 30), tint[k]:Lerp(look.patch, rnd:NextNumber(0.1, 0.24)))
 		end
 		climb(k)
 	end
 	climb(Layout.STEPS + 1)
 	local a, gate = Layout.arena(id), Layout.gate(id)
-	local depth = Layout.ARENA_RADIUS * 2 + 300
-	slab(0, a.Y, gate.Z + 4 - depth / 2, WILD, depth, DARK, GRASSY)
+	-- the arena's ground runs on under the first ramp of the next region
+	local depth = Layout.ARENA_RADIUS * 2 + (if last then 300 else 40)
+	slab(0, a.Y, gate.Z + 4 - depth / 2, WILD, depth, look.wild, GRASSY)
 	slab(0, a.Y + 0.08, gate.Z - 6, 26, 24, STONE2, nil, 2)
 	disc(Layout.ARENA_RADIUS - 6, a.Y + 0.12, a.X, a.Z, STONE2)
 	disc(Layout.ARENA_RADIUS - 9, a.Y + 0.16, a.X, a.Z, STONE)
@@ -127,7 +138,7 @@ local function region(id: string)
 		local t = i / 16 * math.pi * 2
 		part(V(0.9, 2, 38), CFrame.new(a.X + math.sin(t) * 44, a.Y - 0.78, a.Z + math.cos(t) * 44) * CFrame.Angles(0, t, 0), STONE2)
 	end
-	disc(22.6, a.Y + 0.28, boss.X, boss.Z, Color3.fromRGB(86, 74, 112))
+	disc(22.6, a.Y + 0.28, boss.X, boss.Z, look.seat)
 
 	local length = pitch * Layout.STEPS + ramp + Layout.ARENA_RADIUS * 2 + 20
 	for _, side in { -1, 1 } do
@@ -135,7 +146,17 @@ local function region(id: string)
 		-- beside the boss gate
 		wall(side * (13 + (Layout.HALF_WIDTH - 13) / 2), a.Y, gate.Z, Layout.HALF_WIDTH - 13, 6)
 	end
-	wall(0, a.Y, a.Z - Layout.ARENA_RADIUS - 2, Layout.HALF_WIDTH * 2, 4)
+	local back = a.Z - Layout.ARENA_RADIUS - 2
+	if last then
+		wall(0, a.Y, back, Layout.HALF_WIDTH * 2, 4)
+	else
+		local open = Layout.EXIT_WIDTH / 2
+		for _, side in { -1, 1 } do
+			wall(side * (open + (Layout.HALF_WIDTH - open) / 2), a.Y, back, Layout.HALF_WIDTH - open, 4)
+		end
+		slab(0, a.Y + 0.08, back - 4, Layout.EXIT_WIDTH - 2, 48, STONE2, nil, 2)
+		slab(0, a.Y + 0.12, back - 4, Layout.EXIT_WIDTH - 5, 48, STONE, nil, 2)
+	end
 end
 
 function World.build()
@@ -147,8 +168,8 @@ function World.build()
 	root = folder
 	light()
 	village()
-	for _, r in Layout.REGIONS do
-		region(r.id)
+	for i, r in Layout.REGIONS do
+		region(r.id, i == #Layout.REGIONS)
 	end
 	folder.Parent = workspace
 end

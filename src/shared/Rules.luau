@@ -252,6 +252,25 @@ function Rules.place(cfg: any, speciesId: any): (any, number?)
 	return nil, nil
 end
 
+-- A region opens once the boss of the one before it on the road has been beaten.
+function Rules.regionOpen(cfg: any, regionId: string, seals: { [string]: boolean }): boolean
+	local _, index = findById(cfg.regions, regionId)
+	if not index then
+		return false
+	end
+	return index == 1 or seals[cfg.regions[index - 1].boss] == true
+end
+
+-- The boss whose first win gives this weapon, or nil.
+function Rules.rewardBoss(cfg: any, weaponId: string): string?
+	for _, region in cfg.regions do
+		if region.reward == weaponId then
+			return region.boss
+		end
+	end
+	return nil
+end
+
 function Rules.sealsLit(cfg: any, regionId: string, seals: { [string]: boolean }): boolean
 	for _, speciesId in Rules.region(cfg, regionId).species do
 		if not seals[speciesId] then
@@ -267,7 +286,7 @@ function Rules.strikeRefusal(cfg: any, speciesId: any, seals: { [string]: boolea
 	if not region then
 		return "bad"
 	end
-	if step == nil and not Rules.sealsLit(cfg, region.id, seals) then
+	if not Rules.regionOpen(cfg, region.id, seals) or (step == nil and not Rules.sealsLit(cfg, region.id, seals)) then
 		return "sealed"
 	end
 	return nil
@@ -316,11 +335,11 @@ export type Rare = {
 }
 
 -- Never a boss. halfX and halfZ are how far from the middle of the herd area it may stand.
-function Rules.rollRare(cfg: any, random: Random, halfX: number, halfZ: number): Rare
+function Rules.rollRare(cfg: any, regionId: string, random: Random, halfX: number, halfZ: number): Rare
 	local function upTo(count: number): number
 		return math.min(count, math.floor(random() * count) + 1)
 	end
-	local region = cfg.regions[upTo(#cfg.regions)]
+	local region = Rules.region(cfg, regionId)
 	local step = upTo(#region.species)
 	local x = math.floor((random() * 2 - 1) * halfX + 0.5)
 	local z = math.floor((random() * 2 - 1) * halfZ + 0.5)
@@ -338,7 +357,7 @@ function Rules.rollRare(cfg: any, random: Random, halfX: number, halfZ: number):
 	}
 end
 
--- rare is the one now on the road, with its id and expiresAt. nil when this player may still take it.
+-- rare is the one on the road with that id, with its id and expiresAt. nil when this player may still take it.
 function Rules.rareRefusal(
 	cfg: any,
 	rare: any,

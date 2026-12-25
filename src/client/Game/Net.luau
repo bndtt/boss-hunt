@@ -68,8 +68,8 @@ function Net.hold(species: string)
 	holdRemote:FireServer(species)
 end
 
--- Called with the rare spawn when one appears, and with nil when it leaves.
-function Net.onRare(listener: (any) -> ())
+-- Called with the rare spawn when one appears, and with nil and its id when it leaves.
+function Net.onRare(listener: (any, string?) -> ())
 	rareRemote.OnClientEvent:Connect(listener)
 end
 

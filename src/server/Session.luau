@@ -13,7 +13,6 @@ export type Profile = {
 	residents: { any },
 	pending: any?,
 	seen: { [string]: boolean },
-	kingBeaten: boolean,
 	catches: number,
 	-- catches whose rarity and size were rolled here; a rare spawn's were announced, so it does not count
 	rolled: number,
@@ -35,7 +34,6 @@ function Session.new(ctx: Context): Profile
 		residents = {},
 		pending = nil,
 		seen = {},
-		kingBeaten = false,
 		catches = 0,
 		rolled = 0,
 		seals = {},
@@ -100,6 +98,7 @@ function Session.strike(
 		overkill = damage / species.hp,
 		bonusGold = 0,
 		firstKing = false,
+		reward = nil :: string?,
 		catch = nil :: any,
 	}
 	if not win then
@@ -117,6 +116,8 @@ function Session.strike(
 		catch = rules.rollCatch(cfg, id, speciesId, profile.rolled, ctx.random)
 	end
 	profile.pending = catch
+	local region = rules.place(cfg, speciesId)
+	local firstKing = region.boss == speciesId and not profile.seals[speciesId]
 	profile.seals[speciesId] = true
 	profile.seen[rules.seenKey(speciesId, catch.rarity, catch.size)] = true
 	result.catch = table.clone(catch)
@@ -124,10 +125,12 @@ function Session.strike(
 	result.bonusGold = rules.bonusGold(cfg, speciesId, damage)
 	profile.gold += result.bonusGold
 
-	if speciesId == cfg.finalSpecies and not profile.kingBeaten then
-		profile.kingBeaten = true
-		profile.owned[cfg.rewardWeapon] = true
+	if firstKing then
 		result.firstKing = true
+		if region.reward then
+			profile.owned[region.reward] = true
+			result.reward = region.reward
+		end
 	end
 	return true, result
 end
@@ -226,7 +229,6 @@ function Session.snapshot(ctx: Context, profile: Profile): any
 		residents = residents,
 		pending = if profile.pending then table.clone(profile.pending) else nil,
 		seen = table.clone(profile.seen),
-		kingBeaten = profile.kingBeaten,
 		catches = profile.catches,
 		seals = table.clone(profile.seals),
 	}

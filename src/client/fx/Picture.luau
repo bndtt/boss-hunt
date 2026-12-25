@@ -1,6 +1,7 @@
 -- Pictures for buttons and cards, drawn from the real models. Big ones turn slowly. Small ones, a dozen of which are
 -- always on screen, are drawn once: Roblox redraws the whole picture whenever something in it moves.
 local RunService = game:GetService("RunService")
+local Creatures = require(script.Parent.Creatures)
 local Mesh = require(script.Parent.Mesh)
 local Palette = require(script.Parent.Palette)
 local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
@@ -54,10 +55,11 @@ local function show(parent: GuiObject, asset: string, fit: (any) -> (), turn: (n
 	end)
 end
 
-local HEIGHT = { JellySpirit = 6, WildBoar = 9, BambooBear = 14.4, MoonWolf = 9.4, JadeGolem = 14.6, BullDemon = 19, ForestKing = 46.5 }
 
 function Picture.creature(parent: GuiObject, species: string, rarity: number?, _size: number?)
-	local h = HEIGHT[species]
+	local info = Creatures.info[species]
+	local h = info.height * 1.02
+	local wide = math.max(h * 0.9, info.radius * 2.3)
 	show(parent, species, function(p)
 		if rarity and rarity >= 2 then
 			local c = Palette.of(rarity)
@@ -65,7 +67,7 @@ function Picture.creature(parent: GuiObject, species: string, rarity: number?, _
 		end
 	end, function(t)
 		return CFrame.Angles(0, math.rad(-24) + math.sin(t * 0.9) * 0.3, 0)
-	end, Vector3.new(h * 0.9, h, h * 0.9), Vector3.new(0, h * 0.5, 0))
+	end, Vector3.new(wide, h, wide), Vector3.new(0, h * 0.5, 0))
 end
 
 local SPAN = { JadeSaber = { -3.6, 9.2 }, SunSpear = { -1.5, 10 }, ThunderHammer = { -3, 9 }, JinguBang = { -6.6, 6.6 } }

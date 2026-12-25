@@ -1,7 +1,7 @@
 -- Studio only. Set workspace attribute "Show" to play any scene on demand, e.g.
 --   look 0 20 60 0 10 0 (camera at, looking at)
---   gate 3 (lights that many seals; 5 opens it)     herd (one of each Forest creature on step 1)
---   strike JadeSaber BullDemon full [step x z degrees size]     (full, tap or weak; anywhere on the Forest road)
+--   gate 3 [Desert] (lights that many seals; 5 opens it)     herd [walk|idle Desert] (one of each creature on step 1)
+--   strike JadeSaber BullDemon full [step x z degrees size region]     (full, tap or weak)
 --   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     menu (dev menu)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
@@ -21,7 +21,7 @@ local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHu
 
 local gameFolder = script.Parent.Parent:WaitForChild("Game") :: any
 local started, base = false, 0
-local DAMAGE = { WildBoar = 150, BambooBear = 400, JellySpirit = 100, MoonWolf = 200, JadeGolem = 600, BullDemon = 2000, ForestKing = 10000 }
+local DAMAGE = { WildBoar = 150, BambooBear = 400, JellySpirit = 100, MoonWolf = 200, JadeGolem = 600, BullDemon = 2000, ForestKing = 10000, Scarab = 9000, Scorpion = 14000, Cobra = 20000, JackalGuard = 30000, StoneSphinx = 50000, SandColossus = 150000 }
 RunService.RenderStepped:Connect(function()
 	local hold = workspace:GetAttribute("HoldAt")
 	if started then
@@ -45,7 +45,7 @@ local function run(line: string)
 	workspace:SetAttribute("ShowState", "running")
 	workspace:SetAttribute("ShowTime", 0)
 	started, base = not ending, Clock.t
-	local ground = Layout.step("Forest", tonumber(w[5]) or 3) + Vector3.new(tonumber(w[6]) or 0, 0, tonumber(w[7]) or 0)
+	local ground = Layout.step(w[10] or "Forest", tonumber(w[5]) or 3) + Vector3.new(tonumber(w[6]) or 0, 0, tonumber(w[7]) or 0)
 	local at = CFrame.new(ground) * CFrame.Angles(0, math.pi + math.rad(tonumber(w[8]) or 0), 0)
 	-- as in a real fight: herds stand still and out of sight, tags are off
 	local staged = w[1] ~= "gate" and w[1] ~= "herd" and w[1] ~= "look"
@@ -63,13 +63,23 @@ local function run(line: string)
 	local ok, err = pcall(function()
 		if w[1] == "gate" then
 			local seals = {}
-			for i = 1, tonumber(w[2]) or 0 do
-				seals[Config.regions[1].species[i]] = true
+			for _, region in Config.regions do
+				if region.id == (w[3] or "Forest") then
+					for i = 1, tonumber(w[2]) or 0 do
+						seals[region.species[i]] = true
+					end
+					break
+				end
+				for _, species in region.species do
+					seals[species] = true
+				end
+				seals[region.boss] = true
 			end
 			Gates.update(seals)
 		elseif w[1] == "herd" then
-			local spot = Layout.herd("Forest", 1)
-			for i, species in Config.regions[1].species do
+			local id = w[3] or "Forest"
+			local spot = Layout.herd(id, 1)
+			for i, species in Config.regions[if id == "Desert" then 2 else 1].species do
 				local c = Creatures.build(species, {})
 				local p = spot + Vector3.new((i - 3) * 13, 0, 0)
 				c:setCFrame(CFrame.lookAt(p, p + Vector3.new(0.25, 0, 1)))

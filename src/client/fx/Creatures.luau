@@ -5,7 +5,8 @@ local Palette = require(script.Parent.Palette)
 local Vfx = require(script.Parent.Vfx)
 
 local Creatures = {}
-local INFO: { [string]: { height: number, radius: number, burst: Color3, base: number? } } = {
+-- long = nose to tail, where that is much more than the radius says
+local INFO: { [string]: { height: number, radius: number, burst: Color3, base: number?, long: number? } } = {
 	JellySpirit = { height = 5.9, radius = 2.4, burst = Color3.fromRGB(90, 240, 230) },
 	WildBoar = { height = 8.8, radius = 3.4, base = 0.84, burst = Color3.fromRGB(255, 150, 80) },
 	BambooBear = { height = 14.3, radius = 4.6, base = 0.86, burst = Color3.fromRGB(170, 235, 110) },
@@ -13,6 +14,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	JadeGolem = { height = 14.4, radius = 5.2, burst = Color3.fromRGB(110, 255, 184) },
 	BullDemon = { height = 19, radius = 5, burst = Color3.fromRGB(255, 96, 50) },
 	ForestKing = { height = 46, radius = 9, burst = Color3.fromRGB(150, 255, 110) },
+	Scarab = { height = 7.7, radius = 3.6, burst = Color3.fromRGB(80, 140, 255) },
+	Scorpion = { height = 9.6, radius = 4.6, long = 14, burst = Color3.fromRGB(255, 140, 80) },
+	Cobra = { height = 12.2, radius = 3.8, burst = Color3.fromRGB(80, 235, 210) },
+	JackalGuard = { height = 14.6, radius = 4, burst = Color3.fromRGB(130, 120, 255) },
+	StoneSphinx = { height = 14.4, radius = 6, base = 1.1, burst = Color3.fromRGB(255, 220, 140) },
+	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
 Creatures.info = INFO
 
@@ -100,6 +107,71 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.armL, p.armR = A(8 + sin(t * 0.9) * 6, 0, -10 - sin(t * 0.8) * 5), A(8 + sin(t * 0.9 + 1) * 6, 0, 10 + sin(t * 0.8) * 5)
 		p.foreL, p.foreR = A(16 + sin(t * 1.1) * 9, 0, 0), A(16 + sin(t * 1.1 + 2) * 9, 0, 0)
 		return sin(t * 0.9) * 0.5 + 0.4, 0
+	end,
+	Scarab = function(t, w, p)
+		for i, leg in { "legAR", "legBL", "legCR", "legAL", "legBR", "legCL" } do
+			local s = sin(t * 10 + (if i > 3 then math.pi else 0))
+			p[leg] = A(w * s * 16, w * s * 12, (1 - w) * sin(t * 1.5 + i) * 2)
+		end
+		-- now and then the wing cases lift and the light inside shows
+		local open = math.max(0, sin(t * 0.7)) ^ 6 * (1 - w)
+		p.shellR, p.shellL = A(-open * 16, open * 30, -open * 14), A(-open * 16, -open * 30, open * 14)
+		p.sun = A(0, 0, t * 26)
+		p.head = A(sin(t * 1.3) * 4, sin(t * 0.7) * 12, 0)
+		p.body = A(0, 0, w * sin(t * 10) * 3)
+		return w * math.abs(sin(t * 10)) * 0.2 + open * 0.3, 0
+	end,
+	Scorpion = function(t, w, p)
+		local s = sin(t * 9)
+		p.legAR, p.legBL = A(0, w * s * 14, 0), A(0, w * s * 14, 0)
+		p.legAL, p.legBR = A(0, -w * s * 14, 0), A(0, -w * s * 14, 0)
+		-- the tail coils back, then jabs
+		local jab = math.max(0, sin(t * 0.9)) ^ 12 * (1 - w)
+		p.tailA = A(-6 + sin(t * 1.1) * 4 + jab * 12, sin(t * 0.8) * 9, 0)
+		p.tailB = A(-4 + sin(t * 1.1 + 0.6) * 5 + jab * 18, sin(t * 0.8 + 0.7) * 10, 0)
+		p.sting = A(sin(t * 1.1 + 1.2) * 6 - jab * 20, 0, 0)
+		p.armR, p.armL = A(0, 6 + sin(t * 1.3) * 7, 0), A(0, -6 - sin(t * 1.3 + 0.8) * 7, 0)
+		p.clawR, p.clawL = A(0, sin(t * 2.6) * 9, 0), A(0, -sin(t * 2.6 + 1) * 9, 0)
+		return w * math.abs(s) * 0.18, 0
+	end,
+	Cobra = function(t, w, p)
+		local sway = sin(t * 1.2)
+		p.coil = A(0, w * sin(t * 4) * 14 + sin(t * 0.5) * 5, 0)
+		p.neck = A(w * -10 + sin(t * 0.9) * 3, sway * 10, sway * 7)
+		p.head = A(4 + sin(t * 0.9 + 0.8) * 5 + w * 8, sin(t * 1.2 + 0.7) * 12, -sway * 9)
+		p.jaw = A(-7 - 9 * math.max(0, sin(t * 2.3)) ^ 3)
+		return w * math.abs(sin(t * 4)) * 0.25, 0
+	end,
+	JackalGuard = function(t, w, p)
+		local s = sin(t * 4)
+		p.torso = A(sin(t * 1.3) * 2 - w * 5, w * s * 9, 0)
+		p.head = A(sin(t * 1.3 + 1) * 3 + w * 4, sin(t * 0.5) * 24 * (1 - w), 0)
+		p.armL, p.armR = A(-w * s * 28 + sin(t * 1.3) * 3, 0, -5), A(w * s * 9 + sin(t * 1.3 + 0.6) * 2, 0, 5)
+		p.foreL, p.foreR = A(18 + w * 16), A(6 - w * s * 9)
+		p.legL, p.legR = A(w * s * 30), A(-w * s * 30)
+		p.shinL, p.shinR = A(-w * math.max(0, cos(t * 4)) * 34), A(-w * math.max(0, -cos(t * 4)) * 34)
+		return w * math.abs(s) * 0.35, 0
+	end,
+	StoneSphinx = function(t, w, p)
+		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+			p[leg] = A(w * sin(t * 3.4 + (if i > 2 then math.pi else 0)) * 24)
+		end
+		local beat = sin(t * 1.1)
+		p.wingR, p.wingL = A(0, 0, beat * 9), A(0, 0, -beat * 9)
+		p.head = A(sin(t * 0.8) * 3, sin(t * 0.45) * 20 * (1 - w), 0)
+		p.tail = A(sin(t * 0.9) * 6, sin(t * 1.4) * 22, 0)
+		p.body = A(w * sin(t * 6.8) * 1.5, 0, w * sin(t * 3.4) * 2.5)
+		return w * math.abs(sin(t * 3.4)) * 0.35, 0
+	end,
+	SandColossus = function(t, w, p)
+		p.storm, p.storm2 = A(0, -t * 46 % 360, 0), A(0, -t * 34 % 360, 0)
+		p.ruins = A(0, t * 17 % 360, 0) * T(0, sin(t * 0.8) * 0.8, 0)
+		p.torso = A(sin(t * 0.7) * 2, sin(t * 0.4) * 8, sin(t * 0.55) * 1.5)
+		p.head = T(0, sin(t * 1.1) * 0.7, 0) * A(5 + sin(t * 0.7) * 3, sin(t * 0.33) * 16, 0)
+		p.halo = A(0, 0, t * 9)
+		p.armL, p.armR = A(sin(t * 0.8) * 7, 0, -4 - sin(t * 0.7) * 5), A(sin(t * 0.8 + 1.1) * 7, 0, 4 + sin(t * 0.7) * 5)
+		p.handL, p.handR = T(0, sin(t * 1.2) * 0.6, 0) * A(8 + sin(t) * 8), T(0, sin(t * 1.2 + 1.6) * 0.6, 0) * A(8 + sin(t + 1.4) * 8)
+		return sin(t * 0.8) * 0.5 + 0.3 + w * 0.4, 0
 	end,
 }
 

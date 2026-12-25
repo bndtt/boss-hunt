@@ -25,5 +25,11 @@ Palette.soul = {
 	JadeGolem = { asset = "SoulStar", scale = 0.95 },
 	BullDemon = { asset = "SoulHeart", scale = 0.95 },
 	ForestKing = { asset = "SoulLotus", scale = 0.92 },
+	Scarab = { asset = "SoulSun", scale = 0.95 },
+	Cobra = { asset = "SoulSun", scale = 0.95 },
+	Scorpion = { asset = "SoulJar", scale = 1 },
+	JackalGuard = { asset = "SoulJar", scale = 1 },
+	StoneSphinx = { asset = "SoulJar", scale = 1 },
+	SandColossus = { asset = "SoulPyramid", scale = 0.85 },
 } :: { [string]: { asset: string, scale: number } }
 return Palette

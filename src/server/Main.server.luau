@@ -33,10 +33,21 @@ type Record = {
 
 local records: { [Player]: Record } = {}
 
--- the one rare spawn on the road, shared by everyone
-local rare: any = nil
+-- one rare spawn at a time in each region, by region id, shared by everyone
+local rares: { [string]: any } = {}
+-- counted across all regions, so an id is never used twice
+local rareCount = 0
 
-local function rarePayload(): any
+local function findRare(rareId: string): any
+	for _, rare in rares do
+		if rare.id == rareId then
+			return rare
+		end
+	end
+	return nil
+end
+
+local function rarePayload(rare: any): any
 	local payload = table.clone(rare)
 	payload.endsIn = math.max(0, rare.expiresAt - os.clock())
 	payload.expiresAt = nil
@@ -116,8 +127,10 @@ local function addPlayer(player: Player)
 	if not getRecord(player) then
 		return
 	end
-	if rare and os.clock() < rare.expiresAt then
-		remotes.Rare:FireClient(player, rarePayload())
+	for _, rare in rares do
+		if os.clock() < rare.expiresAt then
+			remotes.Rare:FireClient(player, rarePayload(rare))
+		end
 	end
 	player.CharacterAdded:Connect(placeAtSpawn)
 	if player.Character then
@@ -151,7 +164,9 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	local held = Rules.verifiedHeld(Config, heldSeconds :: number, serverHeld)
 
 	pay(record)
-	local attempt = if rareId ~= nil then { id = rareId, rare = rare, now = os.clock() } else nil
+	local attempt = if rareId ~= nil
+		then { id = rareId, rare = findRare(rareId :: string), now = os.clock() }
+		else nil
 	local ok, result = Session.strike(ctx, record.profile, species, held, attempt)
 	if ok then
 		record.struckAt = now
@@ -252,25 +267,31 @@ task.spawn(function()
 	end
 end)
 
-task.spawn(function()
-	local count = 0
+local function runRares(regionId: string)
 	local nextAt = os.clock() + rng:NextNumber(Config.rare.minEvery, Config.rare.maxEvery)
 	while true do
 		task.wait(math.max(0, nextAt - os.clock()))
 		nextAt = os.clock() + rng:NextNumber(Config.rare.minEvery, Config.rare.maxEvery)
 
 		-- every herd area is the same size, so the first one stands for all; kept away from its edges
-		local _, half = Layout.herd(Config.regions[1].id, 1)
-		local spawned = Rules.rollRare(Config, ctx.random, half.X * 0.8, half.Z * 0.6)
-		count += 1
-		spawned.id = `rare{count}`
+		local _, half = Layout.herd(regionId, 1)
+		local spawned = Rules.rollRare(Config, regionId, ctx.random, half.X * 0.8, half.Z * 0.6)
+		rareCount += 1
+		spawned.id = `rare{rareCount}`
 		spawned.expiresAt = os.clock() + Config.rare.life
-		rare = spawned
-		remotes.Rare:FireAllClients(rarePayload())
+		rares[regionId] = spawned
+		remotes.Rare:FireAllClients(rarePayload(spawned))
 
 		task.wait(Config.rare.life)
-		remotes.Rare:FireAllClients(nil)
+		remotes.Rare:FireAllClients(nil, spawned.id)
 		task.wait(Config.rare.grace)
-		rare = nil
+		rares[regionId] = nil
 	end
-end)
+end
+
+for _, region in Config.regions do
+	-- a region the road has not been built for yet gets no rares
+	if pcall(Layout.region, region.id) then
+		task.spawn(runRares, region.id)
+	end
+end

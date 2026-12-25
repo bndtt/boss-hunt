@@ -108,8 +108,11 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 		else
 			-- the reward weapon: a lock next to the creature that drops it
 			Icons.make(status, "lock", { Position = UDim2.fromScale(0.18, 0), Size = UDim2.fromScale(0.24, 1) }, Theme.gold)
-			local boss = Kit.box(status, { Position = UDim2.fromScale(0.5, -0.45), Size = UDim2.fromScale(0.4, 1.8) })
-			Fx.picture(boss, Data.Config.finalSpecies, 1, 1)
+			local species = Data.Rules.rewardBoss(Data.Config, id)
+			if species then
+				local boss = Kit.box(status, { Position = UDim2.fromScale(0.5, -0.45), Size = UDim2.fromScale(0.4, 1.8) })
+				Fx.picture(boss, species, 1, 1)
+			end
 		end
 	end
 end

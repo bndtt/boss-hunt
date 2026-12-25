@@ -1,5 +1,5 @@
 -- One choreographed attack per weapon. Every scene is: quiet -> wind-up -> a move too fast to see -> silence -> impact -> release.
--- Perfect hits, the Forest King and a weapon's first kill play the full scene; ordinary kills play a tighter cut of the same idea.
+-- Perfect hits, bosses and a weapon's first kill play the full scene; ordinary kills play a tighter cut of the same idea.
 local Clock = require(script.Parent.Clock)
 local Creatures = require(script.Parent.Creatures)
 local Mesh = require(script.Parent.Mesh)
@@ -9,13 +9,19 @@ local Snd = require(script.Parent.Snd)
 local Stage = require(script.Parent.Stage)
 local Vfx = require(script.Parent.Vfx)
 local Weapons = require(script.Parent.Weapons)
-local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
+local shared = game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared")
+local Layout = require(shared:WaitForChild("Layout"))
+local Config = require(shared:WaitForChild("Config")) :: any
 
 local Ease = Clock.Ease
 local Strikes = {}
 local UP, WHITE, BLACK = Vector3.yAxis, Color3.new(1, 1, 1), Color3.new(0, 0, 0)
 local rnd = Vfx.rnd
 local seenFull: { [string]: boolean } = {}
+local isBoss: { [string]: boolean } = {}
+for _, region in Config.regions do
+	isBoss[region.boss] = true
+end
 
 local V = Vector3.new
 local function flat(v: Vector3): Vector3
@@ -808,7 +814,7 @@ function Strikes.play(q: Request)
 	Weapons.equip(q.character, weapon)
 	local full = q.full
 	if full == nil then
-		full = result.quality == "perfect" or c.species == "ForestKing" or result.firstKing or not seenFull[weapon]
+		full = result.quality == "perfect" or isBoss[c.species] or result.firstKing or not seenFull[weapon]
 	end
 	if result.win and full then
 		seenFull[weapon] = true

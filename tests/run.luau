@@ -39,17 +39,25 @@ local function context(random: (() -> number)?): Session.Context
 	return { cfg = Config, rules = Rules, random = random or rolls() }
 end
 
-local FOREST = Config.regions[1]
+local FOREST, DESERT = Config.regions[1], Config.regions[2]
 
-local function lightSeals(profile)
-	for _, species in FOREST.species do
+local function lightSeals(profile, region: any?)
+	for _, species in (region or FOREST).species do
 		profile.seals[species] = true
 	end
 end
 
+-- Opens the road as far as this creature, and its gate if it is a boss.
 local function win(ctx, profile, species: string)
-	if species == FOREST.boss then
-		lightSeals(profile)
+	local region = Rules.place(Config, species)
+	for _, before in Config.regions do
+		if before == region then
+			break
+		end
+		profile.seals[before.boss] = true
+	end
+	if species == region.boss then
+		lightSeals(profile, region)
 	end
 	profile.power = math.max(profile.power, Rules.species(Config, species).hp)
 	local ok, result = Session.strike(ctx, profile, species, 0)
@@ -350,16 +358,58 @@ test("the guarantee never downgrades a better roll", function()
 	equal(catch.rarity, 7)
 end)
 
-test("the first Forest King win grants the Jingu Bang in the same strike", function()
+test("the first Forest King win grants the Jingu Bang in the same strike, once", function()
 	local ctx = context()
 	local profile = Session.new(ctx)
 	local first = win(ctx, profile, "ForestKing")
 	equal(first.firstKing, true)
+	equal(first.reward, "JinguBang")
 	equal(profile.owned.JinguBang, true)
-	equal(profile.kingBeaten, true)
 	equal(first.weapon, "JadeSaber")
 	absorbPending(ctx, profile)
-	equal(win(ctx, profile, "ForestKing").firstKing, false)
+	local second = win(ctx, profile, "ForestKing")
+	equal(second.firstKing, false)
+	equal(second.reward, nil)
+end)
+
+test("only a boss gives a first win or a reward", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local result = win(ctx, profile, "JellySpirit")
+	equal(result.firstKing, false)
+	equal(result.reward, nil)
+end)
+
+test("a boss without a reward gives no weapon and does not fail", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	equal(DESERT.reward, nil)
+	local result = win(ctx, profile, "SandColossus")
+	equal(result.firstKing, true, "still the first win over it")
+	equal(result.reward, nil)
+	local owned = {}
+	for id in profile.owned do
+		table.insert(owned, id)
+	end
+	equal(table.concat(owned, ","), "JadeSaber")
+	equal(Session.snapshot(ctx, profile).seals.SandColossus, true)
+	absorbPending(ctx, profile)
+	equal(win(ctx, profile, "SandColossus").firstKing, false)
+end)
+
+test("the reward weapon knows which boss gives it", function()
+	equal(Rules.rewardBoss(Config, "JinguBang"), "ForestKing")
+	equal(Rules.rewardBoss(Config, "SunSpear"), nil)
+	for _, weapon in Config.weapons do
+		if not weapon.price then
+			equal(Rules.rewardBoss(Config, weapon.id) ~= nil, true, `{weapon.id} can be won`)
+		end
+	end
+	for _, region in Config.regions do
+		if region.reward then
+			equal(Rules.weapon(Config, region.reward) ~= nil, true, region.reward)
+		end
+	end
 end)
 
 test("overkill pays bonus gold up to a cap", function()
@@ -412,7 +462,6 @@ end)
 test("the Forest has five steps and a boss, and Bull Demon is in no open region", function()
 	equal(table.concat(FOREST.species, ","), "JellySpirit,WildBoar,MoonWolf,BambooBear,JadeGolem")
 	equal(FOREST.boss, "ForestKing")
-	equal(Config.finalSpecies, FOREST.boss)
 	for step, species in FOREST.species do
 		local region, found = Rules.place(Config, species)
 		equal(region.id, "Forest")
@@ -428,9 +477,26 @@ test("the Forest has five steps and a boss, and Bull Demon is in no open region"
 	end
 end)
 
-test("each step is clearly tougher and pays more than the one below", function()
-	local ladder = table.clone(FOREST.species)
-	table.insert(ladder, FOREST.boss)
+test("the Desert comes second, with five steps and a boss", function()
+	equal(#Config.regions, 2)
+	equal(DESERT.id, "Desert")
+	equal(table.concat(DESERT.species, ","), "Scarab,Scorpion,Cobra,JackalGuard,StoneSphinx")
+	equal(DESERT.boss, "SandColossus")
+	for step, species in DESERT.species do
+		local region, found = Rules.place(Config, species)
+		equal(region.id, "Desert")
+		equal(found, step, species)
+	end
+end)
+
+test("each step is clearly tougher and pays more than the one below, all along the road", function()
+	local ladder = {}
+	for _, region in Config.regions do
+		for _, species in region.species do
+			table.insert(ladder, species)
+		end
+		table.insert(ladder, region.boss)
+	end
 	for index = 2, #ladder do
 		local low, high = Rules.species(Config, ladder[index - 1]), Rules.species(Config, ladder[index])
 		equal(high.hp >= low.hp * 1.5, true, `{high.id} hp`)
@@ -438,6 +504,52 @@ test("each step is clearly tougher and pays more than the one below", function()
 		equal(high.absorb > low.absorb, true, `{high.id} absorb`)
 	end
 	equal(Rules.species(Config, FOREST.species[1]).hp <= Config.start.power, true, "first hit wins")
+end)
+
+test("a region is closed until the boss before it is beaten", function()
+	equal(Rules.regionOpen(Config, "Forest", {}), true, "the first is always open")
+	equal(Rules.regionOpen(Config, "Desert", {}), false)
+	equal(Rules.regionOpen(Config, "Lava", {}), false, "no such region")
+
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.power = 1e9
+	lightSeals(profile, FOREST)
+	equal(Rules.regionOpen(Config, "Desert", profile.seals), false, "five seals are not the boss")
+	for _, species in DESERT.species do
+		local ok, reason = Session.strike(ctx, profile, species, 0)
+		equal(ok, false, species)
+		equal(reason, "sealed", species)
+	end
+	lightSeals(profile, DESERT)
+	local ok, reason = Session.strike(ctx, profile, DESERT.boss, 0)
+	equal(ok, false)
+	equal(reason, "sealed", "its own five do not open a closed region")
+	equal(profile.catches, 0)
+
+	table.clear(profile.seals)
+	win(ctx, profile, FOREST.boss)
+	absorbPending(ctx, profile)
+	equal(Rules.regionOpen(Config, "Desert", profile.seals), true)
+	for _, species in DESERT.species do
+		equal(Rules.strikeRefusal(Config, species, profile.seals), nil, species)
+	end
+end)
+
+test("the Desert boss is sealed until its own five seals are lit", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, FOREST.boss)
+	absorbPending(ctx, profile)
+	profile.power = 1e9
+	for index = 1, #DESERT.species do
+		local ok, reason = Session.strike(ctx, profile, DESERT.boss, 0)
+		equal(ok, false, `with {index - 1} seals`)
+		equal(reason, "sealed")
+		win(ctx, profile, DESERT.species[index])
+		absorbPending(ctx, profile)
+	end
+	equal(win(ctx, profile, DESERT.boss).firstKing, true)
 end)
 
 test("a species in no open region cannot be struck", function()
@@ -504,6 +616,18 @@ test("the goal is the next dark seal, then the boss, then nothing", function()
 	equal(Rules.openGate(Config, seals), "Forest")
 	seals.ForestKing = true
 	equal(Rules.nextGoal(Config, "Forest", seals), nil)
+
+	equal(Rules.currentRegion(Config, seals).id, "Desert")
+	equal(Rules.openGate(Config, seals), "Forest", "the Desert gate is still shut")
+	for _, species in DESERT.species do
+		equal(Rules.nextGoal(Config, "Desert", seals), species)
+		seals[species] = true
+	end
+	equal(Rules.nextGoal(Config, "Desert", seals), "SandColossus")
+	equal(Rules.openGate(Config, seals), "Desert")
+	seals.SandColossus = true
+	equal(Rules.nextGoal(Config, "Desert", seals), nil)
+	equal(Rules.currentRegion(Config, seals).id, "Desert", "the last one stays")
 end)
 
 -- A source of numbers that covers the range evenly enough for checking the roller's limits.
@@ -515,39 +639,42 @@ local function cycle(seed: number): () -> number
 	end
 end
 
-test("a rare spawn is golden or giant, in an open step, never a boss", function()
+test("a rare spawn is golden or giant, on a step of its region, never a boss", function()
 	local random = cycle(7)
-	local golden, giant, steps = 0, 0, {}
-	for _ = 1, 4000 do
-		local rare = Rules.rollRare(Config, random, 50, 20)
-		local region, step = Rules.place(Config, rare.species)
-		equal(region.id, rare.region)
-		equal(step, rare.step)
-		steps[rare.step] = true
-		equal(math.abs(rare.x) <= 50 and math.abs(rare.z) <= 20, true, "inside the area")
-		equal(rare.rarity >= Config.rare.minRarity or rare.size >= Config.rare.minSize, true, "rare or giant")
-		if rare.rarity >= Config.rare.minRarity then
-			golden += 1
+	for _, entry in Config.regions do
+		local golden, giant, steps = 0, 0, {}
+		for _ = 1, 4000 do
+			local rare = Rules.rollRare(Config, entry.id, random, 50, 20)
+			equal(rare.region, entry.id)
+			local region, step = Rules.place(Config, rare.species)
+			equal(region.id, entry.id)
+			equal(step, rare.step)
+			steps[rare.step] = true
+			equal(math.abs(rare.x) <= 50 and math.abs(rare.z) <= 20, true, "inside the area")
+			equal(rare.rarity >= Config.rare.minRarity or rare.size >= Config.rare.minSize, true, "rare or giant")
+			if rare.rarity >= Config.rare.minRarity then
+				golden += 1
+			end
+			if rare.size >= Config.rare.minSize then
+				giant += 1
+			end
 		end
-		if rare.size >= Config.rare.minSize then
-			giant += 1
-		end
+		equal(#steps, #entry.species, "every step comes up")
+		equal(golden > 1500 and giant > 1500, true, "both kinds come up")
 	end
-	equal(#steps, #FOREST.species, "every step comes up")
-	equal(golden > 1500 and giant > 1500, true, "both kinds come up")
 end)
 
 test("the rare roll covers both ends of its tables", function()
-	local golden = Rules.rollRare(Config, rolls(0, 0, 0, 0, 0.99, 0.999999, 0), 10, 10)
+	local golden = Rules.rollRare(Config, "Forest", rolls(0, 0, 0, 0.99, 0.999999, 0), 10, 10)
 	equal(golden.rarity, #Config.rarities)
 	equal(golden.size, 1)
 	equal(golden.step, 1)
-	local giant = Rules.rollRare(Config, rolls(0, 0.999999, 0.5, 0.5, 0, 0, 0.999999), 10, 10)
+	local giant = Rules.rollRare(Config, "Forest", rolls(0.999999, 0.5, 0.5, 0, 0, 0.999999), 10, 10)
 	equal(giant.size, #Config.sizes)
 	equal(giant.rarity, 1)
 	equal(giant.step, #FOREST.species)
 	equal(giant.x, 0)
-	local lowest = Rules.rollRare(Config, rolls(0, 0, 0.5, 0.5, 0, 0, 0), 10, 10)
+	local lowest = Rules.rollRare(Config, "Forest", rolls(0, 0.5, 0.5, 0, 0, 0), 10, 10)
 	equal(lowest.size, Config.rare.minSize)
 end)
 
@@ -609,6 +736,46 @@ test("losing to a rare does not use it up", function()
 	profile.power = 1e9
 	ok, result = strikeRare(ctx, profile, "JadeGolem", rare, "rare1", 2)
 	equal(result.win, true)
+end)
+
+test("a rare in a closed region is refused, and is still there once the region opens", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.power = 1e9
+	local rare = rareOnRoad("Scarab", 3, 1)
+	local ok, reason = strikeRare(ctx, profile, "Scarab", rare, "rare1", 1)
+	equal(ok, false)
+	equal(reason, "sealed")
+	equal(profile.catches, 0)
+	equal(profile.beatenRares.rare1, nil)
+	profile.seals[FOREST.boss] = true
+	equal((strikeRare(ctx, profile, "Scarab", rare, "rare1", 2)), true)
+end)
+
+test("two rares out at once are told apart by id and each can be taken", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.power = 1e9
+	profile.seals[FOREST.boss] = true
+	local forest = rareOnRoad("JellySpirit", 3, 1)
+	local desert = rareOnRoad("Scarab", 4, 1)
+	desert.id = "rare2"
+
+	local ok, reason = strikeRare(ctx, profile, "Scarab", desert, "rare1", 1)
+	equal(ok, false, "the other one's id")
+	equal(reason, "gone")
+	ok, reason = strikeRare(ctx, profile, "Scarab", forest, "rare1", 1)
+	equal(ok, false, "the other one's creature")
+	equal(reason, "gone")
+
+	equal((strikeRare(ctx, profile, "JellySpirit", forest, "rare1", 1)), true)
+	absorbPending(ctx, profile)
+	local took, result = strikeRare(ctx, profile, "Scarab", desert, "rare2", 1)
+	equal(took, true, "the first one did not use up the second")
+	equal(result.catch.rarity, 4)
+	absorbPending(ctx, profile)
+	equal((strikeRare(ctx, profile, "JellySpirit", forest, "rare1", 1)), false)
+	equal((strikeRare(ctx, profile, "Scarab", desert, "rare2", 1)), false)
 end)
 
 test("a rare neither uses up nor skips the fifth-catch guarantee", function()

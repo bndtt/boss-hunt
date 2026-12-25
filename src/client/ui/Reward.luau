@@ -1,5 +1,5 @@
 --!strict
--- The card shown when the first Forest King win hands over a new weapon.
+-- The card shown when a first win over a boss hands over a new weapon.
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)

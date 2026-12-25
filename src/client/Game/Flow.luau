@@ -264,8 +264,8 @@ function Flow.strike(id: string, heldSeconds: number)
 				Popup.screen(Hud.goldPoint(), { "coin" }, `+{Format.short(result.bonusGold)}`, Theme.gold)
 				Sfx.play("coin")
 			end
-			if result.firstKing then
-				Reward.show(Data.Config.rewardWeapon)
+			if result.reward then
+				Reward.show(result.reward)
 			end
 		end
 	end)

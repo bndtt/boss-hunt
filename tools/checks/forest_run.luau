@@ -12,7 +12,8 @@ local function expect(label, got, want)
 	if got ~= want then bad += 1 end
 	say(if got == want then "ok  " else "BAD ", label, if got == want then "" else `got {got}, wanted {want}`)
 end
-local region = C.regions[1]
+local region, beyond = C.regions[1], C.regions[2]
+local reward = region.reward
 local st = N.GetState:InvokeServer()
 if st.catches == 0 then
 	local _, why = N.Strike:InvokeServer(region.boss, 0)
@@ -22,13 +23,14 @@ if st.catches == 0 then
 	expect("a too weak strike loses", ok and r.win, false)
 	task.wait(0.8)
 	expect("unknown species", select(2, N.Strike:InvokeServer("Nope", 0)), "bad")
-	expect("closed region species", select(2, N.Strike:InvokeServer("BullDemon", 0)), "bad")
+	expect("species in no region", select(2, N.Strike:InvokeServer("BullDemon", 0)), "bad")
+	expect("closed region species", select(2, N.Strike:InvokeServer(beyond.species[1], 0)), "sealed")
 	expect("made-up rare id", select(2, N.Strike:InvokeServer(region.species[1], 0, "rare999")), "gone")
 	expect("weapon while poor", select(2, N.Buy:InvokeServer("weapon", "SunSpear")), "poor")
-	expect("reward weapon is not for sale", (N.Buy:InvokeServer("weapon", C.rewardWeapon)), false)
+	expect("reward weapon is not for sale", (N.Buy:InvokeServer("weapon", reward)), false)
 end
 local did = {}
-while os.clock() - t0 < 52 and not st.kingBeaten do
+while os.clock() - t0 < 52 and not st.seals[region.boss] do
 	if st.pending then
 		local c = st.pending
 		if not did.pending then
@@ -81,15 +83,16 @@ while os.clock() - t0 < 52 and not st.kingBeaten do
 		expect("its seal is lit", st.seals[target], true)
 		if target == region.boss then
 			expect("first king", r.firstKing, true)
-			expect("owns the reward weapon", st.owned[C.rewardWeapon], true)
+			expect("the king gives the weapon", r.reward, reward)
+			expect("owns the reward weapon", st.owned[reward], true)
 		end
 	end
 end
-if st.kingBeaten then
+if st.seals[region.boss] then
 	if st.pending then expect("absorb the king", (N.Choose:InvokeServer(st.pending.id, "absorb")), true) end
-	expect("equip the reward weapon", (N.Equip:InvokeServer(C.rewardWeapon)), true)
-	expect("it is equipped", N.GetState:InvokeServer().weapon, C.rewardWeapon)
+	expect("equip the reward weapon", (N.Equip:InvokeServer(reward)), true)
+	expect("it is equipped", N.GetState:InvokeServer().weapon, reward)
 end
-say("now: power", math.floor(st.power), "gold", math.floor(st.gold), "+" .. st.goldPerSec, "/s farm", #st.residents, "catches", st.catches, "king", st.kingBeaten)
+say("now: power", math.floor(st.power), "gold", math.floor(st.gold), "+" .. st.goldPerSec, "/s farm", #st.residents, "catches", st.catches, "king", st.seals[region.boss] == true)
 say(bad, "bad")
 return table.concat(log, "\n")

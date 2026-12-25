@@ -19,6 +19,7 @@ Design: wiki `boss-hunt`. This file fixes the names and shapes every module shar
 
 ## Ids
 Regions, in order: `Forest` (open), later `Desert`, `Lava`. `Config.regions = { { id, species = { five ids, weakest first }, boss = id } }` lists only regions that are open.
+Desert: `Scarab`, `Scorpion`, `Cobra`, `JackalGuard`, `StoneSphinx`, boss `SandColossus`.
 Forest: `JellySpirit`, `WildBoar`, `MoonWolf`, `BambooBear`, `JadeGolem`, boss `ForestKing`. `BullDemon` belongs to Lava: it stays in `Config.species` but is in no open region, so it can't be met yet.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
@@ -126,3 +127,11 @@ Everyone sees everyone's giants. The server puts a public summary on each `Playe
 - `Game/Farm.luau` draws the local player's residents as before (tag, coin pops, retire tap). `Game/Neighbours.luau` draws the other players' residents on their plots with `limit = true`: no coin pops, no retire, never picked by a tap.
 - Positions need not match between players. Distances and counts are dev settings in `Tune` (group "Neighbours"): appear within, leave beyond, most giants drawn at once (nearest and biggest first), and a cheaper far mode in which a giant stands still.
 - Each plot's sign shows the owner's total gold per second.
+
+## More than one region
+- `Config.regions = { { id, species, boss, reward: weaponId? } }`, in road order. `reward` is the weapon for the first win over that boss; the Desert has none until Artemis chooses it. A weapon that is not for sale names its boss through this; `finalSpecies` and `rewardWeapon` are gone.
+- **A region is open to a player when the boss of the region before it is in their `seals`** (the first always is): `Rules.regionOpen(cfg, regionId, seals)`. `strikeRefusal` answers `sealed` for every creature of a region that is not open, and for its boss until its five seals are lit.
+- `StrikeResult.firstKing` = this strike was the first win over any boss. `StrikeResult.reward` = the weapon id it gave, or nil. `State.kingBeaten` is gone; use `seals`.
+- **Rare spawns:** each region has its own, on its own timer, with ids that never repeat across regions. `Net.Rare` server -> client: `(Rare)` when one appears, `(nil, id)` when that one leaves. A client only shows rares of regions open to it; with two out, the notice card follows the nearer one.
+- `Layout.REGIONS` (orchestrator) has the same ids in the same order. The barrier between a boss arena and the next region is drawn and blocked on the client by `fx/Gates` from `seals`.
+- Travel: the shrine button goes to the furthest open gate, as before.

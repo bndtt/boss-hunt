@@ -9,17 +9,29 @@ return {
 		{ id = "JadeGolem", name = "Jade Golem", hp = 3500, absorb = 200, gold = 8 },
 		{ id = "BullDemon", name = "Bull Demon", hp = 5000, absorb = 150, gold = 5 },
 		{ id = "ForestKing", name = "Forest King", hp = 11000, absorb = 1000, gold = 10 },
+		{ id = "Scarab", name = "Scarab", hp = 17000, absorb = 1100, gold = 14 },
+		{ id = "Scorpion", name = "Scorpion", hp = 50000, absorb = 1800, gold = 20 },
+		{ id = "Cobra", name = "Cobra", hp = 130000, absorb = 3000, gold = 28 },
+		{ id = "JackalGuard", name = "Jackal Guard", hp = 260000, absorb = 5000, gold = 40 },
+		{ id = "StoneSphinx", name = "Stone Sphinx", hp = 480000, absorb = 20000, gold = 56 },
+		{ id = "SandColossus", name = "Sand Colossus", hp = 1500000, absorb = 60000, gold = 90 },
 	},
-	finalSpecies = "ForestKing",
 
-	-- only open regions. species is weakest first: the creature at index k lives on step k of the road
+	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
+	-- creature at index k lives on step k of the road. reward is the weapon for the first win over the boss
 	regions = {
 		{
 			id = "Forest",
 			species = { "JellySpirit", "WildBoar", "MoonWolf", "BambooBear", "JadeGolem" },
 			boss = "ForestKing",
+			reward = "JinguBang",
 		},
-	},
+		{
+			id = "Desert",
+			species = { "Scarab", "Scorpion", "Cobra", "JackalGuard", "StoneSphinx" },
+			boss = "SandColossus",
+		},
+	} :: { { id: string, species: { string }, boss: string, reward: string? } },
 
 	-- the golden or giant creature on the road. Every is measured from one appearance to the next; grace lets a
 	-- hit that was started in time still count
@@ -40,7 +52,6 @@ return {
 		{ id = "ThunderHammer", name = "Thunder Hammer", damage = 2.5, price = 2000 },
 		{ id = "JinguBang", name = "Ruyi Jingu Bang", damage = 4 },
 	} :: { { id: string, name: string, damage: number, price: number? } },
-	rewardWeapon = "JinguBang",
 
 	rarities = {
 		{ name = "Normal", chance = 60, absorb = 1, gold = 1 },
