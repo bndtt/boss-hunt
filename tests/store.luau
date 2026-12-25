@@ -101,6 +101,7 @@ local function service(clock: any)
 		records = {} :: { [string]: any },
 		plan = {} :: { any },
 		down = false,
+		noRelease = false,
 		before = 0,
 		between = 0,
 		budget = math.huge,
@@ -142,6 +143,9 @@ local function service(clock: any)
 				return nil
 			end
 			value = copy(value)
+			if self.noRelease and value.lock == nil then
+				error("the last save is refused")
+			end
 			if between > 0 then
 				clock.wait(between)
 			end
@@ -469,10 +473,21 @@ test("an old save that gets its turn after a newer one writes nothing", function
 	equal(fake.value("1").data.gold, 99)
 	clock.run(20)
 	equal(fake.value("1").data.gold, 99)
-	fake.plan = { { before = 30 } }
-	clock.run(300)
-	equal(fake.value("1").data.gold, 99)
 	equal(#a.lost, 0)
+end)
+
+test("a save that was given up on writes nothing when it comes through after all", function()
+	local clock, fake, a = setup()
+	local session = a.join("1")
+	session.profile.gold = 100
+	fake.plan = { { before = 30 } }
+	clock.run(72.2)
+	equal(fake.calls, 2, "the first save has been given up on, the next has not started")
+	session.profile.gold = 200
+	clock.run(5)
+	equal(fake.value("1").data.gold, 200)
+	clock.run(20)
+	equal(fake.value("1").data.gold, 200)
 end)
 
 test("an autosave that arrives after the last save changes nothing", function()
@@ -588,6 +603,23 @@ test("rejoining the same server never gets a copy older than what is still to be
 	equal(back.state, "loading")
 	fake.down = false
 	clock.run(30)
+	equal(back.state, "ready")
+	equal(back.profile.gold, 500)
+end)
+
+test("rejoining the same server waits even when only the last save keeps failing", function()
+	local clock, fake, a = setup()
+	local session = a.join("1")
+	clock.run(61)
+	session.profile.gold = 500
+	fake.noRelease = true
+	a.leave(session)
+	clock.run(200)
+	local back = a.join("1")
+	clock.run(60)
+	equal(back.state, "loading")
+	fake.noRelease = false
+	clock.run(20)
 	equal(back.state, "ready")
 	equal(back.profile.gold, 500)
 end)
