@@ -193,7 +193,22 @@ local function cutEverywhere(label: string, start: () -> (() -> ())?)
 	assert(cuts > 4, `{label} was over too soon`)
 end
 
-for _, weapon in Config.weapons do
+-- Scenes of weapons whose region is not open yet are cut off too. Until its model is there, a bare handle stands in.
+local weapons = table.clone(Config.weapons)
+for _, id in { "TideTrident", "AbyssAnchor" } do
+	local listed = false
+	for _, weapon in Config.weapons do
+		listed = listed or weapon.id == id
+	end
+	if not listed then
+		table.insert(weapons, { id = id })
+	end
+	if not table.find(arguments, `client/fx/meshes/{id}`) then
+		Roblox.source(`client/fx/meshes/{id}`, { segs = { { "hold", false, 0, 0, 0 }, { "chain", "hold", 0, 0, 0 } }, parts = 1, meshes = { { "hold", "m", 0, 5, 0, 1, 14, 9, "A" }, { "chain", "g", 0, 1, 0, 1, 1, 1, "A" } } })
+	end
+end
+
+for _, weapon in weapons do
 	for _, full in { false, true } do
 		local label = `{weapon.id} {if full then "full" else "short"}`
 		test(label, function()
@@ -218,6 +233,32 @@ for _, weapon in Config.weapons do
 			end)
 		end)
 	end
+end
+
+for _, weapon in weapons do
+	test(`{weapon.id} wind-up`, function()
+		Weapons.equip(character, weapon.id)
+		local before = mark()
+		for _, held in { 0.1, 0.7, 1.6 } do
+			for _, cut in { false, true } do
+				local charge
+				task.spawn(function()
+					charge = Fx.charge(character, weapon.id)
+				end)
+				for i = 1, 10 do
+					charge.set(i / 10)
+					Roblox.run(held / 10)
+				end
+				if cut then
+					Vfx.clear()
+					Roblox.run(0.1)
+				end
+				charge.stop()
+				Roblox.run(3)
+				same(before, `wind-up {held}`)
+			end
+		end
+	end)
 end
 
 local catch = { id = "1", species = "WildBoar", rarity = 5, size = 3 }

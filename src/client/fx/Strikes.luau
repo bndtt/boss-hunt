@@ -1371,6 +1371,16 @@ local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thun
 -- A model only the full scene uses: a first kill made before it has loaded gets the short cut and keeps the full one for later.
 local NEEDS = { JadeSaber = "DragonSpirit", ScarabSickle = "Scarab", Dragonmaw = "DragonSpirit" }
 
+-- Newer weapons keep their scenes in fx/strikes, one file per region: weapon -> { scene, night, needs, charge }.
+local CHARGE: { [string]: (Model) -> any } = {}
+for _, file in { "Underwater" } do
+	local scenes = require(script.Parent:WaitForChild("strikes"):WaitForChild(file)) :: any
+	for weapon, w in scenes({ POSE = POSE, face = face, impact = impact, afterimage = afterimage }) do
+		SCENE[weapon], NIGHT[weapon], NEEDS[weapon], CHARGE[weapon] = w.scene, w.night, w.needs, w.charge
+		NEAR[weapon] = true
+	end
+end
+
 -- The scene that is playing. Everyone back to normal, with the hunter standing at `at`.
 local active: any = nil
 -- Lanterns, bowls and bushes vanish while the camera stands right behind them. Cliffs and buildings are too big for that:
@@ -1489,6 +1499,9 @@ end
 -- Wind-up while the button is held: the weapon gathers its own element.
 function Strikes.charge(character: Model, weapon: string)
 	Weapons.equip(character, weapon)
+	if CHARGE[weapon] then
+		return CHARGE[weapon](character)
+	end
 	local color = Weapons.color[weapon] or WHITE
 	local p = Weapons.held(character)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
