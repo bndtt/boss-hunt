@@ -51,11 +51,11 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number? } } = {
 	BullDemon = { leg = 7.9, swing = 24 },
 	ForestKing = { stride = 15 },
 	Scarab = { leg = 2.2, swing = 22 },
-	Scorpion = { leg = 3.1, swing = 18 },
+	Scorpion = { leg = 2.9, swing = 18 },
 	Cobra = { stride = 7 },
 	JackalGuard = { leg = 5.7, swing = 27 },
 	StoneSphinx = { leg = 5.7, swing = 23 },
-	FireLizard = { leg = 2.5, swing = 25 },
+	FireLizard = { leg = 1.8, swing = 30 },
 	MagmaTurtle = { leg = 2.6, swing = 26 },
 	LavaHound = { leg = 5.5, swing = 27 },
 	ObsidianKnight = { leg = 6.9, swing = 24 },
@@ -83,21 +83,74 @@ local function raised(g: number): number
 end
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
 
--- Steps the legs that hang down. Returns the bob that keeps the standing foot on the ground.
-local function legs(species: string, list: { { any } }, w: number, g: number, p: Pose, knee: number?): number
-	local gait = GAIT[species] :: any
-	local swing = gait.swing * Tune.get("walkSwing") * w
-	for _, item in list do
-		local name, at = item[1], g + item[2]
-		local up = raised(at) * w
-		if knee then
-			p[name] = A(sweep(at) * swing + up * 5)
-			p[(name:gsub("leg", "shin"))] = A(-up * knee)
-		else
-			p[name] = T(0, up * gait.leg * 0.08, 0) * A(sweep(at) * swing)
+-- Hip, knee and foot of every leg with a knee, seen from the side: angles as A() turns them, taken from the model once.
+type Limb = { hip: Vector3, foot: Vector3, thigh: number, shin: number, hipAngle: number, shinAngle: number, side: number }
+local limbs: { [string]: { [string]: Limb } } = {}
+local function angleOf(v: Vector3): number
+	return math.atan2(v.Z, v.Y)
+end
+local function wrap(a: number): number
+	return (a + math.pi) % (2 * math.pi) - math.pi
+end
+local function limbsOf(species: string): { [string]: Limb }
+	if limbs[species] then
+		return limbs[species]
+	end
+	local list: { [string]: Limb } = {}
+	local asset = Mesh.get(species)
+	for name, seg in asset.segs do
+		local shin = asset.segs[(name:gsub("^leg", "shin"))]
+		if shin and shin ~= seg then
+			for _, piece in asset.pieces do
+				if piece.seg == name:gsub("^leg", "shin") and not list[name] then
+					local flat = Vector3.new(0, 1, 1)
+					local hip, knee = seg.pivot * flat, shin.pivot * flat
+					local foot = piece.center * flat - Vector3.new(0, piece.size.Y / 2, 0)
+					local lean = wrap(angleOf(knee - hip) - angleOf(foot - hip))
+					list[name] = {
+						hip = hip, foot = foot, thigh = (knee - hip).Magnitude, shin = (foot - knee).Magnitude,
+						hipAngle = angleOf(knee - hip), shinAngle = angleOf(foot - knee), side = if lean < 0 then -1 else 1,
+					}
+				end
+			end
 		end
 	end
-	return -gait.leg * (1 - cos(math.rad(sweep(g) * swing)))
+	limbs[species] = list
+	return list
+end
+
+-- Turns of thigh and shin, in radians, that put the foot this far up and back from where it stands.
+local function reach(limb: Limb, up: number, back: number): (number, number)
+	local goal = limb.foot + Vector3.new(0, up, back) - limb.hip
+	local a, b = limb.thigh, limb.shin
+	local d = math.clamp(goal.Magnitude, math.abs(a - b) + 0.01, a + b - 0.001)
+	local bend = math.acos(math.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1))
+	local thigh = angleOf(goal) + limb.side * bend
+	local knee = Vector3.new(0, cos(thigh), sin(thigh)) * a
+	local turn = wrap(thigh - limb.hipAngle)
+	return turn, wrap(angleOf(goal.Unit * d - knee) - limb.shinAngle - turn)
+end
+
+-- Steps the legs that hang down. Returns the bob that keeps the standing foot on the ground.
+local function legs(species: string, list: { { any } }, w: number, g: number, p: Pose): number
+	local gait = GAIT[species] :: any
+	local swing = gait.swing * Tune.get("walkSwing") * w
+	local bob = -gait.leg * (1 - cos(math.rad(sweep(g) * swing)))
+	local knees = limbsOf(species)
+	for _, item in list do
+		local name, at = item[1], g + item[2]
+		local up, limb = raised(at) * w, knees[name]
+		if not limb then
+			p[name] = T(0, up * gait.leg * 0.08, 0) * A(sweep(at) * swing)
+		elseif w > 0 then
+			local thigh, shin = reach(limb, up * gait.leg * 0.13 - bob, -sweep(at) * gait.leg * sin(math.rad(swing)))
+			p[name] = CFrame.fromOrientation(thigh, 0, 0)
+			p[(name:gsub("leg", "shin"))] = CFrame.fromOrientation(shin, 0, 0)
+		else
+			p[name] = CFrame.identity
+		end
+	end
+	return bob
 end
 local FRONT = { { "legFL", 0 }, { "legFR", math.pi } }
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
@@ -131,7 +184,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local calm = 1 - w
 		p.head = A(sin(t * 1.1) * 5 * calm + w * (sin(g * 2) * 3 - 5), sin(t * 0.55) * 22 * calm, 0)
 		p.jaw = A(-5 - 5 * math.max(0, sin(t * 6)))
-		return legs("MoonWolf", PAIRS, w, g, p, 36), 0
+		return legs("MoonWolf", PAIRS, w, g, p), 0
 	end,
 	WildBoar = function(t, w, p, g)
 		p.tail = A(sin(t * 5) * 10, sin(t * 7) * 24, 0)
@@ -166,7 +219,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		p.head = A(5 + sin(t * 1.8 + 1) * 4, sin(t * 0.7) * 18, 0)
 		p.armL, p.armR = A(-w * s * 24 + 6, 0, -9 - sin(t * 1.8) * 2), A(w * s * 24 + 6, 0, 9 + sin(t * 1.8) * 2)
 		p.foreL, p.foreR = A(24 + sin(t * 1.8) * 4), A(24 + sin(t * 1.8 + 0.7) * 4)
-		local bob = legs("BullDemon", TWO, w, g, p, 36)
+		local bob = legs("BullDemon", TWO, w, g, p)
 		p.legL *= A(0, 0, -3)
 		p.legR *= A(0, 0, 3)
 		return bob, 0
@@ -191,12 +244,12 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		p.shellR, p.shellL = A(-open * 16, open * 30, -open * 14), A(-open * 16, -open * 30, open * 14)
 		p.sun = A(0, 0, t * 26)
 		p.head = A(sin(t * 1.3) * 4, sin(t * 0.7) * 12, 0)
-		p.body = A(0, 0, w * sin(g) * 3)
+		p.body = A(0, 0, w * sin(g) * 1)
 		return open * 0.3, 0
 	end,
 	Scorpion = function(t, w, p, g)
 		crawl("Scorpion", FOUR, w, g, p)
-		p.body = A(0, w * sin(g) * 4, w * sin(g) * 2)
+		p.body = A(0, w * sin(g) * 1.5, 0)
 		-- the tail coils back, then jabs
 		local jab = math.max(0, sin(t * 0.9)) ^ 12 * (1 - w)
 		p.tailA = A(-6 + sin(t * 1.1) * 4 + jab * 12, sin(t * 0.8) * 9, 0)
@@ -221,7 +274,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		p.head = A(sin(t * 1.3 + 1) * 3 + w * 4, sin(t * 0.5) * 24 * (1 - w), 0)
 		p.armL, p.armR = A(-w * s * 28 + sin(t * 1.3) * 3, 0, -5), A(w * s * 9 + sin(t * 1.3 + 0.6) * 2, 0, 5)
 		p.foreL, p.foreR = A(18 + w * 16), A(6 - w * s * 9)
-		return legs("JackalGuard", TWO, w, g, p, 36), 0
+		return legs("JackalGuard", TWO, w, g, p), 0
 	end,
 	StoneSphinx = function(t, w, p, g)
 		local beat = sin(t * 1.1)
@@ -233,8 +286,8 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 	end,
 	FireLizard = function(t, w, p, g)
 		crawl("FireLizard", SPRAWL, w, g, p)
-		p.body = A(0, w * sin(g) * 7, 0)
-		p.head = A(sin(t * 1.6) * 4, sin(t * 0.7) * 16 * (1 - w) - w * sin(g) * 7, 0)
+		p.body = A(0, w * sin(g) * 2, 0)
+		p.head = A(sin(t * 1.6) * 4, sin(t * 0.7) * 16 * (1 - w) - w * sin(g) * 5, 0)
 		p.jaw = A(-5 - 9 * math.max(0, sin(t * 1.9)) ^ 3)
 		p.tailA, p.tailB = A(0, sin(t * 2.1) * 14 + w * sin(g - 0.8) * 10, 0), A(0, sin(t * 2.1 - 0.9) * 18 + w * sin(g - 1.6) * 12, 0)
 		return 0, 0
@@ -249,7 +302,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		p.tail = A(sin(t * 1.9) * 9, sin(t * 2.6) * 26, 0)
 		p.head = A(-3 + sin(t * 1.2) * 5 + w * sin(g * 2) * 3, sin(t * 0.6) * 20 * (1 - w), 0)
 		p.jaw = A(-6 - 6 * math.max(0, sin(t * 7)))
-		return legs("LavaHound", PAIRS, w, g, p, 36), 0
+		return legs("LavaHound", PAIRS, w, g, p), 0
 	end,
 	ObsidianKnight = function(t, w, p, g)
 		local s = sweep(g)
@@ -258,7 +311,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		p.cape = A(-5 + sin(t * 1.4) * 5 - w * 14, sin(t * 0.9) * 4, 0)
 		p.armL, p.armR = A(-w * s * 24 + sin(t * 1.1) * 3, 0, -5), A(w * s * 12 + sin(t * 1.1 + 0.6) * 3, 0, 5)
 		p.foreL, p.foreR = A(14 + w * 14), A(10 + sin(t * 1.1) * 3)
-		return legs("ObsidianKnight", TWO, w, g, p, 32), 0
+		return legs("ObsidianKnight", TWO, w, g, p), 0
 	end,
 	VolcanoDragon = function(t, w, p, g)
 		-- two slow beats, then the wings are held wide for a moment
@@ -290,7 +343,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local breath = sin(t * 1.1) * 1.2
 		p.chest = A(breath)
 		-- a low prowl: the haunches stay folded and only shuffle, the front legs do the walking
-		local bob = legs("NineTails", FRONT, w, g, p, 24)
+		local bob = legs("NineTails", FRONT, w, g, p)
 		-- the front legs hang on the chest, and its paws stay where they are
 		p.legFR *= A(-breath)
 		p.legFL *= A(-breath)

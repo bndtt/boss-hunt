@@ -108,7 +108,7 @@ function Wander.step(walker: Walker, dt: number, plot: CFrame?, walkers: { [any]
 	local direction = offset.Unit
 	walker.facing = turned(walker.facing, direction, math.rad(Tune.get("farmTurnSpeed")) / size * dt)
 	-- it turns first and walks once it faces the way it goes, or it would slide sideways; and it slows down to stop
-	local along = math.clamp(walker.facing:Dot(direction) * 2 - 1, 0, 1)
+	local along = math.clamp(walker.facing:Dot(direction) * 5 - 4, 0, 1)
 	local pace = math.clamp(offset.Magnitude / (speed * 0.5 + 0.01), 0.3, 1)
 	walker.position += direction * math.min(speed * along * pace * dt, offset.Magnitude)
 	Fx.creature(walker.creature, "setCFrame", CFrame.lookAt(walker.position, walker.position + walker.facing))
