@@ -4,6 +4,7 @@ local ui = script.Parent.Parent:WaitForChild("ui")
 local Art, Format = require(ui:WaitForChild("Art")), require(ui:WaitForChild("Format"))
 local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
 local Mesh = require(script.Parent:WaitForChild("Mesh"))
+local Village = require(script.Parent:WaitForChild("Village"))
 
 local V = Vector3.new
 local rnd = Random.new(11)
@@ -41,7 +42,6 @@ end
 local function plaza()
 	put("Landmarks", "smith", Layout.SHOP)
 	put("Landmarks", "book", Layout.BOOK)
-	put("Landmarks", "bell", Layout.BELL)
 	put("Landmarks", "board", Layout.BOARD)
 	-- the list of the richest farms is drawn on this by Game/Board
 	local face = Instance.new("Part")
@@ -50,21 +50,15 @@ local function plaza()
 	face.Size, face.CFrame = V(13, 6.4, 0.1), Layout.BOARD * CFrame.new(0, 6.6, -0.45)
 	face.Parent = root
 	deco("torii", V(0, 0, -44), 1, 0)
-	deco("torii", V(0, 0, 50), 0.9, math.pi)
 	for _, s in { -1, 1 } do
 		deco("lantern", V(s * 20, 0.1, -42), 1.1, 0)
-		deco("lantern", V(s * 19, 0.1, 47), 1, 0)
-		deco("blossom", V(s * 54, 0, -30), 1.35)
-		deco("blossom", V(s * 58, 0, 14), 1.15)
-		deco("maple", V(s * 72, 0, -14), 1.2)
 		deco("bush", V(s * 48, 0, -8), 1)
-		deco("rock1", V(s * 66, 0, 34), 1.1)
+		deco("rock1", V(s * 76, 0, 24), 1.1)
 	end
 end
 
 -- Whose farm this is: their picture and name on a board by the gate.
 local function sign(index: number, cf: CFrame)
-	put("Landmarks", "board", cf, 0.62)
 	local face = Instance.new("Part")
 	face.Anchored, face.CanCollide, face.CanQuery, face.CanTouch, face.Transparency = true, false, false, false, 1
 	face.Size, face.CFrame = V(8.2, 4.4, 0.1), cf * CFrame.new(0, 4.1, -0.32)
@@ -109,29 +103,22 @@ local function label()
 		local rate = p and p:GetAttribute("FarmGold") or 0
 		s.coin.Visible = rate > 0
 		s.gold.Text = if rate > 0 then `{Format.short(rate)}/s` else ""
+		Village.farm(index, p, rate)
 	end
 end
 
 local function village()
 	for i = 1, Layout.PLOT_COUNT do
-		local cf, s = Layout.plot(i), Layout.PLOT_SIZE.X / 2
-		for e = -s + 4, s - 4, 8 do
-			put("Scenery", "fence", cf * CFrame.new(e, 0, s))
-			put("Scenery", "fence", cf * CFrame.new(s, 0, e) * CFrame.Angles(0, math.pi / 2, 0))
-			put("Scenery", "fence", cf * CFrame.new(-s, 0, e) * CFrame.Angles(0, math.pi / 2, 0))
-			if math.abs(e) > 8 then
-				put("Scenery", "fence", cf * CFrame.new(e, 0, -s))
-			end
-		end
-		-- a lamp on each side of the farm's entrance and one on the border to the next farm
-		for _, z in { -10, 10, 37 } do
-			local x = if cf.X > 0 then 1 else -1
-			put("Scenery", "paperlamp", CFrame.new(x * 15.5, 0, cf.Z + z) * CFrame.Angles(0, if x == 1 then math.pi else 0, 0), 1.1)
-		end
-		sign(i, cf * CFrame.new(-19, 0, -s - 1.5))
+		local cf = Layout.plot(i)
 		local out = if cf.X > 0 then 1 else -1
+		-- the owner's board stands on one side of the entrance, a lamp on the other
+		sign(i, Village.sign(i))
+		put("Scenery", "paperlamp", CFrame.new(out * 15.5, 0, (cf * CFrame.new(19, 0, 0)).Z) * CFrame.Angles(0, if out == 1 then math.pi else 0, 0), 1.1)
 		for j = -1, 1 do
-			deco(pick({ "blossom", "blossom", "maple", "pine2" }), V(out * rnd:NextNumber(102, 122), 0, cf.Z + j * 26 + rnd:NextNumber(-6, 6)), rnd:NextNumber(1, 1.5))
+			local at = V(out * rnd:NextNumber(102, 122), 0, cf.Z + j * 26 + rnd:NextNumber(-6, 6))
+			if not Village.taken(at) then
+				deco(pick({ "blossom", "blossom", "maple", "pine2" }), at, rnd:NextNumber(1, 1.5))
+			end
 			deco(pick({ "pine1", "pine2" }), V(out * rnd:NextNumber(136, 190), 0, cf.Z + j * 26 + rnd:NextNumber(-8, 8)), rnd:NextNumber(1, 1.6))
 		end
 	end
@@ -292,6 +279,13 @@ for _, r in Layout.REGIONS do
 end
 table.insert(jobs, { needs = { "Landmarks", "Scenery", "DesertScenery", "LavaScenery" }, place = skyline })
 table.insert(jobs, { needs = { "Landmarks", "Scenery" }, place = village })
+-- right after the plaza: a new player stands between these
+table.insert(jobs, 2, {
+	needs = { "VillageScenery" },
+	place = function()
+		Village.build(root)
+	end,
+})
 
 local missing: { Job } = {}
 for _, job in jobs do
