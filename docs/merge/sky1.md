@@ -18,10 +18,11 @@ Done: three creatures of the Heavenly Palace, model + idle + walk (or hop). The 
 ## When merging
 - `sky2`, `sea1`, `sea2`, `phoenix` and `thunder` add to the same spots: keep all sides, then run `python3 tools/soles.py` instead of merging `Soles.luau` by hand.
 - Still needed from others: `Config` numbers and region, souls in `Palette.soul`.
-- Rule from `tests/walk.sh`: a limb may turn 9 degrees in a frame at most. A pose that only exists while standing vanishes within about nine frames, so keep it under 60 degrees.
+- Rule from `tests/walk.sh`: a limb may turn 9 degrees in a frame at most. A pose that only exists while standing vanishes within about nine frames, so keep it under about 45 degrees.
 
 ## Look at in Studio
 - Neon: the pink of the rabbit and the yellow bolts may look whiter than in Blender.
 - The Cloud Ram's pale back against white clouds.
 - The crane's wings reach 9 studs to each side: check that a big one fits its farm plot, and the rabbit's pestle (5 studs to its right).
 - Frame cost: 9,000 to 11,000 triangles each, like the Bull Demon.
+- `tests/walk.sh` starts creatures at a random moment and fails now and then for the `WildBoar` (2 of 14 runs), which is `main`'s own pose, not one of these three.

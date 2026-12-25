@@ -64,7 +64,7 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	LavaHound = { leg = 5.5, swing = 27 },
 	ObsidianKnight = { leg = 6.9, swing = 24 },
 	VolcanoDragon = { stride = 14 },
-	CloudRam = { leg = 3.7, swing = 26 },
+	CloudRam = { leg = 3.7, swing = 22 },
 	JadeRabbit = { stride = 6 },
 	StormCrane = { leg = 6.3, swing = 21, bend = -1 },
 	NineTails = { leg = 17, swing = 13 },
@@ -381,8 +381,8 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local calm = 1 - w
 		local butt = math.max(0, sin(t * 0.75)) ^ 4 * calm
 		local bob = legs("CloudRam", PAIRS, w, g, p)
-		p.legFR *= A(butt * (9 + sin(t * 8) * 12))
-		p.shinFR = (p.shinFR or CFrame.identity) * A(-butt * 20)
+		p.legFR *= A(butt * (8 + sin(t * 8) * 9))
+		p.shinFR = (p.shinFR or CFrame.identity) * A(-butt * 9)
 		p.head = A(sin(t * 1.3) * 3 * calm - butt * 24 + w * sin(g * 2) * 4, sin(t * 0.55) * 18 * (1 - butt) * calm, 0)
 		p.jaw = A(-4 * math.max(0, sin(t * 2.1)) ^ 3)
 		p.tail = A(sin(t * 3) * 6, sin(t * 6) * 18, 0)
@@ -433,10 +433,10 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local bob = legs("StormCrane", TWO, w, g, p)
 		-- a crane lifts its feet much higher than the others
 		local highL, highR = raised(g) * w, raised(g + math.pi) * w
-		p.legL *= A(-highL * 14 - flare * 5, 0, tuck * 3)
-		p.legR *= A(-highR * 14 - tuck * 26)
-		p.shinL = (p.shinL or CFrame.identity) * A(highL * 44)
-		p.shinR = (p.shinR or CFrame.identity) * A(highR * 44 + tuck * 58)
+		p.legL *= A(-highL * 8 - flare * 5, 0, tuck * 3)
+		p.legR *= A(-highR * 8 - tuck * 22)
+		p.shinL = (p.shinL or CFrame.identity) * A(highL * 24)
+		p.shinR = (p.shinR or CFrame.identity) * A(highR * 24 + tuck * 48)
 		p.body = A(flare * 5, 0, -tuck * 3)
 		-- walking: half-folded wings; the head stays back, then darts ahead with each step
 		local dart, beat, late = sin(g * 2) * w, sin(t * 1.3) * calm, sin(t * 1.3 - 0.7) * calm
