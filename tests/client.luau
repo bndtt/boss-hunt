@@ -58,6 +58,7 @@ end
 local function character(): any
 	local model, humanoid, root = Roblox.new("Model"), Roblox.new("Humanoid"), Roblox.new("Part")
 	humanoid.Health = 100
+	humanoid.Died = { Once = function() end }
 	root.Name = "HumanoidRootPart"
 	humanoid.Parent, root.Parent = model, model
 	Roblox.player.Character = model
@@ -260,6 +261,98 @@ test("a world boss's soul does not cut off a press", function()
 	Roblox.run(3)
 	task.spawn(module.checkPending)
 	equal(world.souls, 1, "souls opened in all")
+end)
+
+-- ---------------------------------------------------------------- a new State while the farm is still loading models
+test("a farm that takes long to load does not close the choice with an old State", function()
+	character()
+	Roblox.player.CharacterAdded, Roblox.player.CharacterRemoving = signal(), signal()
+	local hear: any
+	local seen: { any } = {}
+	local stubs: { [string]: any } = {
+		["client/Game/Net"] = fake({ refresh = function() return true end }),
+		["client/Game/Store"] = { get = function() return nil end, changed = function(listener) hear = listener end },
+		["client/Game/Flow"] = fake({
+			isBusy = function() return false end,
+			dropStale = function(state) table.insert(seen, state) end,
+		}),
+		["client/Game/Farm"] = fake({
+			sync = function(state)
+				if state.slow then
+					task.wait(5)
+				end
+			end,
+		}),
+	}
+	for _, name in { "Fx", "Safety", "Targets", "Neighbours", "StrikeControl", "RareSpawns", "WorldBosses", "Travel", "Places", "Board", "Guide", "LiveConfig" } do
+		stubs[`client/Game/{name}`] = fake()
+	end
+	for _, name in { "Hud", "Shop", "Stats", "Book", "RetireCard", "Reward", "WelcomeBack", "DevMenu", "Art" } do
+		stubs[`client/ui/{name}`] = fake()
+	end
+	use("client/Main", stubs)
+	local first, second = { slow = true }, { pending = { id = "c1" } }
+	task.spawn(hear, first)
+	Roblox.run(1)
+	task.spawn(hear, second)
+	Roblox.run(6)
+	equal(seen[#seen], second, "the last State the open choice was compared with")
+end)
+
+test("a resident retired while its model loads does not stay on the farm", function()
+	character()
+	local state: any = { residents = { { id = "a", species = "MoonWolf", rarity = 1, size = 1, gold = 1 } } }
+	local built, gone = 0, 0
+	Roblox.player:SetAttribute("Plot", 1)
+	local farm = use("client/Game/Farm", {
+		["client/Game/Data"] = { Config = {}, Layout = { plot = function() return Roblox.CFrame.new(0, 0, 0) end } },
+		["client/Game/Store"] = { get = function() return state end },
+		["client/Game/Fx"] = fake({
+			height = function() return 6 end,
+			creature = function(_, method)
+				if method == "destroy" then
+					gone += 1
+				end
+			end,
+		}),
+		["client/Game/Project"] = {},
+		["client/Game/Wander"] = {
+			radius = function() return 3 end,
+			openPoint = function() return Vector3.zero end,
+			create = function(catch, position)
+				task.wait(3)
+				built += 1
+				return { catch = catch, creature = {}, position = position }
+			end,
+		},
+		["client/ui/Kit"] = fake({ panel = function() return Roblox.new("Frame") end }),
+		["client/ui/Icons"] = fake(),
+		["client/ui/Tags"] = fake({
+			anchor = function() return Roblox.new("Part") end,
+			create = function() return Roblox.new("Frame") end,
+		}),
+		["client/ui/Theme"] = fake(),
+		["client/ui/Format"] = fake(),
+		["client/ui/Popup"] = fake(),
+		["client/ui/Sfx"] = fake(),
+	})
+	task.spawn(farm.sync, state)
+	Roblox.run(1)
+	state = { residents = {} }
+	task.spawn(farm.sync, state)
+	Roblox.run(4)
+	equal(built, 1, "built")
+	equal(gone, 1, "taken away again")
+
+	state = { residents = { { id = "b", species = "MoonWolf", rarity = 1, size = 1, gold = 1 } } }
+	local over = false
+	task.spawn(function()
+		farm.release("b")
+		over = true
+	end)
+	equal(over, true, "release goes on while the model loads")
+	Roblox.run(4)
+	equal(built, 2, "built")
 end)
 
 -- NEXT

@@ -135,6 +135,11 @@ function Farm.sync(state: any)
 			if not ok then
 				warn(`[BossHunt] could not place a resident: {problem}`)
 			end
+			local latest = Store.get()
+			if latest ~= state then
+				Farm.sync(latest)
+				return
+			end
 		end
 	end
 end
@@ -144,7 +149,8 @@ function Farm.hold(id: string)
 	held[id] = true
 end
 
--- Picks where the soul should land; release() then builds the resident on that spot.
+-- Picks where the soul should land; release() then builds the resident on that spot, without holding up the caller: the
+-- HUD must not stay away until a model has loaded.
 function Farm.spot(catch: any): CFrame
 	local center = plot() or CFrame.new()
 	local position = openPoint(Wander.radius(catch)) or center.Position
@@ -155,12 +161,12 @@ end
 
 function Farm.release(id: string)
 	held[id] = nil
-	Farm.sync(Store.get())
+	task.spawn(Farm.sync, Store.get())
 end
 
 function Farm.releaseAll()
 	table.clear(held)
-	Farm.sync(Store.get())
+	task.spawn(Farm.sync, Store.get())
 end
 
 local function box(resident: Resident): (Project.Box?, number)
