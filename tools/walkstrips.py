@@ -131,7 +131,7 @@ def main():
             for k, frame in enumerate(chosen):
                 sheet.paste(draw(run, parts, frame, view, extent), (k * CELL, 18 + row * CELL))
         ImageDraw.Draw(sheet).text((6, 3), f"{name}  size {run['size']}  {run['speed']:.0f} studs/s  stride {run['seconds']:.1f} s   (stand, then 8 moments; ground marks stay put)", fill="black")
-        sheet.save(OUT / f"{name}_{'normal' if run['size'] == 1 else 'colossal'}.png")
+        sheet.quantize(128).save(OUT / f"{name}_{'normal' if run['size'] == 1 else 'colossal'}.png")
 
 
 main()
