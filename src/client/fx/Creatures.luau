@@ -25,8 +25,8 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	CloudRam = { height = 9, radius = 3.3, long = 11, burst = Color3.fromRGB(150, 170, 255) },
-	JadeRabbit = { height = 11, radius = 3.4, burst = Color3.fromRGB(110, 255, 190) },
-	StormCrane = { height = 14.2, radius = 3.4, long = 13, span = 9.2, burst = Color3.fromRGB(255, 232, 90) },
+	JadeRabbit = { height = 11, radius = 3.4, span = 5.1, burst = Color3.fromRGB(110, 255, 190) },
+	StormCrane = { height = 14.7, radius = 3.4, long = 14, span = 9.4, burst = Color3.fromRGB(255, 232, 90) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
