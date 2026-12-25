@@ -20,6 +20,7 @@ export type Walker = {
 	facing: Vector3,
 	goal: Vector3?,
 	rest: number,
+	pace: number, -- grows with its real size
 }
 
 local function scaleOf(catch: any): number
@@ -69,9 +70,13 @@ function Wander.create(catch: any, position: Vector3, facing: Vector3): Walker
 	local creature = Fx.buildCreature(catch.species, catch.rarity, catch.size, true)
 	Fx.creature(creature, "setCFrame", CFrame.lookAt(position, position + facing))
 	Fx.creature(creature, "play", "idle")
+	-- the real size, not the caught one: a boss is capped to fit its plot, and would trip along at a Colossal's speed
+	local usual = Fx.expectedRadius(catch.species, 1)
+	local size = if usual then math.min(scaleOf(catch), Fx.radius(creature) / usual) else scaleOf(catch)
 	return {
 		catch = catch,
 		creature = creature,
+		pace = math.sqrt(size),
 		position = position,
 		facing = facing,
 		goal = nil,
@@ -99,7 +104,7 @@ function Wander.step(walker: Walker, dt: number, plot: CFrame?, walkers: { [any]
 	end
 	local goal = walker.goal
 	local offset = if goal then goal - walker.position else Vector3.zero
-	local size = math.sqrt(scaleOf(walker.catch))
+	local size = walker.pace
 	local speed = Tune.get("farmWalkSpeed") * size
 	if offset.Magnitude <= math.max(speed * dt, 0.05) then
 		Wander.stand(walker)
