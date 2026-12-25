@@ -34,6 +34,9 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	SharkGuard = { height = 16, radius = 4.6, long = 15, burst = Color3.fromRGB(110, 215, 255) },
 	TideKraken = { height = 19.5, radius = 7, span = 9.5, burst = Color3.fromRGB(255, 120, 160) },
 	SeaDragonKing = { height = 56, radius = 15, burst = Color3.fromRGB(90, 235, 255) },
+	PearlCrab = { height = 8.9, radius = 4.8, burst = Color3.fromRGB(110, 245, 230) },
+	LanternFish = { height = 11.7, radius = 4.2, long = 17, burst = Color3.fromRGB(255, 176, 70) },
+	SeaHorse = { height = 14, radius = 4.4, span = 6.2, burst = Color3.fromRGB(125, 255, 224) },
 }
 Creatures.info = INFO
 
@@ -76,6 +79,9 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number? } } = {
 	NineTails = { leg = 17, swing = 13 },
 	ThunderGod = { leg = 16.5, swing = 20 },
 	Phoenix = { leg = 13.9, swing = 20 },
+	PearlCrab = { leg = 2.8, swing = 18 },
+	LanternFish = { stride = 12 },
+	SeaHorse = { stride = 9 },
 	SandColossus = { stride = 18 },
 	SharkGuard = { leg = 5.2, swing = 22 },
 	TideKraken = { leg = 6.6, swing = 17 },
@@ -557,6 +563,56 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.armR, p.armL = A(sin(t * 0.9) * 6 + pull, 0, 4 + sin(t * 0.8) * 5), A(sin(t * 0.9 + 1) * 6 - pull, 0, -4 - sin(t * 0.8 + 1) * 5)
 		p.foreR, p.foreL = A(sin(t * 1.1) * 8, 0, sin(t * 0.9 + 0.5) * 6), A(sin(t * 1.1 + 1.6) * 8, 0, -sin(t * 0.9 + 1.5) * 6)
 		return 0, 0
+	end,
+	PearlCrab = function(t, w, p, g)
+		crawl("PearlCrab", SIX, w, g, p)
+		for i, item in SIX do
+			p[item[1]] *= A(0, 0, (1 - w) * sin(t * 1.4 + i) * 1.5)
+		end
+		p.body = A(sin(t * 1.4) * 1.5 * (1 - w))
+		p.house = A(0, 0, -w * sin(g - 0.5) * 5 + sin(t * 1.1) * 1.5)
+		p.pearl = T(0, sin(t * 1.8) * 0.12, 0) * A(0, t * 40 % 360, 0)
+		-- two quick snaps, then a pause
+		local snap = math.max(0, sin(t * 0.9)) ^ 4 * math.max(0, sin(t * 9)) * (1 - w)
+		p.armR, p.armL = A(sin(t * 1.4) * 5 + w * sin(g) * 5, sin(t * 0.8) * 6, 0), A(sin(t * 1.4 + 1) * 6 - w * sin(g) * 5, -sin(t * 0.8 + 0.6) * 6, 0)
+		p.clawR, p.clawL = A(0, 0, 10 + sin(t * 1.4) * 5 - snap * 26), A(0, 0, -10 - sin(t * 1.4 + 1) * 5 + snap * 26)
+		p.eyeR, p.eyeL = A(sin(t * 1.2) * 7, sin(t * 0.6) * 14, -sin(t * 0.9) * 6), A(sin(t * 1.2 + 0.8) * 7, sin(t * 0.6) * 14, sin(t * 0.9) * 6)
+		return 0, 0
+	end,
+	LanternFish = function(t, w, p, g)
+		-- the swing starts at the nose and runs back to the tail fin
+		local function wave(late: number): number
+			return (1 - w) * 0.45 * sin(t * 1.8 - late) + w * sin(g - late)
+		end
+		local row = (1 - w) * sin(t * 2.2) + w * sin(g)
+		p.body = A(sin(t * 1.1) * 2 - w * 3, wave(0) * 6, sin(t * 0.8) * 2)
+		p.tailA = A(0, wave(0.9) * 20, 0)
+		p.tailB = A(0, wave(1.8) * 30, 0)
+		p.sail = A(0, 0, wave(0.6) * 7)
+		p.finR, p.finL = A(0, -w * 14, row * 18 - 4), A(0, w * 14, -row * 18 + 4)
+		p.footR, p.footL = A(sin(t * 2.6) * 12 - w * 18, 0, 5), A(sin(t * 2.6 + 1.4) * 12 - w * 18, 0, -5)
+		p.rod = A(sin(t * 1.3) * 3 - w * 4, wave(0.5) * -4, 0)
+		p.lamp = A(sin(t * 1.3 + 0.9) * 8 + w * 10, 0, wave(1) * 10)
+		p.fry = A(0, t * 70 % 360, 0)
+		-- a slow gape, then a snap shut
+		p.jaw = A(-3 - 15 * math.max(0, sin(t * 0.8)) ^ 3 * (1 - w) - w * 2 * sin(t * 3))
+		return sin(t * 1.5) * 0.35 + 0.15, 0
+	end,
+	SeaHorse = function(t, w, p, g)
+		-- it swims upright: the back fin whirs, the wings row, and the wound tail follows
+		local row = (1 - w) * sin(t * 1.6) + w * sin(g)
+		p.body = A(sin(t * 1.2) * 2 - w * 13, sin(t * 0.8) * 4, sin(t * 0.9) * 2 + w * row * 2)
+		p.neck = A(sin(t * 1.2 + 0.6) * 4 + w * 6, sin(t * 0.6) * 8 * (1 - w), 0)
+		-- a proud toss of the head now and then
+		local toss = math.max(0, sin(t * 0.7)) ^ 8 * (1 - w)
+		p.head = A(sin(t * 1.2 + 1.2) * 4 + toss * 16 + w * 5, sin(t * 0.6 + 0.4) * 12 * (1 - w), sin(t * 0.75) * 4)
+		p.earR, p.earL = A(0, sin(t * 2.4) * 10, 0), A(0, -sin(t * 2.4 + 0.5) * 10, 0)
+		p.wingR, p.wingL = A(0, -row * (10 + w * 14), row * (10 + w * 12)), A(0, row * (10 + w * 14), -row * (10 + w * 12))
+		p.sail = A(0, sin(t * 9) * (6 + w * 8), 0)
+		p.tailA = A(sin(t * 1.2 - 0.7) * 5 - w * (8 - row * 6), 0, sin(t * 0.9 - 0.6) * 4)
+		p.tailB = A(sin(t * 1.2 - 1.4) * 6 - w * (6 - row * 7), 0, sin(t * 0.9 - 1.2) * 5)
+		p.pearl = A(0, t * 30 % 360, 0)
+		return sin(t * 1.6) * 0.3 + 0.3 + w * (0.4 + row * 0.25), 0
 	end,
 }
 
