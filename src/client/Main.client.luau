@@ -25,6 +25,7 @@ local Shop = require(ui.Shop)
 local Book = require(ui.Book)
 local RetireCard = require(ui.RetireCard)
 local Reward = require(ui.Reward)
+local WelcomeBack = require(ui.WelcomeBack)
 local DevMenu = require(ui.DevMenu)
 local Art = require(ui.Art)
 
@@ -52,6 +53,7 @@ local function interrupt()
 	Book.close()
 	RetireCard.close()
 	Reward.close()
+	WelcomeBack.close()
 end
 
 local function characterAdded(character: Model)
@@ -103,6 +105,19 @@ Flow.onFinished(function()
 	Fx.gates(Store.get().seals)
 end)
 
+-- Nothing is going on that a card would cover, and no soul is about to ask for a choice.
+local function isFree(): boolean
+	local state = Store.get()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return state ~= nil
+		and not state.pending
+		and not Flow.isBusy()
+		and not StrikeControl.isHolding()
+		and humanoid ~= nil
+		and humanoid.Health > 0
+end
+
 local function apply(state: any)
 	Hud.update(state)
 	Shop.refresh(state)
@@ -115,6 +130,7 @@ local function apply(state: any)
 	Flow.dropStale(state)
 	equip()
 	task.defer(Flow.checkPending)
+	WelcomeBack.offer(state.away, isFree)
 end
 
 Store.changed(apply)

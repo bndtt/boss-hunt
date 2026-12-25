@@ -145,7 +145,7 @@ local function run(line: string)
 end
 
 -- The real game, not a staged scene: same modules, same server requests, HUD left alone.
-local REAL: { [string]: (string?, string?) -> () } = {
+local REAL: { [string]: (string?, string?, string?) -> () } = {
 	hunt = function(held)
 		local Targets, Flow, Net = require(gameFolder.Targets), require(gameFolder.Flow), require(gameFolder.Net)
 		local char = player.Character :: Model
@@ -171,8 +171,8 @@ local REAL: { [string]: (string?, string?) -> () } = {
 	neighbour = function(plot)
 		require(gameFolder.Neighbours).fake(tonumber(plot))
 	end,
-	-- one piece of the interface on its own: ui bar | retire | reward | rare | popup
-	ui = function(which)
+	-- one piece of the interface on its own: ui bar | retire | reward | rare | popup | welcome [gold] [hours]
+	ui = function(which, first, second)
 		local ui = script.Parent.Parent.ui :: any
 		local catch = { id = "x", species = "BambooBear", rarity = 5, size = 3, absorb = 180, gold = 300, retire = 90 }
 		if which == "bar" then
@@ -181,6 +181,8 @@ local REAL: { [string]: (string?, string?) -> () } = {
 			require(ui.RetireCard).open(catch, 0)
 		elseif which == "reward" then
 			require(ui.Reward).show("JinguBang")
+		elseif which == "welcome" then
+			require(ui.WelcomeBack).show({ gold = tonumber(first) or 48250, seconds = (tonumber(second) or 8) * 3600 })
 		elseif which == "rare" then
 			require(ui.RareNotice).show("WildBoar", 3, 1)
 			require(ui.RareNotice).update(57, 34, 40)
@@ -231,7 +233,7 @@ workspace:GetAttributeChangedSignal("Show"):Connect(function()
 	local real = REAL[w[1]]
 	if real then
 		workspace:SetAttribute("ShowState", "running")
-		local ok, err = pcall(real, w[2], w[3])
+		local ok, err = pcall(real, w[2], w[3], w[4])
 		workspace:SetAttribute("ShowState", if ok then "done" else "error " .. tostring(err))
 	else
 		run(line)
