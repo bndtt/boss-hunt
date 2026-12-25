@@ -43,6 +43,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	LionDog = { height = 16, radius = 5.2, long = 19, burst = Color3.fromRGB(255, 200, 90) },
 	HeavenGuard = { height = 20, radius = 4.8, span = 8.7, burst = Color3.fromRGB(130, 215, 255) },
 	StarEmperor = { height = 58, radius = 12, span = 15, burst = Color3.fromRGB(150, 130, 255) },
+	CandleImp = { height = 9.4, radius = 3.4, span = 4.2, burst = Color3.fromRGB(90, 245, 225) },
+	GraveToad = { height = 10, radius = 4.8, span = 6.8, burst = Color3.fromRGB(120, 235, 215) },
+	Ferryman = { height = 14, radius = 4.4, long = 17, span = 6, burst = Color3.fromRGB(110, 200, 255) },
+	SkullSpider = { height = 16.4, radius = 7, long = 21, span = 13, base = 0.92, burst = Color3.fromRGB(190, 110, 255) },
+	SoulWarden = { height = 24.4, radius = 5, span = 7, burst = Color3.fromRGB(110, 250, 230) },
+	SoulJudge = { height = 61, radius = 16, span = 21.5, burst = Color3.fromRGB(80, 245, 225) },
 }
 Creatures.info = INFO
 
@@ -91,6 +97,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	LionDog = { leg = 7.4, swing = 22 },
 	HeavenGuard = { leg = 7.9, swing = 24 },
 	StarEmperor = { stride = 12 },
+	CandleImp = { leg = 2.1, swing = 28 },
+	GraveToad = { leg = 2.4, swing = 24 },
+	Ferryman = { stride = 13 },
+	SkullSpider = { leg = 9.3, swing = 14 },
+	SoulWarden = { stride = 12 },
+	-- he walks on his hands: his arms are the legs, and an elbow points back
+	SoulJudge = { leg = 34, swing = 11, bend = -1 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -238,6 +251,7 @@ end
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
 local SPRAWL = { { "legFR", 0 }, { "legBL", 0 }, { "legFL", math.pi }, { "legBR", math.pi } }
 local FOUR = { { "legAR", 0 }, { "legBL", 0 }, { "legAL", math.pi }, { "legBR", math.pi } }
+local EIGHT = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legDL", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi }, { "legDR", math.pi } }
 
 -- Each returns the pose, a vertical bob and a squash amount. w = how much it walks, 0..1, blended when it starts and
 -- stops. g = the walk cycle in radians: it only advances with the ground covered, so use it, not t, for steps.
@@ -749,6 +763,106 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.handR, p.handL = A(-4 - weigh * 7), A(-4 + weigh * 7)
 		p.sashR, p.sashL = A(sin(t * 1.3) * 5 - w * 8, sin(t * 0.9) * 8, 0), A(sin(t * 1.3 + 1) * 5 - w * 8, -sin(t * 0.9 + 1) * 8, 0)
 		return w * math.abs(s) * 0.4, 0
+	end,
+	CandleImp = function(t, w, p, g)
+		-- a waddle: the wide dish swings from side to side, and the flame leans away from where he goes
+		local s = sweep(g)
+		p.body = A(sin(t * 1.6) * 2 * (1 - w) - w * 3, w * s * 9, sin(t * 0.9) * 2 * (1 - w) + w * sin(g) * 7)
+		p.flame = A(sin(t * 5.3) * 5 + w * 14, 0, sin(t * 4.1) * 7 - w * sin(g) * 8)
+		-- now and then he thumps the snuffer on the ground
+		local thump = math.max(0, sin(t * 0.9)) ^ 6 * (1 - w)
+		p.armR = T(0, thump * 1.1 * math.abs(sin(t * 7)), 0) * A(w * s * 10, 0, 3 + sin(t * 1.6) * 3)
+		p.armL = A(sin(t * 1.6 + 1) * 8 - w * s * 18, 0, -6 - sin(t * 1.3) * 7)
+		p.spark = T(0, sin(t * 2.3) * 0.3 + 0.2, 0) * A(sin(t * 6) * 6, 0, sin(t * 4.7) * 8)
+		local bob = legs("CandleImp", TWO, w, g, p)
+		-- his legs are so short that the usual lift would not show
+		p.legL, p.legR = T(0, raised(g) * 0.4 * w, 0) * p.legL, T(0, raised(g + math.pi) * 0.4 * w, 0) * p.legR
+		return bob, 0
+	end,
+	GraveToad = function(t, w, p, g)
+		-- the wide feet stay flat: a leg moves along the belly instead of turning
+		local half = (GAIT.GraveToad :: any).leg * sin(math.rad((GAIT.GraveToad :: any).swing * Tune.get("walkSwing")))
+		for _, item in SPRAWL do
+			local at = g + item[2]
+			p[item[1]] = T(0, raised(at) * 0.8 * w, -sweep(at) * half * w) * A(raised(at) * w * 9)
+		end
+		local calm, breath = 1 - w, sin(t * 1.5)
+		p.body = A(breath * calm * 1.5 - w * 2, w * sin(g) * 3, w * sin(g) * 2.5)
+		-- the throat fills, then he croaks and everything on his back rattles
+		local croak = math.max(0, sin(t * 0.75)) ^ 8 * calm
+		p.sac = T(0, -croak * 0.35 - breath * 0.12, -croak * 0.75 - breath * 0.2)
+		p.jaw = A(-croak * 13 * (0.6 + 0.4 * sin(t * 17)) - 1)
+		p.graves = A(croak * sin(t * 19) * 1.6, 0, sin(t * 1.5 - 0.6) * 1 - w * sin(g - 0.5) * 3)
+		p.lamp = A(sin(t * 1.9) * 9 + w * 8, 0, sin(t * 1.4) * 9 - w * sin(g - 0.8) * 13)
+		return 0, 0
+	end,
+	Ferryman = function(t, w, p, g)
+		-- the boat rides a swell nobody else can see; each stroke of the oar is one stride
+		local calm = 1 - w
+		local stroke = calm * 0.3 * sin(t * 1.1) + w * sin(g)
+		p.boat = A(sin(t * 1.2) * 2.5 + w * cos(g) * 3, sin(t * 0.7) * 3 * calm + w * sin(g) * 2, sin(t * 0.9) * 3 - w * sin(g) * 3)
+		p.mist = A(0, sin(t * 0.8) * 7, 0) * T(0, sin(t * 1.7) * 0.12, w * sin(g) * 0.4)
+		p.robe = A(-w * 4 - stroke * 5, stroke * 9, sin(t * 0.9 + 1) * 1.5)
+		p.head = A(sin(t * 1.0) * 3 + stroke * 4, -stroke * 7 + sin(t * 0.45) * 16 * calm, sin(t * 0.7) * 2)
+		p.hem = A(sin(t * 1.6) * 4 - w * 5, sin(t * 1.1) * 5, sin(t * 1.3) * 3)
+		p.oar = A(stroke * 13, stroke * 5, 0) * T(0, math.max(0, -cos(g)) * w * 0.8, 0)
+		p.lamp = A(sin(t * 1.7) * 9 - w * cos(g) * 9, 0, sin(t * 1.3) * 11)
+		p.jaw = A(-4 - 12 * math.max(0, sin(t * 0.8)) ^ 6 * (0.6 + 0.4 * sin(t * 14)))
+		p.wispR, p.wispL = T(0, sin(t * 2.1) * 0.35, 0) * A(sin(t * 4) * 6 + w * 12, 0, sin(t * 3.1) * 7), T(0, sin(t * 2.1 + 2) * 0.35, 0) * A(sin(t * 4 + 1) * 6 + w * 12, 0, sin(t * 3.1 + 1) * 7)
+		return 0.5 + sin(t * 1.2) * 0.3, 0
+	end,
+	SkullSpider = function(t, w, p, g)
+		crawl("SkullSpider", EIGHT, w, g, p)
+		local calm = 1 - w
+		for i, item in EIGHT do
+			-- standing, one leg after another feels about
+			p[item[1]] *= A(0, 0, (if item[1]:sub(-1) == "R" then 1 else -1) * calm * math.max(0, sin(t * 0.9 + i * 2.4)) ^ 10 * 9)
+		end
+		p.body = T(0, sin(t * 1.4) * 0.25 * calm, 0) * A(sin(t * 1.1) * 2 * calm + w * sin(g * 2) * 1.5, sin(t * 0.5) * 7 * calm, sin(t * 0.8) * 1.5)
+		p.jaw = A(-3 - 9 * math.max(0, sin(t * 0.7)) ^ 4 - math.max(0, sin(t * 0.7)) ^ 4 * sin(t * 21) * 3)
+		p.abdomen = A(sin(t * 1.4 + 1) * 4 - w * 3, sin(t * 0.8) * 5 - w * sin(g) * 5, 0)
+		p.cocoon = A(sin(t * 1.5) * 8 + w * 8, 0, sin(t * 1.2) * 9 + w * sin(g - 1) * 9)
+		return 0, 0
+	end,
+	SoulWarden = function(t, w, p, g)
+		-- no feet and no steps: he slides, and everything loose on him comes after
+		local calm, sway = 1 - w, w * sin(g)
+		p.robe = A(-w * 7 + sin(t * 1.0) * 1.2, sway * 4, sin(t * 0.8) * 1.5)
+		p.trailR, p.trailL = A(sin(t * 1.5) * 7 - w * 14, sin(t * 1.1) * 6, 0), A(sin(t * 1.5 + 1) * 7 - w * 14, -sin(t * 1.1 + 1) * 6, 0)
+		p.torso = A(sin(t * 1.0 + 0.5) * 2 - w * 3, sin(t * 0.5) * 6 * calm - sway * 5, 0)
+		-- the head tips to one side, slowly, much too far
+		local tip = math.max(0, sin(t * 0.55)) ^ 6 * calm
+		p.head = A(w * 7 + sin(t * 1.0 + 1) * 2, sin(t * 0.5 + 0.6) * 9 * calm, tip * 24 + sin(t * 0.7) * 2)
+		p.hat = A(sin(t * 1.1) * 1.5 + w * 3, 0, -tip * 7)
+		p.charm = A(-math.abs(sin(t * 1.7)) * 6 - w * 9, 0, sin(t * 1.3) * 3)
+		p.tongue = A(sin(t * 1.8) * 5 + w * 8, 0, sin(t * 1.4) * 9 - tip * 20)
+		p.armR, p.armL = A(6 + sin(t * 1.0) * 5 + sway * 6, 0, 2 + sin(t * 0.9) * 3), A(8 + sin(t * 1.0 + 1.4) * 5 - sway * 6, 0, -2 - sin(t * 0.9 + 1) * 3)
+		p.handR, p.handL = A(-4 - sin(t * 1.0) * 5), A(-6 - sin(t * 1.0 + 1.4) * 5)
+		p.chainA, p.chainB = A(sin(t * 1.3) * 8 - w * 9 + sway * 7, 0, sin(t * 1.0) * 8), A(sin(t * 1.3 - 0.8) * 10 - w * 8 + w * sin(g - 0.8) * 8, 0, sin(t * 1.0 - 0.8) * 9)
+		p.lamp = A(sin(t * 1.2) * 7 - w * 10, sin(t * 0.7) * 14, sin(t * 1.5) * 7)
+		p.wisps = T(0, sin(t * 1.4) * 0.6, 0) * A(0, t * 38 % 360, 0)
+		return sin(t * 1.3) * 0.35 + 0.5, 0
+	end,
+	SoulJudge = function(t, w, p, g)
+		local calm, s = 1 - w, sweep(g)
+		local bob = legs("SoulJudge", TWO, w, g, p)
+		-- each hand that comes down pulls the rest of him over to its side
+		p.root = A(sin(t * 0.8) * 0.8 - w * 1.5, w * s * 2.5, w * sin(g) * 1.5)
+		p.smoke = A(sin(t * 1.1) * 2 - w * 5, sin(t * 0.7) * 9, sin(t * 0.9) * 2) * T(0, sin(t * 1.9) * 0.3, 0)
+		p.spine = A(sin(t * 0.8 + 0.4) * 1.5, sin(t * 0.35) * 3 * calm + w * s * 2.5, w * sin(g) * 1.5)
+		p.soulsA, p.soulsB = T(0, sin(t * 0.9) * 1, 0) * A(0, t * 32 % 360, 0), T(0, sin(t * 1.2 + 1) * 1.2, 0) * A(0, -t * 47 % 360, 0)
+		p.robe = A(sin(t * 0.8 - 0.4) * 1 - w * 1.5, -w * s * 1.5, 0)
+		p.drapeR, p.drapeL = A(sin(t * 1.1) * 6 - w * 9, sin(t * 0.8) * 6, 0), A(sin(t * 1.1 + 1) * 6 - w * 9, -sin(t * 0.8 + 1) * 6, 0)
+		p.neck = A(sin(t * 0.7) * 2, sin(t * 0.38) * 9 * calm - w * s * 3, 0)
+		p.head = A(sin(t * 0.7 + 0.8) * 3 - 2, sin(t * 0.38 + 0.4) * 12 * calm - w * s * 3, sin(t * 0.5) * 4)
+		-- the verdict: the jaw drops, then rattles shut
+		local verdict = math.max(0, sin(t * 0.6)) ^ 5
+		p.jaw = A(-3 - verdict * 13 - verdict * sin(t * 18) * 2)
+		p.hat = A(sin(t * 0.7 + 1.4) * 1, 0, 0)
+		p.wingR, p.wingL = A(0, 0, sin(t * 1.3) * 4 + w * sin(g * 2) * 3), A(0, 0, -sin(t * 1.3) * 4 - w * sin(g * 2) * 3)
+		p.beads = A(sin(t * 0.8 - 0.8) * 2 + w * sin(g * 2) * 1.5, 0, sin(t * 0.6) * 1.5)
+		p.scroll = T(0, sin(t * 0.7) * 0.8, 0) * A(sin(t * 0.5) * 1.5, sin(t * 0.4) * 12, sin(t * 0.6) * 1.5)
+		return bob, 0
 	end,
 }
 
