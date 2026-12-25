@@ -17,11 +17,12 @@ local gui = Screen.gui("BossHuntReward", 35)
 local root: Frame? = nil
 
 function Reward.close()
+	if not root then
+		return
+	end
 	Modal.focus(nil)
 	Modal.set("reward", false)
-	if root then
-		root:Destroy()
-	end
+	root:Destroy()
 	root = nil
 end
 

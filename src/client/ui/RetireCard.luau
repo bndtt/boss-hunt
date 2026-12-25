@@ -18,11 +18,12 @@ local gui = Screen.gui("BossHuntRetire", 25)
 local root: TextButton? = nil
 
 function RetireCard.close()
+	if not root then
+		return
+	end
 	Modal.focus(nil)
 	Modal.set("retire", false)
-	if root then
-		root:Destroy()
-	end
+	root:Destroy()
 	root = nil
 end
 
