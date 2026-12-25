@@ -1,6 +1,5 @@
 # skyscene: scenery and gate of the Heavenly Palace
-
-**Done.** `HeavenScenery` (24 pieces, 4 files) and `HeavenGate`, made by `assets/blender/scenery_heaven.py`. Five steps: peach orchard (green), sea of clouds (sky blue), golden colonnade (cream), lantern garden (violet), star court (deep blue). Stairs on every ramp, low cloud banks instead of cliffs, floating islands beside the road, a great palace behind the arena. The region is still closed: `Layout.REGIONS` is unchanged.
+**Done.** `HeavenScenery` (25 pieces, 4 files) and `HeavenGate`, made by `assets/blender/scenery_heaven.py`. Five steps: peach orchard (green), sea of clouds (sky blue), golden colonnade (cream), lantern garden (violet), star court (deep blue). Stairs on every ramp, low cloud banks instead of cliffs, floating islands beside the road, a great palace behind the arena. The region is still closed: `Layout.REGIONS` is unchanged.
 
 **Data, in the shape of the `regions` branch**
 - `src/shared/regions/Heaven.luau`: ground colours. `pools = { [step] = { color, neon? } }`.
@@ -24,7 +23,7 @@
 
 **Tests:** `sh tests/region.sh Heaven closed` (no model loaded), `sh tests/region.sh Heaven open` (every piece known and used). Whole-region pictures without Studio: `assets/blender/region_view.py`.
 
-**Cost:** about 420 meshes for the whole region and arena, 120 of them casting a shadow, 207,000 triangles (Forest, Desert and Lava were not counted the same way).
+**Cost:** about 410 meshes for the whole region and arena, 120 of them casting a shadow, 209,000 triangles (Forest, Desert and Lava were not counted the same way).
 
 **Look at in Studio:** is any ground or cloud too white in the low sun; do feet sink into the stair treads (at most a quarter stud); do the five statues stand clear of the gate's gold beam; does the palace show through the gap behind the arena; fight cameras in the star court and the arena.
 
