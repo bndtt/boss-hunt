@@ -12,11 +12,11 @@ def twig(a, seg, p, d, L, r, k, rnd):
 c = Asset('SoulClam'); rnd = random.Random(4); H = Vector((0, -2.35, 0)); k = 0
 for q in (1, -1):
     for i in range(7):
-        t = (i - 3) / 3; g = math.radians(66 * t); d = Vector((math.sin(g), math.cos(g), 0)); L = 4.9 - .95 * abs(t) ** 1.6; w = .40 + .05 * (1 - abs(t))
+        t = (i - 3) / 3; g = math.radians(66 * t); d = Vector((math.sin(g), math.cos(g), 0)); L = 4.9 - .95 * abs(t) ** 1.6
         P_ = [H + d * .25 + Vector((0, 0, .12 * q)), H + d * L * .3 + Vector((0, 0, 1.35 * q)), H + d * L * .65 + Vector((0, 0, 1.75 * q)), H + d * L + Vector((0, 0, .95 * q))]
         col = (lambda i_, L_: lambda p, n: mix(mix(rgb('#d9486f') if i_ % 2 else rgb('#f08a86'), rgb('#ffe3d0'), smooth(.9, 4.6, (Vector(p) - H).length) * .85 + .15 * n[1]), rgb('#fff8ee'), .8 * (math.sin((Vector(p) - H).length * 4.2) > .72)))(i, L)
-        a_ = tube(P_, [.14, w * .82, w * 1.18, w * 1.12], col, 8, 11, .62, up=(0, 0, 1), hard=40); m = P_[2] * .5 + P_[1] * .5; c.seg(f's{k}', tuple(m)); c.add(f's{k}', a_)
-        c.add(f's{k}', ball(tuple(P_[3]), (w * 1.02, w * .7, w * .6), '#fff6ea', rot(0, 0, -math.degrees(g)), sub=2)); k += 1
+        R_ = lambda f: math.tan(math.radians(10.4)) * L * f; a_ = tube(P_, [.12, R_(.36), R_(.72), R_(.93)], col, 8, 11, .5, up=(0, 0, 1), hard=40); m = P_[2] * .5 + P_[1] * .5; c.seg(f's{k}', tuple(m)); c.add(f's{k}', a_)
+        c.add(f's{k}', ball(tuple(P_[3]), (R_(.93), .34, R_(.47)), '#fff6ea', rot(0, 0, -math.degrees(g)), sub=2)); k += 1
 c.seg('core', (0, 0, 0)); c.add('core', ball((0, .1, 0), 1.2, W, sub=2), 'g'); c.seg('d1', (0, 0, 0)); c.seg('d2', (0, 0, 0))
 c.add('d1', lathe([(.3, -.5), (1.0, -.35), (1.25, 0), (.8, .3), (.2, .35)], gold, 10, (0, -2.6, 0), hard=20))
 for q in (1, -1): c.add('d1', plate([(0, -.45), (1.5, -.3), (1.75, .5), (.3, .7)] if q > 0 else [(0, -.45), (-1.5, -.3), (-1.75, .5), (-.3, .7)], .5, gold, at=(0, -2.45, 0), ridge=.4)); twig(c, 'd1', (.9 * q, -2.6, .3 * q), (q * 1.4, .8, .3 * q), 1.0, .2, 2, rnd); twig(c, 'd1', (.5 * q, -2.7, -.6 * q), (q * .7, .5, -1 * q), .7, .17, 1, rnd)
@@ -30,11 +30,11 @@ abyss, bronze = two('#160f38', '#5a4bb0'), two('#7a4410', '#ffc860')
 l.add('d1', lathe([(1.5, 0), (1.25, .28), (.75, .5), (.5, .95), (.02, 1.0)], bronze, 10, (0, 1.6, 0), hard=20)); l.add('d1', ring(1.45, .15, bronze, (0, 1.62, 0), None, 20, 5))
 for i in range(4): t = i / 4 * math.tau + .78; l.add('d1', tube([(math.cos(t) * r, y, math.sin(t) * r) for r, y in ((1.35, 1.65), (2.12, .75), (2.2, -.5), (1.6, -1.7))], [.11, .14, .14, .11], bronze, 5, 10))
 l.add('d1', lathe([(.02, -1.4), (1.1, -1.25), (2.0, -.6), (2.35, .15), (2.05, .25), (1.6, -.3), (.02, -.6)], abyss, 14, (0, -1.9, 0), hard=35))
-for i in range(11): t = i / 11 * math.tau; b_ = Vector((math.cos(t), 0, math.sin(t))); h_ = 1.35 if i % 2 else .85; l.add('d1', tube([b_ * 2.18 + Vector((0, -1.75, 0)), b_ * 2.5 + Vector((0, -1.75 + h_ * .55, 0)), b_ * 2.28 + Vector((0, -1.75 + h_, 0))], [.24, .16, .01], '#f4fff2', 5, 5))
+for i in range(11): t = i / 11 * math.tau; b_ = Vector((math.cos(t), 0, math.sin(t))); h_ = 1.35 if i % 2 else .85; l.add('d1', tube([b_ * 2.18 + Vector((0, -1.75, 0)), b_ * 2.5 + Vector((0, -1.75 + h_ * .55, 0)), b_ * 2.28 + Vector((0, -1.75 + h_, 0))], [.26, .17, .01], '#f4fff2', 6, 5, up=(-b_.z, 0, b_.x), hard=60))
 for q in (1, -1):
     l.add('d1', plate([(0, .2), (1.1, .95), (.95, .2), (1.45, -.1), (.8, -.45), (.9, -1.1), (0, -.7)] if q > 0 else [(0, .2), (-1.1, .95), (-.95, .2), (-1.45, -.1), (-.8, -.45), (-.9, -1.1), (0, -.7)], .22, two('#2a1c6a', '#28d0d8'), rot(0, 0, 8 * q), (2.05 * q, -2.4, 0), .5)); l.add('d1', ball((.95 * q, -2.45, -1.75), .3, '#ffe66a', sub=2)); l.add('d1', ball((.98 * q, -2.43, -2.0), .14, '#120a24', sub=1))
 l.add('d1', tube([(0, 2.4, 0), (.15, 3.5, .1), (1.3, 4.35, 0), (2.7, 3.9, -.1), (3.05, 2.75, 0)], [.3, .22, .17, .13, .1], abyss, 7, 18, up=(0, 0, 1))); l.add('d1', ball((3.05, 2.35, 0), .46, W, sub=2, hard=20), 'g')
-for i in range(3): l.add('d1', spike((.35 + i * .62, 3.95 + .28 * (i % 2 + (i == 1)), 0), (.1 + i * .75, 4.95 - .15 * i, 0), .18, two('#2a1c6a', '#28d0d8'), flat=.4, n=3, seg=5, up=(0, 0, 1)))
+for (x, y), (u, v) in (((.12, 3.3), (-.75, 4.0)), ((.6, 4.0), (.15, 5.0)), ((1.4, 4.25), (1.35, 5.2))): l.add('d1', spike((x, y, 0), (u, v, 0), .3, two('#2a1c6a', '#28d0d8'), flat=.4, n=3, seg=5, up=(0, 0, 1)))
 for i in range(7): t = i / 7 * math.tau; l.add('d2', ball((math.cos(t) * 3.4, -.9 + .85 * math.sin(i * 2.3), math.sin(t) * 3.4), .13 + .07 * (i % 3), W, sub=1), 'g')
 
 # ---- Sea Dragon King (boss only): a pearl in his fist. One talon lets go with every rarity

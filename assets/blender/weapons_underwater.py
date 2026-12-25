@@ -122,8 +122,8 @@ def anchor():
     # a tentacle from the deep will not let go of it
     coil = []; N = 26
     for i in range(N):
-        t = i / (N - 1); g = .6 + t * 2.7 * math.tau; r = .78 + .32 * t + (.5 * smooth(.85, 1, t)); coil.append((math.cos(g) * r, 2.9 + 5.9 * t, math.sin(g) * r))
-    ten = two('#3d1470', '#c05ae0'); a.add('squeeze', tube(coil, [.05, .16, .24, .3, .35, .4, .42], ten, 8, 74, hard=60))
+        t = i / (N - 1); g = .6 + t * 2.7 * math.tau; r = .78 + .32 * t + (.75 * smooth(.85, 1, t)); coil.append((math.cos(g) * r, 2.9 + 5.9 * t, math.sin(g) * r))
+    ten = two('#3d1470', '#c05ae0'); a.add('squeeze', tube(coil, [.05, .16, .24, .3, .35, .38, .36, .2, .02], ten, 8, 74, hard=60))
     for i in range(4, 25):
         c = Vector(coil[i]); o = Vector((c.x, 0, c.z)).normalized(); r = .12 + .28 * i / N; a.add('squeeze', ball(tuple(c + o * r * .95 - Vector((0, r * .35, 0))), (r * .5, r * .5, r * .5), '#ffc2ee', sub=1))
     for x, y, z, r in ((.5, 9.9, -2.4, .3), (.55, 9.5, -2.95, .22), (-.55, 9.8, -2.6, .3), (.5, 9.75, 2.2, .28), (-.45, 9.5, 2.7, .24), (.42, 3.6, .35, .2), (-.45, 6.7, -.4, .22)): a.add('squeeze', lathe([(r, 0), (r * .8, r * .7), (r * .5, r * .95), (r * .3, r * .5), (.01, r * .3)], two('#7d8f94', '#f2f0dc'), 7, (x, y, z), rot(0, 0, -80 if x > 0 else 80), 20))

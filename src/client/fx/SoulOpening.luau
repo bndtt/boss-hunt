@@ -346,7 +346,7 @@ function SoulOpening.play(q: Request)
 		local tapLabel, tapScale = prompt()
 
 		local gap, open, spin, speed, tremble, pulse, energy = 0, 0, 0, 1.2, 0, 1, 0
-		local pieces: { [string]: { how: string, dir: Vector3, rate: number, off: number? } } = {}
+		local pieces: { [string]: { how: string, dir: Vector3, rate: number, off: number?, turn: number?, push: number? } } = {}
 		local attached: { string } = {}
 		for name, s in crystal.asset.segs do
 			local how = name:sub(1, 1)
@@ -359,6 +359,12 @@ function SoulOpening.play(q: Request)
 				pieces[name] = { how = how, dir = UP:Cross((s.pivot * V(1, 0, 1)).Unit), rate = ({ 1.5, 1.05, 0.7 })[layer + 1] }
 			elseif name == "maskL" or name == "maskR" then
 				pieces[name] = { how = "mask", dir = V(math.sign(s.pivot.X + (if name == "maskR" then 0.01 else -0.01)), 0, 0), rate = 1 }
+			elseif name:match("^c%d$") then
+				-- the Sea Dragon King's fist: talon n lets go at rarity n + 1
+				local pivot = s.pivot * V(1, 0, 1)
+				pieces[name] = { how = "claw", dir = UP:Cross(pivot.Unit), rate = tonumber(name:sub(2)) :: number, turn = 0, push = 0 }
+			elseif name == "pearl" then
+				pieces[name] = { how = "pearl", dir = UP, rate = 1 }
 			elseif name == "d2" then
 				pieces[name] = { how = "orbit", dir = UP, rate = 1 }
 			end
@@ -379,6 +385,7 @@ function SoulOpening.play(q: Request)
 			end
 		end
 		local apart = 0
+		local talonsOpen, freed = 0, 0
 		local shellCount = #attached
 		-- Each new rarity costs the shell some pieces for good, so more of the light shows every time.
 		local function breakOff(tier: number)
@@ -424,6 +431,19 @@ function SoulOpening.play(q: Request)
 						-- a crack that widens with each tap, and the halves fly off at the end
 						crystal.pose[name] = CFrame.new(s.dir * (gap * 0.55 + apart * 7) + V(0, apart * 2, -apart * 4) + jitter)
 							* CFrame.Angles(0, -s.dir.X * apart * 1.6, -s.dir.X * (gap * 0.14 + apart * 0.8))
+					elseif s.how == "claw" then
+						-- a spring, so a talon snaps open, overshoots and settles; one that still holds only strains
+						local loose = s.rate <= talonsOpen or self.locked
+						local goal = if loose then math.rad(Tune.get("talonOpen")) else gap * 0.12
+						local step = math.min(dt, 1 / 30)
+						s.push = (s.push :: number) + ((goal - (s.turn :: number)) * 260 - (s.push :: number) * 15) * step
+						s.turn = (s.turn :: number) + (s.push :: number) * step
+						crystal.pose[name] = CFrame.new(jitter * (if loose then 0.3 else 1)) * CFrame.fromAxisAngle(s.dir, s.turn :: number)
+					elseif s.how == "pearl" then
+						freed += ((if self.locked then 1 else 0) - freed) * math.min(1, dt * 9)
+						local rise = CFrame.new(0, freed * 1.5 + apart * 5, 0)
+						crystal.pose.core = rise
+						crystal.pose[name] = rise * CFrame.new(jitter * 0.4) * CFrame.Angles(0, spin * 0.8, 0)
 					else
 						crystal.pose[name] = CFrame.Angles(0, -spin * 1.7, 0) * CFrame.new(0, math.sin(Clock.t * 2) * 0.2, 0)
 					end
@@ -504,6 +524,7 @@ function SoulOpening.play(q: Request)
 			shown = WHITE
 			tailsLit = math.ceil(tier * 9 / 7)
 			breakOff(tier)
+			talonsOpen = tier - 1
 			open = 0.12 + 0.075 * tier
 			energy = k
 			Snd.play("thump", 0.55 + tier * 0.11, 0.9)
