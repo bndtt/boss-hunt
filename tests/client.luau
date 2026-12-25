@@ -285,7 +285,7 @@ test("a farm that takes long to load does not close the choice with an old State
 			end,
 		}),
 	}
-	for _, name in { "Fx", "Safety", "Targets", "Neighbours", "StrikeControl", "RareSpawns", "WorldBosses", "Travel", "Places", "Board", "Guide", "LiveConfig" } do
+	for _, name in { "Fx", "Safety", "Targets", "Neighbours", "OthersWeapons", "StrikeControl", "RareSpawns", "WorldBosses", "Travel", "Places", "Board", "Guide", "LiveConfig" } do
 		stubs[`client/Game/{name}`] = fake()
 	end
 	for _, name in { "Hud", "Shop", "Stats", "Book", "RetireCard", "Reward", "WelcomeBack", "DevMenu", "Art" } do

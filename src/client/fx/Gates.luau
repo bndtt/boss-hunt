@@ -249,8 +249,9 @@ local function buildOnce(key: string, needs: { string }, make: () -> ())
 end
 
 -- state is the latest State, or anything with its seals, power and opened regions.
+local latest: any = nil
 function Gates.update(state: any)
-	local seals: { [string]: boolean } = state.seals
+	latest = state
 	if building then
 		return
 	end
@@ -271,6 +272,9 @@ function Gates.update(state: any)
 		end
 	end
 	building = false
+	-- the first build waits for many models, and a seal won meanwhile must light up too
+	state = latest
+	local seals: { [string]: boolean } = state.seals
 	for _, exit in exits do
 		if exit.open then
 			continue

@@ -144,7 +144,8 @@ function Choice.showReplace()
 	if main then
 		main.Visible = false
 	end
-	armedAt = os.clock() + if onGamepad() then ARM_SECONDS else 0.25
+	-- a second press of a gamepad's A would land on the first resident's button, which is selected below
+	armedAt = os.clock() + ARM_SECONDS
 
 	local page = Kit.box(parent, { Size = UDim2.fromScale(1, 1) })
 	row = page
