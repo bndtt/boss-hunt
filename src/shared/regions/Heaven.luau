@@ -3,7 +3,7 @@
 local rgb = Color3.fromRGB
 local SKY_WATER = { color = rgb(92, 178, 240) }
 return {
-	steps = { rgb(132, 204, 162), rgb(160, 192, 230), rgb(226, 200, 146), rgb(160, 142, 212), rgb(88, 112, 188) },
+	steps = { rgb(132, 204, 162), rgb(160, 192, 230), rgb(226, 200, 146), rgb(172, 158, 214), rgb(104, 128, 194) },
 	patch = rgb(222, 226, 244),
 	wild = rgb(166, 186, 228),
 	stone = rgb(200, 204, 226),

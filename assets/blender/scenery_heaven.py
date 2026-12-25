@@ -7,7 +7,7 @@ S = Asset('HeavenScenery'); rnd = random.Random(15)
 # The lightest stone and cloud stop short of white: the sun would burn them out.
 stone, stone2, tile = two('#8f94c4', '#e6e8f4'), two('#7478b0', '#c2c8e6'), two('#1f58a8', '#6cc0f2'); violet = two('#5a4aa0', '#b9a4ee')
 GLOW, GLOW2, STAR = '#ffdc7a', '#ffc24a', '#9fe4ff'
-puffy = lambda lo='#98a4dc', hi='#e0e7f6': (lambda p, n: mix(rgb(lo), rgb(hi), .5 + .5 * n[1] - .12 * n[0]))
+puffy = lambda lo='#a4b0e2', hi='#e0e7f6': (lambda p, n: mix(rgb(lo), rgb(hi), .5 + .5 * n[1] - .12 * n[0]))
 def seg(n): S.seg(n, (0, 0, 0)); return n
 def puffs(a, nm, spots, col=None, sub=2):
     for x, y, z, r in spots: a.add(nm, ball((x, y, z), (r, r * .72, r * .86), col or puffy(), sub=sub, hard=75))
