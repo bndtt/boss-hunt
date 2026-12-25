@@ -1,5 +1,7 @@
 --!strict
 -- The only door to the fx modules. An effect that errors or hangs costs the player the effect, never the game.
+local StarterGui = game:GetService("StarterGui")
+
 local Safety = require(script.Parent.Safety)
 local Theme = require(script.Parent.Parent.ui.Theme)
 local Kit = require(script.Parent.Parent.ui.Kit)
@@ -51,6 +53,15 @@ local function quick(label: string, fn: () -> ...any): (boolean, any)
 	return ok, result
 end
 
+-- Roblox's reset button is off while a show plays: nothing is lost by waiting, and a show cut in half is ugly.
+local shows = 0
+local function showing(change: number)
+	shows += change
+	pcall(function()
+		StarterGui:SetCore("ResetButtonCallback", shows == 0)
+	end)
+end
+
 -- For calls that yield. Gives up after `limit` seconds, or when Fx.abort is called.
 local function guard(label: string, limit: number, fn: () -> ...any): (boolean, any)
 	local thread = coroutine.running()
@@ -68,6 +79,7 @@ local function guard(label: string, limit: number, fn: () -> ...any): (boolean, 
 	end
 
 	running[finish] = true
+	showing(1)
 	local worker = task.spawn(function()
 		local ok, value = xpcall(fn, debug.traceback)
 		if not ok then
@@ -89,6 +101,7 @@ local function guard(label: string, limit: number, fn: () -> ...any): (boolean, 
 		pcall(task.cancel, timer)
 	end
 	running[finish] = nil
+	showing(-1)
 	if coroutine.status(worker) == "suspended" then
 		pcall(task.cancel, worker)
 	end
@@ -284,9 +297,13 @@ function Fx.strike(arguments: any): boolean
 	if not module then
 		return false
 	end
-	return (guard("Strikes.play", 15, function()
+	local ok = guard("Strikes.play", 15, function()
 		module.play(arguments)
-	end))
+	end)
+	if not ok then
+		quick("Strikes.abort", module.abort)
+	end
+	return ok
 end
 
 function Fx.openSoul(arguments: any): any
@@ -294,9 +311,13 @@ function Fx.openSoul(arguments: any): any
 	if not module then
 		return nil
 	end
-	local ok, reveal = guard("SoulOpening.play", 30, function()
+	-- the longest one, untapped, takes 25 s, and twice that at 10 frames a second
+	local ok, reveal = guard("SoulOpening.play", 60, function()
 		return module.play(arguments)
 	end)
+	if not ok then
+		quick("SoulOpening.abort", module.abort)
+	end
 	return if ok then reveal else nil
 end
 
@@ -310,15 +331,19 @@ function Fx.skip()
 end
 
 function Fx.absorb(reveal: any)
-	guard("Reveal:absorb", 10, function()
+	if not guard("Reveal:absorb", 10, function()
 		reveal:absorb()
-	end)
+	end) then
+		Fx.dropReveal(reveal)
+	end
 end
 
 function Fx.toFarm(reveal: any, cframe: CFrame)
-	guard("Reveal:toFarm", 10, function()
+	if not guard("Reveal:toFarm", 10, function()
 		reveal:toFarm(cframe)
-	end)
+	end) then
+		Fx.dropReveal(reveal)
+	end
 end
 
 -- ---- World boss: fx/WorldBoss. Everyone shares it, so its fall must play out even when this player's own show is

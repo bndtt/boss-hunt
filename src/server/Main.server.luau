@@ -35,8 +35,9 @@ type Record = {
 	-- what the farm earned before this session, for the client's welcome card
 	away: any,
 	paidAt: number,
-	hold: { species: string, at: number }?,
+	hold: { species: string, at: number, letGo: number? }?,
 	struckAt: number,
+	wonAt: number,
 	slotBoughtAt: number,
 }
 
@@ -193,6 +194,7 @@ local function loadRecord(player: Player)
 		paidAt = os.clock(),
 		hold = nil,
 		struckAt = -math.huge,
+		wonAt = -math.huge,
 		slotBoughtAt = -math.huge,
 	}
 	record = loaded
@@ -256,13 +258,11 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 		return false, "busy"
 	end
 	local now = os.clock()
-	if now - record.struckAt < Config.timing.strikeCooldown then
+	local serverHeld = Rules.serverHeld(record.hold, species, now)
+	if Rules.strikeWait(Config, now, record.struckAt, record.wonAt) > 0 then
 		return false, "busy"
 	end
-
-	local hold = record.hold
 	record.hold = nil
-	local serverHeld = if hold and hold.species == species then now - hold.at else nil
 	local held = Rules.verifiedHeld(Config, heldSeconds :: number, serverHeld)
 
 	pay(record)
@@ -273,6 +273,9 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	if ok then
 		record.struckAt = now
 		analytics.struck(player, Config, record.profile, result)
+		if (result :: any).win then
+			record.wonAt = now
+		end
 		sendState(player, record)
 		-- beating something new raises what a resident world boss earns
 		if (result :: any).firstWin then

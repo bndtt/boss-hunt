@@ -1132,6 +1132,24 @@ test("points along a path turn its corners and stop at its end", function()
 	equal(Rules.along(points, 16), nil)
 end)
 
+test("strikes are spaced out, and more after a win", function()
+	local t = Config.timing
+	equal(Rules.strikeWait(Config, 100, -math.huge, -math.huge), 0, "first strike")
+	near(Rules.strikeWait(Config, 100, 100, -math.huge), t.strikeCooldown, "after a loss")
+	near(Rules.strikeWait(Config, 101, 100, 100), t.winCooldown - 1, "after a win")
+	equal(Rules.strikeWait(Config, 100 + t.winCooldown, 100, 100), 0, "waited")
+	assert(t.winCooldown > t.strikeCooldown and t.winCooldown < 4.4, "below the shortest honest round")
+end)
+
+test("a strike turned away for coming early keeps its timing when asked again", function()
+	local hold = { species = "WildBoar", at = 10 }
+	near(Rules.serverHeld(hold, "WildBoar", 10.6) :: number, 0.6)
+	near(Rules.serverHeld(hold, "WildBoar", 12.9) :: number, 0.6)
+	equal(Rules.quality(Config, Rules.verifiedHeld(Config, 0.6, Rules.serverHeld(hold, "WildBoar", 13))), "perfect")
+	equal(Rules.serverHeld(hold, "MoonWolf", 13), nil, "another creature")
+	equal(Rules.serverHeld(nil, "WildBoar", 13), nil, "no hold")
+end)
+
 print(`{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed", 0)

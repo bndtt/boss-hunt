@@ -22,6 +22,7 @@ local TIMING_ORDER = {
 	"perfectBonus",
 	"tolerance",
 	"strikeCooldown",
+	"winCooldown",
 	"slotBuyCooldown",
 }
 
@@ -34,6 +35,7 @@ local TIMING_NAMES: { [string]: string } = {
 	perfectBonus = "Perfect bonus",
 	tolerance = "Lag allowance (s)",
 	strikeCooldown = "Between strikes (s)",
+	winCooldown = "Between wins (s)",
 	slotBuyCooldown = "Between slot buys (s)",
 }
 
@@ -47,6 +49,7 @@ local TIMING_RANGES: { [string]: { number } } = {
 	perfectBonus = { 1, 5, 0.05 },
 	tolerance = { 0, 1, 0.01 },
 	strikeCooldown = { 0, 5, 0.05 },
+	winCooldown = { 0, 10, 0.1 },
 	slotBuyCooldown = { 0, 5, 0.05 },
 }
 

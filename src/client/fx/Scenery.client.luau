@@ -263,14 +263,48 @@ local function skyline()
 	end
 end
 
-plaza()
-for _, r in Layout.REGIONS do
-	region(r.id)
+-- Each part of the world is placed once all its models are there. One whose models could not be made is tried again later,
+-- and does not keep the others waiting.
+type Job = { needs: { string }, place: () -> () }
+local function dress(job: Job): boolean
+	for _, name in job.needs do
+		local ok, problem = pcall(Mesh.get, name)
+		if not ok then
+			warn("[BossHunt]", problem)
+			return false
+		end
+	end
+	local ok, problem = pcall(job.place)
+	if not ok then
+		warn("[BossHunt] scenery:", problem)
+	end
+	return true
 end
-skyline()
-village()
+
+local jobs: { Job } = { { needs = { "Landmarks", "Scenery" }, place = plaza } }
+for _, r in Layout.REGIONS do
+	table.insert(jobs, {
+		needs = { SET[r.id].asset },
+		place = function()
+			region(r.id)
+		end,
+	})
+end
+table.insert(jobs, { needs = { "Landmarks", "Scenery", "DesertScenery", "LavaScenery" }, place = skyline })
+table.insert(jobs, { needs = { "Landmarks", "Scenery" }, place = village })
+
+local missing: { Job } = {}
+for _, job in jobs do
+	if not dress(job) then
+		table.insert(missing, job)
+	end
+end
 workspace:SetAttribute("SceneryReady", placed)
 while true do
 	label()
+	local job = table.remove(missing, 1)
+	if job and not dress(job) then
+		table.insert(missing, job)
+	end
 	task.wait(2)
 end

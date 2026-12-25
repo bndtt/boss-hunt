@@ -132,7 +132,9 @@ local function impact(ctx, color: Color3, color2: Color3, o: { silent: boolean?,
 	c.still = true
 	local M, G = ctx.M, ctx.G
 	Clock.later(0.05, function()
-		c:play("hidden")
+		if not ctx.cutOff then
+			c:play("hidden")
+		end
 	end)
 	Vfx.shards(M, { count = if ctx.full then 46 else 26, color = c.burst, color2 = WHITE, speed = 58 * k ^ 0.5, up = 26 * k ^ 0.5, gravity = 62, size = 1.15 * k ^ 0.55, life = 1.1, floor = 0.2, spread = ctx.r * 0.7 })
 	Vfx.shards(M, { shape = "petal", count = if ctx.full then 40 else 18, color = color, color2 = color2, speed = 30 * k ^ 0.5, up = 10, gravity = 7, drag = 2, size = 0.9 * k ^ 0.4, life = 1.9, spread = ctx.r })
@@ -1110,6 +1112,39 @@ local NIGHT = {
 }
 local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thunderHammer, JinguBang = jinguBang, StormRing = stormRing, DragonScythe = dragonScythe }
 
+-- A model only the full scene uses: a first kill made before it has loaded gets the short cut and keeps the full one for later.
+local NEEDS = { JadeSaber = "DragonSpirit" }
+
+-- The scene that is playing. Everyone back to normal, with the hunter standing at `at`.
+local active: any = nil
+local function leave(ctx, at: Vector3)
+	active = nil
+	local c = ctx.creature
+	c.squash, c.shake, c.lift, c.extra, c.still = Vector3.one, 0, 0, nil, false
+	c:flood(nil)
+	Stage.subject = nil
+	Creatures.solo(nil)
+	Weapons.hide(ctx.char, false)
+	ctx.rig:place(face(at, ctx.G))
+	ctx.rig:release()
+end
+
+-- For a scene that was cut off or failed: nothing it brought may stay behind.
+function Strikes.abort()
+	local ctx = active
+	if not ctx then
+		return
+	end
+	ctx.cutOff = true
+	Weapons.dropLoose()
+	Vfx.clear()
+	local held = Weapons.held(ctx.char)
+	if held then
+		held.rush = 1
+	end
+	leave(ctx, ctx.G + ctx.F * ctx.ahead)
+end
+
 type Request = { character: Model, creature: any, result: any, onImpact: (() -> ())?, full: boolean? }
 function Strikes.play(q: Request)
 	local c, result = q.creature, q.result
@@ -1118,6 +1153,9 @@ function Strikes.play(q: Request)
 	local full = q.full
 	if full == nil then
 		full = result.quality == "perfect" or isBoss[c.species] or result.firstKing or not seenFull[weapon]
+	end
+	if full and NEEDS[weapon] and not Mesh.ready(NEEDS[weapon]) then
+		full = false
 	end
 	if result.win and full then
 		seenFull[weapon] = true
@@ -1131,12 +1169,13 @@ function Strikes.play(q: Request)
 	local ctx = {
 		char = q.character, creature = c, result = result, onImpact = q.onImpact, full = full,
 		G = cf.Position, M = c:center(), F = flat(cf.LookVector), R = flat(cf.RightVector) * side, h = c.height, r = c.radius, ahead = ahead, behind = behind,
-		stay = nil :: Vector3?, rig = nil :: any,
+		stay = nil :: Vector3?, rig = nil :: any, cutOff = false,
 	}
 	Stage.begin()
 	Stage.subject = ctx.M
 	Stage.bars(true)
 	ctx.rig = Rig.new(q.character)
+	active = ctx
 	Creatures.solo(c)
 	if result.win and full then
 		Stage.night(ctx.G, 0.35, NIGHT[weapon])
@@ -1148,18 +1187,13 @@ function Strikes.play(q: Request)
 			bounceOff(ctx)
 		end
 	end, debug.traceback)
-	c.squash, c.shake, c.lift, c.extra, c.still = Vector3.one, 0, 0, nil, false
-	c:flood(nil)
-	Stage.subject = nil
-	Creatures.solo(nil)
-	Weapons.hide(q.character, false)
-	local G, F = ctx.G, ctx.F
-	ctx.rig:place(face(if result.win then G + F * (c.radius + AFTER) else ctx.stay or G + F * ahead, G))
-	ctx.rig:release()
 	if not ok then
+		Strikes.abort()
 		Stage.reset()
 		error(err)
 	end
+	local G, F = ctx.G, ctx.F
+	leave(ctx, if result.win then G + F * (c.radius + AFTER) else ctx.stay or G + F * ahead)
 	-- After a kill the soul opening takes the camera straight over.
 	Stage.finish(if result.win then 0.5 else 0)
 end

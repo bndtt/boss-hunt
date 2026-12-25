@@ -125,6 +125,8 @@ return {
 		perfectBonus = 1.5,
 		tolerance = 0.15,
 		strikeCooldown = 0.75,
+		-- after a win: the shortest honest round (short scene, soul tapped open, farm) is about 4.4
+		winCooldown = 3.5,
 		slotBuyCooldown = 0.5,
 	},
 }

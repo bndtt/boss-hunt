@@ -168,6 +168,7 @@ function Choice.showReplace()
 		row = nil
 		if main then
 			main.Visible = true
+			Modal.focus(main:FindFirstChildWhichIsA("TextButton", true))
 		end
 	end)
 	Icons.make(backButton, "cross", { Position = UDim2.fromScale(0.27, 0.27), Size = UDim2.fromScale(0.46, 0.46) }, Theme.white)

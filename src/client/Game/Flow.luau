@@ -39,6 +39,8 @@ local finishedListener: (() -> ())? = nil
 -- the soul whose menu is open and waiting for the player
 local asking: string? = nil
 
+local wonAt = -math.huge
+
 -- world-boss souls whose opening this client has shown, and whether they have to wait for the fall to finish
 local openedWorld: { [string]: boolean } = {}
 local worldHeld = false
@@ -207,6 +209,21 @@ local function settle(catch: any, reveal: any, alive: Alive)
 	Fx.dropReveal(reveal)
 end
 
+-- The server spaces strikes out. One that comes a little early waits its turn here, and the player keeps the hit.
+local function sendStrike(species: string, heldSeconds: number, rareId: string?, alive: Alive): (boolean, any)
+	local giveUp = os.clock() + Data.Config.timing.winCooldown + 1
+	while true do
+		local ok, result = Net.strike(species, heldSeconds, rareId)
+		if ok and result.win then
+			wonAt = os.clock()
+		end
+		if ok or result ~= "busy" or not alive() or os.clock() > giveUp then
+			return ok, result
+		end
+		task.wait(math.max(0.15, wonAt + Data.Config.timing.winCooldown - os.clock()))
+	end
+end
+
 local function showShortfall(id: string, shortfall: number)
 	-- a moment for the camera to come back before asking where the creature is
 	task.delay(0.15, function()
@@ -231,14 +248,14 @@ function Flow.strike(id: string, heldSeconds: number)
 			return nil
 		end
 		local species, rare = target.species, target.rare
-		local ok, result = Net.strike(species, heldSeconds, if rare then rare.id else nil)
+		local ok, result = sendStrike(species, heldSeconds, if rare then rare.id else nil, alive)
 		if not alive() then
 			return nil
 		end
 		if not ok then
 			if result == "pending" then
 				Net.refresh()
-			else
+			elseif result ~= "busy" then
 				if result == "gone" and rare then
 					RareSpawns.done(rare.id)
 				end

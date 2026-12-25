@@ -8,10 +8,8 @@ local Mesh = {}
 export type Piece = { seg: string, mat: string, center: Vector3, size: Vector3, part: MeshPart }
 export type Asset = { segs: { [string]: { parent: string | false, pivot: Vector3 } }, order: { string }, pieces: { Piece } }
 
-local function decode(data: string): EditableMesh
-	local buf = EncodingService:Base64Decode(buffer.fromstring(data))
+local function fill(em: EditableMesh, buf: buffer)
 	local nv, nf, np = buffer.readu16(buf, 0), buffer.readu16(buf, 2), buffer.readu16(buf, 4)
-	local em = AssetService:CreateEditableMesh()
 	local at = 6
 	local colors = table.create(np)
 	for i = 1, np do
@@ -33,28 +31,48 @@ local function decode(data: string): EditableMesh
 		at += 6
 		ca += 3
 	end
-	return em
+end
+
+local function make(data: string): MeshPart
+	local buf = EncodingService:Base64Decode(buffer.fromstring(data))
+	local em = AssetService:CreateEditableMesh()
+	assert(em, "no memory for an editable mesh")
+	-- freed on failure too, or every failed try would leave less memory for the next
+	local ok, result = pcall(function()
+		fill(em, buf)
+		local state, content = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
+		assert(state == Enum.CreateContentResult.Success, tostring(state))
+		return content
+	end)
+	em:Destroy()
+	if not ok then
+		error(result, 0)
+	end
+	return AssetService:CreateMeshPartAsync(result, { CollisionFidelity = Enum.CollisionFidelity.Box })
 end
 
 -- Phones only have memory for a few editable meshes at once: build one, bake it to fixed content, free it, then the next.
 local building = false
+local TRIES = 5
 local function bake(data: string): MeshPart
-	while building do
-		task.wait()
+	local problem: any
+	for try = 1, TRIES do
+		while building do
+			task.wait()
+		end
+		building = true
+		local ok, result = pcall(make, data)
+		building = false
+		if ok then
+			return result
+		end
+		problem = result
+		-- waits outside the lock, so other models can go ahead meanwhile
+		if try < TRIES then
+			task.wait(0.5 * try)
+		end
 	end
-	building = true
-	local ok, result = pcall(function()
-		local em = decode(data)
-		local state, content = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
-		em:Destroy()
-		assert(state == Enum.CreateContentResult.Success, tostring(state))
-		return AssetService:CreateMeshPartAsync(content, { CollisionFidelity = Enum.CollisionFidelity.Box })
-	end)
-	building = false
-	if not ok then
-		error(result)
-	end
-	return result
+	error(problem, 0)
 end
 
 local LOOK = {
@@ -65,42 +83,62 @@ local LOOK = {
 }
 
 local cache: { [string]: Asset } = {}
-local loading: { [string]: boolean } = {}
+local loading: { [string]: { problem: any } } = {}
+
+local function read(name: string): Asset
+	local main = require(folder:WaitForChild(name)) :: any
+	local asset: Asset = { segs = {}, order = {}, pieces = {} }
+	for _, s in main.segs do
+		asset.segs[s[1]] = { parent = s[2], pivot = Vector3.new(s[3], s[4], s[5]) }
+		table.insert(asset.order, s[1])
+	end
+	for i = 1, main.parts do
+		local file = if i == 1 then main else require(folder:WaitForChild(name .. "_" .. i)) :: any
+		for _, m in file.meshes do
+			-- The text is megabytes for the whole game and never needed again. The part stays with it, so that a load
+			-- that fails halfway can be tried again.
+			local part = m.part or bake(m[9])
+			m.part, m[9] = part, nil
+			part.Name = m[1]
+			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
+			part.Color = Color3.new(1, 1, 1)
+			LOOK[m[2]](part)
+			table.insert(asset.pieces, { seg = m[1], mat = m[2], center = Vector3.new(m[3], m[4], m[5]), size = Vector3.new(m[6], m[7], m[8]), part = part })
+		end
+	end
+	return asset
+end
+
+function Mesh.ready(name: string): boolean
+	return cache[name] ~= nil
+end
 
 function Mesh.get(name: string): Asset
-	while loading[name] do
-		task.wait()
-	end
 	if cache[name] then
 		return cache[name]
 	end
-	loading[name] = true
-	local ok, result = pcall(function()
-		local main = require(folder:WaitForChild(name)) :: any
-		local asset: Asset = { segs = {}, order = {}, pieces = {} }
-		for _, s in main.segs do
-			asset.segs[s[1]] = { parent = s[2], pivot = Vector3.new(s[3], s[4], s[5]) }
-			table.insert(asset.order, s[1])
-		end
-		for i = 1, main.parts do
-			local file = if i == 1 then main else require(folder:WaitForChild(name .. "_" .. i)) :: any
-			for _, m in file.meshes do
-				local part = bake(m[9])
-				part.Name = m[1]
-				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
-				part.Color = Color3.new(1, 1, 1)
-				LOOK[m[2]](part)
-				table.insert(asset.pieces, { seg = m[1], mat = m[2], center = Vector3.new(m[3], m[4], m[5]), size = Vector3.new(m[6], m[7], m[8]), part = part })
+	local job = loading[name]
+	if not job then
+		job = { problem = nil }
+		loading[name] = job
+		-- Its own thread: a show that is cut off while it waits here must not take the loader down with it.
+		task.spawn(function()
+			local ok, result = pcall(read, name)
+			if ok then
+				cache[name] = result
+			else
+				job.problem = result
 			end
-		end
-		return asset
-	end)
-	loading[name] = nil
-	if not ok then
-		error(`mesh {name}: {result}`)
+			loading[name] = nil
+		end)
 	end
-	cache[name] = result
-	return result
+	while loading[name] == job do
+		task.wait()
+	end
+	if not cache[name] then
+		error(`mesh {name}: {job.problem}`)
+	end
+	return cache[name]
 end
 
 -- A posable copy of an asset. `pose` maps a segment to a CFrame applied around that segment's pivot.

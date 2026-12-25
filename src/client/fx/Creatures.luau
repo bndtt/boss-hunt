@@ -39,6 +39,7 @@ end
 
 type Pose = { [string]: CFrame }
 -- Each returns the pose, a vertical bob and a squash amount. w = walk speed 0..1.
+-- Any squash but 0 resizes every part every frame, so only the jelly breathes that way.
 local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 	JellySpirit = function(t, w, p)
 		local hop = if w > 0 then math.abs(sin(t * 5)) else 0
@@ -76,7 +77,7 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		local paw = math.max(0, sin(t * 0.8)) ^ 3
 		p.legFR = A(-paw * 22 + paw * sin(t * 9) * 20)
 		p.head = A(paw * 14 + sin(t * 1.3) * 3, sin(t * 0.6) * 16 * (1 - paw), 0)
-		return 0, sin(t * 2.2) * 0.012
+		return 0, 0
 	end,
 	BambooBear = function(t, w, p)
 		local s = sin(t * 3.4)
@@ -198,7 +199,7 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.tail = A(sin(t * 1.9) * 9, sin(t * 2.6) * 26, 0)
 		p.head = A(-3 + sin(t * 1.2) * 5 + w * sin(t * 14) * 4, sin(t * 0.6) * 20 * (1 - w), 0)
 		p.jaw = A(-6 - 6 * math.max(0, sin(t * 7)))
-		return w * math.abs(sin(t * 7)) * 0.4, sin(t * 7) * 0.008 * (1 - w)
+		return w * math.abs(sin(t * 7)) * 0.4, 0
 	end,
 	ObsidianKnight = function(t, w, p)
 		local s = sin(t * 3.2)

@@ -42,26 +42,41 @@ function Weapons.handCFrame(character: Model): CFrame?
 	return if hand then (hand :: BasePart).CFrame * GRIP else nil
 end
 
+-- The weapon asked for last, by character. A model can take a while to load after joining, and two calls may wait at once.
+local wanted: { [Model]: string } = {}
+
 function Weapons.equip(character: Model, weapon: string)
-	local old = held[character]
-	if old then
-		if old.kind == weapon and old.model.Parent then
+	if not wanted[character] then
+		character.Destroying:Once(function()
+			wanted[character] = nil
+			local p = held[character]
+			held[character] = nil
+			if p then
+				Weapons.drop(p)
+			end
+		end)
+	end
+	wanted[character] = weapon
+	local loaded: string?
+	repeat
+		loaded = wanted[character]
+		if not loaded then
 			return
 		end
-		old:destroy()
-		props[old] = nil
+		Mesh.get(loaded)
+	until wanted[character] == loaded
+
+	local old = held[character]
+	if old then
+		if old.kind == loaded and old.model.Parent then
+			return
+		end
+		Weapons.drop(old)
 	end
-	local p = Weapons.prop(weapon)
+	local p = Weapons.prop(loaded)
 	p.character = character
 	p.scale = 0.72
 	held[character] = p
-	character.Destroying:Once(function()
-		if held[character] == p then
-			held[character] = nil
-			props[p] = nil
-			p:destroy()
-		end
-	end)
 end
 
 function Weapons.held(character: Model)
@@ -79,6 +94,15 @@ end
 function Weapons.drop(p)
 	props[p] = nil
 	p:destroy()
+end
+
+-- Every weapon that is in nobody's hand, for a scene that was cut off.
+function Weapons.dropLoose()
+	for p in table.clone(props) do
+		if not p.character then
+			Weapons.drop(p)
+		end
+	end
 end
 
 local RunService = game:GetService("RunService")

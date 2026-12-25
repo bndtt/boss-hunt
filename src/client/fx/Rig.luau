@@ -7,6 +7,9 @@ Rig.__index = Rig
 
 local NAMES = { "Root", "Waist", "Neck", "RightShoulder", "RightElbow", "RightWrist", "LeftShoulder", "LeftElbow", "LeftWrist", "RightHip", "RightKnee", "RightAnkle", "LeftHip", "LeftKnee", "LeftAnkle" }
 
+-- HipHeight leaves the legs out on R6
+local R6_LEGS = 2
+
 export type Pose = { [string]: { number } }
 
 function Rig.new(character: Model)
@@ -16,12 +19,14 @@ function Rig.new(character: Model)
 		known[n] = true
 		self.now[n] = CFrame.identity
 	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	-- R6 shares only the name "Neck", and that joint's axes are turned, so an old avatar plays its scenes unposed
+	local r6 = humanoid ~= nil and humanoid.RigType == Enum.HumanoidRigType.R6
 	for _, d in character:GetDescendants() do
-		if (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) and known[d.Name] then
+		if not r6 and (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) and known[d.Name] then
 			self.joints[d.Name] = d
 		end
 	end
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
 	if animator then
 		for _, track in animator:GetPlayingAnimationTracks() do
@@ -29,7 +34,7 @@ function Rig.new(character: Model)
 		end
 	end
 	self.root = character:FindFirstChild("HumanoidRootPart")
-	self.hip = if humanoid and self.root then humanoid.HipHeight + self.root.Size.Y / 2 else 3
+	self.hip = if humanoid and self.root then humanoid.HipHeight + self.root.Size.Y / 2 + (if r6 then R6_LEGS else 0) else 3
 	self.wasAnchored = self.root.Anchored
 	self.root.Anchored = true
 	-- After the Animator has written its own values for this frame, so ours win.

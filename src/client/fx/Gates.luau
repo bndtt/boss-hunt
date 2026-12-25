@@ -168,24 +168,46 @@ local function swing(gate: Gate, animate: boolean)
 	end)
 end
 
+-- Everything it is made of is loaded before any of it is placed, so a failed load leaves nothing half built and the next
+-- State can try again.
+local built: { [string]: boolean } = {}
+local function buildOnce(key: string, needs: { string }, make: () -> ())
+	if built[key] then
+		return
+	end
+	local ok, problem = pcall(function()
+		for _, name in needs do
+			Mesh.get(name)
+		end
+		make()
+	end)
+	built[key] = ok
+	if not ok then
+		warn("[BossHunt]", problem)
+	end
+end
+
 function Gates.update(seals: { [string]: boolean })
 	if building then
 		return
 	end
-	if #gates == 0 then
-		building = true
-		for _, entry in Config.regions or {} do
-			if LOOK[entry.id] then
+	building = true
+	for _, entry in Config.regions do
+		if LOOK[entry.id] then
+			buildOnce(entry.id, { LOOK[entry.id].asset, table.unpack(entry.species) }, function()
 				build(entry)
-			end
+			end)
 		end
-		for i, entry in Config.regions do
-			if Config.regions[i + 1] and LOOK[Config.regions[i + 1].id] then
-				buildExit(entry, LOOK[Config.regions[i + 1].id].lit)
-			end
-		end
-		building = false
 	end
+	for i, entry in Config.regions do
+		local after = Config.regions[i + 1]
+		if after and LOOK[after.id] then
+			buildOnce("exit" .. entry.id, { "Scenery" }, function()
+				buildExit(entry, LOOK[after.id].lit)
+			end)
+		end
+	end
+	building = false
 	for _, exit in exits do
 		if seals[exit.boss] and exit.veil.Parent then
 			dissolve(exit, near(exit))

@@ -2,12 +2,17 @@
 -- Dev settings: every look or feel constant that can be changed while playing. Read values at the moment of use with
 -- Tune.get(id), never once at load, or a change will not show. The live values are attributes on one folder.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 export type Spec = { id: string, group: string, name: string, default: number, min: number, max: number, step: number }
 local Tune = {}
 
-local function spec(group: string, id: string, name: string, default: number, min: number, max: number, step: number): Spec
-	return { id = id, group = group, name = name, default = default, min = min, max = max, step = step }
+local PHONE = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+
+-- `phone` is the default on a touch device without a mouse, for what costs too much there. The dev menu shows whichever
+-- of the two this device uses, and a line it saves on a phone is about the phone's number.
+local function spec(group: string, id: string, name: string, default: number, min: number, max: number, step: number, phone: number?): Spec
+	return { id = id, group = group, name = name, default = if PHONE and phone then phone else default, min = min, max = max, step = step }
 end
 
 Tune.specs = {
@@ -30,7 +35,7 @@ Tune.specs = {
 	spec("World", "gateSeconds", "Boss gate opening time", 1.8, 0.4, 5, 0.1),
 	spec("World boss", "worldDark", "Darkness of the sky", 1, 0, 2, 0.1),
 	spec("World", "rareBeamWidth", "Rare spawn beam width", 4, 1, 14, 0.5),
-	spec("Herds", "herdSize", "Creatures in a herd", 6, 2, 8, 1),
+	spec("Herds", "herdSize", "Creatures in a herd", 6, 2, 8, 1, 4),
 	spec("Herds", "herdWalkSpeed", "Walking speed", 5, 0, 14, 0.5),
 	spec("Herds", "herdStroll", "How far one walk goes", 22, 6, 60, 1),
 	spec("Herds", "herdSpacing", "Room they leave each other", 10, 0, 30, 1),
@@ -57,9 +62,9 @@ Tune.specs = {
 	spec("Farm", "farmCoinRange", "Coins heard within", 120, 20, 300, 10),
 	spec("Neighbours", "neighbourAppear", "Giants appear within", 340, 60, 600, 10),
 	spec("Neighbours", "neighbourLeave", "Giants leave beyond", 400, 80, 700, 10),
-	spec("Neighbours", "neighbourMax", "Most giants drawn at once", 18, 0, 42, 1),
+	spec("Neighbours", "neighbourMax", "Most giants drawn at once", 18, 0, 42, 1, 8),
 	spec("Neighbours", "neighbourBuildPerFrame", "Giants built per frame", 1, 1, 6, 1),
-	spec("Neighbours", "neighbourFar", "Stand still beyond", 220, 0, 700, 10),
+	spec("Neighbours", "neighbourFar", "Stand still beyond", 220, 0, 700, 10, 100),
 	spec("Neighbours", "neighbourSwap", "Walk this far before the pick changes", 16, 0, 80, 2),
 	spec("Neighbours", "neighbourTagDistance", "Stars shown within", 120, 20, 300, 10),
 	spec("Travel", "shrineStandOff", "Shrine jump: distance from the gate", 14, 6, 60, 1),

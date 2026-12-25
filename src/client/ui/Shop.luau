@@ -33,11 +33,13 @@ local function request(successSound: string, send: () -> (boolean, any))
 end
 
 function Shop.close()
+	-- closing what is not open would take the gamepad's selection away from the menu that is
+	if not root then
+		return
+	end
 	Modal.focus(nil)
 	Modal.set("shop", false)
-	if root then
-		root:Destroy()
-	end
+	root:Destroy()
 	root, update = nil, nil
 end
 
