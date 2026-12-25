@@ -50,7 +50,10 @@ type State = {
 	seen: { [string]: boolean },   -- "species:rarity:size"
 	kingBeaten: boolean, catches: number,
 	seals: { [string]: boolean },  -- species beaten at least once; all five of a region open its boss gate for this player
+	away: { seconds: number, gold: number }?,  -- see Saves groundwork
 }
+-- What the once-a-second State holds. Store.set lays it over the State it has; in a full State a missing field is nil.
+type Tick = { partial: true, gold: number, goldPerSec: number }
 type Rare = {   -- one golden or giant creature on the road, the same for everyone; each player may beat it once
 	id: string, species: string, region: string, step: number,
 	x: number, z: number,          -- offset from the centre of Layout.herd(region, step)
@@ -68,12 +71,12 @@ type Rare = {   -- one golden or giant creature on the road, the same for everyo
 | `Retire` | RemoteFunction | `(residentId)` | `(ok, reason?)` |
 | `Buy` | RemoteFunction | `("weapon", weaponId)` or `("slot")` | `(ok, reason?)` |
 | `Equip` | RemoteFunction | `(weaponId)` | `(ok, reason?)` |
-| `GetState` | RemoteFunction | `()` | `State` |
+| `GetState` | RemoteFunction | `()` | `State`, or nil while the save is still being read (ask again) |
 | `Rare` | RemoteEvent | server -> client `(Rare)` when one appears (and to a player who joins during one), `(nil)` when it leaves | |
 | `Dev` | RemoteFunction | see Dev menu | `(ok, reason?)` |
-| `State` | RemoteEvent | server -> client `(State)` after every change, and once a second while gold is earned | |
+| `State` | RemoteEvent | server -> client `(State)` after loading and after every change, `(Tick)` once a second while gold is earned | |
 
-Reasons are short codes: `sealed` (boss gate not open for this player), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later. With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
+Until a player's save has been read, every request answers `busy`. Reasons are short codes: `sealed` (boss gate not open for this player), `gone` (rare spawn over or already beaten), `busy`, `pending`, `poor`, `owned`, `full`, `bad`. A catch and its numbers are decided once, on the server, at the strike; nothing is ever rolled or recalculated later. With a pending catch, `Strike` returns `false, "pending"`. The server checks held time against its own clock from `Hold` (tolerance 0.15 s; if they disagree, treat it as a tap).
 
 Every player fights their **own** copy of each creature, drawn on their own client, so nobody can take a kill.
 
@@ -163,7 +166,13 @@ WorldBoss.show(id): Boss                            -- it steps out; returns str
 ```
 
 ## Saves groundwork (no DataStore until Artemis agrees)
-- `src/server/Save.luau`, pure Luau: `Save.pack(ctx, profile, now) -> data` (plain JSON-safe table with `version`), `Save.unpack(ctx, data, now) -> (profile, away: { seconds, gold }?)`. Unknown ids, broken values and older versions never error and never destroy what can be kept.
-- `src/server/Vault.luau`: loading, autosave, leaving and server shutdown, with session locking, through an injected store `{ get, update }`. The store used now keeps everything in memory on that server. **Nothing in the project may call DataStoreService yet.**
-- Offline gold: `Config.offline = { rate = 0.5, hours = 8 }`. The first `State` after loading carries `away = { seconds, gold }`; the client shows it once as a card.
-- `src/server/Analytics.luau`: the first-session funnel, gold in and out, and progress events through AnalyticsService. Does nothing in Studio and never errors into the game.
+- `src/server/Save.luau`, pure Luau: `Save.pack(ctx, profile, now) -> data` (plain JSON-safe table with `version`), `Save.unpack(ctx, data, now) -> (profile?, away?, reason?)`, with `now` in Unix seconds and `ctx.session = Session`. No data gives a new profile. Broken values, unknown ids and older versions never error and never destroy what can be kept. Without a profile the data must be left alone: `newer` (written by a later version) or `broken` (not a save).
+  - A catch is stored as `{ id, species, rarity, size, retire }`; its worth is remade from `Config` by `Save.remake(ctx, profile, id, species, rarity, size)`, the one function to replace for creatures with rules of their own (world bosses). The stored `retire` is only used when the creature has left the game: a resident then pays it as power, a waiting soul pays double.
+  - Residents beyond the slots pay `retire`. Unknown weapons, seals and book pages are carried along in `profile.unknown` and written back.
+  - A beaten boss always owns its `reward`, also when that reward was added after the win.
+  - A new shape: raise `Save.VERSION` and add a step to `Save.migrations`. Raise it as well when a release adds creatures while old servers may still run, or an old server would pay out the new residents.
+- `src/server/Vault.luau`, pure Luau: loading, autosave (60 s), leaving and server shutdown, with session locking, through an injected store `{ get(key), update(key, transform) }`. Record: `{ lock = { id, at }?, data? }`, key = the user id. Only `update` is used by the vault; a nil from `transform` must write nothing. A lock expires after 150 s without a save (crashed server); loading keeps trying for 170 s, then the player is kicked with a sentence saying why, and their save is never touched. The store used now keeps everything in memory on that server (`Vault.memory()`, one line in `Main.server.luau`). **Nothing in the project may call DataStoreService yet.**
+- Offline gold: `Config.offline = { rate = 0.5, hours = 8, notice = 60 }`. Always paid on loading; full States carry `away = { seconds, gold }` (the seconds paid for) when the player was gone for at least `notice` seconds, and the client shows the first one it sees as a card (`ui/WelcomeBack`).
+- `src/server/Analytics.luau`, pure Luau: the first-session funnel, gold in and out (farm and overkill as one sum a minute), `BossBeaten` and `SoulsInSession`, through AnalyticsService. Roblox completes all steps below the one it receives, so the second species comes before the first weapon. At most 20 events a minute per player, the rest wait. Does nothing in Studio and never errors into the game.
+- A rare spawn remembers who has beaten it (`beatenBy[userId]`, server only), so rejoining does not bring it back.
+- Tests: `tools/bin/luau tests/save.luau`.

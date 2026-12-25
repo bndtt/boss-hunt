@@ -148,6 +148,11 @@ function DevSpecs.list(cfg: any): { Spec }
 		add("rare.grace", "Rare spawns", "Late hit grace (s)", rare.grace, 0, niceCeil(math.max(rare.grace * 4, 10)), 0.1)
 	end
 
+	local offline = cfg.offline or {}
+	add("offline.rate", "Offline gold", "Share of the farm's gold", offline.rate, 0, 1, 0.05)
+	add("offline.hours", "Offline gold", "Most hours paid", offline.hours, 0, 48, 1)
+	add("offline.notice", "Offline gold", "Card after (s) away", offline.notice, 0, 600, 5)
+
 	local timing = cfg.timing or {}
 	local keys = table.clone(TIMING_ORDER)
 	local extra = {}

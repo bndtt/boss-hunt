@@ -357,19 +357,20 @@ function Rules.rollRare(cfg: any, regionId: string, random: Random, halfX: numbe
 	}
 end
 
--- rare is the one on the road with that id, with its id and expiresAt. nil when this player may still take it.
+-- rare is the one on the road with that id, with its id, expiresAt and beatenBy (by player key). nil when this player may
+-- still take it.
 function Rules.rareRefusal(
 	cfg: any,
 	rare: any,
 	rareId: any,
 	speciesId: any,
 	now: number,
-	beaten: { [string]: boolean }
+	player: any
 ): string?
 	if not rare or rare.id ~= rareId or rare.species ~= speciesId then
 		return "gone"
 	end
-	if now > rare.expiresAt + cfg.rare.grace or beaten[rare.id] then
+	if now > rare.expiresAt + cfg.rare.grace or rare.beatenBy[player] then
 		return "gone"
 	end
 	return nil

@@ -17,11 +17,13 @@ export type Profile = {
 	-- catches whose rarity and size were rolled here; a rare spawn's were announced, so it does not count
 	rolled: number,
 	seals: { [string]: boolean },
-	beatenRares: { [string]: boolean },
+	-- what a save held that this version does not know, kept for the version that does. Set by Save.unpack
+	unknown: { owned: { [string]: boolean }, seals: { [string]: boolean }, seen: { [string]: string } }?,
 }
 
--- A strike at the rare spawn: the id the client sent and the one the server has on the road.
-export type Attempt = { id: any, rare: any, now: number }
+-- A strike at the rare spawn: the id the client sent, the one the server has on the road, and who strikes. The rare
+-- itself remembers who has beaten it, so leaving and coming back does not bring it back.
+export type Attempt = { id: any, rare: any, now: number, player: any }
 
 function Session.new(ctx: Context): Profile
 	local start = ctx.cfg.start
@@ -37,7 +39,6 @@ function Session.new(ctx: Context): Profile
 		catches = 0,
 		rolled = 0,
 		seals = {},
-		beatenRares = {},
 	}
 end
 
@@ -78,7 +79,7 @@ function Session.strike(
 		return false, "pending"
 	end
 	if attempt then
-		refusal = rules.rareRefusal(cfg, attempt.rare, attempt.id, speciesId, attempt.now, profile.beatenRares)
+		refusal = rules.rareRefusal(cfg, attempt.rare, attempt.id, speciesId, attempt.now, attempt.player)
 		if refusal then
 			return false, refusal
 		end
@@ -110,7 +111,7 @@ function Session.strike(
 	local catch
 	if attempt then
 		catch = rules.makeCatch(cfg, id, speciesId, attempt.rare.rarity, attempt.rare.size)
-		profile.beatenRares[attempt.rare.id] = true
+		attempt.rare.beatenBy[attempt.player] = true
 	else
 		profile.rolled += 1
 		catch = rules.rollCatch(cfg, id, speciesId, profile.rolled, ctx.random)
@@ -231,6 +232,15 @@ function Session.snapshot(ctx: Context, profile: Profile): any
 		seen = table.clone(profile.seen),
 		catches = profile.catches,
 		seals = table.clone(profile.seals),
+	}
+end
+
+-- The State of a second in which nothing but gold came in. partial tells the client to keep the rest of what it has.
+function Session.tick(ctx: Context, profile: Profile): any
+	return {
+		partial = true,
+		gold = ctx.rules.spendable(profile.gold),
+		goldPerSec = ctx.rules.farmGold(profile.residents),
 	}
 end
 
