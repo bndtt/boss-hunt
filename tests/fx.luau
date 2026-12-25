@@ -135,6 +135,19 @@ Stage.night(Vector3.zero, 0)
 Stage.night(nil, 0)
 Roblox.run(3)
 
+test("the underwater weapons are carried", function()
+	for _, weapon in { "TideTrident", "AbyssAnchor" } do
+		Weapons.equip(character, weapon)
+		Roblox.run(1)
+		local held = Weapons.held(character)
+		equal(held.kind, weapon)
+		equal(held.model.Parent, workspace, weapon)
+		equal(held.shown ~= nil or held.sized ~= nil, true, `{weapon} was placed`)
+	end
+	Weapons.equip(character, "JadeSaber")
+	Roblox.run(1)
+end)
+
 type Mark = { [string]: any }
 local function mark(): Mark
 	return {
@@ -251,6 +264,20 @@ test("the soul of every world boss opens with each rarity", function()
 			same(before, `{boss.id}, rarity {rarity}`)
 		end
 	end
+end)
+
+-- The Sea Dragon King's fist moves its own way.
+test("soul opening, dragon fist", function()
+	local souls = Roblox.require("client/fx/Palette").soul
+	local boar = souls.WildBoar
+	souls.WildBoar = souls.SeaDragonKing
+	local ok, problem = pcall(cutEverywhere, "dragon fist", function()
+		Fx.dropReveal(open())
+		Stage.reset()
+		return nil
+	end)
+	souls.WildBoar = boar
+	assert(ok, problem)
 end)
 for _, ending in { "absorb", "toFarm" } do
 	test(ending, function()
