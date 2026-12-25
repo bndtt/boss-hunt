@@ -110,6 +110,86 @@ silk = lambda p, n: mix(rgb('#4fc8ff'), rgb('#c9a0ff'), smooth(6, 30, p[1])); e.
 e.add2('leg', tube([(3.3, 19, -1), (3.4, 10, -3.6), (3.4, 2.4, -6.2)], [1.9, 1.7, 1.5], hair, 9, 6)); e.add2('leg', blob([ball((3.5, 1.35, -7.6), (1.7, 1.35, 2.4), hair), tube([(3.5, 1.2, -9), (3.6, 1.2, -11), (3.7, 2.7, -12.3)], [1.35, 1.0, .3], hair, 9, 6)], .25, 320)); e.add2('leg', strip([(3.5, .3, -5.4), (3.5, .25, -8.6), (3.6, .35, -11.2)], [3.0, 3.3, 1.7], .55, goldE)); e.add2('leg', ball((3.75, 3.1, -12.4), .55, SUN, sub=1), 'g')
 out['StarEmperor'] = e
 
+# ------------------------------------------------------------------ Lion Dog: a palace guardian with a mane of rolled clouds, who never lets go of his sun ball
+l = Asset('LionDog').seg('body', (0, 7.4, .6)).seg('head', (0, 10.2, -3.4), 'body').seg('jaw', (0, 9.9, -6.0), 'head').seg('tail', (0, 9.0, 5.4), 'body').seg2('legF', (2.2, 7.4, -2.2), 'body').seg2('shinF', (2.4, 3.9, -2.0), 'legF').seg2('legB', (2.0, 7.0, 3.6), 'body').seg2('shinB', (2.2, 3.4, 4.5), 'legB').seg('ball', (2.4, 1.75, -6.4))
+coat = lambda p, n: mix(mix(rgb('#1a3fae'), rgb('#3f9bff'), .5 + .5 * n[1]), rgb('#dff2ff'), .85 * smooth(-.15, -.8, n[1])); cloud = lambda p, n: mix(rgb('#ff8c1a'), rgb('#ffe676'), .58 + .42 * n[1] - .2 * n[2]); vio = lambda p, n: mix(rgb('#4a1f9a'), rgb('#a45cf0'), .5 + .5 * n[1])
+def curl(c, r, face_, col=cloud, turn=0, hand=1, turns=1.35):
+    """A rolled cloud: a spiral seen from the direction `face_`."""
+    d = Vector(face_).normalized(); u = d.cross(Vector((0, 1, 0))); u = (u if u.length > .05 else Vector((1, 0, 0))).normalized(); w_ = u.cross(d).normalized(); pts = []
+    for i in range(9):
+        t = i / 8; a = math.radians(turn) + hand * t * turns * math.tau; k_ = r * (1 - .74 * t); pts.append(tuple(Vector(c) + (u * math.cos(a) + w_ * math.sin(a)) * k_ + d * r * .55 * t))
+    return tube(pts, [r * .16, r * .36, r * .34, r * .3, r * .26], col, 7, 15, .95, tuple(d))
+def heart(c, r, face_): d = Vector(face_).normalized(); return ball(tuple(Vector(c) + d * r * .5), r * .25, '#ffc64a', sub=2)
+l.add('body', blob([ball((0, 8.0, -1.9), (2.9, 2.9, 2.6), coat), ball((0, 7.7, 1.2), (2.4, 2.4, 2.8), coat), ball((0, 7.7, 3.8), (2.5, 2.4, 2.1), coat), ball((0, 9.4, -2.8), (2.2, 2.1, 1.8), coat)], .32, 1100))
+l.add('body', strip([(0, 10.35, .1), (0, 10.3, 1.6), (0, 10.25, 3.2)], [4.0, 4.4, 4.0], .4, vio)); both(l, 'body', strip([(1.9, 10.2, 1.6), (2.75, 8.6, 1.6), (2.85, 6.7, 1.6)], [3.0, 3.0, 2.4], .34, vio, (0, 0, 1), 8)); both(l, 'body', strip([(2.9, 6.9, 1.6), (2.95, 6.3, 1.6)], [2.7, 2.7], .42, cloud, (0, 0, 1), 2)); both(l, 'body', star((3.12, 8.0, 1.6), .95, SUN, rot(0, 90, 0), 4, .34, .3), 'g')
+for i in range(4): c_ = (0, 10.9 - .12 * i, -.6 + i * 1.75); l.add('body', curl((c_[0], c_[1] + .3, c_[2]), 1.0 - .08 * i, (1, .15, 0), cloud, 200, 1)); l.add('body', curl((c_[0], c_[1] + .3, c_[2]), 1.0 - .08 * i, (-1, .15, 0), cloud, -20, -1))
+l.add('head', blob([ball((0, 11.3, -5.3), (2.75, 2.45, 2.5), coat), ball((0, 10.45, -7.5), (2.0, 1.15, 1.45), lambda p, n: mix(rgb('#9ecbff'), rgb('#ffffff'), .5 + .5 * n[1])), ball((1.7, 10.4, -6.3), (1.3, 1.2, 1.4), coat), ball((-1.7, 10.4, -6.3), (1.3, 1.2, 1.4), coat), ball((0, 12.2, -7.0), (1.0, .8, 1.0), coat)], .24, 1200, soft=.25)); l.add('head', ball((0, 11.35, -8.7), (1.0, .6, .6), lambda p, n: mix(rgb('#7a2a8a'), rgb('#e06ad0'), .5 + .5 * n[1]), sub=2))
+for q in (1, -1):
+    for sh, mt in ((eye(1.3, 11.95, -7.5, 1.95, 1.45, 14, '#101a4a', -30), 'm'), (eye(1.3, 11.92, -7.7, 1.5, 1.0, 14, '#7ff0ff', -30), 'g'), (tube([(.35, 12.55, -8.0), (1.4, 13.1, -7.9), (2.6, 13.7, -6.9), (3.0, 14.5, -6.6)], [.1, .48, .4, .03], cloud, 8, 10), 'm'), (curl((2.0, 10.0, -8.1), .62, (.5, 0, -1), cloud, 90, 1), 'm'), (tube([(1.15, 9.9, -8.35), (1.2, 8.7, -8.5)], [.32, .02], '#fffdf0', 7, 4), 'm'), (tube([(.4, 9.75, -8.7), (.4, 9.25, -8.75)], [.2, .04], '#fffdf0', 6, 2), 'm'), (plate([(-.7, 0), (.7, 0), (.75, .9), (.1, 2.0), (-.6, 1.0)], .5, coat, rot(-16, -20, -48), (2.35, 12.9, -4.9), .7), 'm')): l.add('head', sh if q > 0 else mirror(sh), mt)
+l.add('head', star((0, 13.45, -7.35), .85, '#7ff0ff', rot(28, 0, 0), 4, .4, .5), 'g')
+MANE = [(R_, z, a) for R_, z, L_ in ((3.45, -4.6, (90, 58, 27, -4, -35, -66, -90)), (4.2, -2.9, (90, 66, 43, 20, -3, -27, -52, -76))) for a in L_]
+for i, (R_, z, a) in enumerate(MANE):
+    c_, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); r = (1.18 if R_ < 4 else 1.5) * (1 if i % 2 else .88); p = (c_ * R_, 11.0 + s_ * R_ * .92, z); d = (c_ * .75, s_ * .75, -.8 if R_ < 4 else -.25)
+    if a == 90 or a == -90: l.add('head', curl((0, p[1], p[2]), r, (0, d[1], d[2]), cloud, 90)); l.add('head', heart((0, p[1], p[2]), r, (0, d[1], d[2])), 'g')
+    else: both(l, 'head', curl(p, r, d, cloud, 40 * i, 1)); both(l, 'head', heart(p, r, d), 'g')
+l.add('head', ball((0, 11.0, -2.6), (4.0, 3.9, 1.7), lambda p, n: mix(rgb('#b8560c'), rgb('#ff9c2a'), .5 + .5 * n[1]), sub=3))
+l.add('jaw', tube([(0, 9.75, -5.8), (0, 9.05, -7.1), (0, 9.05, -8.2)], [1.6, 1.45, .95], coat, 10, 6, .5)); l.add('jaw', tube([(0, 9.95, -6.2), (0, 9.4, -7.4), (0, 9.5, -8.4), (0, 9.2, -9.0)], [1.0, .85, .6, .1], '#ff6aa8', 8, 7, .4)); both(l, 'jaw', tube([(.8, 9.2, -8.1), (.85, 10.0, -8.2)], [.24, .02], '#fffdf0', 6, 3)); l.add('jaw', curl((0, 8.4, -7.9), .75, (0, -.2, -1), cloud, 90))
+# a bell on the chest
+l.add('body', ball((0, 6.7, -4.6), (.95, .95, .9), cloud, sub=2)); l.add('body', ring(.97, .13, vio, (0, 6.7, -4.6), None, 18, 4)); l.add('body', ball((0, 6.0, -5.1), .3, '#7ff0ff', sub=1), 'g'); l.add('body', tube([(2.6, 9.0, -3.8), (1.6, 7.6, -4.5), (0, 7.3, -4.7), (-1.6, 7.6, -4.5), (-2.6, 9.0, -3.8)], [.34] * 5, vio, 7, 14))
+l.add('tail', tube([(0, 8.7, 5.2), (0, 9.8, 6.6), (0, 11.6, 7.0)], [.9, .9, .8], coat, 9, 7))
+for q in (1, -1):
+    for c_, r, tn in (((.9, 11.6, 6.9), 1.25, 0), ((1.15, 13.4, 7.0), 1.15, 60), ((.55, 14.9, 6.9), .85, 120)): sh = curl(c_, r, (.55 * 1, .1, -.1 + .5), cloud, tn, 1); l.add('tail', sh if q > 0 else mirror(sh)); sh = heart(c_, r, (.55, .1, .4)); l.add('tail', sh if q > 0 else mirror(sh), 'g')
+l.add('tail', tube([(0, 11.0, 7.0), (0, 13.6, 7.2), (0, 16.2, 6.4)], [1.3, 1.15, .03], cloud, 9, 9, .8))
+l.add2('legF', blob([ball((2.2, 7.4, -2.1), (1.35, 1.9, 1.6), coat), tube([(2.35, 6.4, -2.2), (2.45, 5, -2.1), (2.4, 3.8, -2.0)], [1.25, 1.05, .9], coat, 9, 5)], .26, 320)); l.add2('shinF', tube([(2.4, 4.2, -2.0), (2.45, 2.4, -2.2), (2.45, 1.0, -2.4)], [.95, .85, 1.0], coat, 10, 6))
+l.add2('legB', blob([ball((2.0, 6.8, 3.7), (1.45, 2.2, 1.9), coat), tube([(2.1, 5.4, 3.6), (2.2, 4.2, 4.0), (2.2, 3.3, 4.5)], [1.3, 1.0, .85], coat, 9, 5)], .26, 320)); l.add2('shinB', tube([(2.2, 3.7, 4.5), (2.25, 2.2, 4.2), (2.25, 1.0, 3.8)], [.85, .75, .95], coat, 10, 6))
+for nm, x, z in (('shinF', 2.45, -2.8), ('shinB', 2.25, 3.4)):
+    l.add2(nm, ball((x, .75, z), (1.35, .78, 1.55), coat, sub=2)); l.add2(nm, curl((x + .55, 3.0, z + 1.5), .8, (1, .1, .35), cloud, 180, -1))
+    for d in (-.75, 0, .75): l.add2(nm, ball((x + d, .5, z - 1.25), (.42, .5, .5), lambda p, n: mix(rgb('#9ecbff'), rgb('#ffffff'), .5 + .5 * n[1]), sub=2)); l.add2(nm, tube([(x + d, .45, z - 1.6), (x + d, .12, z - 2.05)], [.17, .02], SUN, 5, 2), 'g')
+BC = Vector((2.4, 1.75, -6.4)); l.add('ball', ball(tuple(BC), 1.5, lambda p, n: mix(rgb('#ff8a1f'), rgb('#ffd84a'), .5 + .5 * n[1]), sub=3), 'g')
+for m_ in (rot(0, 0, 0), rot(90, 0, 0), rot(0, 0, 90)): l.add('ball', ring(1.58, .17, vio, tuple(BC), m_, 24, 5))
+for d in ((1, 1, 1), (1, 1, -1), (1, -1, 1), (1, -1, -1), (-1, 1, 1), (-1, 1, -1), (-1, -1, 1), (-1, -1, -1)): o_ = Vector(d).normalized(); l.add('ball', ball(tuple(BC + o_ * 1.5), (.5, .5, .5), cloud, sub=1))
+out['LionDog'] = l
+
+# ------------------------------------------------------------------ Heaven Guard: he took the palace gate off its hinges and carries it as his shield
+g = Asset('HeavenGuard').seg('hips', (0, 8.2, 0)).seg('torso', (0, 8.8, 0), 'hips').seg('head', (0, 14.2, -.1), 'torso').seg('plume', (0, 17.4, .4), 'head').seg2('ribbon', (1.6, 13.6, 1.7), 'torso').seg2('arm', (3.2, 13.0, 0), 'torso').seg2('fore', (4.2, 10.1, 0), 'arm').seg('gate', (-4.6, 7.8, -2.0), 'foreL').seg2('leg', (1.5, 7.9, 0), 'hips').seg2('shin', (1.75, 4.4, -.1), 'leg')
+navy = lambda p, n: mix(rgb('#141a52'), rgb('#3f56c8'), .5 + .5 * n[1] + .1 * n[0]); white = lambda p, n: mix(rgb('#8f9be0'), rgb('#ffffff'), .55 + .45 * n[1] - .1 * n[2]); door = lambda p, n: mix(rgb('#5a1fb0'), rgb('#9a4cf0'), .5 + .22 * math.sin(p[1] * 7) + .3 * n[1])
+def scale_(seg, y, w_, d_, n_, col, h_=1.5, r0=0): # a row of armour scales round an oval
+    for i in range(n_): a = (i + r0) / n_ * math.tau; g.add(seg, plate([(-.55, .5), (.55, .5), (.6, -.5), (0, -1), (-.6, -.5)], .26, col, turned(90 - math.degrees(math.atan2(math.sin(a) * w_, math.cos(a) * d_)), 10) @ Matrix.Diagonal((h_ * .82, h_, 1)), (math.cos(a) * w_, y, math.sin(a) * d_), .5))
+g.add('torso', blob([ball((0, 12.6, 0), (3.2, 2.1, 2.1), navy), ball((0, 10.2, 0), (2.3, 2.2, 1.75), navy), tube([(0, 13.6, 0), (0, 15.0, -.1)], [1.0, .9], navy, 9, 3)], .28, 600))
+g.add('torso', plate([(-2.7, 1.5), (-1.1, 1.9), (0, 1.3), (1.1, 1.9), (2.7, 1.5), (2.8, -.2), (1.7, -1.6), (0, -2.2), (-1.7, -1.6), (-2.8, -.2)], .9, white, rot(-5, 0, 0), (0, 12.3, -1.9), .3)); g.add('torso', plate([(-2.6, 1.4), (2.6, 1.4), (2.7, -1.2), (0, -2.0), (-2.7, -1.2)], .7, white, rot(4, 180, 0), (0, 12.3, 1.9), .3))
+g.add('torso', ring(1.12, .24, goldE, (0, 12.4, -2.5), rot(85, 0, 0), 22, 6)); g.add('torso', ball((0, 12.4, -2.45), (.9, .9, .4), CYAN, sub=2), 'g'); both(g, 'torso', tube([(1.0, 13.2, -2.45), (2.0, 13.9, -1.9), (2.4, 14.3, -.6), (2.2, 14.1, 1.2)], [.2, .24, .24, .2], goldE, 6, 8))
+scale_('torso', 9.9, 2.3, 1.85, 12, goldE, 1.15)
+g.add('hips', ball((0, 8.1, 0), (2.4, 1.2, 1.9), navy, sub=2)); g.add('hips', ring(2.35, .36, goldE, (0, 8.75, 0), Matrix.Diagonal((1, 1, .84)), 26, 6, squash=1.4)); g.add('hips', star((0, 8.75, -2.4), 1.05, goldE, None, 8, .66, .5)); g.add('hips', ball((0, 8.75, -2.68), (.42, .42, .2), SUN, sub=1), 'g')
+scale_('hips', 7.6, 2.5, 2.05, 11, white, 1.45); scale_('hips', 6.5, 2.75, 2.3, 12, goldE, 1.25, .5)
+g.add('hips', strip([(0, 8.4, -2.35), (0, 6.2, -2.85), (0, 3.6, -3.0)], [1.7, 2.0, 2.3], .24, door)); g.add('hips', strip([(0, 3.8, -3.02), (0, 3.2, -3.04)], [2.35, 2.4], .34, goldE, n=2)); g.add('hips', star((0, 5.6, -3.1), .7, SUN, None, 4, .34, .3), 'g')
+g.add('head', ball((0, 15.7, -.15), (1.2, 1.4, 1.25), '#0b0f33', sub=2)); g.add('head', lathe([(1.75, -.5), (1.6, .4), (1.55, 1.2), (1.2, 2.1), (.5, 2.7), (.05, 2.9)], white, 14, (0, 15.5, .1), None, 30, wob=lambda a, h: 1 if h > .5 or math.sin(a) > -.62 else .62)); g.add('head', ring(1.66, .22, goldE, (0, 16.35, .1), None, 22, 6))
+g.add('head', plate([(0, 1.5), (.9, .5), (.45, .3), (.3, -.5), (0, -.8), (-.3, -.5), (-.45, .3), (-.9, .5)], .4, goldE, rot(-8, 0, 0), (0, 17.0, -1.7), .5)); g.add('head', plate([(-1.0, .5), (1.0, .5), (.75, -.7), (0, -1.15), (-.75, -.7)], .5, goldE, rot(8, 0, 0), (0, 14.75, -1.2), .4))
+for q in (1, -1):
+    for sh, mt in ((eye(.55, 15.75, -1.34, 1.0, .62, 14, '#7ff0ff', -16), 'g'), (plate([(-.1, -.5), (.7, 0), (1.7, 1.5), (1.9, 3.1), (1.0, 1.9), (0, 1.0)], .3, goldE, rot(0, 28, 0), (1.5, 16.2, .1), .5), 'm'), (plate([(-.2, .3), (1.2, .1), (1.5, -1.3), (.5, -1.7), (-.3, -1.0)], .3, navy, rot(0, 40, 0), (1.35, 15.2, .3), .4), 'm')): g.add('head', sh if q > 0 else mirror(sh), mt)
+g.add('plume', lathe([(.5, 0), (.42, .5), (.2, .8)], goldE, 10, (0, 17.9, .2)))
+for i, (dx, dz, L_) in enumerate(((0, 1.0, 1.0), (.5, 1.4, .85), (-.5, 1.4, .85), (.25, 2.1, .75), (-.25, 2.1, .75))): g.add('plume', tube([(0, 18.4, .2), (dx * .8, 18.4 + 2.1 * L_, .5 + dz * .5), (dx * 1.3, 18.2 + 1.6 * L_, 1.4 + dz), (dx * 1.6, 15.8 + .8 * L_, 2.2 + dz)], [.3, .52, .5, .02], lambda p, n: mix(rgb('#5a7bff'), rgb('#8ff4ff'), smooth(15.5, 20, p[1])), 7, 11, .6, (1, 0, 0)), 'g')
+g.add2('ribbon', strip([(1.5, 13.8, 1.9), (3.0, 14.6, 3.6), (4.4, 12.2, 4.6), (3.8, 8.8, 5.0), (5.2, 5.6, 5.8)], [.7, 1.4, 1.7, 1.6, .2], .22, lambda p, n: mix(rgb('#3fb4ff'), rgb('#c79bff'), smooth(5, 14, p[1])), (.8, .2, -.6), 16))
+for i, (r, y) in enumerate(((1.75, 13.5), (1.6, 12.6), (1.4, 11.8))): g.add2('arm', lathe([(r * 1.05, -.75), (r * 1.12, -.55), (r * .95, .2), (r * .5, .62), (.05, .75)], white if i % 2 == 0 else goldE, 14, (3.7 + i * .25, y, 0), rot(0, 0, -24), 30))
+g.add2('arm', ball((3.75, 14.35, -.2), (.42, .42, .42), CYAN, sub=1), 'g'); g.add2('arm', tube([(3.6, 12.6, 0), (4.1, 11.2, .1), (4.25, 10.0, 0)], [1.05, .9, .8], navy, 9, 5))
+g.add2('fore', tube([(4.25, 10.3, 0), (4.4, 9.0, -.7), (4.5, 7.9, -1.4)], [.8, .95, .7], navy, 9, 5)); g.add2('fore', tube([(4.28, 9.9, -.15), (4.4, 9.0, -.7), (4.48, 8.3, -1.15)], [.98, 1.15, .95], white, 9, 4, hard=30)); g.add2('fore', ring(1.02, .17, goldE, (4.48, 8.3, -1.15), rot(34, 0, 0), 16, 5)); g.add2('fore', ball((4.55, 7.6, -1.6), (.85, .8, .85), navy, sub=2))
+# halberd: a crescent blade, sharp side forward
+HX, HZ = 4.6, -1.9; g.add('foreR', tube([(HX, .7, HZ), (HX, 9, HZ), (HX, 17.6, HZ)], [.24, .24, .24], navy, 8, 6)); g.add('foreR', lathe([(.02, -.7), (.42, 0), (.3, .6)], goldE, 8, (HX, .9, HZ)))
+for y in (5.2, 11.6, 14.0): g.add('foreR', ring(.3, .13, goldE, (HX, y, HZ), None, 12, 5))
+side_ = rot(0, 90, 0); g.add('foreR', plate([(.1, -1.3), (1.0, -1.9), (2.5, -1.9), (3.5, -.4), (3.6, 1.2), (2.8, 2.9), (2.7, 1.0), (1.7, .2), (.1, .5)], .5, white, side_, (HX, 15.6, HZ), .35)); g.add('foreR', tube([(HX, 13.5, HZ - 2.7), (HX, 14.6, HZ - 3.75), (HX, 16.6, HZ - 3.85), (HX, 18.6, HZ - 2.85)], [.05, .2, .2, .03], CYAN, 5, 10), 'g')
+g.add('foreR', plate([(-.6, 0), (.6, 0), (.42, 1.5), (0, 3.0), (-.42, 1.5)], .5, white, side_, (HX, 17.2, HZ), .5)); g.add('foreR', plate([(0, .7), (-1.0, 1.6), (-2.0, .9), (-1.4, .4), (-1.0, -.5), (0, -.5)], .4, goldE, side_, (HX, 15.4, HZ), .4)); g.add('foreR', strip([(HX, 14.0, HZ + .3), (HX, 12.8, HZ + 1.1), (HX, 11.2, HZ + 1.0)], [.4, .9, .1], .3, '#e0467f', (0, .5, 1), 8))
+# the gate: two leaves with a glowing gap between them, studs, a ring knocker, a small roof
+Q = Vector((-4.9, 7.2, -3.3)); QM = rot(0, 12, 0); at_ = lambda x, y, z: tuple(Q + QM @ Vector((x, y, z)))
+g.add('gate', box(at_(0, 0, .12), (.6, 10.0, .3), CYAN, QM), 'g')
+for q in (1, -1):
+    g.add('gate', box(at_(q * 1.42, 0, 0), (2.5, 10.2, .6), door, QM, .1))
+    for y in range(5): [g.add('gate', ball(at_(q * x, -3.9 + y * 1.95, -.34), (.27, .27, .2), goldE, QM, 1)) for x in (.75, 1.45, 2.15) if not (y == 2 and x < 1)]
+    g.add('gate', box(at_(q * 2.78, 0, 0), (.42, 10.8, .95), goldE, QM, .1)); g.add('gate', ball(at_(q * .72, 0, -.45), (.5, .5, .3), goldE, QM, 2)); g.add('gate', ring(.62, .12, SUN, at_(q * .72, -.6, -.62), QM @ rot(78, 0, 0), 18, 5), 'g')
+for y in (-5.15, 5.15): g.add('gate', box(at_(0, y, 0), (6.0, .5, 1.0), goldE, QM, .1))
+g.add('gate', loft([[at_(x * k_, 5.4 + yy + up_, z) for x, yy in ((-3.6, .55), (-2.0, 0), (0, -.1), (2.0, 0), (3.6, .55))] + [at_(x * k_, 5.4 + yy + up_ + .4, z) for x, yy in ((3.7, .62), (2.0, .1), (0, 0), (-2.0, .1), (-3.7, .62))] for k_, up_, z in ((1, 0, -1.05), (.86, .95, 0), (1, 0, 1.05))], lambda p, n: mix(rgb('#1f3fae'), rgb('#4fb4ff'), .5 + .5 * n[1]), 25)); g.add('gate', tube([at_(-3.2, 7.25, 0), at_(-1.6, 6.75, 0), at_(0, 6.7, 0), at_(1.6, 6.75, 0), at_(3.2, 7.25, 0)], [.2, .28, .28, .28, .2], goldE, 7, 10)); g.add('gate', star(at_(0, 7.4, 0), .85, SUN, QM, 4, .4, .4), 'g')
+g.add2('leg', tube([(1.45, 8.1, 0), (1.65, 6.3, -.1), (1.75, 4.4, -.1)], [1.25, 1.15, .85], navy, 10, 5)); g.add2('leg', plate([(-.85, .8), (.85, .8), (.95, -.9), (0, -1.5), (-.95, -.9)], .5, white, rot(-4, -14, 0), (1.75, 6.0, -1.15), .5))
+g.add2('shin', tube([(1.75, 4.6, -.1), (1.8, 2.6, 0), (1.8, 1.0, -.1)], [.85, .95, .75], navy, 10, 5)); g.add2('shin', plate([(-.75, 1.7), (0, 2.3), (.75, 1.7), (.7, -1.3), (0, -1.7), (-.7, -1.3)], .7, white, rot(2, 0, 0), (1.8, 2.7, -.85), .45)); g.add2('shin', ball((1.78, 4.55, -.85), (.6, .6, .4), goldE, sub=2)); g.add2('shin', ring(.95, .18, goldE, (1.8, 1.25, -.1), None, 16, 5)); g.add2('shin', blob([ball((1.8, .65, -.3), (.95, .68, 1.1), navy), tube([(1.8, .6, -.8), (1.85, .6, -1.9), (1.85, 1.15, -2.6)], [.8, .62, .2], navy, 8, 5)], .18, 220)); g.add2('shin', plate([(-.6, 0), (.6, 0), (.4, 1.3), (0, 1.7), (-.4, 1.3)], .3, goldE, rot(-72, 0, 0), (1.83, 1.25, -.9), .4))
+out['HeavenGuard'] = g
+
 names = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 look, back = 'look' in names, 'back' in names; names = [q for q in names if q not in ('look', 'back')] or list(out)
 H = dict(StarEmperor=60, LionDog=17, HeavenGuard=21)
