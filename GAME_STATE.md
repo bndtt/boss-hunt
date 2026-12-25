@@ -49,7 +49,7 @@ One road that climbs a mountain. Behind the start is the **farm village**: 8 pla
 | Underwater Palace | Pearl Crab, Lantern Fish, Sea Horse, Shark Guard, Tide Kraken | Sea Dragon King | Tide Trident x24 | Abyss Anchor x32 | 15 million |
 | Heavenly Palace | Cloud Ram, Jade Rabbit, Storm Crane, Lion Dog, Heaven Guard | Star Emperor | Cloud Fan x48 | Star Bow x64 | 750 million |
 
-**Built but locked (2026-12-25): seven more regions, 42 more creatures.** Players can't see or reach them yet. They come after Heaven, in this order, as future updates. Each has five steps, a gate and a boss like the others; their weapons are not made yet.
+**Built but locked (2026-12-25): eight more regions, 48 more creatures.** Players can't see or reach them yet. They come after Heaven, in this order, as future updates. Each has five steps, a gate and a boss like the others; their weapons are not made yet.
 
 | Region | Look | Creatures, weakest first | Boss |
 |---|---|---|---|
@@ -60,14 +60,13 @@ One road that climbs a mountain. Behind the start is the **farm village**: 8 pla
 | Clockwork City | Bright morning in a toy town of brass and turquoise. Trees with winding keys, a puppet workshop, a water clock, giant clocks, a theatre street; the great clock at the end | Tea Page (two faces, one kind, one furious), Wooden Ox (after the old legend of the self-walking ox), Cog Peacock, String Ronin (a puppet whose strings nobody holds), Hour Golem (strikes the hour on his own head; a tiny bird drives him) | Clockwork Empress, a porcelain lady on a walking roundabout; her face opens and shows the machine inside |
 | Ink Scroll | A world painted in black ink on paper, with one red. Bamboo, plum garden, empty lake, library, a page that was never finished; a painted screen as wide as a valley | Blot (half hare, half cat, half fish: nobody had decided yet), Paper Tiger, Stamp Lion (hops and stamps red seals), Scroll Serpent, Mountain Elder (the mountain from the background of every painting) | Ink Qilin, whose hind half is only a sketch; a giant brush keeps trying to finish it |
 | Giant's Garden | A summer morning seen by an ant. Grass as high as trees, mushrooms, a puddle, a flower bed, a vegetable patch; the gardener's shed as high as a mountain | Dew Ladybug (balances on a rolling dewdrop), Toadstool Caterpillar, Thorn Bee, Peony Snapper (a flower with teeth, walking in its pot), Orchid Mantis (always bows first) | Scarecrow King, hops on one pole; put there to frighten the insects, who made him their king |
-
-**Being built:** the Storm Isles, islands in grey sea fog. The creatures exist, the landscape doesn't yet: Bottle Imp (a storm in a bottle), Captain Gull, Thunder Ray, Hollow Diver, Lighthouse Crab, and the Drowned Junk, a sunken ship that rows itself over land.
+| Storm Isles | Grey sea fog in which only the lanterns have a colour: lime, yellow, a little red. Wreck beach, harbour, a strait with waterspouts, a graveyard of anchors, the eye of the storm; at the end a fortress of everything the storm ever caught, with a lighthouse on top | Bottle Imp (keeps a storm in his glass belly), Captain Gull (stole the captain's hat), Thunder Ray (a rain cloud shaped like a manta), Hollow Diver (nobody is inside the suit; something is), Lighthouse Crab (its beams sweep through the fog) | Drowned Junk, a sunken ship that rows itself over land; the crew doesn't know it sank |
 
 Players start with the Jade Saber (x1). A region also needs the boss before it to be beaten. In simulations each region takes about 6 to 7 minutes, so **the whole road is only about half an hour for a player who never pauses and always chooses well.** Real players will be slower; nobody has measured it. The reason is a design choice, not a limit: Artemis asked for a Forest of about 7 minutes, and every later region was then tuned to the same length. Longer regions are easy to make with different numbers, but they need more to do, or they just mean more repeats of the same fight.
 
 **Decided, not built yet:** the Forest stays at about 7 minutes and every later region gets clearly longer, for example 7, 15, 30, 60 and 120 minutes, about 4 hours in total.
 
-**Launch plan:** the first five regions. The seven locked ones are ready-made updates for afterwards.
+**Launch plan:** the first five regions. The locked ones are ready-made updates for afterwards.
 
 ### Things that happen on the road
 - **Rare spawn:** every 2 to 3 minutes a golden or giant creature appears for 60 seconds under a beam of light. Everyone gets their own fight with it.

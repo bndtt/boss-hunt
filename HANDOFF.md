@@ -5,32 +5,12 @@ Updated 2026-12-25, 16:58. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 ## Your job now
 **Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
 
-- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Seven regions were made with it in one day.
-- **Finish region 13, the Storm Isles, first** (section below): its six creatures are done, the rest is not.
+- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Eight regions were made with it.
 - After that, not discussed with Artemis: a kingdom of sweets (pastel, made for kids); a jungle of ruins.
 - After each region: commit, fast-forward `main`, look at it in Studio, update this file and `GAME_STATE.md`, and show Artemis the Studio photos.
 
-## Region 13, Storm Isles (`Storm`): half done
-**Done, on `main`:** `assets/blender/storm_kit.py`, `creatures_storm1.py`, `creatures_storm2.py`; models, `INFO`, `GAIT`, `MOVES` and soles of all six; walk test passed three times, walk pictures looked at. Not seen in Studio.
-
-| Creature | Idea |
-|---|---|
-| `BottleImp` Bottle Imp | keeps a whole storm in his glass belly |
-| `CaptainGull` Captain Gull | stole the captain's hat; one wooden leg, a fish in his beak |
-| `ThunderRay` Thunder Ray | a rain cloud shaped like a manta, lightning under it |
-| `HollowDiver` Hollow Diver | nobody is inside the suit; something is |
-| `LighthouseCrab` Lighthouse Crab | carries a lighthouse with turning beams |
-| `DrownedJunk` Drowned Junk (boss) | a sunken ship that rows itself over land; the crew doesn't know |
-
-**To do, steps 5 to 11 of the recipe:** `souls_storm.py` (two souls), `scenery_storm.py` with gate, `regions/Storm.luau` twice, `python3 tools/region_add.py Storm <soul> <boss soul> "BottleImp=Bottle Imp" ...`, tests, Studio, notes. Until `region_add.py` has run, `Locked.server.luau` doesn't know these six, so players would download them; harmless while nothing is published.
-
-**Plan (free to change).** Look: grey sea fog in daylight, where only lanterns glow: lime (`GHOST`), lightning yellow, a little red. Mood with `sky = "day"` and thick grey haze (try haze 6 to 9, density 0.4, live with `region_mood.py`).
-- Steps: wreck beach (broken mast, bent palms, half a bow, ship's ribs), harbour (crane, lantern masts, dock house, drying nets), strait as pool (waterspout, frozen wave with `crest()`, sea arch, rowing boat), graveyard of anchors (giant anchors, ship's bell, cannons, tentacle), eye of the storm (lightning rods, basalt columns, storm drums).
-- Edges: basalt columns with waves at their feet. Far: wrecks with lime lamps, sea stacks. Behind the arena: a fortress of piled-up wrecks with a lighthouse on top.
-- Gate: two masts for posts, doors of ribbed sail (`battensail()`), a ship's wheel across both doors that splits when they open.
-
 ## Right now
-**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Seven more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden** (42 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, which is ahead of GitHub. **Artemis said on 2026-12-25 that the next agent can push `main` once, at the start** (`git push origin main` in the main folder), so ChatGPT sees the new worlds. Remove this sentence afterwards; later pushes need a new OK.
+**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Eight more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles** (48 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Until the playtest and the ChatGPT talk: only regions and creatures, no new mechanics** (Artemis, 2026-12-25). Names and looks are the agent's choice; weapons for the new regions come later, after Artemis' feedback on the current ones.
@@ -55,7 +35,7 @@ Updated 2026-12-25, 16:58. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 4. **Trading: yes.** The rules are still open. It needs real saving first.
 5. **Pushing:** Artemis says when, at the end of a session.
 
-## The seven locked regions
+## The eight locked regions
 | | Creatures | Boss | Look |
 |---|---|---|---|
 | 6 Underworld | Candle Imp, Grave Toad, Ferryman, Skull Spider, Soul Warden | Soul Judge | night, teal fire, red lilies |
@@ -65,23 +45,24 @@ Updated 2026-12-25, 16:58. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 | 10 Clockwork City (`Clockwork`) | Tea Page, Wooden Ox, Cog Peacock, String Ronin, Hour Golem | Clockwork Empress | bright toy town, brass and turquoise |
 | 11 Ink Scroll (`Ink`) | Blot, Paper Tiger, Stamp Lion, Scroll Serpent, Mountain Elder | Ink Qilin | black ink on paper, one red, white sky |
 | 12 Giant's Garden (`Garden`) | Dew Ladybug, Toadstool Caterpillar, Thorn Bee, Peony Snapper, Orchid Mantis | Scarecrow King | a garden seen by an ant |
+| 13 Storm Isles (`Storm`) | Bottle Imp, Captain Gull, Thunder Ray, Hollow Diver, Lighthouse Crab | Drowned Junk | grey sea fog, lime lanterns, wrecks |
 
 - **Done for each:** scenery, gate, light, creatures with walks, a shared soul and a boss soul (both open with the usual "shards fly"; no trick of their own, because nine boss rarities may change the opening).
 - **Missing before one can open:** a shop weapon and a boss weapon (twice as strong each time) with finishing scenes, a power check of its first numbers with `tools/sim_economy.luau`, music, and the tests that count on five regions.
-- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` from the main folder opens it, photographs it and locks it again. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden}*.jpg`.
+- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` from the main folder opens it, photographs it and locks it again. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden,storm}*.jpg`.
 - **Players don't download them:** `src/server/Locked.server.luau` removes the models of locked regions when the server starts. Checked in Studio.
 - **Designs left out on purpose:** figures close to a living religion (a four-armed monk), a totem pole, a fan that looked like the Rising Sun flag.
 
 ## Waiting for Artemis
 1. **The brief from ChatGPT.** Artemis talks with ChatGPT (it reads `GAME_STATE.md` on GitHub) about what "not enough to do" means, monster types, nine boss rarities, trading and how other games keep players. Don't design these alone; build from the brief Artemis brings back.
-2. **Playtest.** Artemis has not played the five-region version yet. Expect feedback on pace, scenes and the new creatures, and on the photos of the seven locked regions.
+2. **Playtest.** Artemis has not played the five-region version yet. Expect feedback on pace, scenes and the new creatures, and on the photos of the locked regions.
 3. **Listen** to the previews in `assets/audio/preview/` and the tracks in `assets/audio/music/`.
 4. **Magma Turtle:** its health jump is bigger than the Volcano Dragon's. A tested fix is ready, not applied: `tools/proposal_magma.luau`. It can go in with the longer regions.
 5. **Controller:** Home, shrine and shop need the View button first and nothing says so. The D-pad's left, right and down are free.
 6. Selling a world-boss summon for Robux may count as a paid random item, because the soul's rarity is random.
 
 ## Checked in Studio, 2026-12-25
-- **The seven locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
+- **The eight locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
 - **Whole road through all five regions** by real server requests (`road_run`): 239 catches, all five bosses, no fault in the game. The script's very first check asks before its jump has reached the server and may print one `far`.
 - Underwater and Heaven: scenery, gates, their ten creatures and two bosses, full scenes of the four new weapons, the souls of the Sea Dragon King, Star Emperor, Thunder God and Phoenix. Pictures: `assets/preview/studio_*.jpg`.
 - Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
@@ -104,7 +85,7 @@ Updated 2026-12-25, 16:58. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - `Save.VERSION` is 2 once a save holds attachments or daily tasks. Older code refuses newer saves.
 
 ## Next steps, in order
-1. **Finish region 13, then go on, for as long as Artemis hasn't playtested** (see "Your job now").
+1. **Go on with new regions for as long as Artemis hasn't playtested** (see "Your job now").
 2. Artemis' playtest feedback, and the brief from ChatGPT. Both go before new regions as soon as they arrive.
 3. Longer regions, together with the new things to do.
 4. The list under "Not checked yet".
