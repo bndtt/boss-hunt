@@ -115,6 +115,20 @@ test("no two appearances share a key", function()
 	assert(machine.key ~= first, "new key")
 end)
 
+test("the bosses take turns in the order of the list", function()
+	local machine = WorldBoss.new(context(0.99, 0.99, 0.99, 0.99), 0)
+	local now = 0
+	for turn = 1, #world.bosses * 2 + 1 do
+		WorldBoss.ring(machine, 1)
+		local bell: any = WorldBoss.step(machine, now, 1)
+		equal(bell.id, world.bosses[(turn - 1) % #world.bosses + 1].id, `turn {turn}`)
+		equal(WorldBoss.message(machine, now, 1).id, bell.id)
+		equal((WorldBoss.step(machine, now + 1, 1) :: any).id, bell.id, "the one that was announced")
+		now += 1 + world.life + world.grace
+		equal((WorldBoss.step(machine, now, 1) :: any).id, bell.id, "the one that leaves")
+	end
+end)
+
 test("the dev menu can call it, but not twice", function()
 	local machine = WorldBoss.new(context(), 0)
 	equal(WorldBoss.ring(machine, 3), true)

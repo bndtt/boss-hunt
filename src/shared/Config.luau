@@ -67,6 +67,7 @@ return {
 	world = {
 		bosses = {
 			{ id = "NineTails", name = "Nine-Tailed Fox" },
+			{ id = "ThunderGod", name = "Thunder God" },
 			{ id = "Phoenix", name = "Phoenix" },
 		},
 		every = 480,

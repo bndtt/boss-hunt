@@ -255,6 +255,9 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 		Stage.shake(0.6 * power)
 		Stage.punch(12 * power)
 		c:play("shrug")
+		if self.hurt then
+			self:hurt(chest, power)
+		end
 		c:flood(WHITE, 0.15)
 		Clock.later(0.09, function()
 			c:flood(nil)
