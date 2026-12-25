@@ -5,7 +5,8 @@ local folder = script.Parent:WaitForChild("regions")
 
 -- One step of the road. low = small plants, spread over the ground; a name listed twice is picked twice as often.
 export type Step = { tall: { string }, low: { string }, big: { string } }
-export type Mood = { ambient: Color3, outdoor: Color3, air: Color3, decay: Color3, haze: number, density: number }
+-- clock and brightness: only for a region with a time of day of its own
+export type Mood = { ambient: Color3, outdoor: Color3, air: Color3, decay: Color3, haze: number, density: number, clock: number?, brightness: number? }
 -- Something far off beside the road that is seen from the plaza on. ahead and up count from where the region begins.
 export type Far = { seg: string, x: number, up: number, ahead: number, yaw: number, scale: number }
 export type Look = {

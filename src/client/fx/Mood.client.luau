@@ -1,5 +1,5 @@
--- The light changes as the player walks from one region into the next. Only on this client, and only colours: fight
--- scenes use exposure and their own colour effect, so the two never fight over a property.
+-- The light changes as the player walks from one region into the next. Only on this client, and never exposure: fight
+-- scenes use that and their own colour effect, so the two never fight over a property.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -9,6 +9,7 @@ local Tune = require(shared:WaitForChild("Tune"))
 local RegionLook = require(script.Parent:WaitForChild("RegionLook"))
 
 local now: string? = nil
+local day = { clock = Lighting.ClockTime, brightness = Lighting.Brightness }
 while true do
 	task.wait(0.5)
 	local character = Players.LocalPlayer.Character
@@ -25,7 +26,7 @@ while true do
 		if here ~= now and look then
 			local m = look.mood
 			local info = TweenInfo.new(if now then Tune.get("moodSeconds") else 0, Enum.EasingStyle.Sine)
-			TweenService:Create(Lighting, info, { Ambient = m.ambient, OutdoorAmbient = m.outdoor }):Play()
+			TweenService:Create(Lighting, info, { Ambient = m.ambient, OutdoorAmbient = m.outdoor, ClockTime = m.clock or day.clock, Brightness = m.brightness or day.brightness }):Play()
 			TweenService:Create(air, info, { Color = m.air, Decay = m.decay, Haze = m.haze, Density = m.density }):Play()
 			now = here
 		end

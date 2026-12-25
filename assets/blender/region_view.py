@@ -1,9 +1,9 @@
 """Pictures of a whole region without Studio, from the pieces and ground as the game's own code places them.
-   sh tests/region.sh Heaven dump > .tmp/heaven.txt; blender -b --factory-startup -P assets/blender/region_view.py -- .tmp/heaven.txt heaven"""
+   sh tests/region.sh Heaven dump > .tmp/heaven.txt; blender -b --factory-startup -P assets/blender/region_view.py -- .tmp/heaven.txt heaven [night]"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from kit import *
 import re
-src, out = sys.argv[sys.argv.index('--') + 1:][:2]
+src, out, night = (sys.argv[sys.argv.index('--') + 1:] + [''])[:3]
 lin = lambda x: x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4
 fresh()
 def load(name):
@@ -45,6 +45,7 @@ for seg, ms in load(g[5]).items():
 print('triangles placed:', tris)
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE'; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.38, .52, .82, 1); bg.inputs[1].default_value = .95
 L = bpy.data.lights.new('s', 'SUN'); L.energy = 2.9; L.color = (1, .94, .86); o = bpy.data.objects.new('s', L); sc.collection.objects.link(o); o.rotation_euler = B((-.75, .62, .45)).to_track_quat('Z', 'Y').to_euler()
+if night: bg.inputs[0].default_value = (.12, .08, .30, 1); L.energy = 1.5; L.color = (.62, .66, 1)
 C = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', C); sc.collection.objects.link(co); sc.camera = co; C.lens = 24; C.clip_end = 4000; sc.render.resolution_x, sc.render.resolution_y = 1100, 620; sc.view_settings.view_transform = 'Standard'
 def shot(tag, eye, to): co.location = B(eye); co.rotation_euler = (B(to) - B(eye)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = str(ROOT / f'assets/preview/{out}_{tag}.png'); bpy.ops.render.render(write_still=True)
 for k in range(1, 6): y = gy - 6 * (6 - k); z = gz + 20 + 94 * (5 - k) + 78; shot(f'step{k}', (10, y + 13, z + 20), (-4, y + 5, z - 50))

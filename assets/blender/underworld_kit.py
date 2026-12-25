@@ -58,12 +58,12 @@ def flame(at, h, r, lean=(0, 0, 0), color=FIRE, core=FIRE2, seg=7):
     at, l = Vector(at), Vector(lean); P = [at, at + Vector((r * .16, h * .3, 0)) + l * .2, at + Vector((-r * .2, h * .66, 0)) + l * .6, at + Vector((r * .12, h, 0)) + l]; up = (0, 0, 1)
     return [(tube(P, [r * .62, r, r * .5, .01], color, seg, 8, 1, up), 't'), (tube([at + Vector((0, h * .04, 0)), *[at + (q - at) * .62 for q in P[1:]]], [r * .4, r * .58, r * .3, .01], core, 6, 6, 1, up), 'g')]
 
-def lily(at, k, turn=0, lean=(0, 0), color=LILY, petals=6, stem='#3c7a68'):
+def lily(at, k, turn=0, lean=(0, 0), color=LILY, petals=6, stem='#3c7a68', fine=True):
     """A red spider lily: petals rolled back, long threads reaching past them."""
-    at = Vector(at); top = at + Vector((lean[0], 3.4, lean[1])) * k; out = [(tube([at, at + (top - at) * .5 + Vector((lean[0] * -.15 * k, 0, 0)), top], [.07 * k, .06 * k, .06 * k], stem, 4, 3, 1, (0, 0, 1)), 'm')]; col = two2(rgb('#a30f35'), rgb(color))
+    at = Vector(at); top = at + Vector((lean[0], 3.4, lean[1])) * k; out = [(tube([at, at + (top - at) * .5 + Vector((lean[0] * -.15 * k, 0, 0)), top], [.07 * k, .06 * k, .06 * k], stem, 4 if fine else 3, 3 if fine else 1, 1, (0, 0, 1)), 'm')]; col = two2(rgb('#a30f35'), rgb(color))
     for i in range(petals):
-        a = i / petals * math.tau + turn; d = Vector((math.cos(a), 0, math.sin(a))); out.append((tube([top, top + d * .55 * k + Vector((0, .5 * k, 0)), top + d * 1.2 * k + Vector((0, .42 * k, 0)), top + d * 1.35 * k + Vector((0, -.18 * k, 0))], [.05 * k, .17 * k, .15 * k, .02 * k], col, 4, 6, .4), 'm'))
-        a += math.pi / petals; d = Vector((math.cos(a), 0, math.sin(a))); out.append((tube([top, top + d * .9 * k + Vector((0, .3 * k, 0)), top + d * 1.75 * k + Vector((0, 1.05 * k, 0))], [.035 * k, .035 * k, .06 * k], '#ff8a8f', 3, 4), 'g'))
+        a = i / petals * math.tau + turn; d = Vector((math.cos(a), 0, math.sin(a))); out.append((tube([top, top + d * .55 * k + Vector((0, .5 * k, 0)), top + d * 1.2 * k + Vector((0, .42 * k, 0)), top + d * 1.35 * k + Vector((0, -.18 * k, 0))], [.05 * k, .17 * k, .15 * k, .02 * k], col, 4 if fine else 3, 6 if fine else 3, .4), 'm'))
+        a += math.pi / petals; d = Vector((math.cos(a), 0, math.sin(a))); out.append((tube([top, top + d * .9 * k + Vector((0, .3 * k, 0)), top + d * 1.75 * k + Vector((0, 1.05 * k, 0))], [.035 * k, .035 * k, .06 * k], '#ff8a8f', 3, 4 if fine else 2), 'g'))
     return out
 def two2(a, b): return lambda p, n: mix(a, b, .55 + .45 * n[1])
 

@@ -37,6 +37,14 @@ local Config = {
 		{ id = "LionDog", name = "Lion Dog", hp = 270000000000, absorb = 520000000, gold = 7700 },
 		{ id = "HeavenGuard", name = "Heaven Guard", hp = 630000000000, absorb = 2200000000, gold = 10000 },
 		{ id = "StarEmperor", name = "Star Emperor", hp = 1700000000000, absorb = 5000000000, gold = 15000 },
+		-- Built but closed. First numbers, made with the steps of the regions before and weapons twice as strong each time;
+		-- not simulated, and those weapons do not exist yet
+		{ id = "CandleImp", name = "Candle Imp", hp = 2.4e12, absorb = 5.4e9, gold = 19500 },
+		{ id = "GraveToad", name = "Grave Toad", hp = 6.4e12, absorb = 8.8e9, gold = 25000 },
+		{ id = "Ferryman", name = "Ferryman", hp = 1.4e13, absorb = 1.4e10, gold = 32000 },
+		{ id = "SkullSpider", name = "Skull Spider", hp = 2.6e13, absorb = 2.2e10, gold = 41000 },
+		{ id = "SoulWarden", name = "Soul Warden", hp = 6e13, absorb = 9e10, gold = 53000 },
+		{ id = "SoulJudge", name = "Soul Judge", hp = 1.6e14, absorb = 2.2e11, gold = 80000 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -76,6 +84,13 @@ local Config = {
 			species = { "CloudRam", "JadeRabbit", "StormCrane", "LionDog", "HeavenGuard" },
 			boss = "StarEmperor",
 			reward = "StarBow",
+		},
+		-- no weapons yet: before it opens it needs one for the shop and one as its boss's reward
+		{
+			id = "Underworld",
+			power = 35e9,
+			species = { "CandleImp", "GraveToad", "Ferryman", "SkullSpider", "SoulWarden" },
+			boss = "SoulJudge",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

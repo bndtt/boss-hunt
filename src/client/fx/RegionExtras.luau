@@ -15,7 +15,14 @@ function RegionExtras.place(look: Extras, id: string, put: (string, CFrame, numb
 	end
 	local behind = look.behind
 	if behind then
-		put(behind.seg, CFrame.new(Layout.arena(id) + Vector3.new(0, behind.up, -behind.back)) * CFrame.Angles(0, math.pi, 0), behind.scale)
+		local arena = Layout.arena(id)
+		if id == Layout.REGIONS[#Layout.REGIONS].id then
+			put(behind.seg, CFrame.new(arena + Vector3.new(0, behind.up, -behind.back)) * CFrame.Angles(0, math.pi, 0), behind.scale)
+		else
+			-- the road goes on where it would stand, so it stands beside the arena and looks down on it
+			local at = arena + Vector3.new(-behind.back - 110, behind.up, 0)
+			put(behind.seg, CFrame.lookAt(at, Vector3.new(arena.X, at.Y, arena.Z)), behind.scale)
+		end
 	end
 end
 

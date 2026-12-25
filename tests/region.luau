@@ -12,6 +12,16 @@ if not open then
 	local text, n = texts["shared/Config"]:gsub("local OPEN = 5", "local OPEN = 3")
 	assert(n == 1, "Config opens its regions differently")
 	texts["shared/Config"] = text
+else
+	-- a region that players cannot reach yet is opened here, with every one before it
+	local list = texts["shared/Config"]:match("\n\tregions = {(.-)\n\t} ::")
+	local number, at = 0, 0
+	for name in list:gmatch('\n\t\t\tid = "(%w+)"') do
+		number += 1
+		at = if name == id then number else at
+	end
+	assert(at > 0, `Config has no region {id}`)
+	texts["shared/Config"] = texts["shared/Config"]:gsub("local OPEN = 5", `local OPEN = {math.max(5, at)}`)
 end
 for path, text in texts do
 	Roblox.source(path, text)
