@@ -78,4 +78,65 @@ function Layout.boss(regionId: string): CFrame
 	return CFrame.lookAt(at, at + V(0, 0, 1))
 end
 
+-- Ground height under a point on the road, ramps included.
+function Layout.ground(at: Vector3): number
+	for _, r in Layout.REGIONS do
+		local into = r.z - at.Z
+		if into > 0 then
+			local k = math.min(math.floor(into / PITCH), Layout.STEPS)
+			local along = into - k * PITCH
+			if along >= Layout.RAMP_LENGTH then
+				return r.y + (k + 1) * Layout.RISE
+			end
+			local climbed = if math.abs(at.X) <= Layout.RAMP_WIDTH / 2 then along / Layout.RAMP_LENGTH else 0
+			return r.y + (k + climbed) * Layout.RISE
+		end
+	end
+	return 0
+end
+
+-- The level rectangle a fight at `at` has to stay in: centre and half extents, clear of ramps, drops and the trees
+-- along the cliffs. nil off the road.
+function Layout.fightRoom(at: Vector3): (Vector3?, Vector3?)
+	for _, r in Layout.REGIONS do
+		for k = 1, Layout.STEPS do
+			local centre, half = Layout.step(r.id, k)
+			if math.abs(at.Z - centre.Z) <= half.Z then
+				return centre, V(82, 0, half.Z - 1.5)
+			end
+		end
+		local arena = Layout.arena(r.id)
+		if math.abs(at.Z - arena.Z) <= Layout.ARENA_RADIUS then
+			return arena, V(66, 0, 66)
+		end
+	end
+	return nil, nil
+end
+
+-- The direction nearest to `wanted` in which a fight around `at` has `ahead` studs of level ground in front of the
+-- creature and `behind` studs at its back.
+function Layout.fightFacing(at: Vector3, wanted: Vector3, ahead: number, behind: number): Vector3
+	local centre, half = Layout.fightRoom(at)
+	if not centre or not half then
+		return wanted
+	end
+	local function outside(p: Vector3): number
+		return math.max(0, math.abs(p.X - centre.X) - half.X) + math.max(0, math.abs(p.Z - centre.Z) - half.Z)
+	end
+	local best, least = wanted, math.huge
+	for turn = 0, 180, 10 do
+		for _, side in { 1, -1 } do
+			local dir = CFrame.Angles(0, math.rad(turn * side), 0) * wanted
+			local over = outside(at + dir * ahead) + outside(at - dir * behind)
+			if over < least - 0.01 then
+				best, least = dir, over
+			end
+		end
+		if least <= 0 then
+			break
+		end
+	end
+	return best
+end
+
 return Layout

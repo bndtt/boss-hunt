@@ -1,7 +1,9 @@
 -- Studio only. Set workspace attribute "Show" to play any scene on demand, e.g.
 --   look 0 20 60 0 10 0 (camera at, looking at)
 --   gate 3 (lights that many seals; 5 opens it)     herd (one of each Forest creature on step 1)
---   strike JadeSaber BullDemon full     open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
+--   strike JadeSaber BullDemon full [step x z degrees size]     (full, tap or weak; anywhere on the Forest road)
+--   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     menu (dev menu)
+--   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
 local RunService = game:GetService("RunService")
 if not RunService:IsStudio() then
@@ -17,6 +19,7 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHu
 local Stage = require(fx:WaitForChild("Stage"))
 local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
 
+local gameFolder = script.Parent.Parent:WaitForChild("Game") :: any
 local started, base = false, 0
 local DAMAGE = { WildBoar = 150, BambooBear = 400, JellySpirit = 100, MoonWolf = 200, JadeGolem = 600, BullDemon = 2000, ForestKing = 10000 }
 RunService.RenderStepped:Connect(function()
@@ -42,8 +45,8 @@ local function run(line: string)
 	workspace:SetAttribute("ShowState", "running")
 	workspace:SetAttribute("ShowTime", 0)
 	started, base = not ending, Clock.t
-	local ground = Layout.step("Forest", 3)
-	local at = CFrame.lookAt(ground, ground + Vector3.new(0, 0, 40))
+	local ground = Layout.step("Forest", tonumber(w[5]) or 3) + Vector3.new(tonumber(w[6]) or 0, 0, tonumber(w[7]) or 0)
+	local at = CFrame.new(ground) * CFrame.Angles(0, math.pi + math.rad(tonumber(w[8]) or 0), 0)
 	local hud = {}
 	for _, g in player.PlayerGui:GetDescendants() do
 		if g:IsA("LayerCollector") and g.Name ~= "FxScreen" and g.Enabled then
@@ -79,7 +82,7 @@ local function run(line: string)
 			workspace:SetAttribute("Close", nil)
 			Stage.finish()
 		elseif w[1] == "strike" then
-			local c = Creatures.build(w[3], {})
+			local c = Creatures.build(w[3], { size = tonumber(w[9]) })
 			c:setCFrame(at)
 			local hp = DAMAGE[w[3]]
 			Strikes.play({ character = char, creature = c, full = w[4] == "full", result = { win = w[4] ~= "weak", species = w[3], weapon = w[2], quality = if w[4] == "full" then "perfect" else "tap", damage = hp * 1.5, hp = hp, shortfall = 0, overkill = 1.5, bonusGold = 0, firstKing = false } })
@@ -116,10 +119,47 @@ local function run(line: string)
 	end
 	workspace:SetAttribute("ShowState", if ok then "done" else "error " .. tostring(err))
 end
+
+-- The real game, not a staged scene: same modules, same server requests, HUD left alone.
+local REAL: { [string]: (string?) -> () } = {
+	hunt = function(held)
+		local Targets, Flow, Net = require(gameFolder.Targets), require(gameFolder.Flow), require(gameFolder.Net)
+		local char = player.Character :: Model
+		local id = Targets.nearest(char:GetPivot().Position, 400)
+		local target = if id then Targets.get(id) else nil
+		assert(id and target, "nothing to hit")
+		workspace:SetAttribute("Hunted", target.species)
+		Net.hold(target.species)
+		Targets.engage(id)
+		task.wait(tonumber(held) or 0)
+		Flow.strike(id, tonumber(held) or 0)
+	end,
+	choose = function(mode)
+		(require(script.Parent.Parent.ui.Choice) :: any).pick(mode)
+	end,
+	menu = function()
+		(require(script.Parent.Parent.ui.DevMenu) :: any).toggle()
+	end,
+	home = function()
+		require(gameFolder.Travel).home()
+	end,
+	shrine = function(region)
+		require(gameFolder.Travel).gate(region or "Forest")
+	end,
+}
 workspace:GetAttributeChangedSignal("Show"):Connect(function()
 	local line = workspace:GetAttribute("Show")
-	if line then
-		workspace:SetAttribute("Show", nil)
+	if not line then
+		return
+	end
+	workspace:SetAttribute("Show", nil)
+	local w = line:split(" ")
+	local real = REAL[w[1]]
+	if real then
+		workspace:SetAttribute("ShowState", "running")
+		local ok, err = pcall(real, w[2])
+		workspace:SetAttribute("ShowState", if ok then "done" else "error " .. tostring(err))
+	else
 		run(line)
 	end
 end)

@@ -5,7 +5,9 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Clock = require(script.Parent.Clock)
 local Mesh = require(script.Parent.Mesh)
-local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
+local shared = game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared")
+local Tune = require(shared:WaitForChild("Tune"))
+local Layout = require(shared:WaitForChild("Layout"))
 
 local Stage = { active = false }
 local camera = workspace.CurrentCamera
@@ -99,6 +101,11 @@ RunService:BindToRenderStep("BossHuntCamera", Enum.RenderPriority.Camera.Value +
 	camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	local cf, fov = shot.fn(Clock.t - shot.t0)
+	-- low shots near an edge would end up inside the next step
+	local sunk = Layout.ground(cf.Position) + Tune.get("cameraClearance") - cf.Position.Y
+	if sunk > 0 then
+		cf += Vector3.new(0, sunk, 0)
+	end
 	local s, t = trauma * trauma, os.clock() * 27
 	cf *= CFrame.new(math.noise(t, 1) * s * 1.6, math.noise(t, 7) * s * 1.6, 0) * CFrame.Angles(math.noise(t, 3) * s * 0.09, math.noise(t, 5) * s * 0.09, math.noise(t, 9) * s * 0.16)
 	camera.CFrame = cf

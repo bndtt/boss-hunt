@@ -234,6 +234,8 @@ function Flow.strike(id: string, heldSeconds: number)
 		end
 
 		if not result.win then
+			-- the scene may have turned it, and the player now stands somewhere else
+			Targets.face(id)
 			return function()
 				showShortfall(id, result.shortfall)
 			end

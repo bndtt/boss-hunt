@@ -1,7 +1,9 @@
--- Live pictures for buttons and cards.
+-- Pictures for buttons and cards, drawn from the real models. Big ones turn slowly. Small ones, a dozen of which are
+-- always on screen, are drawn once: Roblox redraws the whole picture whenever something in it moves.
 local RunService = game:GetService("RunService")
 local Mesh = require(script.Parent.Mesh)
 local Palette = require(script.Parent.Palette)
+local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
 
 local Picture = {}
 
@@ -45,7 +47,7 @@ local function show(parent: GuiObject, asset: string, fit: (any) -> (), turn: (n
 				return
 			end
 			n += 1
-			if n % 2 == 0 then
+			if n % 2 == 0 and v.AbsoluteSize.Y >= Tune.get("livePictureSize") then
 				draw()
 			end
 		end)

@@ -9,6 +9,7 @@ local Snd = require(script.Parent.Snd)
 local Stage = require(script.Parent.Stage)
 local Vfx = require(script.Parent.Vfx)
 local Weapons = require(script.Parent.Weapons)
+local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
 
 local Ease = Clock.Ease
 local Strikes = {}
@@ -42,6 +43,22 @@ local POSE = {
 	bounce = { Root = { 20, 0, 0 }, Waist = { 24, 0, 0 }, RightShoulder = { 150, 0, 60 }, LeftShoulder = { 120, 0, -60 }, RightHip = { 30 }, LeftHip = { 44 }, LeftKnee = { -30 } },
 }
 Strikes.POSE = POSE
+
+-- Level ground each scene uses, measured from the creature's middle: where the hunter stands in front of it, and how far
+-- behind it they come out. h and r are its height and radius.
+local AFTER = 12
+function Strikes.room(weapon: string, win: boolean, h: number, r: number): (number, number)
+	if not win then
+		return r + 17, 0
+	elseif weapon == "JadeSaber" then
+		return r + 13, r + 11
+	elseif weapon == "SunSpear" then
+		return r + math.max(20, h * 0.9), 0
+	elseif weapon == "JinguBang" then
+		return r + math.max(16, h * 0.55), 0
+	end
+	return r + AFTER, 0
+end
 
 local function comma(n: number): string
 	local s = tostring(math.floor(n + 0.5))
@@ -168,8 +185,8 @@ end
 local function jadeSaber(ctx)
 	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
 	local jade, mint = Weapons.color.JadeSaber, Color3.fromRGB(200, 255, 230)
-	local from = G + F * (r + 13)
-	local to = G - F * (r + 11)
+	local from = G + F * ctx.ahead
+	local to = G - F * ctx.behind
 	local wp = Weapons.held(ctx.char)
 	rig:place(face(from, G))
 	rig:pose(POSE.iai, if ctx.full then 0.28 else 0.12)
@@ -309,7 +326,7 @@ end
 local function sunSpear(ctx)
 	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
 	local sun, gold = Weapons.color.SunSpear, Color3.fromRGB(255, 240, 170)
-	local ground = G + F * (r + math.max(20, h * 0.9))
+	local ground = G + F * ctx.ahead
 	local air = ground + UP * math.max(9, h * 0.62)
 	rig:place(face(ground, G))
 	local back = CFrame.lookAt(ground, ground + F)
@@ -463,7 +480,7 @@ end
 local function thunderHammer(ctx)
 	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
 	local bolt, pale = Weapons.color.ThunderHammer, Color3.fromRGB(214, 244, 255)
-	local ground = G + F * (r + 12)
+	local ground = G + F * ctx.ahead
 	local top = G + F * (r * 0.5) + UP * (h + math.max(34, h * 0.9))
 	local land = G + F * (r * 0.35 + 3)
 	rig:place(face(ground, G))
@@ -616,7 +633,7 @@ local function jinguBang(ctx)
 	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
 	local gold, cream = Weapons.color.JinguBang, Color3.fromRGB(255, 246, 205)
 	local red = Color3.fromRGB(255, 70, 50)
-	local ground = G + F * (r + math.max(16, h * 0.55))
+	local ground = G + F * ctx.ahead
 	rig:place(face(ground, G))
 	Weapons.hide(ctx.char, true)
 	local staff = Weapons.prop("JinguBang")
@@ -752,7 +769,7 @@ end
 local function bounceOff(ctx)
 	local rig, c, G, M, F, R, r, h = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.r, ctx.h
 	local color = Weapons.color[ctx.result.weapon]
-	local from, hit = G + F * (r + 14), G + F * (r + 2.5)
+	local from, hit = G + F * (ctx.ahead - 3), G + F * (r + 2.5)
 	rig:place(face(from, G))
 	rig:pose(POSE.overhead, 0.12)
 	Stage.look(G + F * (r + 12) + R * math.max(16, h * 0.7) + UP * math.max(4, h * 0.22), G + F * r + UP * math.min(h * 0.35, 9), 62, -3)
@@ -796,10 +813,13 @@ function Strikes.play(q: Request)
 	if result.win and full then
 		seenFull[weapon] = true
 	end
+	local ahead, behind = Strikes.room(weapon, result.win, c.height, c.radius)
 	local cf: CFrame = c.cf
+	cf = CFrame.lookAt(cf.Position, cf.Position + Layout.fightFacing(cf.Position, flat(cf.LookVector), ahead, behind))
+	c:setCFrame(cf)
 	local ctx = {
 		char = q.character, creature = c, result = result, onImpact = q.onImpact, full = full,
-		G = cf.Position, M = c:center(), F = flat(cf.LookVector), R = flat(cf.RightVector), h = c.height, r = c.radius,
+		G = cf.Position, M = c:center(), F = flat(cf.LookVector), R = flat(cf.RightVector), h = c.height, r = c.radius, ahead = ahead, behind = behind,
 		stay = nil :: Vector3?, rig = nil :: any,
 	}
 	Stage.begin()
@@ -821,7 +841,7 @@ function Strikes.play(q: Request)
 	Creatures.solo(nil)
 	Weapons.hide(q.character, false)
 	local G, F = ctx.G, ctx.F
-	ctx.rig:place(face(if result.win then G + F * (c.radius + 12) else ctx.stay or G + F * (c.radius + 14), G))
+	ctx.rig:place(face(if result.win then G + F * (c.radius + AFTER) else ctx.stay or G + F * ahead, G))
 	ctx.rig:release()
 	if not ok then
 		Stage.reset()

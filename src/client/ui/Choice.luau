@@ -24,7 +24,7 @@ local catchShown: any = nil
 local waiter: thread? = nil
 local armedAt = 0
 
-local function pick(mode: string, replaceId: string?)
+function Choice.pick(mode: string, replaceId: string?)
 	local thread = waiter
 	if not thread or os.clock() < armedAt then
 		return
@@ -171,7 +171,7 @@ function Choice.showReplace()
 	local confirmButton = Kit.button(confirm, { Size = UDim2.fromScale(1, 1) }, function()
 		local resident = state.residents[chosen]
 		if resident then
-			pick("farm", resident.id)
+			Choice.pick("farm", resident.id)
 		end
 	end)
 	local confirmStroke = confirmButton:FindFirstChildOfClass("UIStroke") :: UIStroke
@@ -215,7 +215,7 @@ function Choice.show(catch: any, withCard: boolean)
 
 	local left = sideHolder(mainFrame, false, 172, 188, 0.45)
 	local absorb = bigButton(left, Theme.accent, "ABSORB", function()
-		pick("absorb", nil)
+		Choice.pick("absorb", nil)
 	end)
 	Icons.make(absorb, "power", { Position = UDim2.fromScale(0.26, 0.05), Size = UDim2.fromScale(0.48, 0.44) })
 	Kit.text(absorb, {
@@ -233,7 +233,7 @@ function Choice.show(catch: any, withCard: boolean)
 		if isFull() then
 			Choice.showReplace()
 		else
-			pick("farm", nil)
+			Choice.pick("farm", nil)
 		end
 	end)
 	local picture = Kit.box(farm, { Position = UDim2.fromScale(0.1, 0.03), Size = UDim2.fromScale(0.8, 0.52) })
