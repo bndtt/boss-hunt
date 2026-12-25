@@ -107,7 +107,7 @@ local function run(line: string)
 		elseif w[1] == "strike" then
 			local c = Creatures.build(w[3], { size = tonumber(w[9]) })
 			c:setCFrame(at)
-			local hp = DAMAGE[w[3]]
+			local hp = DAMAGE[w[3]] or 1e7
 			Strikes.play({ character = char, creature = c, full = w[4] == "full", result = { win = w[4] ~= "weak", species = w[3], weapon = w[2], quality = if w[4] == "full" then "perfect" else "tap", damage = hp * 1.5, hp = hp, shortfall = 0, overkill = 1.5, bonusGold = 0, firstKing = false } })
 			c:destroy()
 		else

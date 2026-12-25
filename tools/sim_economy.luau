@@ -1,5 +1,4 @@
 -- nice -n 19 tools/bin/luau tools/sim_economy.luau            the regions that are open today
--- nice -n 19 tools/bin/luau tools/sim_economy.luau -a new     with the new regions of shared/NewRegions opened
 -- Whole runs from a new player to the last open boss, using the real Config, Rules and Session. Each region is timed
 -- from the boss before it to its own, and reported on its own.
 -- With "-a attachments" behind it: the same runs without weapon attachments and with several ways of using them.
@@ -9,12 +8,9 @@ local Session = require("../src/server/Session")
 local Attachments = require("../src/shared/Attachments")
 
 local ATTACHMENTS = table.find({ ... }, "attachments") ~= nil
-local NewRegions = require("../src/shared/NewRegions")
 
-local TODAY = #Config.regions
-if table.find({ ... }, "new") then
-	NewRegions.apply(Config)
-end
+-- the regions tuned by hand before; the later ones get the longer report
+local TODAY = 3
 if table.find({ ... }, "magma") then
 	for id, hp in require("./proposal_magma") :: any do
 		Rules.species(Config, id).hp = hp

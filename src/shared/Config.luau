@@ -1,5 +1,9 @@
 --!strict
-return {
+-- How many regions of the road exist, counted from the plaza. The ones after it leave no trace: no creature, weapon or model.
+-- 3 = Forest, Desert and Lava only.
+local OPEN = 5
+
+local Config = {
 	-- absorb and gold are what a Normal catch of that creature is worth. hp is measured by the simulation for a player who
 	-- buys each region's shop weapon and wins its boss's
 	species = {
@@ -21,6 +25,18 @@ return {
 		{ id = "ObsidianKnight", name = "Obsidian Knight", hp = 45000000, absorb = 260000, gold = 250 },
 		{ id = "BullDemon", name = "Bull Demon", hp = 74000000, absorb = 800000, gold = 320 },
 		{ id = "VolcanoDragon", name = "Volcano Dragon", hp = 190000000, absorb = 2500000, gold = 500 },
+		{ id = "PearlCrab", name = "Pearl Crab", hp = 270000000, absorb = 2600000, gold = 650 },
+		{ id = "LanternFish", name = "Lantern Fish", hp = 730000000, absorb = 4400000, gold = 850 },
+		{ id = "SeaHorse", name = "Sea Horse", hp = 1500000000, absorb = 7000000, gold = 1100 },
+		{ id = "SharkGuard", name = "Shark Guard", hp = 2800000000, absorb = 11000000, gold = 1400 },
+		{ id = "TideKraken", name = "Tide Kraken", hp = 6600000000, absorb = 45000000, gold = 1800 },
+		{ id = "SeaDragonKing", name = "Sea Dragon King", hp = 18000000000, absorb = 120000000, gold = 2800 },
+		{ id = "CloudRam", name = "Cloud Ram", hp = 26000000000, absorb = 130000000, gold = 3600 },
+		{ id = "JadeRabbit", name = "Jade Rabbit", hp = 69000000000, absorb = 210000000, gold = 4700 },
+		{ id = "StormCrane", name = "Storm Crane", hp = 150000000000, absorb = 330000000, gold = 6000 },
+		{ id = "LionDog", name = "Lion Dog", hp = 270000000000, absorb = 520000000, gold = 7700 },
+		{ id = "HeavenGuard", name = "Heaven Guard", hp = 630000000000, absorb = 2200000000, gold = 10000 },
+		{ id = "StarEmperor", name = "Star Emperor", hp = 1700000000000, absorb = 5000000000, gold = 15000 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -46,6 +62,20 @@ return {
 			species = { "FireLizard", "MagmaTurtle", "LavaHound", "ObsidianKnight", "BullDemon" },
 			boss = "VolcanoDragon",
 			reward = "DragonScythe",
+		},
+		{
+			id = "Underwater",
+			power = 15000000,
+			species = { "PearlCrab", "LanternFish", "SeaHorse", "SharkGuard", "TideKraken" },
+			boss = "SeaDragonKing",
+			reward = "AbyssAnchor",
+		},
+		{
+			id = "Heaven",
+			power = 750000000,
+			species = { "CloudRam", "JadeRabbit", "StormCrane", "LionDog", "HeavenGuard" },
+			boss = "StarEmperor",
+			reward = "StarBow",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
@@ -95,6 +125,10 @@ return {
 		{ id = "StormRing", name = "Eye of the Storm", damage = 8 },
 		{ id = "Dragonmaw", name = "Dragonmaw", damage = 12, price = 200000, region = "Lava" },
 		{ id = "DragonScythe", name = "Dragonfang Scythe", damage = 16 },
+		{ id = "TideTrident", name = "Tide Trident", damage = 24, price = 2000000, region = "Underwater" },
+		{ id = "AbyssAnchor", name = "Abyss Anchor", damage = 32 },
+		{ id = "CloudFan", name = "Cloud Fan", damage = 48, price = 10000000, region = "Heaven" },
+		{ id = "StarBow", name = "Star Bow", damage = 64 },
 	} :: { { id: string, name: string, damage: number, price: number?, region: string? } },
 
 	rarities = {
@@ -203,3 +237,21 @@ return {
 	-- as fingers go takes about 10 a second
 	limits = { burst = 60, perSecond = 20 },
 }
+
+for number = #Config.regions, OPEN + 1, -1 do
+	local region = table.remove(Config.regions, number) :: any
+	for index = #Config.species, 1, -1 do
+		local id = Config.species[index].id
+		if id == region.boss or table.find(region.species, id) then
+			table.remove(Config.species, index)
+		end
+	end
+	for index = #Config.weapons, 1, -1 do
+		local weapon = Config.weapons[index]
+		if weapon.region == region.id or weapon.id == region.reward then
+			table.remove(Config.weapons, index)
+		end
+	end
+end
+
+return Config

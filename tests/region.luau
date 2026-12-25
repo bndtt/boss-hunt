@@ -8,6 +8,11 @@ for i = 3, #arguments, 2 do
 	texts[arguments[i]] = arguments[i + 1]
 end
 local open = arguments[2] ~= "closed"
+if not open then
+	local text, n = texts["shared/Config"]:gsub("local OPEN = 5", "local OPEN = 3")
+	assert(n == 1, "Config opens its regions differently")
+	texts["shared/Config"] = text
+end
 for path, text in texts do
 	Roblox.source(path, text)
 end
@@ -20,9 +25,6 @@ function Roblox.CFrame.Angles(x: number, y: number, z: number)
 	return Roblox.CFrame.fromMatrix(V(0, 0, 0), V(cy * cz, cx * sz + sx * sy * cz, sx * sz - cx * sy * cz), V(-cy * sz, cx * cz - sx * sy * sz, sx * cz + cx * sy * sz))
 end
 
-if open then
-	Roblox.require("shared/NewRegions").apply(Roblox.require("shared/Config"))
-end
 local Mesh = Roblox.require("client/fx/Mesh")
 local look = Roblox.require(`client/fx/regions/{id}`)
 if not open then

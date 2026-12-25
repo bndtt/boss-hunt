@@ -1,6 +1,6 @@
 # Numbers for Underwater and Heaven
 
-Simulated 2026-12-25 with `tools/sim_economy.luau`: whole games from a new player to the last boss, 6 s per fight plus walking. The numbers live in `src/shared/NewRegions.luau`; today's game does not read them.
+Simulated 2026-12-25 with `tools/sim_economy.luau`: whole games from a new player to the last boss, 6 s per fight plus walking. The numbers live in `src/shared/Config.luau`.
 
 ## Chosen numbers
 
@@ -79,6 +79,6 @@ With it every check passes in all five regions (300 games per way of playing, on
 
 ```
 nice -n 19 tools/bin/luau tools/sim_economy.luau              # today's regions
-nice -n 19 tools/bin/luau tools/sim_economy.luau -a new       # all five
-nice -n 19 tools/bin/luau tools/sim_economy.luau -a new magma # all five, with the proposal
+nice -n 19 tools/bin/luau tools/sim_economy.luau            # all five
+nice -n 19 tools/bin/luau tools/sim_economy.luau -a magma  # with the proposal
 ```

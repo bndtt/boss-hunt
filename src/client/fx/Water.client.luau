@@ -56,7 +56,7 @@ local function fill(place: Wet, rays: number, bubbles: number, schools: number):
 		beam.Parent = holder
 		-- beside the path: straight in front of the player they would veil the creatures
 		local side = if i % 2 == 0 then 1 else -1
-		table.insert(shafts, { beam = beam, top = top, foot = foot, x = side * rnd:NextNumber(34, 92), z = (i - 0.5) / rays * ROAD, lean = V(rnd:NextNumber(18, 34), 96, rnd:NextNumber(-12, 12)), beat = rnd:NextNumber(0, 6.28) })
+		table.insert(shafts, { beam = beam, top = top, foot = foot, x = side * rnd:NextNumber(34, 92), z = (i - 0.5) / rays * ROAD, lean = V(side * rnd:NextNumber(18, 34), 96, rnd:NextNumber(-12, 12)), beat = rnd:NextNumber(0, 6.28) })
 	end
 
 	local columns: { Column } = {}

@@ -67,7 +67,7 @@ test("every place has its track", function()
 	equal(Music.at(STEP, false), "road")
 	for _, region in Layout.REGIONS do
 		equal(Music.at(Layout.arena(region.id), false), "boss", region.id)
-		equal(Music.at(Layout.step(region.id, 5), false), "road", region.id)
+		equal(Music.at(Layout.step(region.id, 5), false), ({ Underwater = "underwater", Heaven = "heaven" })[region.id] or "road", region.id)
 	end
 	equal(Music.at(GIANT, true), "world")
 	equal(Music.at(GIANT, false), "village")

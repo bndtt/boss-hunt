@@ -1,9 +1,8 @@
 -- tools/bin/luau tests/new_regions.luau
--- The numbers of shared/NewRegions against the rules today's regions follow, and what apply does to a Config.
+-- The numbers of Underwater and Heaven against the rules the first three regions follow.
 local Config = require("../src/shared/Config")
 local Rules = require("../src/shared/Rules")
 local Session = require("../src/server/Session")
-local NewRegions = require("../src/shared/NewRegions")
 
 local failed = 0
 local function check(label: string, pass: boolean)
@@ -13,13 +12,7 @@ local function check(label: string, pass: boolean)
 	end
 end
 
-check("nothing is open before apply", #Config.regions == 3 and #Config.species == 18)
-NewRegions.apply(Config, 1)
-check("one region can be opened alone", #Config.regions == 4 and Config.regions[4].id == "Underwater")
-check("only its own weapons come with it", Rules.weapon(Config, "AbyssAnchor") ~= nil and Rules.weapon(Config, "CloudFan") == nil)
-NewRegions.apply(Config)
-NewRegions.apply(Config)
-check("applying again adds nothing twice", #Config.regions == 5 and #Config.species == 30 and #Config.weapons == 12)
+check("all five are open", #Config.regions == 5 and #Config.species == 30 and #Config.weapons == 12)
 
 for index = 2, #Config.weapons do
 	local low, high = Config.weapons[index - 1], Config.weapons[index]

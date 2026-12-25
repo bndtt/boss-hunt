@@ -519,8 +519,11 @@ test("the Desert comes second, with five steps and a boss", function()
 	end
 end)
 
-test("Lava comes third and last, with five steps and a boss", function()
-	equal(#Config.regions, 3)
+test("Lava comes third, with five steps and a boss; Underwater and Heaven follow it", function()
+	equal(#Config.regions, 5)
+	equal(Config.regions[3], LAVA)
+	equal(Config.regions[4].id, "Underwater")
+	equal(Config.regions[5].id, "Heaven")
 	equal(LAVA.id, "Lava")
 	equal(table.concat(LAVA.species, ","), "FireLizard,MagmaTurtle,LavaHound,ObsidianKnight,BullDemon")
 	equal(LAVA.boss, "VolcanoDragon")
@@ -755,7 +758,15 @@ test("the goal is the next dark seal, then the boss, then nothing", function()
 	equal(Rules.openGate(Config, seals), "Lava")
 	seals.VolcanoDragon = true
 	equal(Rules.nextGoal(Config, "Lava", seals), nil)
-	equal(Rules.currentRegion(Config, seals).id, "Lava", "the last one stays")
+	for number = 4, 5 do
+		local region = Config.regions[number]
+		equal(Rules.currentRegion(Config, seals).id, region.id)
+		for _, species in region.species do
+			seals[species] = true
+		end
+		seals[region.boss] = true
+	end
+	equal(Rules.currentRegion(Config, seals).id, "Heaven", "the last one stays")
 end)
 
 -- A source of numbers that covers the range evenly enough for checking the roller's limits.
@@ -1050,7 +1061,7 @@ end)
 test("the book counts creature and rarity pairs, and keeps the biggest size", function()
 	local entries, found, total = Rules.book(Config, {})
 	equal(found, 0)
-	equal(total, 126)
+	equal(total, #Config.species * #Config.rarities)
 	equal(entries.JellySpirit.size, 0)
 	equal(entries.VolcanoDragon.size, 0)
 
