@@ -9,6 +9,7 @@ local Theme = require(script.Parent.Theme)
 local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Shop = require(script.Parent.Shop)
+local Attach = require(script.Parent.Attach)
 local Stats = require(script.Parent.Stats)
 local Tags = require(script.Parent.Tags)
 local Sfx = require(script.Parent.Sfx)
@@ -271,7 +272,7 @@ local function canAfford(): boolean
 		end
 	end
 	local slot = Data.Rules.slotPrice(Data.Config, state.slots)
-	return slot ~= nil and state.gold >= slot
+	return (slot ~= nil and state.gold >= slot) or Attach.canFill(state)
 end
 
 local function paintSeal(seal: Seal)

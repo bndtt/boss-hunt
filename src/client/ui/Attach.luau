@@ -77,15 +77,6 @@ local function sockets(state: any): { string }
 	return Attachments.sockets(Data.Config, state.attachments, state.weapon)
 end
 
--- The gold socket moves on to an empty one, so that two taps on two cards fill both.
-local function moveOn()
-	local state = Store.get()
-	if state and state.attachments then
-		chosen = Attachments.emptySocket(Data.Config, state.attachments, state.weapon) or chosen % Data.Config.attachments.sockets + 1
-		Attach.refresh(state)
-	end
-end
-
 local function tapSocket(index: number)
 	local state = Store.get()
 	if not state or not state.attachments then
@@ -109,17 +100,15 @@ local function tapCard(entry: any)
 		local at = table.find(sockets(state), entry.id)
 		if at then
 			tapSocket(at)
-		elseif request(function()
-			return Net.fit(state.weapon, chosen, entry.id)
-		end) then
-			moveOn()
+		else
+			request(function()
+				return Net.fit(state.weapon, chosen, entry.id)
+			end)
 		end
 	elseif Attachments.sold(Data.Config, Data.Rules, entry.id, state) and state.gold >= entry.price then
-		if request(function()
+		request(function()
 			return Net.buy("attachment", entry.id)
-		end) then
-			moveOn()
-		end
+		end)
 	else
 		Sfx.play("deny")
 	end
@@ -258,6 +247,10 @@ local function bench(panel: Frame): (any) -> ()
 		times.Text = `x{math.floor(Data.weapon(state.weapon).damage * boost * 10 + 0.5) / 10}`
 		times.TextColor3 = if boost > 1 then Theme.green else Theme.white
 		local list = sockets(state)
+		-- once filled, the gold socket moves on to an empty one or the next, so that taps on two cards fill both
+		if held[chosen] and held[chosen] ~= list[chosen] and list[chosen] ~= "" then
+			chosen = table.find(list, "") or chosen % count + 1
+		end
 		for index, box in boxes do
 			Kit.skin(box, if list[index] ~= "" then "jade" else "dim")
 			Kit.outline(box, if index == chosen then Theme.gold else nil, 3)
@@ -380,8 +373,8 @@ function Attach.isOpen(): boolean
 end
 
 -- Whether a socket of the weapon in hand is empty while something could go into it.
-local function canFill(state: any): boolean
-	if not Attachments.emptySocket(Data.Config, state.attachments, state.weapon) then
+function Attach.canFill(state: any): boolean
+	if not state.attachments or not Attachments.emptySocket(Data.Config, state.attachments, state.weapon) then
 		return false
 	end
 	local list = sockets(state)
@@ -407,7 +400,7 @@ function Attach.door(panel: Frame, props: { [string]: any }, onTap: () -> ()): (
 			return
 		end
 		local list = sockets(state)
-		local fill = canFill(state)
+		local fill = Attach.canFill(state)
 		local key = `{table.concat(list, ",")}{fill}`
 		if key == shown then
 			return
