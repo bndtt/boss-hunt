@@ -177,7 +177,8 @@ end
 
 local CUT_EVERY = 0.2
 -- Runs a scene again and again, each time cutting it off a little later, until it gets to its end by itself.
-local function cutEverywhere(label: string, start: () -> (() -> ())?)
+local function cutEverywhere(label: string, start: () -> (() -> ())?, every: number?)
+	local step = every or CUT_EVERY
 	local before = mark()
 	local cuts, t = 0, 0
 	while true do
@@ -202,10 +203,10 @@ local function cutEverywhere(label: string, start: () -> (() -> ())?)
 		if #Roblox.errors > 0 then
 			error(`{label} cut at {t}: {Roblox.errors[1]}`)
 		end
-		if cuts * CUT_EVERY < t - 1.5 * CUT_EVERY then
+		if cuts * step < t - 1.5 * step then
 			break
 		end
-		t += CUT_EVERY
+		t += step
 	end
 	assert(cuts > 4, `{label} was over too soon`)
 end
@@ -279,6 +280,25 @@ test("soul opening, dragon fist", function()
 	souls.WildBoar = boar
 	assert(ok, problem)
 end)
+
+-- every soul with parts of its own in the opening, in the Wild Boar's place: some of their creatures are not built yet
+for _, asset in { "SoulAstrolabe", "SoulPagoda", "SoulGourd" } do
+	for _, rarity in { 1, 7 } do
+		test(`{asset} opening, rarity {rarity}`, function()
+			local souls = Roblox.require("client/fx/Palette").soul
+			local boar, was = souls.WildBoar, catch.rarity
+			souls.WildBoar = { asset = asset, scale = 1, sway = true }
+			catch.rarity = rarity
+			local ok, err = pcall(cutEverywhere, asset, function()
+				Fx.dropReveal(open())
+				Stage.reset()
+				return nil
+			end, if rarity == 7 then 3.7 else 0.6)
+			souls.WildBoar, catch.rarity = boar, was
+			assert(ok, err)
+		end)
+	end
+end
 for _, ending in { "absorb", "toFarm" } do
 	test(ending, function()
 		cutEverywhere(ending, function()

@@ -9,6 +9,7 @@ Weapons.color = {
 	StormRing = Color3.fromRGB(70, 240, 220), DragonScythe = Color3.fromRGB(255, 96, 30),
 	ScarabSickle = Color3.fromRGB(255, 190, 50), Dragonmaw = Color3.fromRGB(255, 110, 30),
 	TideTrident = Color3.fromRGB(40, 226, 235), AbyssAnchor = Color3.fromRGB(60, 200, 255),
+	CloudFan = Color3.fromRGB(120, 215, 255), StarBow = Color3.fromRGB(190, 150, 255),
 }
 
 local held: { [Model]: any } = {}
@@ -35,6 +36,31 @@ local function motion(p, t: number, speed: number)
 		p.pose.float = CFrame.new(0, math.sin(t * 1.6) * 0.25, 0) * CFrame.Angles(0, t * 0.6, 0)
 		return
 	end
+	if id == "CloudFan" or id == "StarBow" then
+		local life = Tune.get("heavenWeaponLife")
+		-- leaves, limbs, string and arrow belong to the scene or the wind-up (rush above 1) while there is one: those fold
+		-- the fan and draw the bow
+		local free = p.character and not p.posed and speed == 1
+		if id == "CloudFan" then
+			p.pose.eye = CFrame.Angles(p.turned * 1.6 * life, 0, 0)
+			p.pose.float = CFrame.new(0, math.sin(t * 5) * 0.12 * life, 0) * CFrame.Angles(math.sin(t * 1.3) * 0.06 * life, 0, 0)
+			if free then
+				for i = 1, 5 do
+					p.pose["w" .. i] = CFrame.Angles(math.rad(3) * life * math.sin(t * 1.8 - i * 0.7), 0, 0)
+				end
+			end
+		else
+			p.pose.rings = CFrame.Angles(0, 0, p.turned * 0.9 * life)
+			p.pose.float = CFrame.new(0, 0, math.sin(t * 1.4) * 0.14 * life)
+			if free then
+				local breath = math.rad(1.6) * life * math.sin(t * 1.7)
+				p.pose.limbU, p.pose.limbL = CFrame.Angles(breath, 0, 0), CFrame.Angles(-breath, 0, 0)
+				p.pose.strU, p.pose.strL = CFrame.Angles(-breath, 0, 0), CFrame.Angles(breath, 0, 0)
+				p.pose.arrow = CFrame.Angles(0, 0, -p.turned * 0.6 * life)
+			end
+		end
+		return
+	end
 	p.pose.spin = if id == "JinguBang" then CFrame.Angles(0, t * 3 * speed, 0) else CFrame.Angles(0, 0, t * 1.5 * speed)
 	p.pose.float = CFrame.new(0, math.sin(t * 2.4) * 0.16, 0) * (if id == "JadeSaber" then CFrame.Angles(math.sin(t * 1.3) * 0.05, 0, 0) elseif id == "DragonScythe" then CFrame.Angles(math.sin(t * 1.1) * 0.03, 0, 0) else CFrame.Angles(0, t * 0.8, 0))
 end
@@ -52,7 +78,13 @@ end
 local GRIP = CFrame.fromMatrix(Vector3.new(0, -0.15, 0), Vector3.xAxis, -Vector3.zAxis, Vector3.yAxis)
 Weapons.GRIP = GRIP
 -- How a weapon is carried while no scene poses the hunter. The scythe's blade would hang into the ground.
-local CARRY = { DragonScythe = CFrame.Angles(math.rad(98), 0, 0) }
+local CARRY = {
+	DragonScythe = CFrame.Angles(math.rad(98), 0, 0),
+	-- leans back over the shoulder with its face to the camera; upright, its front blade would reach the ground
+	CloudFan = CFrame.Angles(math.rad(122), 0, 0) * CFrame.Angles(0, 0, math.rad(-14)) * CFrame.Angles(0, math.rad(-50), 0),
+	-- level at the hip, arrow up: held upright its lower wing would be in the ground
+	StarBow = CFrame.Angles(0, math.rad(202), 0),
+}
 -- The hand slides a little down the grip, or the end of the shaft would touch the ground.
 CARRY.TideTrident = CFrame.Angles(math.rad(98), 0, 0) * CFrame.new(0, 0.4, 0)
 local function carry(kind: string): CFrame

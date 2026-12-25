@@ -104,10 +104,10 @@ function Picture.creature(parent: GuiObject, species: string, rarity: number?, _
 	end, Vector3.new(wide, h, wide), Vector3.new(0, h * 0.5, 0))
 end
 
-local SPAN = { JadeSaber = { -3.6, 9.2 }, SunSpear = { -1.5, 10 }, ThunderHammer = { -3, 9 }, JinguBang = { -6.6, 6.6 }, StormRing = { -2.4, 9.3 }, DragonScythe = { -6.6, 11.6 }, ScarabSickle = { -2.2, 10.4 }, Dragonmaw = { -3.2, 12 } }
+local SPAN = { JadeSaber = { -3.6, 9.2 }, SunSpear = { -1.5, 10 }, ThunderHammer = { -3, 9 }, JinguBang = { -6.6, 6.6 }, StormRing = { -2.4, 9.3 }, DragonScythe = { -6.6, 11.6 }, ScarabSickle = { -2.2, 10.4 }, Dragonmaw = { -3.2, 12 }, CloudFan = { -2.6, 11.4 }, StarBow = { -9.8, 9.8 } }
 SPAN.TideTrident, SPAN.AbyssAnchor = { -2.8, 14.1 }, { -2.8, 14 }
 -- blades that are thin from the front, so they are shown from the side
-local FLAT = { JadeSaber = true, StormRing = true, DragonScythe = true, ScarabSickle = true, Dragonmaw = true, TideTrident = true, AbyssAnchor = true }
+local FLAT = { JadeSaber = true, StormRing = true, DragonScythe = true, ScarabSickle = true, Dragonmaw = true, CloudFan = true, StarBow = true, TideTrident = true, AbyssAnchor = true }
 function Picture.weapon(parent: GuiObject, weapon: string)
 	local s = SPAN[weapon]
 	local len = s[2] - s[1]
