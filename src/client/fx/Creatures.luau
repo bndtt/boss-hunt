@@ -85,6 +85,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	PeonySnapper = { height = 18, radius = 5.4, span = 7.6, burst = Color3.fromRGB(255, 130, 180) },
 	OrchidMantis = { height = 19, radius = 6, long = 19, span = 7.3, burst = Color3.fromRGB(255, 196, 226) },
 	ScarecrowKing = { height = 60, radius = 15, long = 40, span = 27, burst = Color3.fromRGB(255, 206, 90) },
+	BottleImp = { height = 12, radius = 3.2, span = 4.3, burst = Color3.fromRGB(120, 255, 210) },
+	CaptainGull = { height = 14, radius = 3.6, long = 13, burst = Color3.fromRGB(230, 240, 255) },
+	ThunderRay = { height = 11, radius = 5, long = 22, span = 10.2, burst = Color3.fromRGB(255, 220, 80) },
+	HollowDiver = { height = 21, radius = 5, span = 8.6, burst = Color3.fromRGB(180, 250, 80) },
+	LighthouseCrab = { height = 26, radius = 7, long = 26, span = 9.7, burst = Color3.fromRGB(255, 220, 110) },
+	DrownedJunk = { height = 65, radius = 18, long = 55, span = 25.5, burst = Color3.fromRGB(180, 250, 80) },
 }
 Creatures.info = INFO
 
@@ -180,6 +186,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	PeonySnapper = { leg = 3.6, swing = 20 },
 	OrchidMantis = { leg = 5.2, swing = 16 },
 	ScarecrowKing = { stride = 24 },
+	BottleImp = { leg = 2.4, swing = 27 },
+	CaptainGull = { leg = 4.4, swing = 22, bend = -1 },
+	ThunderRay = { stride = 16 },
+	HollowDiver = { leg = 7.8, swing = 20 },
+	LighthouseCrab = { leg = 6.6, swing = 15 },
+	-- it rows: the blades of its oars are its feet
+	DrownedJunk = { leg = 15.4, swing = 11 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -1654,6 +1667,107 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.pour = A(9 - sin(t * 0.7) * 11, 0, 0) * T(0, sin(t * 5) * 0.15, 0)
 		p.cape = A(-math.abs(sin(t * 0.9)) * 4 - air * 14 - w * 5, sin(t * 0.7) * 4, sin(t * 0.8) * 2)
 		p.crows = T(0, sin(t * 0.6) * 2.5, slide) * A(0, t * 26 % 360, 0)
+		return 0, 0
+	end,
+	BottleImp = function(t, w, p, g)
+		-- the glass tips over, the water in it stays level
+		local calm = 1 - w
+		local shake = math.max(0, sin(t * 0.5)) ^ 10 * calm
+		local tilt = A(sin(t * 1.3) * 3 * calm - w * 4, w * sweep(g) * 9, sin(t * 1.0) * 5 * calm + w * sin(g) * 9 + shake * sin(t * 12) * 7)
+		p.body = tilt
+		p.sea = A(-sin(t * 1.3) * 3 * calm + w * 4 + sin(t * 2.6) * 3, t * 20 % 360, 0) * A(0, 0, sin(t * 2.1) * 4)
+		p.ship = T(0, sin(t * 2.6) * 0.14, 0) * A(sin(t * 2.6 + 1) * 7, 0, sin(t * 2.1 + 0.6) * 10 + shake * sin(t * 12) * 9)
+		local frame = math.floor(t * 9)
+		p.flash = T(sin(frame * 12.9) * 0.35, sin(frame * 37.7) * 0.2, sin(frame * 78.2) * 0.3)
+		p.cork = T(0, shake * 0.45 * math.abs(sin(t * 12)), 0) * A(0, 0, sin(t * 1.0 + 0.5) * 3)
+		p.eyeR, p.eyeL = T(0, sin(t * 1.7) * 0.05, 0) * A(sin(t * 0.9) * 6, sin(t * 0.7) * 11, 0), T(0, sin(t * 1.7 + 1) * 0.05, 0) * A(sin(t * 0.9 + 1) * 6, sin(t * 0.7) * 11, 0)
+		p.jaw = T(0, -shake * 0.15, 0) * A(0, 0, sin(t * 1.1) * 4)
+		p.armR, p.armL = A(sin(t * 2.2) * 9 + w * sin(g) * 20, 0, 6 + sin(t * 1.8) * 8 + shake * 16), A(sin(t * 2.2 + 1.3) * 9 - w * sin(g) * 20, 0, -6 - sin(t * 1.8 + 1) * 8 - shake * 16)
+		p.tag = A(sin(t * 2.4) * 7 - w * 7, 0, sin(t * 1.9) * 9)
+		local bob = legs("BottleImp", TWO, w, g, p)
+		p.legL, p.legR = T(0, raised(g) * 0.4 * w, 0) * p.legL, T(0, raised(g + math.pi) * 0.4 * w, 0) * p.legR
+		return bob, 0
+	end,
+	CaptainGull = function(t, w, p, g)
+		-- the walk of someone who has never been told no, with one leg shorter than the other
+		local calm = 1 - w
+		p.body = A(sin(t * 1.0) * 1.5 - w * 3, w * sweep(g) * 7, w * sin(g) * 9 + sin(t * 0.8) * 1.5 * calm)
+		local crow = math.max(0, sin(t * 0.6)) ^ 8 * calm
+		p.neck = A(sin(t * 0.9) * 3 + w * sin(g * 2) * 7 + crow * 14, sin(t * 0.5) * 12 * calm, 0)
+		p.head = A(-sin(t * 0.9) * 2 - w * sin(g * 2) * 6 + crow * 12, sin(t * 0.5 + 0.5) * 24 * calm * (1 - crow), sin(t * 0.7) * 6)
+		p.beak = A(-math.abs(sin(t * 1.4)) * 2, 0, crow * sin(t * 13) * 4)
+		p.hat = A(sin(t * 0.9 + 0.8) * 3 - crow * 6, 0, sin(t * 0.7 - 0.6) * 5 - w * sin(g - 0.6) * 6)
+		p.fish = A(0, sin(t * 6) * 7, sin(t * 2.7) * 9)
+		p.wingR, p.wingL = A(-w * 4, 0, 4 + sin(t * 1.0) * 3 + crow * 26), A(-w * 4, 0, -4 - sin(t * 1.0) * 3 - crow * 26)
+		p.coat = A(sin(t * 1.3) * 3 - w * 6, -w * sweep(g) * 5, 0)
+		p.tail = A(sin(t * 1.5) * 6 + w * sin(g * 2) * 6, sin(t * 1.1) * 5, 0)
+		return legs("CaptainGull", TWO, w, g, p), 0
+	end,
+	ThunderRay = function(t, w, p, g)
+		-- slow wings; the flash runs under it eight times a second
+		local calm = 1 - w
+		local beat = calm * sin(t * 1.3) + w * sin(g * 2)
+		local late = calm * sin(t * 1.3 - 0.8) + w * sin(g * 2 - 0.8)
+		p.body = A(-w * 5 + sin(t * 0.8) * 3 - beat * 2, sin(t * 0.5) * 8 * calm, sin(t * 0.7) * 5 + w * sin(g) * 5)
+		p.wingAR, p.wingAL = A(0, 0, beat * 15 + 2), A(0, 0, -beat * 15 - 2)
+		p.wingBR, p.wingBL = A(0, 0, late * 20 + 3), A(0, 0, -late * 20 - 3)
+		p.tailA, p.tailB = A(sin(t * 1.1) * 6, sin(t * 0.9) * 12 + w * sin(g - 0.7) * 8, 0), A(sin(t * 1.1 - 0.8) * 9, sin(t * 0.9 - 0.8) * 17 + w * sin(g - 1.4) * 10, 0)
+		p.puffs = T(0, sin(t * 1.0) * 0.14, sin(t * 0.7) * 0.2) * A(0, sin(t * 0.4) * 5, 0)
+		p.hornR, p.hornL = A(sin(t * 1.6) * 6, sin(t * 1.2) * 6, 0), A(sin(t * 1.6 + 0.6) * 6, -sin(t * 1.2 + 0.6) * 6, 0)
+		local frame = math.floor(t * 8)
+		p.spark = T(sin(frame * 12.9) * 1.1, math.abs(sin(frame * 37.7)) * 0.9, sin(frame * 78.2) * 1.3)
+		p.rain = T(0, 0.65 - t * 7 % 1.3, 0)
+		return 0.8 + sin(t * 1.0) * 0.5 - beat * 0.5, 0
+	end,
+	HollowDiver = function(t, w, p, g)
+		local s, calm = sweep(g), 1 - w
+		-- walks as if the whole sea were still on top of him
+		p.torso = A(sin(t * 0.8) * 1.5 - w * 6, w * s * 7, w * sin(g) * 4 + sin(t * 0.6) * 1 * calm)
+		p.head = A(sin(t * 0.8 + 0.7) * 2 + w * 4, sin(t * 0.35) * 22 * calm, sin(t * 0.5) * 3)
+		-- the tenant looks out: left, right, straight at you
+		p.eye = T(math.clamp(sin(t * 0.9) * 1.5, -1, 1) * 0.36, sin(t * 0.7) * 0.16, 0)
+		p.hose = A(sin(t * 1.2) * 3 - w * 3, 0, sin(t * 1.0) * 3)
+		p.armR, p.foreR = A(w * s * 11 + sin(t * 0.8) * 2, 0, 3), A(-w * s * 6 + sin(t * 0.8 + 0.6) * 3, 0, 0)
+		p.anchor = A(sin(t * 1.0) * 3 - w * s * 6, 0, sin(t * 0.8) * 3)
+		p.armL = A(-w * s * 15 + sin(t * 0.9) * 5, 0, -5 - sin(t * 0.7) * 5)
+		p.tentA = A(sin(t * 1.4) * 9, 0, sin(t * 1.1) * 11)
+		p.tentB = A(sin(t * 1.4 - 0.9) * 14, sin(t * 0.9) * 10, sin(t * 1.1 - 0.9) * 14)
+		p.tentC = A(sin(t * 1.4 - 1.8) * 19, sin(t * 1.2 - 1) * 15, 0)
+		p.coil = A(sin(t * 1.7) * 7, sin(t * 1.3) * 11, sin(t * 1.5) * 7)
+		p.bubbles = T(0, t * 1.5 % 1.7, 0) * A(0, t * 26 % 360, 0)
+		return legs("HollowDiver", TWO, w, g, p), 0
+	end,
+	LighthouseCrab = function(t, w, p, g)
+		crawl("LighthouseCrab", SIX, w, g, p)
+		local calm = 1 - w
+		p.body = T(0, sin(t * 1.1) * 0.15 * calm, 0) * A(sin(t * 0.9) * 1 * calm + w * sin(g * 2) * 1.5, 0, w * sin(g) * 3 + sin(t * 0.7) * 1 * calm)
+		p.rock = A(w * sin(g * 2 - 0.7) * 1.5, 0, w * sin(g - 0.6) * 3)
+		p.beam = A(0, t * 34 % 360, 0)
+		p.eyeR, p.eyeL = A(sin(t * 1.3) * 7, sin(t * 0.8) * 16, -sin(t * 1.0) * 6), A(sin(t * 1.3 + 1.2) * 7, sin(t * 0.8 + 0.7) * 16, sin(t * 1.0 + 1) * 6)
+		-- the big claw waves passers-by along
+		local wave = math.max(0, sin(t * 0.6)) ^ 4 * calm
+		p.armR, p.clawR = A(wave * 16, wave * 10, wave * 12 + sin(t * 1.0) * 3), A(sin(t * 1.0 + 0.5) * 4 + wave * 16, wave * sin(t * 4) * 13, 0)
+		p.armL, p.clawL = A(sin(t * 0.9 + 1) * 6 + w * sin(g * 2) * 5, 0, -sin(t * 1.0 + 1) * 4), A(sin(t * 0.9 + 1.6) * 6, 0, 0)
+		p.jawR, p.jawL = A(4 + math.abs(sin(t * 1.6)) * 15), A(4 + math.abs(sin(t * 2.1 + 1)) * 17)
+		p.gulls = T(0, sin(t * 0.8) * 1, 0) * A(0, -t * 30 % 360, 0)
+		return 0, 0
+	end,
+	DrownedJunk = function(t, w, p, g)
+		crawl("DrownedJunk", EIGHT, w, g, p)
+		-- still at sea, as far as it knows
+		local calm = 1 - w
+		p.hull = T(0, sin(t * 0.9) * 0.5 + w * math.abs(sin(g)) * 0.4, 0) * A(sin(t * 0.9 + 0.8) * 1.5 + w * cos(g * 2) * 1.2, 0, sin(t * 0.7) * 2.2 + w * sin(g) * 1.6)
+		local bite = math.max(0, sin(t * 0.55)) ^ 4
+		p.jaw = A(-2 - bite * 15 - math.abs(sin(t * 1.1)) * 2)
+		p.sailA, p.sailB, p.sailC = A(0, sin(t * 0.7) * 7, 0), A(0, sin(t * 0.7 - 0.5) * 7, 0), A(0, sin(t * 0.7 - 1) * 8, 0)
+		p.flagA, p.flagB = A(sin(t * 2.1) * 6, sin(t * 1.7) * 16, 0), A(sin(t * 2.1 - 0.7) * 6, sin(t * 1.7 - 0.7) * 16, 0)
+		p.captain = A(sin(t * 1.2) * 2, sin(t * 0.5) * 9, sin(t * 0.9) * 4)
+		p.wave = A(sin(t * 2.2) * 5, 0, sin(t * 4.4) * 15)
+		p.lamps = A(sin(t * 1.1) * 1, 0, sin(t * 0.8) * 1)
+		p.anchor = A(sin(t * 1.0) * 8 - w * 5, 0, -sin(t * 0.7) * 2)
+		p.weed = A(sin(t * 1.0 - 0.6) * 3 - w * 3, 0, 0)
+		p.mist = T(0, sin(t * 0.8) * 0.5, 0) * A(0, t * 7 % 360, 0)
+		p.crew = T(0, sin(t * 0.9) * 2, 0) * A(0, -t * 22 % 360, 0)
 		return 0, 0
 	end,
 }

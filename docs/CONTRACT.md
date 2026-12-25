@@ -32,6 +32,7 @@ Festival: `UmbrellaImp`, `DrumTanuki`, `KoiKite`, `MaskDancer`, `FireworkOni`, b
 Clockwork: `TeaPage`, `WoodenOx`, `CogPeacock`, `StringRonin`, `HourGolem`, boss `ClockworkEmpress`.
 Ink: `Blot`, `PaperTiger`, `StampLion`, `ScrollSerpent`, `MountainElder`, boss `InkQilin`.
 Garden: `DewLadybug`, `ToadCaterpillar`, `ThornBee`, `PeonySnapper`, `OrchidMantis`, boss `ScarecrowKing`.
+Being built (creatures only, not in Config yet): Storm: `BottleImp`, `CaptainGull`, `ThunderRay`, `HollowDiver`, `LighthouseCrab`, boss `DrownedJunk`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.

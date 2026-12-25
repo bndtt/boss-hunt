@@ -1,16 +1,36 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 16:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 16:58. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
 **Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
 
-- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Everything in it was done four times today.
-- **Next is region 13.** Suggestions of the last agent, not discussed with Artemis: storm islands with ghost ships; a kingdom of sweets; a jungle of ruins. The Giant's Garden is bright and green, so take another light.
+- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Seven regions were made with it in one day.
+- **Finish region 13, the Storm Isles, first** (section below): its six creatures are done, the rest is not.
+- After that, not discussed with Artemis: a kingdom of sweets (pastel, made for kids); a jungle of ruins.
 - After each region: commit, fast-forward `main`, look at it in Studio, update this file and `GAME_STATE.md`, and show Artemis the Studio photos.
 
+## Region 13, Storm Isles (`Storm`): half done
+**Done, on `main`:** `assets/blender/storm_kit.py`, `creatures_storm1.py`, `creatures_storm2.py`; models, `INFO`, `GAIT`, `MOVES` and soles of all six; walk test passed three times, walk pictures looked at. Not seen in Studio.
+
+| Creature | Idea |
+|---|---|
+| `BottleImp` Bottle Imp | keeps a whole storm in his glass belly |
+| `CaptainGull` Captain Gull | stole the captain's hat; one wooden leg, a fish in his beak |
+| `ThunderRay` Thunder Ray | a rain cloud shaped like a manta, lightning under it |
+| `HollowDiver` Hollow Diver | nobody is inside the suit; something is |
+| `LighthouseCrab` Lighthouse Crab | carries a lighthouse with turning beams |
+| `DrownedJunk` Drowned Junk (boss) | a sunken ship that rows itself over land; the crew doesn't know |
+
+**To do, steps 5 to 11 of the recipe:** `souls_storm.py` (two souls), `scenery_storm.py` with gate, `regions/Storm.luau` twice, `python3 tools/region_add.py Storm <soul> <boss soul> "BottleImp=Bottle Imp" ...`, tests, Studio, notes. Until `region_add.py` has run, `Locked.server.luau` doesn't know these six, so players would download them; harmless while nothing is published.
+
+**Plan (free to change).** Look: grey sea fog in daylight, where only lanterns glow: lime (`GHOST`), lightning yellow, a little red. Mood with `sky = "day"` and thick grey haze (try haze 6 to 9, density 0.4, live with `region_mood.py`).
+- Steps: wreck beach (broken mast, bent palms, half a bow, ship's ribs), harbour (crane, lantern masts, dock house, drying nets), strait as pool (waterspout, frozen wave with `crest()`, sea arch, rowing boat), graveyard of anchors (giant anchors, ship's bell, cannons, tentacle), eye of the storm (lightning rods, basalt columns, storm drums).
+- Edges: basalt columns with waves at their feet. Far: wrecks with lime lamps, sea stacks. Behind the arena: a fortress of piled-up wrecks with a lighthouse on top.
+- Gate: two masts for posts, doors of ribbed sail (`battensail()`), a ship's wheel across both doors that splits when they open.
+
 ## Right now
-**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Seven more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden** (42 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`; 29 helper branches were merged on the night of 2026-12-25.
+**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Seven more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden** (42 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, which is ahead of GitHub: Artemis hasn't asked for a push since the locked regions were built.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Until the playtest and the ChatGPT talk: only regions and creatures, no new mechanics** (Artemis, 2026-12-25). Names and looks are the agent's choice; weapons for the new regions come later, after Artemis' feedback on the current ones.
@@ -48,7 +68,7 @@ Updated 2026-12-25, 16:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 - **Done for each:** scenery, gate, light, creatures with walks, a shared soul and a boss soul (both open with the usual "shards fly"; no trick of their own, because nine boss rarities may change the opening).
 - **Missing before one can open:** a shop weapon and a boss weapon (twice as strong each time) with finishing scenes, a power check of its first numbers with `tools/sim_economy.luau`, music, and the tests that count on five regions.
-- **Look at them in Studio:** `sh tools/studio_open.sh 12` in Edit mode, then `python3 tools/region_shots.py out.png 12 gate,step1,boss,side`, then stop Play and `sh tools/studio_open.sh 5`. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden}*.jpg`.
+- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` from the main folder opens it, photographs it and locks it again. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden}*.jpg`.
 - **Players don't download them:** `src/server/Locked.server.luau` removes the models of locked regions when the server starts. Checked in Studio.
 - **Designs left out on purpose:** figures close to a living religion (a four-armed monk), a totem pole, a fan that looked like the Rising Sun flag.
 
@@ -67,7 +87,7 @@ Updated 2026-12-25, 16:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
 
 ## Not checked yet
-- In the locked regions: walking through by hand, the other souls and bosses in a fight, a farm full of the new giants, frame rate. Counted: 160,000 to 255,000 triangles for a whole region, Heaven has 209,000. The shared and boss souls of regions 10 to 12 were only seen in Blender.
+- In the locked regions: walking through by hand, the other souls and bosses in a fight, a farm full of the new giants, frame rate. Counted: 160,000 to 255,000 triangles for a whole region, Heaven has 209,000. The shared and boss souls of regions 10 to 12 were only seen in Blender; so were the darker stairs of regions 11 and 12, changed after their photos.
 - The new world bosses being hit, falling, and living on a farm. The shared souls of the ten new creatures. The four new weapons in the hand while walking. Bubbles and light rays with a player standing in Underwater.
 - A full trident scene right after buying it: its water model loads late, and until then the short scene plays.
 - Fight cameras against the new gate and trees in the village; a giant landing on a farm.
@@ -84,7 +104,7 @@ Updated 2026-12-25, 16:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - `Save.VERSION` is 2 once a save holds attachments or daily tasks. Older code refuses newer saves.
 
 ## Next steps, in order
-1. **Region 13 and on, for as long as Artemis hasn't playtested** (see "Your job now").
+1. **Finish region 13, then go on, for as long as Artemis hasn't playtested** (see "Your job now").
 2. Artemis' playtest feedback, and the brief from ChatGPT. Both go before new regions as soon as they arrive.
 3. Longer regions, together with the new things to do.
 4. The list under "Not checked yet".
@@ -94,6 +114,7 @@ Updated 2026-12-25, 16:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - All tests: `sh tests/all.sh` (three minutes); with a number behind it, on a copy with that many regions open. One region: `sh tests/region.sh Heaven open`. After adding a creature with legs: `python3 tools/soles.py`.
 - Compile check and place file: `tools/build.sh`.
 - A scene in Studio: `python3 tools/show.py out.png "strike TideTrident SeaDragonKing full boss 0 0 0 1 Underwater" 1.3 1.9 2.9` (also `open|absorb|farm <creature> <rarity 1-7> <size 1-4>`). A scene without Studio: `sh tools/storyboard.sh <weapon> <creature> <full|short|windup>`.
+- One Blender file: `sh tools/blender.sh creatures_storm1.py -- look back BottleImp`; a sheet of pictures: `sh tools/sheet.sh .tmp/x.png BottleImp CaptainGull`.
 - A region's scenery: `sh tools/region_build.sh Frozen frozen [night]` exports, checks and draws it; `python3 tools/region_cost.py FrozenScenery .tmp/frozen.txt` says what weighs most. Light tried live: `tools/region_mood.py`.
 - Places in Studio: `python3 tools/views.py out.png "spawn|0 9 30 0 14 -60" "do|herd walk Heaven"`. Far regions load only near the player: raise `regionScenery` and `regionNear` first.
 - Real play by script: the commands at the top of `src/client/dev/Showcase.client.luau`. World bosses come in list order: `world 3`, again for the next.
