@@ -135,5 +135,17 @@ return {
 		-- after a win: the shortest honest round (short scene, soul tapped open, farm) is about 4.4
 		winCooldown = 3.5,
 		slotBuyCooldown = 0.5,
+		-- after a win over a region's boss, before that boss may be struck again. The client brings it back 8 seconds
+		-- after its fall, or sooner for a player who jumps home and walks up again
+		bossCooldown = 6,
 	},
+
+	-- how far outside a creature's herd area (or from a region boss's feet) a player may stand and still strike it, in
+	-- studs. The client allows 70 from the creature's side and the widest rare is 26 across the middle; the other 29 are
+	-- for a position that reaches the server late: 1.8 seconds of walking
+	reach = 125,
+
+	-- requests a player may send: this many at once, and this many a second for as long as they like. Tapping as fast
+	-- as fingers go takes about 10 a second
+	limits = { burst = 60, perSecond = 20 },
 }

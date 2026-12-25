@@ -55,9 +55,38 @@ function Rules.quality(cfg: any, heldSeconds: number): Quality
 	return "tap"
 end
 
--- Seconds until this player's next strike may land; 0 when it may land now.
-function Rules.strikeWait(cfg: any, now: number, struckAt: number, wonAt: number): number
-	return math.max(0, struckAt + cfg.timing.strikeCooldown - now, wonAt + cfg.timing.winCooldown - now)
+-- Seconds until this player's next strike may land; 0 when it may land now. bossWonAt is when they last beat the region
+-- boss they strike at, nil for any other creature.
+function Rules.strikeWait(cfg: any, now: number, struckAt: number, wonAt: number, bossWonAt: number?): number
+	local timing = cfg.timing
+	local boss = if bossWonAt then bossWonAt + timing.bossCooldown - now else 0
+	return math.max(0, struckAt + timing.strikeCooldown - now, wonAt + timing.winCooldown - now, boss)
+end
+
+-- Whether someone at x, z stands close enough to strike what lives in this area. The heights never matter: the road's
+-- steps are far apart.
+function Rules.inReach(cfg: any, x: number, z: number, centre: Spot, half: Spot): boolean
+	-- math.max drops a NaN, and a client may put its own character at one
+	if x ~= x or z ~= z then
+		return false
+	end
+	local offX = math.max(0, math.abs(x - centre.x) - half.x)
+	local offZ = math.max(0, math.abs(z - centre.z) - half.z)
+	return math.sqrt(offX * offX + offZ * offZ) <= cfg.reach
+end
+
+export type Allowance = { left: number, at: number }
+
+-- Takes one request out of a player's allowance; false when nothing is left. It fills up again with time.
+function Rules.allow(cfg: any, allowance: Allowance, now: number): boolean
+	local limits = cfg.limits
+	allowance.left = math.min(limits.burst, allowance.left + (now - allowance.at) * limits.perSecond)
+	allowance.at = now
+	if allowance.left < 1 then
+		return false
+	end
+	allowance.left -= 1
+	return true
 end
 
 -- How long the press lasted by the server's clock, nil without a matching Hold. The first call settles it, so a strike

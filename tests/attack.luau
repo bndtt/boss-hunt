@@ -323,7 +323,7 @@ end)
 test("honest reach is never refused, 300 ms late", function()
 	local player = join()
 	-- the tap reach, the widest creature there is, and what a runner covers while the position is on its way
-	local widest = 24
+	local widest = 26
 	local far = 70 + widest + 16 * 0.6
 	for _, region in Config.regions do
 		for step, species in region.species do

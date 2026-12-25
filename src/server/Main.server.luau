@@ -39,6 +39,9 @@ type Record = {
 	struckAt: number,
 	wonAt: number,
 	slotBoughtAt: number,
+	-- when each region boss was last beaten, by id
+	bossWonAt: { [string]: number },
+	allowance: { left: number, at: number },
 }
 
 local records: { [Player]: Record } = {}
@@ -165,9 +168,34 @@ local function placeAtSpawn(character: Model)
 	end
 end
 
--- nil while the save is still being read, and for good when that failed.
+-- For answering a request. nil while the save is still being read, for good when that failed, and for a player who sends
+-- more than any hand can: every request then reads as "busy".
 local function getRecord(player: Player): Record?
-	return records[player]
+	local record = records[player]
+	return if record and Rules.allow(Config, record.allowance, os.clock()) then record else nil
+end
+
+-- Where a living player stands; nil when there is nobody to strike.
+local function standing(player: Player): Vector3?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return if humanoid and humanoid.Health > 0 and root then root.Position else nil
+end
+
+-- Herds exist only on each client, so this knows the area a creature lives in and not where it stands.
+local function canReach(player: Player, region: any, step: number?): boolean
+	local at = standing(player)
+	if not at or not pcall(Layout.region, region.id) then
+		return false
+	end
+	local centre, half
+	if step then
+		centre, half = Layout.herd(region.id, step)
+	else
+		centre, half = Layout.boss(region.id).Position, Vector3.zero
+	end
+	return Rules.inReach(Config, at.X, at.Z, { x = centre.X, z = centre.Z }, { x = half.X, z = half.Z })
 end
 
 -- Yields until the player's save has been read.
@@ -196,6 +224,8 @@ local function loadRecord(player: Player)
 		struckAt = -math.huge,
 		wonAt = -math.huge,
 		slotBoughtAt = -math.huge,
+		bossWonAt = {},
+		allowance = { left = Config.limits.burst, at = os.clock() },
 	}
 	record = loaded
 	records[player] = loaded
@@ -259,10 +289,14 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	end
 	local now = os.clock()
 	local serverHeld = Rules.serverHeld(record.hold, species, now)
-	if Rules.strikeWait(Config, now, record.struckAt, record.wonAt) > 0 then
+	if Rules.strikeWait(Config, now, record.struckAt, record.wonAt, record.bossWonAt[species]) > 0 then
 		return false, "busy"
 	end
 	record.hold = nil
+	local region, step = Rules.place(Config, species)
+	if region and not canReach(player, region, step) then
+		return false, "far"
+	end
 	local held = Rules.verifiedHeld(Config, heldSeconds :: number, serverHeld)
 
 	pay(record)
@@ -275,6 +309,9 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 		analytics.struck(player, Config, record.profile, result)
 		if (result :: any).win then
 			record.wonAt = now
+			if region.boss == species then
+				record.bossWonAt[species] = now
+			end
 		end
 		sendState(player, record)
 		-- beating something new raises what a resident world boss earns
@@ -451,15 +488,10 @@ do
 		end
 	end
 
-	-- alive, and how far from the boss's feet; nil when there is nobody to strike
+	-- how far from the boss's feet; nil when there is nobody to strike
 	local function distance(player: Player): number?
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not humanoid or humanoid.Health <= 0 or not root then
-			return nil
-		end
-		return (root.Position - Layout.WORLD_BOSS.Position).Magnitude
+		local at = standing(player)
+		return if at then (at - Layout.WORLD_BOSS.Position).Magnitude else nil
 	end
 
 	remotes.WorldStrike.OnServerInvoke = function(player: Player, key: unknown, heldSeconds: unknown)
