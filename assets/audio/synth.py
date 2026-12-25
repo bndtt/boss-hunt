@@ -332,8 +332,9 @@ class Mix:
         if midi is not None:
             self.notes.append((stem, at_beat, midi))
 
-    def render(self, balance, hall, target=-16.0, ceiling=0.84):
-        """balance: stem -> (loudness relative to the others in LU, share sent to the hall, low cut in Hz)."""
+    def render(self, balance, hall, shine=0.0, target=-16.0, ceiling=0.84):
+        """balance: stem -> (loudness relative to the others in LU, share sent to the hall, low cut in Hz).
+        shine: dB of extra treble, so that drums and strokes cut through a phone speaker."""
         missing = set(self.stems) ^ set(balance)
         if missing:
             raise ValueError(f"stems and balance differ: {missing}")
@@ -344,7 +345,8 @@ class Mix:
             dry += x
             wet += send * x
         x = dry + np.fft.irfft(np.fft.rfft(wet) * room(self.n, *hall), self.n)
-        x = shape(x, highpass(32, 3))
+        lift = 10 ** (shine / 20) - 1
+        x = shape(x, lambda f: highpass(32, 3)(f) * (1 + lift * highpass(1800, 1)(f)))
         for _ in range(4):
             x *= 10 ** ((target - loudness(x)) / 20)
             x = limit(x, ceiling)
