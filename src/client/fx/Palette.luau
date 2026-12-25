@@ -36,5 +36,6 @@ Palette.soul = {
 	JackalGuard = { asset = "SoulJar", scale = 1 },
 	StoneSphinx = { asset = "SoulJar", scale = 1 },
 	SandColossus = { asset = "SoulPyramid", scale = 0.85 },
-} :: { [string]: { asset: string, scale: number } }
+	NineTails = { asset = "SoulFox", scale = 0.8, sway = true },
+} :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

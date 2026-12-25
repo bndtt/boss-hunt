@@ -80,7 +80,19 @@ local function village()
 	for _, side in { -1, 1 } do
 		wall(side * 96, 0, back / 2, 4, back + front)
 	end
-	wall(0, 0, Layout.VILLAGE_END + 6, 200, 4)
+	-- the world boss's ground, behind the last farm: a pale ring on night-blue stone
+	local arena = Layout.WORLD_BOSS.Position
+	local z = arena.Z - 14
+	slab(0, 0.1, (Layout.VILLAGE_END + z) / 2, Layout.ROAD_WIDTH, z - Layout.VILLAGE_END, STONE2, nil, 2)
+	disc(Layout.WORLD_ARENA, 0.14, 0, z, STONE2)
+	disc(Layout.WORLD_ARENA - 3, 0.18, 0, z, STONE)
+	for i = 0, 8 do
+		local a = i / 9 * math.pi * 2
+		part(V(1, 2, 46), CFrame.new(math.sin(a) * 34, -0.76, z + math.cos(a) * 34) * CFrame.Angles(0, a, 0), STONE2)
+	end
+	disc(27, 0.26, arena.X, arena.Z, Color3.fromRGB(196, 58, 62))
+	disc(24, 0.32, arena.X, arena.Z, INK)
+	wall(0, 0, arena.Z + Layout.WORLD_ARENA - 8, 200, 4)
 end
 
 -- Colours of a region: its five steps, the patches on them, and the arena. pools = water or lava along the edges of a step.

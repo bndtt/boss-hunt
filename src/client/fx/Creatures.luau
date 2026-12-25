@@ -24,6 +24,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	LavaHound = { height = 11, radius = 4, long = 15, burst = Color3.fromRGB(255, 110, 40) },
 	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
+	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
 Creatures.info = INFO
@@ -222,6 +223,29 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.jaw = A(-4 - 13 * math.max(0, sin(t * 0.55)) ^ 4)
 		p.tail = A(0, sin(t * 0.7) * 7, 0)
 		p.armL, p.armR = A(sin(t * 0.9) * 8), A(sin(t * 0.9 + 1) * 8)
+		return 0, 0
+	end,
+	NineTails = function(t, w, p)
+		-- the tails move as one wave through the fan, each joint a little later than the one before it
+		for i = 1, 9 do
+			local late = i * 0.55
+			local out = (i - 5) * 0.7
+			p["tail" .. i .. "a"] = A(sin(t * 0.9 + late) * 3, 0, sin(t * 0.7 + late) * 3 - out * sin(t * 0.35))
+			p["tail" .. i .. "b"] = A(sin(t * 0.9 + late - 0.8) * 5, 0, sin(t * 0.7 + late - 0.7) * 6)
+			p["tail" .. i .. "c"] = A(sin(t * 0.9 + late - 1.6) * 7, 0, sin(t * 0.7 + late - 1.4) * 9)
+			p["flame" .. i] = T(0, sin(t * 2.6 + i) * 0.5, 0) * A(0, t * 70 + i * 40, sin(t * 3 + i) * 8)
+		end
+		local breath = sin(t * 1.1) * 1.2
+		p.chest = A(breath)
+		-- the front legs hang on the chest, and its paws stay where they are
+		p.legFR, p.legFL = A(-breath), A(-breath)
+		p.neck = A(sin(t * 0.6) * 3, sin(t * 0.37) * 9, 0)
+		p.head = A(sin(t * 0.8) * 4, sin(t * 0.37 + 0.5) * 12, sin(t * 0.5) * 7)
+		p.jaw = A(-10 * math.max(0, sin(t * 0.6)) ^ 5)
+		local twitch = math.max(0, sin(t * 1.7)) ^ 12
+		p.earR, p.earL = A(0, 0, -twitch * 14), A(0, 0, math.max(0, sin(t * 1.3 + 1)) ^ 12 * 14)
+		p.bell = A(sin(t * 1.9) * 6, 0, sin(t * 1.4) * 8)
+		p.shideR, p.shideL = A(sin(t * 1.6) * 7, 0, 4), A(sin(t * 1.6 + 1) * 7, 0, -4)
 		return 0, 0
 	end,
 	SandColossus = function(t, w, p)

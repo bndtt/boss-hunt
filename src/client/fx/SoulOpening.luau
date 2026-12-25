@@ -324,8 +324,19 @@ function SoulOpening.play(q: Request)
 				-- Petals fold about their base; the outer layer leads.
 				local layer = tonumber(name:sub(2, 2)) or 0
 				pieces[name] = { how = how, dir = UP:Cross((s.pivot * V(1, 0, 1)).Unit), rate = ({ 1.5, 1.05, 0.7 })[layer + 1] }
+			elseif name == "maskL" or name == "maskR" then
+				pieces[name] = { how = "mask", dir = V(math.sign(s.pivot.X + (if name == "maskR" then 0.01 else -0.01)), 0, 0), rate = 1 }
 			elseif name == "d2" then
 				pieces[name] = { how = "orbit", dir = UP, rate = 1 }
+			end
+		end
+		-- the fox lantern lights its nine tails as the rarity climbs
+		local tails: { { index: number, order: number } } = {}
+		local tailsLit = 0
+		for i, piece in crystal.asset.pieces do
+			local n = tonumber(piece.seg:match("^f(%d)$"))
+			if n then
+				table.insert(tails, { index = i, order = n })
 			end
 		end
 		local lights: { BasePart } = {}
@@ -376,6 +387,10 @@ function SoulOpening.play(q: Request)
 					elseif s.how == "p" then
 						local out = s.dir:Cross(UP)
 						crystal.pose[name] = CFrame.new(out * apart * 11 + UP * apart * 3 * s.rate + jitter) * CFrame.fromAxisAngle(s.dir, math.min(1.55, gap * 1.7 * s.rate) + apart * 2)
+					elseif s.how == "mask" then
+						-- a crack that widens with each tap, and the halves fly off at the end
+						crystal.pose[name] = CFrame.new(s.dir * (gap * 0.55 + apart * 7) + V(0, apart * 2, -apart * 4) + jitter)
+							* CFrame.Angles(0, -s.dir.X * apart * 1.6, -s.dir.X * (gap * 0.14 + apart * 0.8))
 					else
 						crystal.pose[name] = CFrame.Angles(0, -spin * 1.7, 0) * CFrame.new(0, math.sin(Clock.t * 2) * 0.2, 0)
 					end
@@ -388,11 +403,16 @@ function SoulOpening.play(q: Request)
 						crystal.parts[i].Transparency = crystal.base[i]
 					end
 				end
+				for _, tail in tails do
+					local on = tail.order <= tailsLit
+					crystal.base[tail.index] += ((if on then 0 else 0.86) - crystal.base[tail.index]) * math.min(1, dt * 10)
+					crystal.parts[tail.index].Transparency = crystal.base[tail.index]
+				end
 				if apart > 0 then
 					crystal:fade(apart ^ 2)
 				end
 				local j = tremble * 0.13
-				crystal.cf = CFrame.new(VOID + V(rnd:NextNumber(-j, j), math.sin(Clock.t * 2.4) * 0.16 + rnd:NextNumber(-j, j), 0)) * CFrame.Angles(0, spin, 0)
+				crystal.cf = CFrame.new(VOID + V(rnd:NextNumber(-j, j), math.sin(Clock.t * 2.4) * 0.16 + rnd:NextNumber(-j, j), 0)) * CFrame.Angles(0, if kind.sway then math.sin(spin * 0.5) * 0.55 else spin, 0)
 				crystal:apply()
 				for _, p in lights do
 					p.Color = Vfx.tone(shown):Lerp(WHITE, 0.1)
@@ -449,6 +469,7 @@ function SoulOpening.play(q: Request)
 			end)
 			tierColor = Palette.of(tier)
 			shown = WHITE
+			tailsLit = math.ceil(tier * 9 / 7)
 			breakOff(tier)
 			open = 0.12 + 0.075 * tier
 			energy = k
