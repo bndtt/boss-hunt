@@ -80,7 +80,7 @@ out['SoulWarden'] = w
 
 # ------------------------------------------------------------------ Soul Judge (boss): a skeleton as tall as a hill. He drags himself along on his hands, and the souls he has judged burn inside his ribs
 j = Asset('SoulJudge').seg('root', (0, 12, 6)).seg('smoke', (0, 4, 8), 'root').seg('spine', (0, 16, 5), 'root').seg('soulsA', (0, 27, 0), 'spine').seg('soulsB', (0, 27, 0), 'spine').seg('robe', (0, 34, 5), 'spine').seg2('drape', (8, 33, 6), 'robe').seg('neck', (0, 38, -1), 'spine').seg('head', (0, 42.5, -5), 'neck').seg('jaw', (0, 41.0, -5.5), 'head').seg('hat', (0, 50, -4), 'head').seg2('wing', (4.6, 53.4, -2.4), 'hat').seg('beads', (0, 35, -4), 'spine')
-j.seg2('leg', (12.2, 34.5, 0), 'root').seg2('shin', (18.2, 20.5, 7.5), 'legR').seg('scroll', (0, 22, 3))
+j.seg2('leg', (12.2, 34.5, 0)).seg2('shin', (18.2, 20.5, 7.5), 'legR').seg('scroll', (0, 22, 3))
 j.segs['shinL']['parent'] = 'legL'
 KB = lambda p, n: mix(rgb('#7f6fa2'), rgb('#fff1d6'), .54 + .42 * n[1] - .2 * n[2]); robe = lambda p, n: mix(rgb('#5c0a2c'), rgb('#f0324a'), .42 + .4 * n[1] - .2 * n[2] + .1 * math.sin(math.atan2(p[0], p[2]) * 14)); inkc = lambda p, n: mix(rgb('#0f0a26'), rgb('#4a3a8c'), .42 + .5 * n[1] - .15 * n[2])
 # spine and ribs
@@ -149,7 +149,7 @@ j.add2('shin', spike(E_ + Vector((0, 0, .5)), E_ + Vector((1.6, 2.4, 5.2)), 1.4,
 for sh in chain([E2 + Vector((2.2, -.6, 1)), E2 + Vector((3.8, -3.4, 2)), E2 + Vector((4.0, -6.0, 2.6))], .75, n=5): j.add2('shin', sh)
 j.add2('shin', blob([ball((16.4, 3.6, -7.4), (3.3, 1.5, 3.0), KB), ball((16.4, 5.0, -5.4), (2.2, 1.6, 1.8), KB)], .4, 420))
 for i in range(4):
-    a = math.radians(-90 + (i - 1.5) * 17 - 4); d = Vector((math.cos(a), 0, math.sin(a))); b0 = Vector((16.4 + (i - 1.5) * 1.6, 3.4, -9.4)); L = (5.4, 6.3, 6.1, 5.0)[i]; k1, k2, k3 = b0 + d * L * .45 + Vector((0, 1.5, 0)), b0 + d * L * .85 + Vector((0, -.4, 0)), b0 + d * L * 1.18 + Vector((0, -2.9, 0))
+    a = math.radians(-90 + (i - 1.5) * 17 - 4); d = Vector((math.cos(a), 0, math.sin(a))); b0 = Vector((16.4 + (i - 1.5) * 1.6, 3.4, -9.4)); L = (5.4, 6.3, 6.1, 5.0)[i]; k1, k2, k3 = b0 + d * L * .45 + Vector((0, 1.5, 0)), b0 + d * L * .85 + Vector((0, -.4, 0)), b0 + d * L * 1.18 + Vector((0, -3.4, 0))
     for p0, p1 in ((b0, k1), (k1, k2)): [j.add2('shin', sh) for sh in [tube([p0, (p0 + p1) / 2, p1], [.7, .5, .7], KB, 7, 2), ball(tuple(p1), .92, KB, sub=1, hard=80)]]
     j.add2('shin', tube([k2, (k2 + k3) / 2 + d * .5, k3], [.72, .5, .03], inkc, 7, 5))
 tb = Vector((13.6, 3.4, -6.8)); [j.add2('shin', sh) for sh in bone(tb, tb + Vector((-2.6, .6, -2.6)), .7, KB, 1.5, 3)]; j.add2('shin', tube([tb + Vector((-2.6, .6, -2.6)), tb + Vector((-3.6, -.8, -4.0)), tb + Vector((-3.7, -2.9, -5.0))], [.75, .55, .03], inkc, 7, 5))

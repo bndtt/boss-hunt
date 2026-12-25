@@ -859,7 +859,7 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		local calm, s = 1 - w, sweep(g)
 		local bob = legs("SoulJudge", TWO, w, g, p)
 		-- each hand that comes down pulls the rest of him over to its side
-		p.root = A(sin(t * 0.8) * 0.8 - w * 1.5, w * s * 2.5, w * sin(g) * 1.5)
+		p.root = A(sin(t * 0.8) * 0.8 - w * 1.5, w * s * 1.6, w * sin(g) * 1.2)
 		p.smoke = A(sin(t * 1.1) * 2 - w * 5, sin(t * 0.7) * 9, sin(t * 0.9) * 2) * T(0, sin(t * 1.9) * 0.3, 0)
 		p.spine = A(sin(t * 0.8 + 0.4) * 1.5, sin(t * 0.35) * 3 * calm + w * s * 2.5, w * sin(g) * 1.5)
 		p.soulsA, p.soulsB = T(0, sin(t * 0.9) * 1, 0) * A(0, t * 32 % 360, 0), T(0, sin(t * 1.2 + 1) * 1.2, 0) * A(0, -t * 47 % 360, 0)
