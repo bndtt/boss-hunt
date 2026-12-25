@@ -48,5 +48,7 @@ for name, x, z, k, yaw in (('JadeGolem', -48, 92, 1.6, 90), ('MoonWolf', 40, 88,
     m = rot(0, yaw)
     y = 6 if z < 0 else 0
     for sg, c, s, me in asset(name): place(me, Vector((x, y, z)) + m @ (Vector(c) * k), m @ Vector((1, 0, 0)), m @ Vector((0, 1, 0)), m @ Vector((0, 0, 1)), [a * k for a in s])
-e = [float(x) for x in view.split()]
-render(ROOT / out, e[:3], e[3:], lens=float(lens), size=(1600, 900), bg=(.62, .74, .92), ground=False)
+for i, one in enumerate(view.split(';')):
+    e = [float(x) for x in one.split()]; path = ROOT / (out if i == 0 else out.replace('.png', f'{i + 1}.png'))
+    if i == 0: render(path, e[:3], e[3:], lens=float(lens), size=(1600, 900), bg=(.62, .74, .92), ground=False); continue
+    sc = bpy.context.scene; sc.camera.location = B(e[:3]); sc.camera.rotation_euler = (B(e[3:]) - B(e[:3])).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = str(path); bpy.ops.render.render(write_still=True)

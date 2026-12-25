@@ -356,6 +356,61 @@ test("scenery whose model fails does not stop the rest, and comes later", functi
 	equal(#workspace.Scenery:GetChildren(), all, "placed once")
 end)
 
+test("a farm looks better as it earns more, keeps that while its owner is here, and starts over for the next", function()
+	local function count(name: string): number
+		local n = 0
+		for _, p in workspace.Scenery:GetChildren() do
+			n += if p.Name == name then 1 else 0
+		end
+		return n
+	end
+	local plots, player = Roblox.require("shared/Layout").PLOT_COUNT, Roblox.player
+	local owner = player:GetAttribute("Plot")
+	local function expect(wood: number, stone: number, gold: number, label: string)
+		Roblox.run(4)
+		equal(count("woodside"), wood * 3, label .. ", wood")
+		equal(count("stoneside"), stone * 3, label .. ", stone")
+		-- red wood and shining gold are two parts
+		equal(count("goldside"), gold * 6, label .. ", gold")
+	end
+	expect(plots, 0, 0, "nobody")
+	player:SetAttribute("Plot", 3)
+	player:SetAttribute("FarmGold", 60)
+	expect(plots - 1, 1, 0, "sixty")
+	player:SetAttribute("FarmGold", 5000)
+	expect(plots - 1, 0, 1, "five thousand")
+	player:SetAttribute("FarmGold", 0)
+	expect(plots - 1, 0, 1, "all absorbed")
+	player:SetAttribute("Plot", nil)
+	expect(plots, 0, 0, "left")
+	player:SetAttribute("Plot", owner)
+	player:SetAttribute("FarmGold", nil)
+end)
+
+test("petals follow the dev setting and the bell swings back to rest", function()
+	local Tune, Village = Roblox.require("shared/Tune"), Roblox.require("client/fx/Village")
+	local function petals(): { any }
+		local list = {}
+		for _, p in workspace.Scenery:GetChildren() do
+			if p.Name == "petal" then
+				table.insert(list, p)
+			end
+		end
+		return list
+	end
+	Roblox.run(3)
+	equal(#petals(), Tune.get("villagePetals"), "at first")
+	Tune.set("villagePetals", 5)
+	Roblox.run(20)
+	equal(#petals(), 5, "fewer")
+	for _, p in petals() do
+		assert(p.CFrame.Y > -1 and p.CFrame.Y < 30, `a petal at height {p.CFrame.Y}`)
+	end
+	Tune.set("villagePetals", nil)
+	Village.ring()
+	Roblox.run(9)
+end)
+
 local function freshMesh()
 	Roblox.forget("client/fx/Mesh")
 	for _, name in { "SunSpear", "JadeSaber", "WildBoar" } do

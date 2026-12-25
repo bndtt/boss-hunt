@@ -174,9 +174,10 @@ a(tube([C - Vector((3, 0, 0)), C + Vector((4, 0, 0))], [.8, .8], INK, 8, 1))
 def banner(name, c1, c2, mark):
     a = seg(name + 'pole'); a(pole(0, 0, 17, .28, INK, 6), foot(0, 0, .8, 1), tube([(-.3, 16, 0), (3.6, 16, 0)], [.16, .16], INK, 5, 1), lathe([(.5, 17), (.6, 17.5), (.04, 18.8)], gold, 6))
     a = seg(name, (0, 16, 0)); a(plate([(.35, 15.8), (3.4, 15.8), (3.4, 5.6), (1.87, 4.6), (.35, 5.6)], .16, grad(c1, c2, 5, 16)), box((1.87, 15.2, 0), (3.05, .5, .3), gold), box((1.87, 6.6, 0), (3.05, .3, .3), gold))
-    for z in (-.14, .14): a(plate(mark, .12, gold, None, (1.87, 11, z)))
-banner('bannerA', '#8e1f2c', '#e0503c', [(-.8, -1), (0, -1.5), (.8, -1), (.95, 0), (.45, .5), (.5, 1.2), (0, 2), (-.2, 1), (-.55, 1.3), (-.95, 0)])
-banner('bannerB', '#1f2f6a', '#4a78c8', [(math.cos(t) * 1.2, math.sin(t) * 1.2) for t in [math.radians(x) for x in range(50, 311, 26)]] + [(math.cos(t) * .85 + .38, math.sin(t) * .85) for t in [math.radians(x) for x in range(290, 69, -26)]])
+    for z in (-.14, .14): a(*[plate(p, .12, gold, None, (1.87, 11, z)) for p in mark])
+def MOON(i, inner): t = math.radians(55 + i * 31.25); k = 1.3 - inner * .85 * math.sin(math.pi * i / 8) - .02 * inner; return (math.cos(t) * k, math.sin(t) * k)
+banner('bannerA', '#8e1f2c', '#e0503c', [[(-.8, -1), (0, -1.5), (.8, -1), (.95, 0), (.45, .5), (.5, 1.2), (0, 2), (-.2, 1), (-.55, 1.3), (-.95, 0)]])
+banner('bannerB', '#1f2f6a', '#4a78c8', [[MOON(i, 0), MOON(i, 1), MOON(i + 1, 1), MOON(i + 1, 0)] for i in range(8)])
 
 # ---- the three looks of a farm: side = 64 studs of fence, front = the 24 beside the entrance, gate = 16 clear, sign = frame of the board
 def runs(name, fn): fn(seg(name + 'side'), -32, 32); fn(seg(name + 'front'), -12, 12)
