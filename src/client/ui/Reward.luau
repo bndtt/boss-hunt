@@ -1,5 +1,7 @@
 --!strict
 -- The card shown when a first win over a boss hands over a new weapon.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
@@ -9,6 +11,7 @@ local Sfx = require(script.Parent.Sfx)
 local Data = require(script.Parent.Parent.Game.Data)
 local Net = require(script.Parent.Parent.Game.Net)
 local Fx = require(script.Parent.Parent.Game.Fx)
+local Tune = require(ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune")) :: any
 
 local Reward = {}
 
@@ -69,7 +72,7 @@ function Reward.show(weaponId: string)
 
 	Kit.pop(panel)
 	Sfx.play("perfect")
-	Modal.focus(equip)
+	Modal.focus(equip, Tune.get("padCardWait"))
 end
 
 return Reward
