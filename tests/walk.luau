@@ -96,7 +96,7 @@ test("every species of the game has a walk", function()
 		assert(Creatures.gait[region.boss], `{region.boss} has no gait`)
 	end
 	for _, name in species do
-		assert(Creatures.gait[name], `{name} has no gait`)
+		assert(Creatures.gait[name], `{name} has no line in GAIT (fx/Creatures.luau)`)
 	end
 end)
 
@@ -113,7 +113,7 @@ for _, name in species do
 		creature.t = 3
 		creature.still = true
 		Roblox.run(0.1)
-		local rest = creature.puppet.pose
+		local rest = table.clone(creature.puppet.pose)
 		creature.still = false
 		local widest = 0
 		local moved: { [string]: number } = {}
@@ -214,7 +214,7 @@ test("starting and stopping never snaps a limb", function()
 		local creature = build(name)
 		creature:setCFrame(CFrame.lookAt(Vector3.zero, -Vector3.zAxis))
 		Roblox.run(1)
-		local last = creature.puppet.pose
+		local last = table.clone(creature.puppet.pose)
 		local worst, where = 0, ""
 		local function calm(c: any)
 			for part, pose in c.puppet.pose do
@@ -226,7 +226,7 @@ test("starting and stopping never snaps a limb", function()
 					end
 				end
 			end
-			last = c.puppet.pose
+			last = table.clone(c.puppet.pose)
 		end
 		for _ = 1, 4 do
 			carry(creature, 1.3, SPEED, calm)

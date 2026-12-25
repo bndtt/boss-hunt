@@ -109,9 +109,11 @@ local function limbsOf(species: string): { [string]: Limb }
 					local hip, knee = seg.pivot * flat, shin.pivot * flat
 					local foot = piece.center * flat - Vector3.new(0, piece.size.Y / 2, 0)
 					local lean = wrap(angleOf(knee - hip) - angleOf(foot - hip))
+					-- on two legs the knee goes forward; the long foot in front of it would say the opposite
+					local upright = name == "legL" or name == "legR"
 					list[name] = {
 						hip = hip, foot = foot, thigh = (knee - hip).Magnitude, shin = (foot - knee).Magnitude,
-						hipAngle = angleOf(knee - hip), shinAngle = angleOf(foot - knee), side = if lean < 0 then -1 else 1,
+						hipAngle = angleOf(knee - hip), shinAngle = angleOf(foot - knee), side = if lean < 0 and not upright then -1 else 1,
 					}
 				end
 			end
