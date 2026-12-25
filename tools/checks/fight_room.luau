@@ -19,7 +19,7 @@ local function try(name, at, h, r)
 			local f = CFrame.Angles(0, math.rad(turn), 0).LookVector
 			total += 1
 			if not (level(at + f * ahead, at.Y) and level(at - f * behind, at.Y)) then before += 1 end
-			local g = Layout.fightFacing(at, f, ahead, behind)
+			local g = Layout.fightFacing(at, f, ahead, behind, math.max(26, h * 1.35) * 0.8)
 			if g:Dot(f) < 0.99 then turned += 1 end
 			if not (level(at + g * ahead, at.Y) and level(at - g * behind, at.Y)) then
 				after += 1

@@ -1,5 +1,7 @@
 -- Dresses the world with the Blender scenery. Nothing here can be touched, so it stays on this client.
 local Players = game:GetService("Players")
+local ui = script.Parent.Parent:WaitForChild("ui")
+local Art, Format = require(ui:WaitForChild("Art")), require(ui:WaitForChild("Format"))
 local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
 local Mesh = require(script.Parent:WaitForChild("Mesh"))
 
@@ -68,10 +70,18 @@ local function sign(index: number, cf: CFrame)
 	picture.BackgroundTransparency, picture.Position, picture.Size = 1, UDim2.fromScale(0.03, 0.1), UDim2.fromScale(0.42, 0.8)
 	picture.Parent = gui
 	local name = Instance.new("TextLabel")
-	name.BackgroundTransparency, name.Position, name.Size = 1, UDim2.fromScale(0.47, 0.25), UDim2.fromScale(0.5, 0.5)
+	name.BackgroundTransparency, name.Position, name.Size = 1, UDim2.fromScale(0.47, 0.12), UDim2.fromScale(0.5, 0.42)
 	name.Font, name.Text, name.TextScaled, name.TextColor3 = Enum.Font.FredokaOne, "", true, Color3.fromRGB(255, 232, 190)
 	name.Parent = gui
-	signs[index] = { picture = picture, name = name, owner = nil }
+	local coin = Instance.new("ImageLabel")
+	coin.BackgroundTransparency, coin.Position, coin.Size, coin.Visible = 1, UDim2.fromScale(0.47, 0.56), UDim2.fromScale(0.16, 0.3), false
+	Art.set(coin, "coin")
+	coin.Parent = gui
+	local gold = name:Clone()
+	gold.Position, gold.Size, gold.TextColor3 = UDim2.fromScale(0.64, 0.58), UDim2.fromScale(0.34, 0.26), Color3.fromRGB(255, 200, 56)
+	gold.TextXAlignment = Enum.TextXAlignment.Left
+	gold.Parent = gui
+	signs[index] = { picture = picture, name = name, coin = coin, gold = gold, owner = nil }
 end
 
 local function label()
@@ -89,6 +99,9 @@ local function label()
 			s.name.Text = if p then p.DisplayName else ""
 			s.picture.Image = if p then `rbxthumb://type=AvatarHeadShot&id={p.UserId}&w=150&h=150` else ""
 		end
+		local rate = p and p:GetAttribute("FarmGold") or 0
+		s.coin.Visible = rate > 0
+		s.gold.Text = if rate > 0 then `{Format.short(rate)}/s` else ""
 	end
 end
 

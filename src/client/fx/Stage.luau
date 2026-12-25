@@ -9,7 +9,8 @@ local shared = game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):Wai
 local Tune = require(shared:WaitForChild("Tune"))
 local Layout = require(shared:WaitForChild("Layout"))
 
-local Stage = { active = false }
+-- subject: what the camera is filming on the road, set while a strike plays
+local Stage = { active = false, subject = nil :: Vector3? }
 local camera = workspace.CurrentCamera
 local player = Players.LocalPlayer
 local rnd = Random.new()
@@ -31,7 +32,7 @@ blur.Parent = Lighting
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "FxScreen"
-gui.IgnoreGuiInset = true
+gui.ScreenInsets = Enum.ScreenInsets.None -- the cinema bars and flashes also cover a phone's notch
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 40
 gui.Parent = player:WaitForChild("PlayerGui")
@@ -101,6 +102,14 @@ RunService:BindToRenderStep("BossHuntCamera", Enum.RenderPriority.Camera.Value +
 	camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	local cf, fov = shot.fn(Clock.t - shot.t0)
+	-- A shot from inside the cliffs moves in along the line to its subject, and widens to keep the same framing.
+	local subject, limit = Stage.subject, Layout.HALF_WIDTH - Tune.get("cameraWallGap")
+	if subject and math.abs(cf.X) > limit and math.abs(subject.X) < limit then
+		local side = if cf.X > 0 then limit else -limit
+		local k = (side - subject.X) / (cf.X - subject.X)
+		cf += (subject - cf.Position) * (1 - k)
+		fov = math.deg(2 * math.atan(math.tan(math.rad((fov or 60) / 2)) / math.max(k, 0.3)))
+	end
 	-- low shots near an edge would end up inside the next step
 	local sunk = Layout.ground(cf.Position) + Tune.get("cameraClearance") - cf.Position.Y
 	if sunk > 0 then
@@ -215,6 +224,7 @@ end
 -- Emergency exit used when an effect fails: everything back to normal at once.
 function Stage.reset()
 	restoreToken += 1
+	Stage.subject = nil
 	shot = nil
 	Clock.scale = 1
 	flash.BackgroundTransparency = 1

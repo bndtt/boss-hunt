@@ -8,6 +8,7 @@ local Data = require(script.Parent.Data)
 local Store = require(script.Parent.Store)
 local Fx = require(script.Parent.Fx)
 local Project = require(script.Parent.Project)
+local Wander = require(script.Parent.Wander)
 local Kit = require(script.Parent.Parent.ui.Kit)
 local Icons = require(script.Parent.Parent.ui.Icons)
 local Tags = require(script.Parent.Parent.ui.Tags)
@@ -19,22 +20,10 @@ local Tune = require(ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Sh
 
 local Farm = {}
 
--- the farm size cap on a resident's radius, as in fx/Creatures
-local MAX_RADIUS = 24
-
 local player = Players.LocalPlayer
 local random = Random.new()
 
-type Resident = {
-	catch: any,
-	creature: any,
-	position: Vector3,
-	facing: Vector3,
-	goal: Vector3?,
-	rest: number,
-	anchor: Part,
-	tag: BillboardGui,
-}
+type Resident = Wander.Walker & { anchor: Part, tag: BillboardGui }
 
 local residents: { [string]: Resident } = {}
 local held: { [string]: boolean } = {}
@@ -50,52 +39,9 @@ local function plot(): CFrame?
 	return Data.Layout.plot(index)
 end
 
-local function randomPoint(radius: number): Vector3?
+local function openPoint(radius: number): Vector3?
 	local center = plot()
-	if not center then
-		return nil
-	end
-	local size = Data.Layout.PLOT_SIZE
-	local reachX = math.max(0, size.X / 2 - radius - 2)
-	local reachZ = math.max(0, size.Z / 2 - radius - 2)
-	return center.Position + Vector3.new(random:NextNumber(-reachX, reachX), 0, random:NextNumber(-reachZ, reachZ))
-end
-
--- The roomiest of a few random points, so that giants do not stand inside each other.
-local function openPoint(radius: number, self: Resident?): Vector3?
-	local best: Vector3?, room = nil, -math.huge
-	for _ = 1, 8 do
-		local point = randomPoint(radius)
-		if not point then
-			return nil
-		end
-		local closest = math.huge
-		for _, other in residents do
-			if other ~= self then
-				local gap = (other.position - point).Magnitude - Fx.radius(other.creature) - radius
-				closest = math.min(closest, gap)
-			end
-		end
-		if closest > room then
-			best, room = point, closest
-		end
-	end
-	return best
-end
-
-local function scaleOf(catch: any): number
-	local size = Data.Config.sizes[catch.size]
-	return if size then size.scale else 1
-end
-
-local function estimateRadius(catch: any): number
-	local scale = scaleOf(catch)
-	return math.min(MAX_RADIUS, Fx.expectedRadius(catch.species, scale) or 3 * scale)
-end
-
-local function restFor(): number
-	local low = Tune.get("farmRestMin")
-	return random:NextNumber(low, math.max(low, Tune.get("farmRestMax")))
+	return if center then Wander.openPoint(center, radius, residents, nil) else nil
 end
 
 local function makeTag(catch: any, anchor: Part): BillboardGui
@@ -128,27 +74,17 @@ end
 local function build(catch: any)
 	local cframe = landing[catch.id]
 	landing[catch.id] = nil
-	local position = if cframe then cframe.Position else openPoint(estimateRadius(catch), nil)
+	local position = if cframe then cframe.Position else openPoint(Wander.radius(catch))
 	if not position then
 		return
 	end
 	local center = plot()
 	local facing = if cframe then cframe.LookVector elseif center then center.LookVector else Vector3.new(0, 0, -1)
-	local creature = Fx.buildCreature(catch.species, catch.rarity, catch.size, true)
-	Fx.creature(creature, "setCFrame", CFrame.lookAt(position, position + facing))
-	Fx.creature(creature, "play", "idle")
+	local resident = Wander.create(catch, position, facing) :: any
 
-	local anchor = Tags.anchor(position + Vector3.new(0, Fx.height(creature) + 0.6, 0))
-	residents[catch.id] = {
-		catch = catch,
-		creature = creature,
-		position = position,
-		facing = facing,
-		goal = nil,
-		rest = random:NextNumber(0.8, 2.5),
-		anchor = anchor,
-		tag = makeTag(catch, anchor),
-	}
+	local anchor = Tags.anchor(position + Vector3.new(0, Fx.height(resident.creature) + 0.6, 0))
+	resident.anchor, resident.tag = anchor, makeTag(catch, anchor)
+	residents[catch.id] = resident
 end
 
 local function remove(id: string)
@@ -202,7 +138,7 @@ end
 -- Picks where the soul should land; release() then builds the resident on that spot.
 function Farm.spot(catch: any): CFrame
 	local center = plot() or CFrame.new()
-	local position = openPoint(estimateRadius(catch), nil) or center.Position
+	local position = openPoint(Wander.radius(catch)) or center.Position
 	local cframe = CFrame.lookAt(position, position + center.LookVector)
 	landing[catch.id] = cframe
 	return cframe
@@ -252,30 +188,6 @@ function Farm.screenBox(id: string): Project.Box?
 	return (box(resident))
 end
 
-local function walk(resident: Resident, dt: number)
-	if resident.rest > 0 then
-		resident.rest -= dt
-		if resident.rest <= 0 then
-			resident.goal = openPoint(Fx.radius(resident.creature), resident)
-			Fx.creature(resident.creature, "play", "walk")
-		end
-		return
-	end
-	local goal = resident.goal
-	local offset = if goal then goal - resident.position else Vector3.zero
-	local step = Tune.get("farmWalkSpeed") * math.sqrt(scaleOf(resident.catch)) * dt
-	if offset.Magnitude <= step then
-		resident.goal = nil
-		resident.rest = restFor()
-		Fx.creature(resident.creature, "play", "idle")
-		return
-	end
-	local direction = offset.Unit
-	resident.facing = resident.facing:Lerp(direction, math.min(1, dt * 6))
-	resident.position += direction * step
-	Fx.creature(resident.creature, "setCFrame", CFrame.lookAt(resident.position, resident.position + resident.facing))
-end
-
 local function placeTags()
 	for _, resident in residents do
 		Tags.place(resident.tag, resident.anchor, resident.position, Fx.height(resident.creature) + 0.6)
@@ -318,8 +230,13 @@ function Farm.start()
 	end)
 
 	RunService.Heartbeat:Connect(function(dt)
+		-- tags are hidden during a show, and play() would bring back residents the strike has put out of the shot
+		if not Tags.isVisible() then
+			return
+		end
+		local center = plot()
 		for _, resident in residents do
-			walk(resident, dt)
+			Wander.step(resident, dt, center, residents)
 		end
 		coinClock += dt
 		if coinClock >= Tune.get("farmCoinEvery") then

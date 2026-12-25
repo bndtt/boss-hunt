@@ -15,6 +15,7 @@ local Fx = require(script.Parent.Parent.Game.Fx)
 local Shop = {}
 
 local gui = Screen.gui("BossHuntShop", 30)
+gui.ClipToDeviceSafeArea = false
 
 local root: TextButton? = nil
 local update: ((any) -> ())? = nil
@@ -198,7 +199,10 @@ function Shop.open()
 		BorderSizePixel = 0,
 		BackgroundColor3 = Color3.new(0, 0, 0),
 		BackgroundTransparency = 0.5,
-		Size = UDim2.fromScale(1, 1),
+		-- far past the safe area, so the dimming reaches every edge of a phone
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(3, 3),
 		Selectable = false,
 	}, gui)
 	backdrop.Activated:Connect(Shop.close)

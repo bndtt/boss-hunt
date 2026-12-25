@@ -645,6 +645,113 @@ test("a pending catch blocks a rare too, and the rare stays", function()
 	equal(profile.beatenRares.rare1, nil)
 end)
 
+local function fields(entry): string
+	local names = {}
+	for key in entry do
+		table.insert(names, key)
+	end
+	table.sort(names)
+	return table.concat(names, ",")
+end
+
+-- The public list must be exactly the residents, in order, with nothing but the five fields.
+local function shows(profile)
+	local list = Rules.publicFarm(profile.residents)
+	equal(#list, #profile.residents, "entries")
+	for index, entry in list do
+		equal(fields(entry), "gold,id,rarity,size,species")
+		for key, value in entry :: any do
+			equal(value, profile.residents[index][key], key)
+		end
+	end
+	return list
+end
+
+test("the public farm list holds five fields and follows farm, replace and retire", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	equal(#Rules.publicFarm(profile.residents), 0, "empty at join")
+	for _ = 1, Config.start.slots do
+		win(ctx, profile, "JellySpirit")
+		farmPending(ctx, profile)
+		shows(profile)
+	end
+	local old = profile.residents[2].id
+	win(ctx, profile, "WildBoar")
+	farmPending(ctx, profile, old)
+	local list = shows(profile)
+	equal(list[2].species, "WildBoar")
+	for _, entry in list do
+		equal(entry.id ~= old, true, "replaced one is gone")
+	end
+	local retired = profile.residents[1].id
+	equal((Session.retire(ctx, profile, retired)), true)
+	for _, entry in shows(profile) do
+		equal(entry.id ~= retired, true, "retired one is gone")
+	end
+end)
+
+test("gold, absorbing and buying leave the public list alone", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	farmPending(ctx, profile)
+	local function written(): string
+		local parts = {}
+		for _, e in Rules.publicFarm(profile.residents) do
+			table.insert(parts, `{e.id} {e.species} {e.rarity} {e.size} {e.gold}`)
+		end
+		return table.concat(parts, ";")
+	end
+	local before = written()
+	Session.accrue(ctx, profile, 3600)
+	win(ctx, profile, "JellySpirit")
+	absorbPending(ctx, profile)
+	profile.gold = 1e9
+	equal((Session.buy(ctx, profile, "slot", nil)), true)
+	equal(written(), before)
+end)
+
+test("the public list is a copy", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JellySpirit")
+	farmPending(ctx, profile)
+	Rules.publicFarm(profile.residents)[1].size = 4
+	equal(profile.residents[1].size, 1)
+end)
+
+test("another player's list keeps only what can be drawn", function()
+	local function entry(id: any, species: any, rarity: any, size: any)
+		return { id = id, species = species, rarity = rarity, size = size, gold = 2 }
+	end
+	for _, junk in { nil :: any, "[]", 7, {}, { a = entry("1", "WildBoar", 1, 1) }, { "x", 3 } } do
+		equal(#Rules.readFarm(Config, junk), 0)
+	end
+	local list = Rules.readFarm(Config, {
+		entry("1", "Dragon", 1, 1),
+		entry(2, "WildBoar", 1, 1),
+		entry("3", "WildBoar", 0, 1),
+		entry("4", "WildBoar", 8, 1),
+		entry("5", "WildBoar", 1, 5),
+		entry("6", "WildBoar", 1.5, 1),
+		entry("7", "WildBoar", "2", 1),
+		entry("8", "WildBoar", 7, 4),
+		entry("8", "MoonWolf", 1, 1),
+		entry("9", "ForestKing", 1, 1),
+	})
+	equal(#list, 2)
+	equal(list[1].id, "8")
+	equal(list[1].species, "WildBoar")
+	equal(list[2].id, "9")
+
+	local many = {}
+	for index = 1, Config.maxSlots + 5 do
+		many[index] = entry(tostring(index), "JellySpirit", 1, 1)
+	end
+	equal(#Rules.readFarm(Config, many), Config.maxSlots)
+end)
+
 print(`{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed", 0)

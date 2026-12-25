@@ -113,30 +113,46 @@ function Layout.fightRoom(at: Vector3): (Vector3?, Vector3?)
 	return nil, nil
 end
 
--- The direction nearest to `wanted` in which a fight around `at` has `ahead` studs of level ground in front of the
--- creature and `behind` studs at its back.
-function Layout.fightFacing(at: Vector3, wanted: Vector3, ahead: number, behind: number): Vector3
+-- How badly a camera at `eye` would be blocked while filming a fight that stands at height y: inside the cliffs, inside
+-- the wall around the boss gate, or low over ground that is higher than the fight.
+local function blocked(eye: Vector3, at: Vector3): number
+	local over = math.max(0, math.abs(eye.X) - (Layout.HALF_WIDTH - 12)) + math.max(0, Layout.ground(eye) - at.Y) * 0.5
+	for _, r in Layout.REGIONS do
+		local wall = Layout.gate(r.id).Position.Z
+		if (eye.Z - wall) * (at.Z - wall) < 0 then
+			over += math.abs(eye.Z - wall)
+		end
+	end
+	return over
+end
+
+-- Which way a fight around `at` should face: `ahead` studs of level ground in front of the creature and `behind` at its
+-- back come first, then a clear view for a camera `far` studs out, then staying near `wanted`. The second result is the
+-- side the camera stands on: 1 = the creature's right, -1 = its left.
+function Layout.fightFacing(at: Vector3, wanted: Vector3, ahead: number, behind: number, far: number?): (Vector3, number)
 	local centre, half = Layout.fightRoom(at)
 	if not centre or not half then
-		return wanted
+		return wanted, 1
 	end
 	local function outside(p: Vector3): number
 		return math.max(0, math.abs(p.X - centre.X) - half.X) + math.max(0, math.abs(p.Z - centre.Z) - half.Z)
 	end
-	local best, least = wanted, math.huge
+	local best, bestSide, least = wanted, 1, math.huge
 	for turn = 0, 180, 10 do
-		for _, side in { 1, -1 } do
-			local dir = CFrame.Angles(0, math.rad(turn * side), 0) * wanted
-			local over = outside(at + dir * ahead) + outside(at - dir * behind)
-			if over < least - 0.01 then
-				best, least = dir, over
+		for _, way in { 1, -1 } do
+			local dir = CFrame.Angles(0, math.rad(turn * way), 0) * wanted
+			local ground = (outside(at + dir * ahead) + outside(at - dir * behind)) * 100
+			for _, side in { 1, -1 } do
+				local right = dir:Cross(Vector3.yAxis) * side
+				local view = if far then blocked(at + (dir + right) * far, at) else 0
+				local cost = ground + view + turn / 60 + (if side == 1 then 0 else 0.5)
+				if cost < least - 1e-4 then
+					best, bestSide, least = dir, side, cost
+				end
 			end
 		end
-		if least <= 0 then
-			break
-		end
 	end
-	return best
+	return best, bestSide
 end
 
 return Layout

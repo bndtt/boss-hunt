@@ -2,7 +2,7 @@
 --   look 0 20 60 0 10 0 (camera at, looking at)
 --   gate 3 (lights that many seals; 5 opens it)     herd (one of each Forest creature on step 1)
 --   strike JadeSaber BullDemon full [step x z degrees size]     (full, tap or weak; anywhere on the Forest road)
---   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     shop     menu (dev menu)
+--   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     menu (dev menu)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
 local RunService = game:GetService("RunService")
@@ -47,6 +47,12 @@ local function run(line: string)
 	started, base = not ending, Clock.t
 	local ground = Layout.step("Forest", tonumber(w[5]) or 3) + Vector3.new(tonumber(w[6]) or 0, 0, tonumber(w[7]) or 0)
 	local at = CFrame.new(ground) * CFrame.Angles(0, math.pi + math.rad(tonumber(w[8]) or 0), 0)
+	-- as in a real fight: herds stand still and out of sight, tags are off
+	local staged = w[1] ~= "gate" and w[1] ~= "herd" and w[1] ~= "look"
+	if staged then
+		require(gameFolder.Targets).setFrozen(true)
+		require(script.Parent.Parent.ui.Tags :: any).setVisible(false)
+	end
 	local hud = {}
 	for _, g in player.PlayerGui:GetDescendants() do
 		if g:IsA("LayerCollector") and g.Name ~= "FxScreen" and g.Enabled then
@@ -114,6 +120,10 @@ local function run(line: string)
 	end)
 	started = false
 	Clock.scale = 1
+	if staged then
+		require(gameFolder.Targets).setFrozen(false)
+		require(script.Parent.Parent.ui.Tags :: any).setVisible(true)
+	end
 	for _, g in hud do
 		g.Enabled = true
 	end
@@ -143,6 +153,9 @@ local REAL: { [string]: (string?) -> () } = {
 	shop = function()
 		local Shop = require(script.Parent.Parent.ui.Shop) :: any
 		if Shop.isOpen() then Shop.close() else Shop.open() end
+	end,
+	neighbour = function(plot)
+		require(gameFolder.Neighbours).fake(tonumber(plot))
 	end,
 	-- one piece of the interface on its own: ui bar | retire | reward | rare | popup
 	ui = function(which)

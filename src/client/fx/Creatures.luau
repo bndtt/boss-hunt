@@ -174,6 +174,12 @@ function Creature:play(mode: string)
 	self.model.Parent = if mode == "hidden" then nil else workspace
 end
 
+-- Holds its pose and costs nothing until rest(false): for giants far away.
+function Creature:rest(on: boolean)
+	self.resting = on
+	self.posed = false
+end
+
 -- Clears the stage: everything except `star` steps out of the shot until it is called with nil.
 function Creatures.solo(star: any?)
 	for c in live do
@@ -212,9 +218,10 @@ function Creature:destroy()
 end
 
 local function update(self, dt: number)
-	if self.mode == "hidden" then
+	if self.mode == "hidden" or self.resting and self.posed then
 		return
 	end
+	self.posed = true
 	if not self.still then
 		self.t += dt
 	end

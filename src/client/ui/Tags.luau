@@ -58,6 +58,10 @@ function Tags.create(adornee: BasePart, design: Vector2, offsetY: number): Billb
 	return billboard
 end
 
+local function show(billboard: BillboardGui)
+	billboard.Enabled = visible and not billboard:GetAttribute("Hidden") and not billboard:GetAttribute("Crowded")
+end
+
 local ceiling: (() -> number)? = nil
 
 -- The HUD says how low its top row reaches, in screen coordinates.
@@ -68,6 +72,7 @@ end
 -- Puts the anchor at the top of something tall, or lower when the tag would then cover the HUD.
 function Tags.place(billboard: BillboardGui, anchor: BasePart, feet: Vector3, height: number)
 	local top = feet + Vector3.new(0, height, 0)
+	local crowded = false
 	local camera = workspace.CurrentCamera
 	if camera and ceiling then
 		local point = camera:WorldToScreenPoint(top)
@@ -81,23 +86,29 @@ function Tags.place(billboard: BillboardGui, anchor: BasePart, feet: Vector3, he
 			if facing > 0.05 then
 				local y = (ray.Origin + ray.Direction * ((top - ray.Origin):Dot(normal) / facing)).Y
 				top = Vector3.new(top.X, math.clamp(y, feet.Y + 1, top.Y), top.Z)
+				-- far off, even its feet are up there: no tag until the player is closer
+				crowded = y < feet.Y + 1
 			end
 		end
 	end
 	anchor.Position = top
+	if crowded ~= (billboard:GetAttribute("Crowded") == true) then
+		billboard:SetAttribute("Crowded", crowded)
+		show(billboard)
+	end
 end
 
 function Tags.setVisible(value: boolean)
 	visible = value
 	for billboard in registry do
-		billboard.Enabled = value and not billboard:GetAttribute("Hidden")
+		show(billboard)
 	end
 end
 
 -- Hides one billboard for good, whatever setVisible does to the rest.
 function Tags.setHidden(billboard: BillboardGui, hidden: boolean)
 	billboard:SetAttribute("Hidden", hidden)
-	billboard.Enabled = visible and not hidden
+	show(billboard)
 end
 
 function Tags.isVisible(): boolean

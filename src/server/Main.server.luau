@@ -1,6 +1,7 @@
 --!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
 
 local Net = require(script.Parent.Net)
 local remotes = Net.create()
@@ -52,6 +53,13 @@ local function sendState(player: Player, record: Record)
 	remotes.State:FireClient(player, Session.snapshot(ctx, record.profile))
 end
 
+-- What the other players see of this farm. Attributes also reach those who join later.
+local function publish(player: Player, record: Record)
+	local residents = record.profile.residents
+	player:SetAttribute("Farm", HttpService:JSONEncode(Rules.publicFarm(residents)))
+	player:SetAttribute("FarmGold", Rules.farmGold(residents))
+end
+
 local function freePlot(): number?
 	for index = 1, Layout.PLOT_COUNT do
 		local taken = false
@@ -95,6 +103,7 @@ local function getRecord(player: Player): Record?
 		slotBoughtAt = -math.huge,
 	}
 	records[player] = record
+	publish(player, record)
 	if record.plot then
 		player:SetAttribute("Plot", record.plot)
 	else
@@ -167,13 +176,21 @@ end
 
 remotes.Choose.OnServerInvoke = function(player: Player, catchId: unknown, mode: unknown, replaceId: unknown)
 	return act(player, function(record)
-		return Session.choose(ctx, record.profile, catchId, mode, replaceId)
+		local ok, reason = Session.choose(ctx, record.profile, catchId, mode, replaceId)
+		if ok and mode == "farm" then
+			publish(player, record)
+		end
+		return ok, reason
 	end)
 end
 
 remotes.Retire.OnServerInvoke = function(player: Player, residentId: unknown)
 	return act(player, function(record)
-		return Session.retire(ctx, record.profile, residentId)
+		local ok, reason = Session.retire(ctx, record.profile, residentId)
+		if ok then
+			publish(player, record)
+		end
+		return ok, reason
 	end)
 end
 

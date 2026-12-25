@@ -160,6 +160,58 @@ function Rules.farmGold(residents: { Catch }): number
 	return total
 end
 
+export type Showing = { id: string, species: string, rarity: number, size: number, gold: number }
+
+-- What everyone else may see of a farm.
+function Rules.publicFarm(residents: { Catch }): { Showing }
+	local list = {}
+	for _, resident in residents do
+		table.insert(list, {
+			id = resident.id,
+			species = resident.species,
+			rarity = resident.rarity,
+			size = resident.size,
+			gold = resident.gold,
+		})
+	end
+	return list
+end
+
+-- Another player's list as it arrived: only the entries that can be drawn, and no more than a farm holds.
+function Rules.readFarm(cfg: any, list: any): { Showing }
+	local result: { Showing } = {}
+	if type(list) ~= "table" then
+		return result
+	end
+	local function isTier(value: any, count: number): boolean
+		return type(value) == "number" and value % 1 == 0 and value >= 1 and value <= count
+	end
+	local ids: { [string]: boolean } = {}
+	for _, entry in ipairs(list :: { any }) do
+		if #result >= cfg.maxSlots then
+			break
+		end
+		if
+			type(entry) == "table"
+			and type(entry.id) == "string"
+			and not ids[entry.id]
+			and Rules.species(cfg, entry.species)
+			and isTier(entry.rarity, #cfg.rarities)
+			and isTier(entry.size, #cfg.sizes)
+		then
+			ids[entry.id] = true
+			table.insert(result, {
+				id = entry.id,
+				species = entry.species,
+				rarity = entry.rarity,
+				size = entry.size,
+				gold = if type(entry.gold) == "number" then entry.gold else 0,
+			})
+		end
+	end
+	return result
+end
+
 -- nil when the weapon cannot be bought
 function Rules.weaponPrice(cfg: any, weaponId: any): number?
 	local weapon = Rules.weapon(cfg, weaponId)

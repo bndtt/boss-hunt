@@ -532,8 +532,9 @@ function SoulOpening.play(q: Request)
 		table.insert(props, wall)
 		pet:flood(BLACK)
 		Stage.lines(0.7, WHITE)
+		-- a sway, not a drift: this shot stays for as long as the player thinks about absorb or farm
 		Stage.shot(function(t)
-			return CFrame.lookAt(VOID + V(-1.4 + t * 0.7, -0.6, (-15 + math.min(1, t) * 1.2) * Tune.get("revealDistance")), VOID), 50
+			return CFrame.lookAt(VOID + V(-1.4 + math.sin(t * 0.37) * 1.9, -0.6, (-15 + math.min(1, t) * 1.2) * Tune.get("revealDistance")), VOID), 50
 		end)
 		local who = 0.3 + 0.045 * rarity
 		Clock.run(who, function(a)
@@ -573,7 +574,7 @@ function SoulOpening.play(q: Request)
 			local dist, rise = 14.6 + (zoom[step] - 1) * 8, (zoom[step] - 1) * 4.6
 			Stage.shot(function(t)
 				local e = Ease.out(math.min(1, t * 2.6))
-				return CFrame.lookAt(VOID + V(-0.9 + t * 0.12, -0.8 - 0.75 * step * e, -dist * Tune.get("revealDistance")), VOID + UP * rise * e), 50
+				return CFrame.lookAt(VOID + V(-0.9 + math.sin(t * 0.2) * 0.6, -0.8 - 0.75 * step * e, -dist * Tune.get("revealDistance")), VOID + UP * rise * e), 50
 			end)
 			Clock.run(0.26, function(a)
 				pet.grow = from + (to - from) * Ease.elastic(a)

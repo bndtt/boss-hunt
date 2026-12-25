@@ -815,14 +815,17 @@ function Strikes.play(q: Request)
 	end
 	local ahead, behind = Strikes.room(weapon, result.win, c.height, c.radius)
 	local cf: CFrame = c.cf
-	cf = CFrame.lookAt(cf.Position, cf.Position + Layout.fightFacing(cf.Position, flat(cf.LookVector), ahead, behind))
+	-- wide shots stand about this far out, both in front of the creature and to its R side
+	local facing, side = Layout.fightFacing(cf.Position, flat(cf.LookVector), ahead, behind, math.max(26, c.height * 1.35) * 0.8)
+	cf = CFrame.lookAt(cf.Position, cf.Position + facing)
 	c:setCFrame(cf)
 	local ctx = {
 		char = q.character, creature = c, result = result, onImpact = q.onImpact, full = full,
-		G = cf.Position, M = c:center(), F = flat(cf.LookVector), R = flat(cf.RightVector), h = c.height, r = c.radius, ahead = ahead, behind = behind,
+		G = cf.Position, M = c:center(), F = flat(cf.LookVector), R = flat(cf.RightVector) * side, h = c.height, r = c.radius, ahead = ahead, behind = behind,
 		stay = nil :: Vector3?, rig = nil :: any,
 	}
 	Stage.begin()
+	Stage.subject = ctx.M
 	Stage.bars(true)
 	ctx.rig = Rig.new(q.character)
 	Creatures.solo(c)
@@ -838,6 +841,7 @@ function Strikes.play(q: Request)
 	end, debug.traceback)
 	c.squash, c.shake, c.lift, c.extra, c.still = Vector3.one, 0, 0, nil, false
 	c:flood(nil)
+	Stage.subject = nil
 	Creatures.solo(nil)
 	Weapons.hide(q.character, false)
 	local G, F = ctx.G, ctx.F
