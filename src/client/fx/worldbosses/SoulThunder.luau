@@ -67,7 +67,7 @@ function SoulThunder.new(crystal: any): any
 		if aim then
 			windT += dt
 			local a = math.clamp(windT / windS, 0, 1)
-			local face = (segs["b" .. aim].pivot :: Vector3) + V(0, 0, -1.05)
+			local face = (segs["b" .. aim].pivot :: Vector3) + V(0, 0, -1.12)
 			-- drawn back towards the player, then down on the skin at the very end
 			local down = Ease.inn(math.clamp((a - 0.6) / 0.4, 0, 1))
 			goal = CFrame.new(face + V(0, 0.9, -2.4) * (1 - down)) * CFrame.Angles(math.rad(-15 - 50 * down), 0, 0)

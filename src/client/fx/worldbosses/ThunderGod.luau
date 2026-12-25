@@ -16,8 +16,8 @@ local VOLT, VIOLET, CLOUD = Color3.fromRGB(255, 214, 50), Color3.fromRGB(170, 11
 local SKY = Color3.fromRGB(150, 130, 225)
 local ID = "ThunderGod"
 local DRUMS = 8
--- the outer drums die first, so the last light is the pair over its head
-local ORDER = { 1, 8, 2, 7, 3, 6, 4, 5 }
+-- The last pair to go dark is the one its head never covers.
+local ORDER = { 1, 8, 2, 7, 4, 5, 3, 6 }
 local rnd = Vfx.rnd
 
 local function turn(x: number, z: number?): CFrame

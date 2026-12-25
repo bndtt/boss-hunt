@@ -21,3 +21,6 @@
 3. The soul at Normal and Celestial: does the mallet land when the colour changes?
 4. On a farm: size 3 with `limit`, walking.
 
+## Not checked
+Nothing ran in Studio: not the scene's look, light, sound or frame rate. Checked in Blender pictures (model, dark drums, drum beat, walk, mallet path) and with the tests (run 73, dev 15, save 38, world 28, fx 35). The giant has 29,000 triangles in 57 pieces.
+`docs/CONTRACT.md` is not changed; "World bosses" there should name the list order and `fx/worldbosses/`.
