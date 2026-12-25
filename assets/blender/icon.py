@@ -1,6 +1,6 @@
 """The game icon: a tiny hero with the Dragonfang Scythe before the giant Nine-Tailed Fox. Three versions.
    DRAFT=1 blender -b --factory-startup --python-exit-code 1 -P assets/blender/icon.py -- a b c
-Roblox allows no violent contact in store pictures: the blade never touches the fox, in space or on screen.
+Roblox allows no violent contact in store pictures: the blade never touches the fox.
 Writes assets/store/icon_<x>.png (512) and the phone sizes in assets/store/check."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from store_kit import *
@@ -30,7 +30,7 @@ def b():
     """Under a blood moon, from the side: he leaps at the open jaws."""
     start('#4a1450', .5)
     fox((-17.5, -20, 12), rot(0, -34, 0), 1.45, fan=.12, pose={'chest': (-8, -4, 0), 'neck': (-10, -14, 0), 'head': (22, -14, 0), 'jaw': (-34, 0, 0), 'earR': (-14, 0, 0), 'earL': (-14, 0, 0)}, rim=[('#ffb060', 2.2, (.5, .5, .6), 1.8)], sat=1.15)
-    W = place(hero(side=.9, wind=.6), (18, 15, -16), rot(0, -90, 0) @ rot(-22, 0, 0), 1.75, pose={'armR': (-165, 0, 10), 'foreR': (-10, 0, 0), 'armL': (-120, 0, -10), 'legR': (60, 0, 0), 'shinR': (-85, 0, 0), 'legL': (-25, 0, 0), 'shinL': (-50, 0, 0), 'head': (10, 0, 0)}, rim=[('#ffd070', 1.6, (0, .5, .8), 1.8)])
+    W = place(hero(side=.9, wind=.6), (18, 15, -16), rot(0, 82, 0) @ rot(-22, 0, 0), 1.75, pose={'armR': (-165, 0, 10), 'foreR': (-10, 0, 0), 'armL': (-120, 0, -10), 'legR': (60, 0, 0), 'shinR': (-85, 0, 0), 'legL': (-25, 0, 0), 'shinL': (-50, 0, 0), 'head': (10, 0, 0)}, rim=[('#ffd070', 1.6, (0, .5, .8), 1.8)])
     hold(W, 'foreR', 'DragonScythe', rot(0, 0, 26) @ rot(0, 90, 0), 1.08, glow=4, rim=[('#ff9a70', .8, None, 3)])
     sun((.7, .6, -.7), 1.8, '#ffe2cc', 5); sun((.3, .5, .9), 4, '#ff9a5a', 4)
     f = shoot((3, 18, -76), (0, 22, 0), 42)

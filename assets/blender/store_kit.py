@@ -138,12 +138,13 @@ def blur(a, s):
     return resize(b, h, w)
 def over(bg, fg): o = bg.copy(); o[..., :3] = bg[..., :3] * (1 - fg[..., 3:4]) + fg[..., :3]; return o
 def finish(im, path, out, bloom=(1.0, .5), expo=1.0, vignette=.25, sat=1.12, contrast=1.08, at=(.5, .5), small=()):
-    """Bloom, a filmic shoulder that keeps strong colours strong, vignette, contrast; then scaled down in linear light."""
+    """Bloom, a filmic shoulder that keeps strong colours strong (hot reds burn to yellow, not pink), vignette, contrast; then scaled down in linear light."""
     h, w = im.shape[:2]; a = np.maximum(im[..., :3], 0) * expo; hot = np.minimum(np.maximum(a - bloom[0], 0), 6); u = h / 1024
     for s, k in ((5, .5), (16, .32), (46, .2), (120, .12)): a = a + blur(hot, s * u) * k * bloom[1] * 2
     X, Y = grid(h, w); d = np.hypot((X - at[0]) * 1.2, (Y - at[1]) * 1.2); a *= (1 - vignette * np.clip(d - .25, 0, 1) * 1.6)[..., None]
     lum = a @ np.array((.2126, .7152, .0722)); a = np.maximum(lum[..., None] + (a - lum[..., None]) * sat, 0)
-    pk = a.max(2, keepdims=True); t = np.where(pk > .6, .6 + .4 * (1 - np.exp(-(pk - .6) / .4)), pk); a = a / np.maximum(pk, 1e-6) * t; a = a + (1 - a) * np.clip((pk - 1.6) / 7, 0, .85)
+    pk = a.max(2, keepdims=True); t = np.where(pk > .6, .6 + .4 * (1 - np.exp(-(pk - .6) / .4)), pk); a = a / np.maximum(pk, 1e-6) * t; warm = np.clip(1.6 * (a[..., :1] - a[..., 2:]) / np.maximum(pk, 1e-6), 0, 1); goal = 1 - warm * np.array((0, .22, .72))
+    a = a + (np.maximum(goal, a) - a) * np.clip((pk - 1.2) / 5, 0, .85)
     a = np.clip(a, 0, 1); full = a
     def save(b, p):
         s = np.where(b <= .0031308, b * 12.92, 1.055 * np.maximum(b, 1e-9) ** (1 / 2.4) - .055); s = np.clip(.42 + (s - .42) * contrast, 0, 1); H, W = s.shape[:2]; i = bpy.data.images.new('o', W, H, alpha=False); i.colorspace_settings.name = 'sRGB'; q = np.ones((H, W, 4), 'f4'); q[..., :3] = s[::-1]; i.pixels.foreach_set(q.ravel()); i.filepath_raw = str(p); i.file_format = 'PNG'; i.save(); bpy.data.images.remove(i)
