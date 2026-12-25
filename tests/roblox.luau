@@ -434,6 +434,7 @@ local workspace = new("Workspace")
 workspace.GetServerTimeNow = function() return 1_800_000_000 + now end
 local camera = new("Camera")
 camera.FieldOfView, camera.CameraType = 70, Enum.CameraType.Custom
+camera.ViewportSize = { X = 800, Y = 370 }
 workspace.CurrentCamera = camera
 function methods:BulkMoveTo(parts, cfs)
 	for i, p in parts do

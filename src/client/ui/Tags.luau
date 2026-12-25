@@ -93,7 +93,9 @@ function Tags.place(billboard: BillboardGui, anchor: BasePart, feet: Vector3, he
 			end
 		end
 	end
-	anchor.Position = top
+	if anchor.Position ~= top then
+		anchor.Position = top
+	end
 	if crowded ~= (billboard:GetAttribute("Crowded") == true) then
 		billboard:SetAttribute("Crowded", crowded)
 		show(billboard)

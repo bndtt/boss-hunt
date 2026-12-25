@@ -2,6 +2,7 @@
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
 
+local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
 local folder = script.Parent:WaitForChild("meshes")
 local Mesh = {}
 
@@ -228,11 +229,74 @@ function Mesh.puppet(name: string, parent: Instance?)
 		base[i] = p.Transparency
 	end
 	model.Parent = parent or workspace
-	return setmetatable({ asset = asset, model = model, parts = parts, base = base, cf = CFrame.identity, scale = 1, stretch = Vector3.one, pose = {}, shown = nil }, Puppet)
+	return setmetatable({ asset = asset, model = model, parts = parts, base = base, cf = CFrame.identity, scale = 1, stretch = Vector3.one, pose = {}, shown = nil, frames = {}, cfs = table.create(#parts) }, Puppet)
+end
+
+-- What never changes between frames: each segment's step from its parent's pivot, each part's from its segment's pivot.
+type Plan = { names: { string }, parents: { number }, steps: { Vector3 }, segs: { number }, offsets: { Vector3 } }
+local plans: { [Asset]: Plan } = {}
+local function planOf(asset: Asset): Plan
+	local plan = plans[asset]
+	if not plan then
+		plan = { names = asset.order, parents = {}, steps = {}, segs = {}, offsets = {} }
+		local at: { [string]: number } = {}
+		for i, name in asset.order do
+			local s = asset.segs[name]
+			at[name] = i
+			plan.parents[i] = if s.parent then at[s.parent] else 0
+			plan.steps[i] = if s.parent then s.pivot - asset.segs[s.parent].pivot else s.pivot
+		end
+		for i, piece in asset.pieces do
+			plan.segs[i] = at[piece.seg]
+			plan.offsets[i] = piece.center - asset.segs[piece.seg].pivot
+		end
+		plans[asset] = plan
+	end
+	return plan
+end
+
+local function scaled(list: { Vector3 }, k: number): { CFrame }
+	local out = table.create(#list)
+	for i, v in list do
+		out[i] = CFrame.new(v * k)
+	end
+	return out
+end
+
+function Puppet:place()
+	local plan, k, pose = planOf(self.asset), self.scale, self.pose
+	if self.placedAt ~= k then
+		self.steps, self.offsets, self.placedAt = scaled(plan.steps, k), scaled(plan.offsets, k), k
+	end
+	local frames, cfs, steps, offsets, parents, segs = self.frames, self.cfs, self.steps, self.offsets, plan.parents, plan.segs
+	for i, name in plan.names do
+		local up = parents[i]
+		local frame = (if up == 0 then self.cf else frames[up]) * steps[i]
+		local turn = pose[name]
+		if turn then
+			local slide = turn.Position
+			frame *= if k == 1 or slide == Vector3.zero then turn else turn + slide * (k - 1)
+		end
+		frames[i] = frame
+	end
+	for i, offset in offsets do
+		cfs[i] = frames[segs[i]] * offset
+	end
+	workspace:BulkMoveTo(self.parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
 function Puppet:apply()
 	local asset, k, stretch = self.asset, self.scale, self.stretch
+	if stretch == Vector3.one then
+		if self.sized ~= k or self.stretched then
+			for i, piece in asset.pieces do
+				self.parts[i].Size = (piece.size * k):Max(Vector3.one * 0.002)
+			end
+			self.sized, self.stretched = k, nil
+		end
+		self:place()
+		return
+	end
 	local world: { [string]: CFrame } = {}
 	for _, name in asset.order do
 		local s = asset.segs[name]
@@ -240,24 +304,22 @@ function Puppet:apply()
 		local pose = self.pose[name]
 		world[name] = if pose then up * CFrame.new(s.pivot) * pose * CFrame.new(-s.pivot) else up
 	end
-	local cfs = table.create(#self.parts)
-	local size = k * stretch
-	local uniform = stretch == Vector3.one
+	local cfs, size, last = self.cfs, k * stretch, self.stretched
+	-- resizing is the dearest thing to do to a part, so a change nobody would see waits
+	local resize = self.sized ~= k or not last or (stretch - last).Magnitude >= Tune.get("powerSquash")
 	for i, piece in asset.pieces do
 		local l = world[piece.seg] * CFrame.new(piece.center)
 		cfs[i] = self.cf * (l.Rotation + l.Position * size)
-		if self.sized ~= k or not uniform or self.stretched then
+		if resize then
 			-- Stretch is given in the model's axes; map it onto the part's own axes so a turned limb squashes the right way.
-			local s = if uniform then Vector3.one else l:VectorToObjectSpace(stretch):Abs()
-			if not uniform then
-				local rx, ry, rz = l.RightVector, l.UpVector, l.LookVector
-				s = Vector3.new((rx * stretch).Magnitude, (ry * stretch).Magnitude, (rz * stretch).Magnitude)
-			end
+			local rx, ry, rz = l.RightVector, l.UpVector, l.LookVector
+			local s = Vector3.new((rx * stretch).Magnitude, (ry * stretch).Magnitude, (rz * stretch).Magnitude)
 			self.parts[i].Size = (piece.size * k * s):Max(Vector3.one * 0.002)
 		end
 	end
-	self.sized = k
-	self.stretched = not uniform
+	if resize then
+		self.sized, self.stretched = k, stretch
+	end
 	workspace:BulkMoveTo(self.parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 end
 

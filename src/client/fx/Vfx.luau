@@ -117,11 +117,16 @@ function Vfx.slash(cf: CFrame, radius: number, seconds: number, color: Color3, k
 	return core
 end
 
+-- Fewer of everything that comes in dozens where the device is weak, but never none.
+local function share(count: number): number
+	return math.max(1, math.floor(count * Tune.get("powerSparks") + 0.5))
+end
+
 -- Pieces thrown out with their own weight. Handles hundreds of pieces in one job.
 type ShardOpts = { shape: string?, count: number, color: Color3, color2: Color3?, speed: number, up: number?, gravity: number?, size: number, life: number, drag: number?, material: Enum.Material?, flat: boolean?, floor: number?, home: (() -> Vector3)?, spread: number? }
 function Vfx.shards(at: Vector3, o: ShardOpts)
 	local list, parts, cfs = {}, {}, {}
-	for i = 1, o.count do
+	for i = 1, share(o.count) do
 		local d = rnd:NextUnitVector()
 		if o.flat then
 			d = (d * Vector3.new(1, 0.15, 1)).Unit
@@ -266,14 +271,14 @@ end
 
 function Vfx.burst(at: Vector3, kind: string, count: number, color: Color3, scale: number?)
 	local p, e = emitter(CFrame.new(at), kind, color, scale or 1)
-	e:Emit(count)
+	e:Emit(share(count))
 	task.delay(2.4, p.Destroy, p)
 end
 
 -- A running emitter; move it through .CFrame and call stop().
 function Vfx.stream(at: CFrame, kind: string, rate: number, color: Color3, scale: number?, box: Vector3?)
 	local p, e = emitter(at, kind, color, scale or 1, box)
-	e.Rate = rate
+	e.Rate = rate * Tune.get("powerSparks")
 	e.Enabled = true
 	return p, function()
 		e.Enabled = false
