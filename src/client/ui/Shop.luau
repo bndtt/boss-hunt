@@ -14,6 +14,18 @@ local Fx = require(script.Parent.Parent.Game.Fx)
 
 local Shop = {}
 
+-- Two rows of cards; the farm card takes the last two places.
+local WIDTH, HEADER, GAP = 616, 58, 8
+local CARD_HEIGHT = 120
+local COLUMNS = math.ceil((#Data.Config.weapons + 2) / 2)
+local CARD_WIDTH = (WIDTH - 36 - GAP * (COLUMNS - 1)) / COLUMNS
+local HEIGHT = HEADER + CARD_HEIGHT * 2 + GAP + 14
+
+local function place(index: number): UDim2
+	local column, row = (index - 1) % COLUMNS, (index - 1) // COLUMNS
+	return UDim2.fromOffset(18 + column * (CARD_WIDTH + GAP), HEADER + row * (CARD_HEIGHT + GAP))
+end
+
 local gui = Screen.gui("BossHuntShop", 30)
 gui.ClipToDeviceSafeArea = false
 
@@ -54,8 +66,8 @@ end
 local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 	local id = weapon.id
 	local card = Kit.button(panel, {
-		Position = UDim2.fromOffset(20 + (index - 1) * 146, 66),
-		Size = UDim2.fromOffset(138, 156),
+		Position = place(index),
+		Size = UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT),
 	}, function()
 		local state = Store.get()
 		if not state then
@@ -76,16 +88,17 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 		end
 	end)
 
-	local art = Kit.box(card, { Position = UDim2.fromScale(-0.02, -0.17), Size = UDim2.fromScale(1.04, 0.86) })
+	local art = Kit.box(card, { Position = UDim2.fromScale(0, -0.07), Size = UDim2.fromScale(1, 0.72) })
 	Fx.weaponIcon(id, art)
-	Icons.make(card, "power", { Position = UDim2.fromScale(0.18, 0.59), Size = UDim2.fromScale(0.22, 0.19), ZIndex = 3 })
-	Kit.text(card, {
-		Position = UDim2.fromScale(0.41, 0.62),
-		Size = UDim2.fromScale(0.42, 0.15),
+	local strength = Kit.box(card, { Size = UDim2.fromScale(0.6, 0.22), ZIndex = 3 })
+	Icons.make(strength, "power", { Size = UDim2.fromScale(0.36, 1), ZIndex = 3 })
+	Kit.text(strength, {
+		Position = UDim2.fromScale(0.36, 0.09),
+		Size = UDim2.fromScale(0.62, 0.82),
 		Text = `x{weapon.damage}`,
 		ZIndex = 3,
 	})
-	local status = Kit.box(card, { Position = UDim2.fromScale(0.1, 0.78), Size = UDim2.fromScale(0.8, 0.15) })
+	local status = Kit.box(card, { Position = UDim2.fromScale(0.1, 0.76), Size = UDim2.fromScale(0.8, 0.18), ZIndex = 3 })
 
 	local shown = ""
 	return function(state: any)
@@ -98,6 +111,8 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 		end
 		shown = key
 		status:ClearAllChildren()
+		-- to the left while the boss that drops it stands on the right
+		strength.Position = UDim2.fromScale(if owned or weapon.price then 0.2 else 0.05, 0.55)
 		Kit.skin(card, if equipped then "jade" elseif owned or affordable then "night" elseif weapon.price then "dim" else "red")
 		if equipped then
 			Icons.make(status, "check", { Position = UDim2.fromScale(0.38, 0), Size = UDim2.fromScale(0.24, 1) })
@@ -107,10 +122,10 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 			coinRow(status, weapon.price, affordable)
 		else
 			-- the reward weapon: a lock next to the creature that drops it
-			Icons.make(status, "lock", { Position = UDim2.fromScale(0.18, 0), Size = UDim2.fromScale(0.24, 1) }, Theme.gold)
+			Icons.make(status, "lock", { Position = UDim2.fromScale(0.08, 0), Size = UDim2.fromScale(0.24, 1) }, Theme.gold)
 			local species = Data.Rules.rewardBoss(Data.Config, id)
 			if species then
-				local boss = Kit.box(status, { Position = UDim2.fromScale(0.5, -0.45), Size = UDim2.fromScale(0.4, 1.8) })
+				local boss = Kit.box(status, { Position = UDim2.fromScale(0.52, -1.35), Size = UDim2.fromScale(0.52, 2.4) })
 				Fx.picture(boss, species, 1, 1)
 			end
 		end
@@ -118,12 +133,17 @@ local function weaponCard(panel: Frame, index: number, weapon: any): (any) -> ()
 end
 
 local function slotRow(panel: Frame): (any) -> ()
-	local holder = Kit.box(panel, { Position = UDim2.fromOffset(20, 234), Size = UDim2.fromOffset(576, 58) })
+	local first = #Data.Config.weapons + 1
+	local cells = COLUMNS * 2 - first + 1
+	local width = cells * CARD_WIDTH + (cells - 1) * GAP
+	local holder = Kit.panel(panel, { Position = place(first), Size = UDim2.fromOffset(width, CARD_HEIGHT), Tone = "night" })
+	local step = (width - 20) / Data.Config.maxSlots
+	local side = math.min(44, step - 4)
 	local boxes: { Frame } = {}
 	for index = 1, Data.Config.maxSlots do
 		local box = Kit.panel(holder, {
-			Position = UDim2.fromOffset((index - 1) * 56, 4),
-			Size = UDim2.fromOffset(48, 48),
+			Position = UDim2.fromOffset(10 + (index - 0.5) * step - side / 2, 10),
+			Size = UDim2.fromOffset(side, side),
 			Tone = "night",
 			Frame = 0.75,
 		})
@@ -131,9 +151,9 @@ local function slotRow(panel: Frame): (any) -> ()
 	end
 
 	local buy = Kit.button(holder, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromOffset(576, 0),
-		Size = UDim2.fromOffset(170, 54),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 61),
+		Size = UDim2.fromOffset(190, 50),
 		Tone = "gold",
 	}, function()
 		local state = Store.get()
@@ -146,9 +166,9 @@ local function slotRow(panel: Frame): (any) -> ()
 			Sfx.play("deny")
 		end
 	end)
-	Icons.make(buy, "home", { Position = UDim2.fromOffset(7, 3), Size = UDim2.fromOffset(46, 46) })
-	Kit.text(buy, { Position = UDim2.fromOffset(46, 7), Size = UDim2.fromOffset(24, 16), Text = "+1" })
-	local price = Kit.box(buy, { Position = UDim2.fromOffset(68, 12), Size = UDim2.fromOffset(94, 30) })
+	Icons.make(buy, "home", { Position = UDim2.fromOffset(9, 2), Size = UDim2.fromOffset(44, 44) })
+	Kit.text(buy, { Position = UDim2.fromOffset(49, 6), Size = UDim2.fromOffset(24, 16), Text = "+1" })
+	local price = Kit.box(buy, { Position = UDim2.fromOffset(78, 10), Size = UDim2.fromOffset(98, 30) })
 	-- what each box holds: a resident's picture, nothing, or a lock
 	local held: { string } = {}
 
@@ -160,7 +180,7 @@ local function slotRow(panel: Frame): (any) -> ()
 			local holds = if resident then `{resident.id}` elseif open then "empty" else "lock"
 			if held[index] ~= holds then
 				held[index] = holds
-				Kit.skin(box, if open then "jade" else "night")
+				Kit.skin(box, if open then "jade" else "dim")
 				local old = box:FindFirstChild("Holds")
 				if old then
 					old:Destroy()
@@ -214,9 +234,10 @@ function Shop.open()
 	local holder = Kit.box(backdrop, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 8),
-		Size = UDim2.fromOffset(616, 306),
+		Size = UDim2.fromOffset(WIDTH, HEIGHT),
 	})
-	Screen.fit(gui, holder, 690, 404, 0.55, 1.8)
+	-- the roof stands 43 above the panel; the tassels may hang over the edge of a small phone
+	Screen.fit(gui, holder, 690, HEIGHT + 78, 0.55, 1.8)
 	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1) })
 	Kit.roof(panel, 676, 52, 9)
 	Kit.tassel(panel, 0.04, 34)
@@ -224,17 +245,17 @@ function Shop.open()
 	Kit.frets(panel, 16, 9, { 3, 4 })
 	Kit.blocker(panel)
 
-	Icons.make(panel, "coin", { Position = UDim2.fromOffset(20, 12), Size = UDim2.fromOffset(40, 40) })
+	Icons.make(panel, "coin", { Position = UDim2.fromOffset(20, 10), Size = UDim2.fromOffset(38, 38) })
 	local gold = Kit.text(panel, {
-		Position = UDim2.fromOffset(66, 21),
+		Position = UDim2.fromOffset(64, 18),
 		Size = UDim2.fromOffset(200, 25),
 		TextColor3 = Theme.gold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
 	local close = Kit.button(panel, {
-		Position = UDim2.fromOffset(556, 12),
-		Size = UDim2.fromOffset(46, 46),
+		Position = UDim2.fromOffset(WIDTH - 58, 8),
+		Size = UDim2.fromOffset(42, 42),
 		Tone = "red",
 		ZIndex = 7,
 	}, Shop.close)
