@@ -141,6 +141,8 @@ local function run(body: (Alive) -> (() -> ())?)
 	Stats.close()
 	RetireCard.close()
 	Reward.close()
+	-- a HUD button a gamepad had selected would keep its selection behind the show, and take the stick and A after it
+	Modal.focus(nil)
 
 	local ok, after = xpcall(body, debug.traceback, alive)
 	if not ok then
