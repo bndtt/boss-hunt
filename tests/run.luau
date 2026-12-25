@@ -464,6 +464,12 @@ test("the snapshot is a copy", function()
 	equal(profile.owned.JinguBang, nil)
 	equal(state.goldPerSec, Rules.farmGold(profile.residents))
 	equal(state.seen["JellySpirit:1:1"], true)
+
+	local tick = Session.tick(ctx, profile)
+	equal(tick.partial, true)
+	equal(tick.gold, state.gold)
+	equal(tick.goldPerSec, state.goldPerSec)
+	equal(tick.seen, nil, "the book is not sent every second")
 end)
 
 test("the Forest has five steps and a boss", function()
@@ -782,11 +788,11 @@ test("the rare roll covers both ends of its tables", function()
 end)
 
 local function rareOnRoad(species: string, rarity: number, size: number)
-	return { id = "rare1", species = species, rarity = rarity, size = size, expiresAt = 100 }
+	return { id = "rare1", species = species, rarity = rarity, size = size, expiresAt = 100, beatenBy = {} }
 end
 
 local function strikeRare(ctx, profile, species: string, rare, id: any, now: number)
-	return Session.strike(ctx, profile, species, 0, { id = id, rare = rare, now = now })
+	return Session.strike(ctx, profile, species, 0, { id = id, rare = rare, now = now, player = profile })
 end
 
 test("a rare win gives exactly what was announced, once per player", function()
@@ -850,7 +856,7 @@ test("a rare in a closed region is refused, and is still there once the region o
 	equal(ok, false)
 	equal(reason, "sealed")
 	equal(profile.catches, 0)
-	equal(profile.beatenRares.rare1, nil)
+	equal(next(rare.beatenBy), nil)
 	profile.seals[FOREST.boss] = true
 	equal((strikeRare(ctx, profile, "Scarab", rare, "rare1", 2)), true)
 end)
@@ -912,7 +918,7 @@ test("a pending catch blocks a rare too, and the rare stays", function()
 	local ok, reason = strikeRare(ctx, profile, "JellySpirit", rare, "rare1", 1)
 	equal(ok, false)
 	equal(reason, "pending")
-	equal(profile.beatenRares.rare1, nil)
+	equal(next(rare.beatenBy), nil)
 end)
 
 local function fields(entry): string

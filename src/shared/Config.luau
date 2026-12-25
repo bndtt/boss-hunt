@@ -92,6 +92,10 @@ return {
 
 	overkill = { goldSeconds = 10, cap = 2 },
 
+	-- a farm earns this share of its gold while its owner is away, for at most this many hours. Away for less than
+	-- notice seconds it is paid without a word
+	offline = { rate = 0.5, hours = 8, notice = 60 },
+
 	timing = {
 		goodMin = 0.40,
 		goodMax = 0.80,

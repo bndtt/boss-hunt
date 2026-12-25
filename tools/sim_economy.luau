@@ -251,6 +251,7 @@ local function playOnce(policyName: string, quality: string, options: Options)
 				rare = Rules.rollRare(Config, region.id, math.random, 50, 20)
 				rare.id = `rare{rareCount}`
 				rare.expiresAt = rareAt + Config.rare.life
+				rare.beatenBy = {}
 				rareAt += nextGap()
 			end
 
@@ -260,7 +261,7 @@ local function playOnce(policyName: string, quality: string, options: Options)
 				local walk = math.abs(AT[index] - position) / WALK_SPEED
 				if elapsed + walk < rare.expiresAt then
 					target = index
-					attempt = { id = rare.id, rare = rare, now = elapsed + walk }
+					attempt = { id = rare.id, rare = rare, now = elapsed + walk, player = 1 }
 				end
 			end
 

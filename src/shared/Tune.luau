@@ -72,6 +72,8 @@ Tune.specs = {
 	spec("Board", "boardEvery", "Seconds between updates", 1.5, 1, 5, 0.5),
 	spec("Board", "boardRows", "Rows", 8, 1, 8, 1),
 	spec("Board", "boardDistance", "Readable from", 220, 40, 500, 10),
+	spec("Welcome back", "welcomeWait", "Seconds before the card", 1.5, 0, 10, 0.5),
+	spec("Welcome back", "welcomeCount", "Seconds the gold counts up", 1.4, 0, 5, 0.1),
 	spec("Guide", "guideIdle", "Seconds lost before arrows appear", 8, 1, 60, 1),
 	spec("Guide", "guideProgress", "Studs nearer that counts as on the way", 10, 2, 40, 1),
 	spec("Guide", "guideArrive", "Arrows end this close to the goal", 22, 6, 60, 1),

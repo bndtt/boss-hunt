@@ -2,6 +2,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local AnalyticsService = game:GetService("AnalyticsService")
 
 local Net = require(script.Parent.Net)
 local remotes = Net.create()
@@ -11,27 +13,81 @@ local Config = require(modules:WaitForChild("Config")) :: any
 local Rules = require(modules:WaitForChild("Rules")) :: any
 local Layout = require(modules:WaitForChild("Layout")) :: any
 local Session = require(script.Parent.Session)
+local Save = require(script.Parent.Save)
+local Vault = require(script.Parent.Vault)
+local Analytics = require(script.Parent.Analytics)
 
 local rng = Random.new()
 local ctx = {
 	cfg = Config,
 	rules = Rules,
+	session = Session,
 	random = function(): number
 		return rng:NextNumber()
 	end,
 }
 
--- Session only: nothing is saved when a player leaves.
+-- Exists only once the player's save has been read; until then every request is answered "busy".
 type Record = {
+	player: Player,
 	profile: Session.Profile,
+	-- what the farm earned before this session, for the client's welcome card
+	away: any,
 	paidAt: number,
-	plot: number?,
 	hold: { species: string, at: number }?,
 	struckAt: number,
 	slotBoughtAt: number,
 }
 
 local records: { [Player]: Record } = {}
+local plots: { [Player]: number } = {}
+
+local analytics = Analytics.new({
+	service = if RunService:IsStudio() then nil else AnalyticsService,
+	source = Enum.AnalyticsEconomyFlowType.Source,
+	sink = Enum.AnalyticsEconomyFlowType.Sink,
+	now = os.clock,
+	players = function(): number
+		return #Players:GetPlayers()
+	end,
+})
+
+local vaultSessions: { [Player]: Vault.Session } = {}
+local LOAD_PROBLEMS: { [string]: string } = {
+	locked = "Your farm is still open on another server. Please join again in a minute.",
+	newer = "This server is out of date. Please join again.",
+}
+
+-- Shutting down has 30 seconds in all.
+local SHUTDOWN_SECONDS = 25
+
+-- Kept in this server's memory only: a permanent store needs Artemis' approval, and would replace this one line.
+local store = Vault.memory()
+
+local vault = Vault.new({
+	store = store,
+	server = if game.JobId ~= "" then game.JobId else HttpService:GenerateGUID(false),
+	unpack = function(data)
+		return Save.unpack(ctx, data, os.time())
+	end,
+	now = os.time,
+	wait = function(seconds)
+		task.wait(seconds)
+	end,
+	spawn = function(body)
+		task.spawn(body)
+	end,
+	onLost = function(session)
+		for player, own in vaultSessions do
+			if own == session then
+				player:Kick("Your farm was opened on another server.")
+			end
+		end
+	end,
+	warn = function(problem)
+		warn(`[BossHunt] {problem}`)
+	end,
+})
 
 -- one rare spawn at a time in each region, by region id, shared by everyone
 local rares: { [string]: any } = {}
@@ -51,17 +107,27 @@ local function rarePayload(rare: any): any
 	local payload = table.clone(rare)
 	payload.endsIn = math.max(0, rare.expiresAt - os.clock())
 	payload.expiresAt = nil
+	payload.beatenBy = nil
 	return payload
 end
 
 local function pay(record: Record)
 	local now = os.clock()
-	Session.accrue(ctx, record.profile, now - record.paidAt)
+	local profile = record.profile
+	local before = profile.gold
+	Session.accrue(ctx, profile, now - record.paidAt)
 	record.paidAt = now
+	analytics.earned(record.player, "Farm", profile.gold - before, profile.gold)
+end
+
+local function fullState(record: Record): any
+	local state = Session.snapshot(ctx, record.profile)
+	state.away = record.away
+	return state
 end
 
 local function sendState(player: Player, record: Record)
-	remotes.State:FireClient(player, Session.snapshot(ctx, record.profile))
+	remotes.State:FireClient(player, fullState(record))
 end
 
 -- What the other players see of this farm. Attributes also reach those who join later.
@@ -74,8 +140,8 @@ end
 local function freePlot(): number?
 	for index = 1, Layout.PLOT_COUNT do
 		local taken = false
-		for _, record in records do
-			if record.plot == index then
+		for _, plot in plots do
+			if plot == index then
 				taken = true
 				break
 			end
@@ -97,38 +163,59 @@ local function placeAtSpawn(character: Model)
 	end
 end
 
+-- nil while the save is still being read, and for good when that failed.
 local function getRecord(player: Player): Record?
-	local existing = records[player]
-	if existing then
-		return existing
+	return records[player]
+end
+
+-- Yields until the player's save has been read.
+local function loadRecord(player: Player)
+	local record: Record? = nil
+	local session = vault.open(tostring(player.UserId), function(profile)
+		if record then
+			pay(record)
+		end
+		return Save.pack(ctx, profile, os.time())
+	end)
+	vaultSessions[player] = session
+	if not vault.load(session) then
+		-- playing on without the save would end in losing either the save or this session
+		if session.state == "failed" and player.Parent == Players then
+			player:Kick(LOAD_PROBLEMS[session.reason or ""] or "Your farm could not be loaded. Please join again.")
+		end
+		return
 	end
-	if player.Parent ~= Players then
-		return nil
-	end
-	local record: Record = {
-		profile = Session.new(ctx),
+	local loaded: Record = {
+		player = player,
+		profile = session.profile,
+		away = session.away,
 		paidAt = os.clock(),
-		plot = freePlot(),
 		hold = nil,
 		struckAt = -math.huge,
 		slotBoughtAt = -math.huge,
 	}
-	records[player] = record
-	publish(player, record)
-	if record.plot then
-		player:SetAttribute("Plot", record.plot)
-	else
-		warn(`[BossHunt] no free farm plot for {player.Name}; set the server size to {Layout.PLOT_COUNT}`)
-	end
-	return record
+	record = loaded
+	records[player] = loaded
+	analytics.join(player, Config, loaded.profile, if loaded.away then loaded.away.gold else 0)
+	publish(player, loaded)
+	sendState(player, loaded)
 end
 
 local function addPlayer(player: Player)
-	if not getRecord(player) then
+	if vaultSessions[player] or player.Parent ~= Players then
 		return
 	end
+	task.spawn(loadRecord, player)
+
+	local plot = freePlot()
+	if plot then
+		plots[player] = plot
+		player:SetAttribute("Plot", plot)
+	else
+		warn(`[BossHunt] no free farm plot for {player.Name}; set the server size to {Layout.PLOT_COUNT}`)
+	end
 	for _, rare in rares do
-		if os.clock() < rare.expiresAt then
+		if os.clock() < rare.expiresAt and not rare.beatenBy[player.UserId] then
 			remotes.Rare:FireClient(player, rarePayload(rare))
 		end
 	end
@@ -136,6 +223,18 @@ local function addPlayer(player: Player)
 	if player.Character then
 		task.spawn(placeAtSpawn, player.Character)
 	end
+end
+
+local function removePlayer(player: Player)
+	local session = vaultSessions[player]
+	vaultSessions[player] = nil
+	plots[player] = nil
+	if session then
+		-- packs the profile before anything below takes it apart
+		task.spawn(vault.close, session)
+	end
+	records[player] = nil
+	analytics.leave(player)
 end
 
 remotes.Hold.OnServerEvent:Connect(function(player: Player, species: unknown)
@@ -150,8 +249,10 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	-- the self comparison rejects NaN
 	local validHeld = type(heldSeconds) == "number" and heldSeconds == heldSeconds and heldSeconds >= 0
 	local validRare = rareId == nil or type(rareId) == "string"
-	if not record or type(species) ~= "string" or not validHeld or not validRare then
+	if type(species) ~= "string" or not validHeld or not validRare then
 		return false, "bad"
+	elseif not record then
+		return false, "busy"
 	end
 	local now = os.clock()
 	if now - record.struckAt < Config.timing.strikeCooldown then
@@ -165,11 +266,12 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 
 	pay(record)
 	local attempt = if rareId ~= nil
-		then { id = rareId, rare = findRare(rareId :: string), now = os.clock() }
+		then { id = rareId, rare = findRare(rareId :: string), now = os.clock(), player = player.UserId }
 		else nil
 	local ok, result = Session.strike(ctx, record.profile, species, held, attempt)
 	if ok then
 		record.struckAt = now
+		analytics.struck(player, Config, record.profile, result)
 		sendState(player, record)
 	end
 	return ok, result
@@ -179,7 +281,7 @@ end
 local function act(player: Player, change: (Record) -> (boolean, string?)): (boolean, string?)
 	local record = getRecord(player)
 	if not record then
-		return false, "bad"
+		return false, "busy"
 	end
 	pay(record)
 	local ok, reason = change(record)
@@ -192,6 +294,9 @@ end
 remotes.Choose.OnServerInvoke = function(player: Player, catchId: unknown, mode: unknown, replaceId: unknown)
 	return act(player, function(record)
 		local ok, reason = Session.choose(ctx, record.profile, catchId, mode, replaceId)
+		if ok then
+			analytics.chose(player)
+		end
 		if ok and mode == "farm" then
 			publish(player, record)
 		end
@@ -216,9 +321,15 @@ remotes.Buy.OnServerInvoke = function(player: Player, kind: unknown, id: unknown
 		if kind == "slot" and now - record.slotBoughtAt < Config.timing.slotBuyCooldown then
 			return false, "busy"
 		end
-		local ok, reason = Session.buy(ctx, record.profile, kind, id)
+		local profile = record.profile
+		local before = profile.gold
+		local ok, reason = Session.buy(ctx, profile, kind, id)
 		if ok and kind == "slot" then
 			record.slotBoughtAt = now
+		end
+		if ok then
+			local item = if kind == "slot" then `Slot{profile.slots}` else id :: string
+			analytics.spent(player, item, before - profile.gold, profile.gold, kind == "weapon")
 		end
 		return ok, reason
 	end)
@@ -236,7 +347,7 @@ remotes.GetState.OnServerInvoke = function(player: Player)
 		return nil
 	end
 	pay(record)
-	return Session.snapshot(ctx, record.profile)
+	return fullState(record)
 end
 
 local built, problem = pcall(function()
@@ -248,9 +359,7 @@ if not built then
 end
 
 Players.PlayerAdded:Connect(addPlayer)
-Players.PlayerRemoving:Connect(function(player)
-	records[player] = nil
-end)
+Players.PlayerRemoving:Connect(removePlayer)
 for _, player in Players:GetPlayers() do
 	task.spawn(addPlayer, player)
 end
@@ -261,10 +370,21 @@ task.spawn(function()
 		for player, record in records do
 			if Rules.farmGold(record.profile.residents) > 0 then
 				pay(record)
-				sendState(player, record)
+				remotes.State:FireClient(player, Session.tick(ctx, record.profile))
 			end
 		end
 	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(60)
+		analytics.flush()
+	end
+end)
+
+game:BindToClose(function()
+	vault.shutdown(SHUTDOWN_SECONDS)
 end)
 
 local function runRares(regionId: string)
@@ -279,6 +399,7 @@ local function runRares(regionId: string)
 		rareCount += 1
 		spawned.id = `rare{rareCount}`
 		spawned.expiresAt = os.clock() + Config.rare.life
+		spawned.beatenBy = {}
 		rares[regionId] = spawned
 		remotes.Rare:FireAllClients(rarePayload(spawned))
 
