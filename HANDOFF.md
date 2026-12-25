@@ -1,6 +1,6 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 15:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 15:23. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
 **Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
