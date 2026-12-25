@@ -16,6 +16,9 @@ function RareBeam.show(position: Vector3, rarity: number): () -> ()
 	local core = Vfx.shape("beam", foot, 0.1, { color = Color3.new(1, 1, 1), trans = 0.5 })
 	local circle = Vfx.shape("circle", foot + V(0, 0.4, 0), 0.1, { color = color, trans = 0.1 })
 	local motes, stopMotes = Vfx.stream(foot + V(0, 4, 0), "mote", 22, color, 1.4, V(16, 8, 16))
+	for _, p in { beam, core, circle, motes } do
+		p.Parent = Vfx.lasting
+	end
 	Vfx.ring(foot + V(0, 0.5, 0), 2, 34, 0.9, color, "ringFat", 1)
 	Snd.play("rush", 0.8, 0.5, 1.4)
 	local alive, born = true, Clock.t

@@ -12,6 +12,11 @@ local bin = Instance.new("Folder")
 bin.Name = "BossHuntFx"
 bin.Parent = workspace
 Vfx.bin = bin
+-- For light that belongs to the world and not to a scene: clear() leaves it alone.
+local lasting = Instance.new("Folder")
+lasting.Name = "BossHuntFxLasting"
+lasting.Parent = workspace
+Vfx.lasting = lasting
 
 local UP = Vector3.yAxis
 local WHITE = Color3.new(1, 1, 1)
@@ -26,6 +31,7 @@ function Vfx.tone(c: Color3, seeThrough: boolean?): Color3
 	return Color3.new(math.min(1, c.R ^ d * k), math.min(1, c.G ^ d * k), math.min(1, c.B ^ d * k))
 end
 
+-- Everything the running scenes have made. For a scene that was cut off; pieces that move on their own go with it.
 function Vfx.clear()
 	bin:ClearAllChildren()
 end

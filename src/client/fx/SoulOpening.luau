@@ -18,6 +18,8 @@ local V, UP, WHITE, BLACK = Vector3.new, Vector3.yAxis, Color3.new(1, 1, 1), Col
 local VOID = V(0, 4000, 0)
 local opening = false
 local taps = 0
+-- the opening that is playing and that nobody else holds yet
+local current: any = nil
 local rnd = Vfx.rnd
 
 -- Called for every tap during the show. Early taps are remembered, so fast tappers can race through it.
@@ -88,7 +90,8 @@ end
 local Reveal = {}
 Reveal.__index = Reveal
 
-function Reveal:destroy()
+-- Takes down the soul's own place, after which the world is there again.
+function Reveal:clear()
 	if self.gone then
 		return
 	end
@@ -101,6 +104,31 @@ function Reveal:destroy()
 	end
 	for _, p in self.props do
 		p:Destroy()
+	end
+end
+
+-- For a show nobody will finish: also whatever the ending had brought out by then.
+function Reveal:destroy()
+	self:clear()
+	Vfx.clear()
+	if self.pet then
+		self.pet:destroy()
+		self.pet = nil
+	end
+	if self.rig then
+		Weapons.hide(self.character, false)
+		self.rig:release()
+		self.rig = nil
+	end
+end
+
+-- For an opening cut off before anyone was given its reveal.
+function SoulOpening.abort()
+	opening = false
+	local reveal = current
+	current = nil
+	if reveal then
+		reveal:destroy()
 	end
 end
 
@@ -119,7 +147,7 @@ function Reveal:fold()
 	end)
 	Stage.cover(color:Lerp(WHITE, 0.5), 0.1)
 	orb:Destroy()
-	self:destroy()
+	self:clear()
 end
 
 function Reveal:absorb()
@@ -127,6 +155,7 @@ function Reveal:absorb()
 	local char, color, big = self.character, self.color, Palette.scale[self.catch.size]
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart
 	local rig = Rig.new(char)
+	self.rig = rig
 	local feet = CFrame.new(root.Position - UP * rig.hip) * root.CFrame.Rotation
 	local look = feet.LookVector
 	rig:place(feet)
@@ -208,6 +237,7 @@ function Reveal:absorb()
 	Clock.wait(0.16)
 	Weapons.hide(char, false)
 	rig:release()
+	self.rig = nil
 	Stage.finish()
 end
 
@@ -215,6 +245,7 @@ function Reveal:toFarm(cf: CFrame)
 	self:fold()
 	local catch, color = self.catch, self.color
 	local pet = Creatures.build(catch.species, { rarity = catch.rarity, size = catch.size, limit = true })
+	self.pet = pet
 	pet:setCFrame(cf)
 	pet:play("hidden")
 	local h, r = pet.height, pet.radius
@@ -257,6 +288,7 @@ function Reveal:toFarm(cf: CFrame)
 	pet:flood(nil)
 	Clock.wait(0.3 + 0.1 * catch.size)
 	pet:destroy()
+	self.pet = nil
 	Stage.finish()
 end
 
@@ -272,6 +304,7 @@ function SoulOpening.play(q: Request)
 	clearText()
 	local props: { Instance } = {}
 	local self = setmetatable({ character = q.character, catch = catch, props = props, at = VOID, color = Palette.of(rarity), alive = true, soul = Palette.soul[catch.species].asset }, Reveal)
+	current = self
 
 	local ok, err = xpcall(function()
 		-- Dive into the loose soul; when it fills the frame we are somewhere else.
@@ -590,12 +623,13 @@ function SoulOpening.play(q: Request)
 	end, debug.traceback)
 
 	Clock.scale = 1
-	opening = false
 	if not ok then
-		self:destroy()
+		SoulOpening.abort()
 		Stage.reset()
 		error(err)
 	end
+	opening = false
+	current = nil
 	return self
 end
 

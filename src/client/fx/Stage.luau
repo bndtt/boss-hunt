@@ -221,8 +221,19 @@ function Stage.exposure(offset: number?)
 	end
 end
 
+-- What a running cover or impact frame would leave on the screen if its scene were cut off.
+local covering: Tween? = nil
+local endImpact: (() -> ())? = nil
+
 -- Emergency exit used when an effect fails: everything back to normal at once.
 function Stage.reset()
+	if covering then
+		covering:Cancel()
+		covering = nil
+	end
+	if endImpact then
+		endImpact()
+	end
 	restoreToken += 1
 	Stage.subject = nil
 	shot = nil
@@ -270,8 +281,10 @@ function Stage.cover(color: Color3, seconds: number)
 	flash.BackgroundColor3 = color
 	flash.BackgroundTransparency = 1
 	local tw = TweenService:Create(flash, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 0 })
+	covering = tw
 	tw:Play()
 	tw.Completed:Wait()
+	covering = nil
 end
 
 function Stage.blur(size: number, seconds: number)
@@ -363,6 +376,15 @@ function Stage.impactFrame(actors: { Instance }, steps: { { Color3 | number } })
 		s.CFrame = cam.CFrame * CFrame.new(0, 0, -1.2) * CFrame.Angles(math.rad(90), 0, 0)
 		s.Size = Vector3.new(14, 0.02, 10)
 	end)
+	local function done()
+		endImpact = nil
+		place:Disconnect()
+		s.Parent = nil
+		for _, h in marks do
+			h:Destroy()
+		end
+	end
+	endImpact = done
 	for _, step in steps do
 		s.Color = step[1] :: Color3
 		for _, h in marks do
@@ -375,11 +397,7 @@ function Stage.impactFrame(actors: { Instance }, steps: { { Color3 | number } })
 			RunService.RenderStepped:Wait()
 		end
 	end
-	place:Disconnect()
-	s.Parent = nil
-	for _, h in marks do
-		h:Destroy()
-	end
+	done()
 	Stage.lines(0)
 end
 
