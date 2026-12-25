@@ -55,7 +55,9 @@ for _, name in names do
 			creature = Creatures.build(name, { size = size, limit = true })
 		end)
 		Roblox.run(1)
-		local speed = Tune.get("farmWalkSpeed") * math.sqrt(Config.sizes[size].scale)
+		-- as Game/Wander: a capped boss walks by its real size
+		local real = creature.scale / (Creatures.info[name].base or 1)
+		local speed = Tune.get("farmWalkSpeed") * math.sqrt(math.min(Config.sizes[size].scale, real))
 		local z = 0
 		local function step(pace: number)
 			z -= pace * FRAME

@@ -298,8 +298,8 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local sway = sin(t * 1.2)
 		-- slithers: the coil swings from side to side and the raised neck answers a little later
 		p.coil = T(sin(g) * w * 0.7, 0, 0) * A(0, w * cos(g) * 20 + sin(t * 0.5) * 5, 0)
-		p.neck = A(w * -10 + sin(t * 0.9) * 3, sway * 10 * (1 - w) - w * cos(g - 0.5) * 16, sway * 7 * (1 - w) + w * sin(g - 0.9) * 9)
-		p.head = A(4 + sin(t * 0.9 + 0.8) * 5 + w * 8, sin(t * 1.2 + 0.7) * 12 * (1 - w), -sway * 9 * (1 - w) - w * sin(g - 0.9) * 8)
+		p.neck = A(w * -4 + sin(t * 0.9) * 3, sway * 10 * (1 - w) - w * cos(g - 0.5) * 16, sway * 7 * (1 - w) + w * sin(g - 0.9) * 9)
+		p.head = A(4 + sin(t * 0.9 + 0.8) * 5 + w * 3, sin(t * 1.2 + 0.7) * 12 * (1 - w), -sway * 9 * (1 - w) - w * sin(g - 0.9) * 8)
 		p.jaw = A(-7 - 9 * math.max(0, sin(t * 2.3)) ^ 3)
 		return 0, 0
 	end,
@@ -309,7 +309,11 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		p.head = A(sin(t * 1.3 + 1) * 3 + w * 4, sin(t * 0.5) * 24 * (1 - w), 0)
 		p.armL, p.armR = A(-w * s * 28 + sin(t * 1.3) * 3, 0, -5), A(w * s * 9 + sin(t * 1.3 + 0.6) * 2, 0, 5)
 		p.foreL, p.foreR = A(18 + w * 16), A(6 - w * s * 9)
-		return legs("JackalGuard", TWO, w, g, p), 0
+		-- the arm with the staff stays up when the body dips, or the staff would stab the ground
+		local bob = legs("JackalGuard", TWO, w, g, p)
+		p.armR = T(0, -bob * 0.6, 0) * p.armR
+		p.foreR = T(0, -bob * 0.6, 0) * p.foreR
+		return bob, 0
 	end,
 	StoneSphinx = function(t, w, p, g)
 		local beat = sin(t * 1.1)
@@ -385,7 +389,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 for name, at in { legBR = g, legBL = g + math.pi } do
 			p[name] = T(0, raised(at) * w * 0.8 - bob, sweep(at) * w * -3) * A(raised(at) * w * -4)
 		end
-		p.body = A(0, w * sin(g) * 3, w * sin(g) * 2)
+		p.body = A(0, w * sin(g) * 3, w * sin(g) * 0.7)
 		p.neck = A(sin(t * 0.6) * 3, sin(t * 0.37) * 9, 0)
 		p.head = A(sin(t * 0.8) * 4, sin(t * 0.37 + 0.5) * 12, sin(t * 0.5) * 7)
 		p.jaw = A(-10 * math.max(0, sin(t * 0.6)) ^ 5)
