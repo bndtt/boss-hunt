@@ -132,7 +132,7 @@ def rail(x, tilt):
     for q in (1, -1):
         S.add('stairs', box((x * q, 3.0, -8), (1.3, 1.9, 17.2), WASH, rot(tilt, 0, 0), .1)); [S.add('stairs', box((x * q, y_, -8), (.4, .36, 17.0), INK, rot(tilt, 0, 0), .05)) for y_ in (5.6,)]
         for i in range(5): z = -.2 - i * 3.9; y = -z * 6 / 16; S.add('stairs', box((x * q, y + 1.6, z), (.8, 3.4, .8), RED if i % 2 == 0 else INK, None, .08)); S.add('stairs', box((x * q, y + 3.5, z), (1.0, .4, 1.0), INK, None, .06))
-region_kit.stairs(S, ('#b0180f', '#f0442c'), ('#0c0b12', '#3a3844'), ('#6a6670', '#c4beb8'), rail)
+region_kit.stairs(S, ('#b0180f', '#f0442c'), ('#0c0b12', '#3a3844'), ('#5a5660', '#aea8a2'), rail)
 
 # ---- far off: more mountains, each range paler than the one before it
 nm = seg('farrange'); [S.add(nm, cliff([(w * 1.1, -8), (w, h * .2), (w * .74, h * .5), (w * .42, h * .8), (.02, h)], fade(h * .1, h * .8, tone_, PAPER, h * .14), 9, (x, 0, z), (1, .7), sd, .12)) for x, z, h, w, sd, tone_ in ((-16, 4, 66, 13, 1, GREY), (4, -2, 88, 15, 4, WASH), (22, 5, 58, 12, 7, GREY), (-2, -10, 40, 11, 3, WASH))]

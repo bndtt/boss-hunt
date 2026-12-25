@@ -114,7 +114,7 @@ def rail(x, tilt):
     for q in (1, -1):
         S.add('stairs', box((x * q, 2.9, -8), (1.8, 1.9, 17.4), tone('#8a94a8', '#e8eef6'), rot(tilt, 0, 0), .2)); S.add('stairs', tube([(x * q, 5.0, .4), (x * q, 7.6, -7.4), (x * q, 11.0, -16.6)], [.3, .3, .3], BARK, 6, 4))
         for i in range(5): z = -.2 - i * 3.9; y = -z * 6 / 16; S.add('stairs', tube([(x * q, y - .4, z), (x * q, y + 3.7, z)], [.42, .36], BARK, 6, 1, 1, V3)); S.add('stairs', lathe([(.02, 3.4), (.95, 3.5), (.8, 4.1), (.02, 4.5)], tone('#c8482a', '#ffa45a') if i % 2 == 0 else SUNP, 8, (x * q, y, z), hard=60))
-region_kit.stairs(S, ('#2f7a34', '#a4e86a'), ('#8a5a2c', '#e8b870'), ('#8a7a70', '#e4d4c0'), rail)
+region_kit.stairs(S, ('#2f7a34', '#a4e86a'), ('#8a5a2c', '#e8b870'), ('#6e6058', '#c4b4a2'), rail)
 
 # ---- far off: trees so large that only their trunks fit into the picture, sunflowers above the fence
 nm = seg('fartrunk'); S.add(nm, lathe([(17, -8), (12, 4), (9.6, 18), (8.6, 40), (10, 58), (13, 66)], lambda p, n: mix(rgb('#5a3a30'), rgb('#b88a70'), .45 + .3 * n[1] - .16 * n[2] + .16 * math.sin(math.atan2(p[2], p[0]) * 11 + p[1] * .05)), 16, hard=60, wob=lambda a, h: 1 + .12 * math.cos(a * 5) * smooth(24, -8, h))); [S.add(nm, clump(c, r_, sd, '#2a7a3a', '#a8e868')) for c, r_, sd in (((0, 80, 0), (28, 17, 22), 1), ((-22, 70, 4), (18, 12, 15), 2), ((23, 72, -2), (19, 13, 16), 3))]; S.add(nm, tube([(6, 40, 0), (16, 52, -2), (24, 66, -2)], [3.4, 2.4, 1.6], BARK, 6, 4))
