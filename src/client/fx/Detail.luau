@@ -51,10 +51,12 @@ function Detail.gap(at: Vector3, drawnAt: Vector3, size: number, scale: number):
 	if not seen(at + middle, reach) and not seen(drawnAt + middle, reach) then
 		return unseen
 	end
-	local away = (at - eye).Magnitude
+	local to = at - eye
+	local away = to.Magnitude
 	local share = size / (math.max(1, away) * tall)
 	local gap = if show and share >= tiny then 0 elseif share < tiny then 1 / 15 elseif share < small then 1 / 30 else 0
-	if away > far * scale then
+	-- behind the camera only its edge can still reach into the picture
+	if away > far * scale or to:Dot(look) < -20 * scale then
 		gap = math.max(gap, 0.1)
 	end
 	return math.max(gap, menu)

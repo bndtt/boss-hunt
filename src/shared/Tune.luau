@@ -117,7 +117,7 @@ Tune.specs = {
 	spec("Power saving", "powerTiny", "15 poses a second below this % of the screen", 0, 0, 100, 1, 9),
 	spec("Power saving", "powerFar", "10 poses a second beyond (times its size)", 260, 60, 600, 10),
 	spec("Power saving", "powerUnseen", "Poses a second out of view (0 = none)", 10, 0, 60, 1, 0),
-	spec("Power saving", "powerMargin", "Out of view starts this far past the edge", 6, 1, 8, 0.1, 1.5),
+	spec("Power saving", "powerMargin", "Out of view starts this far past the edge", 3, 1, 8, 0.1, 1.5),
 	spec("Power saving", "powerMenu", "Poses a second behind an open menu", 60, 1, 60, 1, 12),
 	spec("Power saving", "powerSquash", "Smallest change that resizes a creature", 0, 0, 0.1, 0.005, 0.015),
 	spec("Power saving", "powerShadow", "Smallest part with a shadow (studs)", 0, 0, 20, 0.5, 4),
