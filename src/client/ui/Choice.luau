@@ -35,15 +35,13 @@ function Choice.pick(mode: string, replaceId: string?)
 	task.spawn(thread, mode, replaceId)
 end
 
--- room is the screen size at which it stands at its full size: larger numbers make it smaller
-local function sideHolder(parent: Instance, onRight: boolean, width: number, height: number, y: number, room: Vector2?): Frame
+local function sideHolder(parent: Instance, onRight: boolean, width: number, height: number, y: number): Frame
 	local holder = Kit.box(parent, {
 		AnchorPoint = Vector2.new(if onRight then 1 else 0, 0.5),
 		Position = UDim2.new(if onRight then 1 else 0, if onRight then -26 else 26, y, 0),
 		Size = UDim2.fromOffset(width, height),
 	})
-	local at = room or Vector2.new(760, 360)
-	Screen.fit(gui, holder, at.X, at.Y, 0.6, 1.8)
+	Screen.fit(gui, holder, 760, 360, 0.7, 1.8)
 	return holder
 end
 
@@ -95,34 +93,16 @@ local function residentCard(
 		Text = `{Format.short(resident.gold)}/s`,
 		TextColor3 = Theme.gold,
 	})
-	Icons.make(card, "power", { Position = UDim2.fromScale(0.07, 0.81), Size = UDim2.fromScale(0.22, 0.16) })
-	Kit.text(card, {
-		Position = UDim2.fromScale(0.31, 0.8),
-		Size = UDim2.fromScale(0.65, 0.18),
-		Text = `+{Format.short(resident.retire)}`,
-		TextColor3 = Theme.accent,
-	})
 	return card, stroke
 end
 
-local function worstIndex(list: { any }): number
-	local worst = 1
-	for index, resident in list do
-		local current = list[worst]
-		if resident.gold < current.gold or (resident.gold == current.gold and resident.retire < current.retire) then
-			worst = index
-		end
-	end
-	return worst
-end
-
--- Picking which resident makes room, the weakest one to begin with. Both ways out say what they bring: absorbing, the
--- power of this soul; farming, the gold per second of the whole farm afterwards.
+-- The second page, only for a full farm: who lives there, and a button under each to absorb it for half its power. The new
+-- creature then moves in.
 function Choice.showReplace()
-	local parent = root
+	local parent, catch = root, catchShown
 	local state = Store.get()
-	local residents = if state and catchShown
-		then Data.Rules.makeRoom(Data.Config, state.residents, state.slots, catchShown.species)
+	local residents = if state and catch
+		then Data.Rules.makeRoom(Data.Config, state.residents, state.slots, catch.species)
 		else nil
 	if not parent or not residents or #residents == 0 then
 		return
@@ -135,75 +115,86 @@ function Choice.showReplace()
 	end
 	armedAt = os.clock() + 0.25
 
-	local holderFrame = Kit.box(parent, { Size = UDim2.fromScale(1, 1) })
-	row = holderFrame
-
-	local count = #residents
-	local width = count * 94 + (count - 1) * 6
-	local strip = Kit.box(holderFrame, {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -8),
-		Size = UDim2.fromOffset(width, 130),
+	local page = Kit.box(parent, { Size = UDim2.fromScale(1, 1) })
+	row = page
+	local holder = Kit.box(page, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 14),
+		Size = UDim2.fromOffset(640, 278),
 	})
-	Screen.fit(gui, strip, 620, 360, 0.6, 1.6)
+	Screen.fit(gui, holder, 710, 352, 0.55, 1.7)
+	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1), Active = true })
+	Kit.roof(panel, 700, 48, 9)
+	Kit.tassel(panel, 0.04, 30)
+	Kit.tassel(panel, 0.96, 30)
 
-	local catch = catchShown
-	local chosen = worstIndex(residents)
-	local total: TextLabel, change: TextLabel
-	local function promise()
-		local difference = catch.gold - residents[chosen].gold
-		total.Text = `{Format.short((state :: any).goldPerSec + difference)}/s`
-		change.Text = `{if difference < 0 then "-" else "+"}{Format.short(math.abs(difference))}/s`
-		change.TextColor3 = if difference < 0 then Theme.red else Theme.green
-	end
-	local strokes: { UIStroke } = {}
-	local function highlight()
-		for index, stroke in strokes do
-			stroke.Enabled = index == chosen
-		end
-	end
+	-- the new one, on its way into a full farm
+	local art = Kit.box(panel, { Position = UDim2.fromOffset(18, 6), Size = UDim2.fromOffset(62, 56) })
+	Fx.picture(art, catch.species, catch.rarity, catch.size)
+	Icons.make(panel, "coin", { Position = UDim2.fromOffset(84, 20), Size = UDim2.fromOffset(28, 28) })
+	Kit.text(panel, {
+		Position = UDim2.fromOffset(114, 21),
+		Size = UDim2.fromOffset(84, 25),
+		Text = `{Format.short(catch.gold)}/s`,
+		TextColor3 = Theme.gold,
+	})
+	Icons.make(panel, "up", { Position = UDim2.fromOffset(208, 20), Size = UDim2.fromOffset(28, 28), Rotation = 90 }, Theme.white)
+	Icons.make(panel, "home", { Position = UDim2.fromOffset(244, 6), Size = UDim2.fromOffset(54, 54) })
+	Kit.text(panel, {
+		Position = UDim2.fromOffset(302, 18),
+		Size = UDim2.fromOffset(210, 30),
+		Text = `FARM FULL {#(state :: any).residents}/{(state :: any).slots}`,
+	})
+	Kit.text(panel, {
+		Position = UDim2.fromOffset(60, 64),
+		Size = UDim2.fromOffset(520, 19),
+		Text = "ABSORB ONE FOR 50% TO MAKE ROOM",
+		TextColor3 = Theme.accent,
+	})
+
+	local left = (640 - (#residents * 100 - 6)) / 2
+	local first: TextButton? = nil
 	for index, resident in residents do
-		local _, stroke = residentCard(strip, (index - 1) * 100, resident, function()
-			chosen = index
-			highlight()
-			promise()
-		end)
-		strokes[index] = stroke
-	end
-	highlight()
-
-	-- smaller than on the first screen, because six cards below take almost the whole width of a phone
-	local room = Vector2.new(890, 425)
-	local left = sideHolder(holderFrame, false, 172, 188, 0.37, room)
-	local absorb = bigButton(left, "jade", Color3.fromRGB(168, 255, 230), "ABSORB", function()
-		Choice.pick("absorb", nil)
-	end)
-	Icons.make(absorb, "power", { Position = UDim2.fromScale(0.22, 0.05), Size = UDim2.fromScale(0.56, 0.51) })
-	Kit.text(absorb, {
-		Position = UDim2.fromScale(0.08, 0.56),
-		Size = UDim2.fromScale(0.84, 0.2),
-		Text = `+{Format.short(catch.absorb)}`,
-	})
-
-	local right = sideHolder(holderFrame, true, 172, 188, 0.37, room)
-	local confirmButton = bigButton(right, "gold", Color3.fromRGB(255, 240, 160), "FARM", function()
-		local resident = residents[chosen]
-		if resident then
+		local x = left + (index - 1) * 100
+		local stand = Kit.box(panel, { Position = UDim2.fromOffset(x, 88), Size = UDim2.fromOffset(94, 130) })
+		-- only the green button takes it: a finger on the picture must not cost a creature
+		local _, stroke = residentCard(stand, 0, resident, function() end)
+		stroke.Enabled = false
+		local take = Kit.button(panel, {
+			Position = UDim2.fromOffset(x, 222),
+			Size = UDim2.fromOffset(94, 44),
+			Tone = "jade",
+		}, function()
 			Choice.pick("farm", resident.id)
+		end)
+		Icons.make(take, "power", { Position = UDim2.fromScale(0.04, 0.1), Size = UDim2.fromScale(0.34, 0.76) })
+		Kit.text(take, {
+			Position = UDim2.fromScale(0.38, 0.22),
+			Size = UDim2.fromScale(0.56, 0.54),
+			Text = `+{Format.short(resident.retire)}`,
+		})
+		first = first or take
+	end
+
+	local back = Kit.button(panel, {
+		Position = UDim2.fromOffset(580, 10),
+		Size = UDim2.fromOffset(44, 44),
+		Tone = "red",
+		ZIndex = 7,
+	}, function()
+		page:Destroy()
+		row = nil
+		if main then
+			main.Visible = true
+			Modal.focus(main:FindFirstChildWhichIsA("TextButton", true))
 		end
 	end)
-	Icons.make(confirmButton, "home", { Position = UDim2.fromScale(0.08, 0.02), Size = UDim2.fromScale(0.5, 0.45) })
-	local picture = Kit.box(confirmButton, { Position = UDim2.fromScale(0.52, 0.09), Size = UDim2.fromScale(0.4, 0.38), ZIndex = 2 })
-	Fx.picture(picture, catch.species, catch.rarity, catch.size)
-	Icons.make(confirmButton, "coin", { Position = UDim2.fromScale(0.07, 0.47), Size = UDim2.fromScale(0.2, 0.18) })
-	total = Kit.text(confirmButton, { Position = UDim2.fromScale(0.28, 0.46), Size = UDim2.fromScale(0.65, 0.2) })
-	change = Kit.text(confirmButton, { Position = UDim2.fromScale(0.28, 0.655), Size = UDim2.fromScale(0.65, 0.125) })
-	promise()
+	Icons.make(back, "cross", { Position = UDim2.fromScale(0.27, 0.27), Size = UDim2.fromScale(0.46, 0.46) }, Theme.white)
 
-	Modal.focus(confirmButton)
+	Kit.pop(panel)
+	Modal.focus(first)
 end
 
--- Whether somebody has to leave for this one: the farm is full, or this world boss already lives there.
 local function isFull(): boolean
 	local state = Store.get()
 	return state ~= nil
