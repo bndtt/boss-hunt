@@ -18,4 +18,4 @@
 - The fish is 17 studs long and its lantern hangs in front of its face: check the fight camera.
 
 ## Not checked
-Nothing was opened in Studio.
+Nothing was opened in Studio. Poses were checked as Blender stills only (4 idle, 4 walking each), so the feel of the motion is unseen. Meshes are 7,300 to 9,900 triangles each; not measured on a phone.
