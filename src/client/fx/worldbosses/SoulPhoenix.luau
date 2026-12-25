@@ -90,7 +90,7 @@ function SoulPhoenix.new(crystal: any): any
 		-- black, stone grey, the colour of the rarity, white
 		local tint = if heat < 0.2 then COLD:Lerp(STONE, heat / 0.2 * 0.6) else COLD:Lerp(STONE, 0.6):Lerp(color, math.min(1, (heat - 0.2) / 0.45))
 		tint = tint:Lerp(WHITE, math.clamp((heat - 0.68) / 0.32, 0, 1) * 0.85):Lerp(WHITE, Ease.inn(glow) * 0.6)
-		-- light of its own from Epic on: before that it is a stone with something warm inside
+		-- light of its own from Legendary on: before that it is a stone with something warm inside
 		local hot = heat > 0.62
 		for _, p in shell do
 			p.Color = tint
