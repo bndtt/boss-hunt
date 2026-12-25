@@ -7,7 +7,7 @@ from frost_kit import *
 out = {}
 def both2(a, sg, sh, mt='m'): a.add(sg, sh, mt); a.add(sg, mirror(sh), mt)
 def many(a, sg, shapes, mt='m'): [a.add(sg, sh, mt) for sh in shapes]
-def flake(c, r, m=None, thick=.16, color=GLOW):
+def flake(c, r, m=None, thick=.16, color='#86c8f2'):
     """A snowflake: six arms with two branches each."""
     c, m = Vector(c), m or Matrix.Identity(3); o = []
     for i in range(6):

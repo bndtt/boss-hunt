@@ -61,6 +61,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	LanternYeti = { height = 18, radius = 5.6, span = 7.5, burst = Color3.fromRGB(255, 200, 110) },
 	SnowMaiden = { height = 21, radius = 4.6, span = 9.5, burst = Color3.fromRGB(190, 235, 255) },
 	GlacierMammoth = { height = 63, radius = 17, long = 74, burst = Color3.fromRGB(110, 235, 255) },
+	UmbrellaImp = { height = 11.7, radius = 3.5, span = 5.2, burst = Color3.fromRGB(190, 120, 255) },
+	DrumTanuki = { height = 11.8, radius = 4.2, long = 12, burst = Color3.fromRGB(255, 170, 90) },
+	KoiKite = { height = 13, radius = 5, long = 24, span = 7.4, burst = Color3.fromRGB(255, 110, 90) },
+	MaskDancer = { height = 16.2, radius = 4.6, span = 8.2, burst = Color3.fromRGB(255, 110, 190) },
+	FireworkOni = { height = 19.4, radius = 5.4, span = 6.6, burst = Color3.fromRGB(110, 255, 190) },
+	FortuneCat = { height = 63, radius = 18, long = 55, span = 21.5, burst = Color3.fromRGB(255, 210, 90) },
 }
 Creatures.info = INFO
 
@@ -128,6 +134,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	LanternYeti = { leg = 6, swing = 22 },
 	SnowMaiden = { stride = 12 },
 	GlacierMammoth = { leg = 22, swing = 14 },
+	UmbrellaImp = { stride = 5.5 },
+	DrumTanuki = { leg = 2.6, swing = 27 },
+	KoiKite = { stride = 14 },
+	MaskDancer = { stride = 9 },
+	FireworkOni = { leg = 7.2, swing = 22 },
+	-- once round its wheels, 5.2 high in the middle
+	FortuneCat = { stride = 32.7 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -1086,6 +1099,131 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.palace = A(0, 0, -w * sin(g - 0.3) * 0.8)
 		p.aurora = A(sin(t * 0.8) * 4, sin(t * 0.55) * 11, sin(t * 0.7) * 5)
 		return bob, 0
+	end,
+	UmbrellaImp = function(t, w, p, g)
+		-- one foot, so it hops; the canopy opens a little in the air and shuts when it lands
+		local calm = 1 - w
+		local step = g / (2 * math.pi) % 1
+		local flying = step < HOP
+		local air = if flying then sin(step / HOP * math.pi) * w else 0
+		local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+		local slide = (1 - HOP) / 2 * (GAIT.UmbrellaImp.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+		p.leg = T(0, 0, slide) * A(-push * 13 * air + sin(t * 1.2) * 1.5 * calm, 0, sin(t * 0.9) * 2 * calm)
+		p.canopy = T(0, air * 0.5 - (w - air) * 0.25 + sin(t * 2.0) * 0.06 * calm, slide) * A(push * 9 - w * 5 + sin(t * 1.2) * 2 * calm, sin(t * 0.7) * 12 * calm, sin(t * 0.9 + 0.5) * 4 * calm)
+		-- the eye wanders, and blinks when it has seen enough
+		p.eye = A(sin(t * 0.8) * 9, sin(t * 0.55) * 16, 0)
+		local blink = math.max(0, sin(t * 1.1)) ^ 24
+		p.lid = T(0, -blink * 1.3, -blink * 0.25)
+		p.tongue = A(sin(t * 2.3) * 7 - push * 26 - w * 8, 0, sin(t * 1.7) * 9)
+		p.armR, p.armL = A(sin(t * 1.4) * 6, 0, 6 + sin(t * 1.6) * 8 + air * 22), A(sin(t * 1.4 + 1) * 6, 0, -6 - sin(t * 1.6 + 1) * 8 - air * 22)
+		p.lamp = A(sin(t * 1.9) * 9 - push * 20, 0, sin(t * 1.5) * 10 - air * 14)
+		p.charms = T(0, sin(t * 2.6) * 0.05 + air * 0.35, 0)
+		return air * 2.4, 0
+	end,
+	DrumTanuki = function(t, w, p, g)
+		-- three beats and a rest, walking or not
+		local calm = 1 - w
+		local bar = t * 0.46 % 1
+		local on = if bar < 0.75 then bar * 4 % 1 else 1
+		local hit = if bar < 0.75 then math.max(0, 1 - on * 3.2) else 0
+		local right = math.floor(bar * 4) % 2 == 0
+		local wind = if bar < 0.75 then math.max(0, sin((on - 0.35) / 0.65 * math.pi)) else 0
+		p.body = A(sin(t * 1.1) * 1.5 - w * 3, w * sweep(g) * 7, sin(t * 0.9) * 2 * calm + w * sin(g) * 5)
+		p.drum = T(0, 0, hit * 0.14)
+		local nextRight = not right
+		p.armR = A((if nextRight then wind * 20 else 0) + sin(t * 1.1) * 2, -(if nextRight then wind * 18 else 0), 0)
+		p.armL = A((if right then wind * 20 else 0) + sin(t * 1.1) * 2, if right then wind * 18 else 0, 0)
+		p.head = A(sin(t * 1.1 + 0.6) * 3 - hit * 4, sin(t * 0.5) * 12 * calm, (if right then 1 else -1) * hit * 3 + sin(t * 0.8) * 4)
+		p.earR, p.earL = A(0, 0, -hit * 5 - math.max(0, sin(t * 2.1)) ^ 12 * 16), A(0, 0, hit * 5 + math.max(0, sin(t * 1.8 + 1)) ^ 12 * 16)
+		p.leaf = A(sin(t * 1.6) * 5 + hit * 5, sin(t * 0.8) * 8, 0)
+		p.tail, p.tailB = A(sin(t * 1.5) * 5, sin(t * 1.9) * 12, 0), A(sin(t * 1.5 - 0.7) * 7, sin(t * 1.9 - 0.7) * 13, 0)
+		p.hat = A(sin(t * 1.3) * 3 + w * sin(g * 2) * 5, 0, sin(t * 1.0) * 3)
+		return legs("DrumTanuki", TWO, w, g, p), 0
+	end,
+	KoiKite = function(t, w, p, g)
+		-- cloth in the wind: the wave starts at the ring and grows on its way to the tail
+		local function wave(late: number): number
+			return (1 - w) * 0.6 * sin(t * 2.0 - late) + w * sin(g * 2 - late)
+		end
+		p.head = A(sin(t * 0.9) * 3 - w * 4, wave(0) * 7, sin(t * 0.7) * 4)
+		p.bodyA = A(wave(1.2) * 2, wave(0.9) * -10, 0)
+		p.bodyB = A(wave(2.0) * 3, wave(1.8) * -15, 0)
+		p.bodyC = A(wave(2.8) * 4, wave(2.7) * -19, 0)
+		p.tail = A(wave(3.4) * 6, wave(3.6) * -24, sin(t * 1.3) * 6)
+		p.sail = A(0, 0, wave(1.4) * 9)
+		p.finR, p.finL = A(sin(t * 2.2) * 6, -8 + wave(0.6) * 12, 0), A(sin(t * 2.2) * 6, 8 + wave(0.6) * 12, 0)
+		p.ribbon = A(sin(t * 1.8) * 4 - w * 5, 0, sin(t * 1.4) * 6)
+		p.fry = T(0, sin(t * 0.8) * 0.8, 0) * A(0, -t * 40 % 360, 0)
+		return sin(t * 1.1) * 0.7 + 0.4, 0
+	end,
+	MaskDancer = function(t, w, p, g)
+		-- a dance with a turn in it: the skirt goes first, the faces go round the other way
+		local calm, s = 1 - w, w * sin(g)
+		local turn = t * 0.16 % 1
+		local spin = if turn > 0.8 then (1 - cos((turn - 0.8) / 0.2 * math.pi)) * 180 * calm else 0
+		p.robe = A(-w * 5, (spin + sin(t * 1.3) * 10 * calm + s * 10) % 360, sin(t * 1.3) * 3 * calm + s * 4)
+		p.hem = A(sin(t * 2.0) * 3 - w * 6, sin(t * 1.3 - 0.6) * 8, sin(t * 1.3 - 0.4) * 3)
+		p.torso = A(sin(t * 1.3 + 0.5) * 3 + w * 2, sin(t * 1.3 + 0.8) * -9 * calm - s * 8, sin(t * 1.3 + 0.4) * -5 * calm - s * 3)
+		p.head = A(sin(t * 2.6) * 3 + w * 3, sin(t * 1.3 + 0.3) * 11 * calm, sin(t * 1.3 + 1.0) * 9 * calm + s * 4)
+		-- the mask slides down for a moment, but there is nothing behind it to see
+		local slip = math.max(0, sin(t * 0.63)) ^ 14 * calm
+		p.mask = T(slip * 0.9, -slip * 0.9, -slip * 0.5) * A(0, slip * 24, slip * -22)
+		p.mane = A(-math.abs(sin(t * 1.3)) * 5 - w * 13, sin(t * 1.3 - 0.8) * 8, sin(t * 1.3 - 0.5) * 6)
+		p.armR, p.armL = A(sin(t * 1.3) * 14, 0, 6 + sin(t * 1.3 + 0.4) * 17), A(-sin(t * 1.3) * 14, 0, -6 + sin(t * 1.3 + 0.4) * 17)
+		p.fanR, p.fanL = A(sin(t * 2.6) * 11, sin(t * 1.3 + 1) * 18, sin(t * 1.3) * 12), A(sin(t * 2.6 + 1) * 11, sin(t * 1.3 + 1) * 18, sin(t * 1.3) * 12)
+		p.sleeveR, p.sleeveL = A(sin(t * 1.3 - 0.8) * 12 - w * 9, 0, sin(t * 1.3 - 0.5) * 12), A(-sin(t * 1.3 - 0.8) * 12 - w * 9, 0, sin(t * 1.3 - 0.5) * 12)
+		p.masks = T(0, sin(t * 0.9) * 0.6, 0) * A(sin(t * 0.7) * 5, -t * 30 % 360, sin(t * 0.6) * 5)
+		p.petals = T(0, sin(t * 0.7) * 1, 0) * A(0, t * 25 % 360, 0)
+		p.sashR, p.sashL = A(sin(t * 1.4) * 8 - w * 12, sin(t * 1.0) * 8, 0), A(sin(t * 1.4 + 1) * 8 - w * 12, -sin(t * 1.0 + 1) * 8, 0)
+		-- quick small steps in tall sandals
+		p.footR = T(0, math.max(0, sin(g * 2)) * 0.5 * w + math.max(0, sin(t * 2.6)) * 0.35 * calm, cos(g * 2) * 0.8 * w)
+		p.footL = T(0, math.max(0, -sin(g * 2)) * 0.5 * w + math.max(0, -sin(t * 2.6)) * 0.35 * calm, -cos(g * 2) * 0.8 * w)
+		return math.abs(sin(t * 2.6)) * 0.12 * calm, 0
+	end,
+	FireworkOni = function(t, w, p, g)
+		local s, calm = sweep(g), 1 - w
+		-- a laugh that shakes the whole of him
+		local laugh = math.max(0, sin(t * 0.55)) ^ 6 * calm
+		local ha = laugh * sin(t * 16)
+		p.torso = A(sin(t * 1.2) * 2 - w * 5 + laugh * 5 + ha * 1.5, w * s * 6, w * s * 2)
+		p.head = A(sin(t * 1.2 + 0.8) * 3 + w * 4 + laugh * 10 + ha * 2, sin(t * 0.45) * 17 * calm * (1 - laugh), sin(t * 0.7) * 4)
+		p.jaw = A(-2 - laugh * 17 - ha * 4)
+		p.hair = A(sin(t * 2.1) * 4 + w * 6, 0, sin(t * 1.7) * 4)
+		-- one hand stays on the cannon, the other shows off the sparkler
+		p.armR, p.foreR = A(sin(t * 1.2) * 1.5, 0, 0), A(-sin(t * 1.2) * 1.5, 0, 0)
+		p.cannon = A(sin(t * 1.2) * 1.5 + ha * 0.8 + w * sin(g * 2) * 1.5, 0, 0)
+		p.armL, p.foreL = A(-w * s * 20 + sin(t * 1.0) * 7 + laugh * 26, 0, -5 - sin(t * 1.1) * 4), A(12 + sin(t * 1.3) * 9 + laugh * 20, sin(t * 1.0) * 14, 0)
+		p.spark = A(0, 0, t * 340 % 360)
+		p.rockets = A(w * sin(g * 2) * 2 + ha, 0, -w * s * 2)
+		p.coat = A(-w * (4 + sin(g * 2) * 2), w * -s * 2, 0)
+		return legs("FireworkOni", TWO, w, g, p), 0
+	end,
+	FortuneCat = function(t, w, p, g)
+		-- the wheels turn with the ground; everything on the float follows a little late
+		local calm = 1 - w
+		local roll = -math.deg(g) % 360
+		p.wheelFR, p.wheelFL, p.wheelBR, p.wheelBL = A(roll), A(roll), A(roll), A(roll)
+		p.float = A(w * sin(g * 4) * 0.5, 0, w * sin(g * 2) * 0.8 + sin(t * 0.7) * 0.3)
+		p.body = A(sin(t * 0.9) * 0.8 - w * 1, sin(t * 0.4) * 3 * calm, sin(t * 0.7) * 1 - w * sin(g * 2 - 0.5) * 1.5)
+		p.head = A(sin(t * 0.9 + 0.7) * 2, sin(t * 0.4 + 0.5) * 9 * calm, sin(t * 0.62) * 6)
+		-- come here, come here: two waves, then a wait
+		local beat = t * 0.4 % 1
+		local call = if beat < 0.6 then (1 - cos(beat / 0.6 * math.pi * 4)) / 2 else 0
+		p.arm, p.paw = A(call * -7 + sin(t * 0.9) * 1.5, 0, -call * 2), A(call * -40)
+		p.coin = A(sin(t * 0.9) * 1.5, sin(t * 0.8) * 5, sin(t * 0.7) * 2)
+		p.collar = A(sin(t * 0.9 + 0.3) * 1, 0, 0)
+		p.bell = A(sin(t * 1.6) * 5 + w * sin(g * 4 - 0.6) * 4, 0, sin(t * 1.3) * 7 + w * sin(g * 2 - 0.8) * 5)
+		local flick = math.max(0, sin(t * 1.3)) ^ 12
+		p.earR, p.earL = A(0, -flick * 18, -flick * 6), A(0, math.max(0, sin(t * 1.1 + 2)) ^ 12 * 18, 0)
+		p.whiskR, p.whiskL = A(0, sin(t * 1.9) * 3, sin(t * 2.3) * 3), A(0, -sin(t * 1.9 + 0.7) * 3, -sin(t * 2.3 + 0.7) * 3)
+		p.crown = A(sin(t * 0.9 - 0.3) * 1.5, 0, -sin(t * 0.62 - 0.4) * 3) * A(0, t * 14 % 360, 0)
+		p.tailR, p.tailL = A(sin(t * 0.9) * 4, sin(t * 0.8) * 8, sin(t * 0.7) * 6), A(sin(t * 0.9 + 1.2) * 4, -sin(t * 0.8 + 1.2) * 8, -sin(t * 0.7 + 1.2) * 6)
+		p.tipR, p.tipL = A(sin(t * 0.9 - 0.8) * 7, 0, sin(t * 0.7 - 0.8) * 11), A(sin(t * 0.9 + 0.4) * 7, 0, -sin(t * 0.7 + 0.4) * 11)
+		p.lamps = A(sin(t * 1.1) * 0.8 + w * sin(g * 4 - 1) * 1, 0, sin(t * 0.9) * 0.8 + w * sin(g * 2 - 0.7) * 1.2)
+		p.gold = T(0, w * math.abs(sin(g * 4)) * 0.12, 0)
+		p.coins = T(0, sin(t * 0.7) * 1.4, 0) * A(0, t * 24 % 360, 0)
+		p.banners = A(sin(t * 1.6) * 5 + w * 4, sin(t * 1.2) * 9, 0)
+		return w * math.abs(sin(g * 4)) * 0.15, 0
 	end,
 }
 

@@ -101,7 +101,12 @@ def rail(x, tilt):
 region_kit.stairs(S, ('#8a1c34', '#f0585a'), ('#8a4f1c', '#f0c058'), ('#5f7ab8', '#eaf4ff'), rail)
 
 # ---- far off
-nm = seg('farpeak'); pk = lambda p, n: mix(cl(p, n), rgb('#f6fbff'), smooth(26, 40, p[1] + 6 * math.sin(p[0] * .7))); S.add(nm, rock((0, 22, 0), (26, 62, 22), pk, 300, 26)); S.add(nm, rock((12, 12, 4), (18, 38, 16), pk, 301, 22)); S.add(nm, rock((-12, 10, 3), (17, 34, 16), pk, 302, 22))
+nm = seg('farpeak') # sharp mountains, their snow running down in tongues
+def peak(x, z, R_, H, sd):
+    r_ = random.Random(sd); wob = [r_.uniform(.8, 1.2) for _ in range(9)]
+    def col(p, n): a = math.atan2(p[2] - z, p[0] - x); return mix(cl(p, (n[0], min(n[1], .4), n[2])), rgb('#f4faff'), smooth(-.02, .05, p[1] / H - .52 - .13 * math.sin(a * 5 + sd) + .16 * max(0, n[0] + n[2])))
+    S.add(nm, lathe([(R_, -6), (R_ * .8, H * .16), (R_ * .56, H * .4), (R_ * .4, H * .56), (R_ * .24, H * .74), (R_ * .1, H * .9), (.05, H)], col, 9, (x, 0, z), hard=14, wob=lambda a, h: wob[int((a / math.tau * 9 + .5) % 9)] * (1 + .1 * math.sin(h * .5 + a * 2))))
+peak(0, 0, 19, 58, 1); peak(14, 4, 14, 38, 2); peak(-14, 3, 13, 32, 3)
 nm = seg('farshrine'); S.add(nm, rock((0, 12, 0), (17, 34, 15), cl, 310, 24)); y = 28.4; S.add(nm, ball((0, 28, 0), (6.5, 1.6, 6), snow, sub=1))
 for w in (8.6, 6.2, 4.2): S.add(nm, box((0, y + 2, 0), (w * .66, 4.6, w * .66), red, None, .1)); S.add(nm, box((0, y + 2, 0), (w * .42, 2.2, w * .7), EMBER), 'g'); S.add(nm, roof((0, y + 4, 0), w * 1.4, w * 1.4, 2.8, lift=1.7, col=tile, ridge=.3)); y += 5.4
 S.add(nm, spike((0, y - .6, 0), (0, y + 4, 0), .6, GOLD, (0, 0, 0), 1, 6, 4, V3))
@@ -119,7 +124,7 @@ for q in (1, -1):
     for x, z, h, r_, c in ((44, -14, 44, 5.5, BLUE), (53, -6, 32, 4.4, MINT), (37, -22, 26, 3.6, LILAC), (60, 8, 50, 6, BLUE)): S.add(nm, crystal((q * x, 4, z), (q * (x + 7), h, z - 3), r_, glass(*c, 4, h)), 'c')
     S.add(nm, lathe([(4.4, 6), (4.4, 24), (5.4, 25), (5.4, 27), (4.2, 27)], wallc, 12, (q * 33, 0, -16), hard=25)); S.add(nm, lathe([(6.8, 26.6), (6.4, 27.6), (3, 32), (.2, 38)], tile, 12, (q * 33, 0, -16), hard=20)); S.add(nm, box((q * 33, 18, -20.2), (3, 6, 1), EMBER), 'g')
 for i, (c0, c1, x0, z, h0, L) in enumerate((('#5dffb0', '#3fc0ff', -92, 44, 96, 60), ('#3fe0ff', '#a07aff', -70, 58, 112, 66), ('#7dffc8', '#ff8ad8', -104, 70, 126, 62))):
-    P_ = catmull([(x0 + j * (-x0 * 2 / 6), 0, z + 10 * math.sin(j * 1.4 + i)) for j in range(7)], 30); lo = [p + Vector((0, h0 + 8 * math.sin(j * .5 + i * 2), 0)) for j, p in enumerate(P_)]; hi_ = [p + Vector((4 * math.sin(j * .4), L * (.7 + .3 * math.sin(j * .9 + i)), 6)) for j, p in enumerate(lo)]; bm = bmesh.new(); A_ = [bm.verts.new(B(v)) for v in lo]; M_ = [bm.verts.new(B(a_ * .6 + b_ * .4)) for a_, b_ in zip(lo, hi_)]; C_ = [bm.verts.new(B(v)) for v in hi_]
+    P_ = catmull([(x0 + j * (-x0 * 2 / 6), 0, z + 10 * math.sin(j * 1.4 + i)) for j in range(7)], 40); lo = [p + Vector((0, h0 + 7 * math.sin(j * .3 + i * 2), 0)) for j, p in enumerate(P_)]; hi_ = [p + Vector((3 * math.sin(j * .3), L * (.78 + .22 * math.sin(j * .34 + i * 1.7)) * math.sin(min(1, max(.04, min(j, 40 - j) / 9)) * math.pi / 2), 6)) for j, p in enumerate(lo)]; bm = bmesh.new(); A_ = [bm.verts.new(B(v)) for v in lo]; M_ = [bm.verts.new(B(a_ * .6 + b_ * .4)) for a_, b_ in zip(lo, hi_)]; C_ = [bm.verts.new(B(v)) for v in hi_]
     for U, W_ in ((A_, M_), (M_, C_)):
         for a_, b_, c_, d_ in zip(U, U[1:], W_[1:], W_): bm.faces.new((a_, b_, c_, d_)); 
     D = {v: bm.verts.new(v.co + B((0, 0, .5))) for v in A_ + M_ + C_}
@@ -144,9 +149,9 @@ for q in (1, -1):
     C0 = Vector((.1 * q, 16, -1.35))
     for a in (90, 30, -30, -90):
         d = Vector((math.cos(math.radians(a)) * q, math.sin(math.radians(a)), 0)); t = Vector((-d.y, d.x, 0)); hw = .62 if abs(a) != 90 else .4; o0 = Vector((hw * .9 * q, 0, 0)) if abs(a) == 90 else Vector()
-        g.add(sg, tube([C0 + o0, C0 + o0 + d * 5.2, C0 + o0 + d * 10.4], [hw, hw * .92, .05], GLOW, 5, 3, .7, V3), 'g')
+        g.add(sg, tube([C0 + o0, C0 + o0 + d * 5.2, C0 + o0 + d * 10.4], [hw, hw * .92, .05], '#8fd4f6', 5, 3, .7, V3), 'g')
         for u, L in ((3.6, 2.6), (6.2, 2.1), (8.3, 1.3)):
-            for s_ in ((1, -1) if abs(a) != 90 else ((1,) if (a > 0) == (q < 0) else (-1,))): e = d * .72 + t * s_ * .7; g.add(sg, tube([C0 + o0 + d * u, C0 + o0 + d * u + e * L * .5, C0 + o0 + d * u + e * L], [.36, .3, .03], GLOW, 5, 2, .7, V3), 'g')
+            for s_ in ((1, -1) if abs(a) != 90 else ((1,) if (a > 0) == (q < 0) else (-1,))): e = d * .72 + t * s_ * .7; g.add(sg, tube([C0 + o0 + d * u, C0 + o0 + d * u + e * L * .5, C0 + o0 + d * u + e * L], [.36, .3, .03], '#8fd4f6', 5, 2, .7, V3), 'g')
     g.add(sg, tube([tuple(C0 + Vector((math.cos(math.radians(a)) * 2.5 * q, math.sin(math.radians(a)) * 2.5, 0))) for a in range(-80, 81, 32)], [.3] * 6, TEAL, 5, 10, .7, V3), 'g'); g.add(sg, ring(1.35, .26, GOLD, (2.1 * q, 9.6, -2.2), rot(82, 0, 0), 16, 5)); [g.add(sg, ball((x * q, y, -1.2), .3, GOLD, sub=1)) for x in (2.4, 5, 7.6, 10.2) for y in (3.2, 27)]
 region_kit.sockets(g, lambda p, n: mix(rgb('#4f6aa8'), rgb('#f0f8ff'), .5 + .5 * n[1]))
 region_kit.finish(S, g, [(['snowpine1', 'snowpine2', 'snowlantern', 'snowman', 'spring', 'bathhouse', 'steamvent', 'lanternpost', 'iceberg', 'icespire', 'icefish', 'hutice'], 2, (0, 24, -.95), 8), (['icearch', 'stalagmite', 'mammothice', 'geodeice', 'snowpost', 'bunting', 'bellshrine', 'icestatue', 'brazier', 'lampF', 'rocksnow'], 2, (0, 24, -.95), 8), (['snowtuft', 'berrybush', 'snowpile', 'steamrock', 'towelbasket', 'iceshard', 'iceplate', 'glowshroom', 'stairs', 'ledgeF'], 1.5, (0, 20, -1.0), 3), (['cliffF1', 'cliffF2', 'farpeak', 'farshrine'], 4, (0, 40, -1.0), 24), (['winterpalace'], 0, (0, 60, -1.3), 66)], 'frozen', (.20, .30, .50), sys.argv)

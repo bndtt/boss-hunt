@@ -1,4 +1,4 @@
--- The Frozen Peaks, in the blue hour after sunset. Its five steps: snowy pines, hot springs, frozen lake, ice caves,
+-- The Frozen Peaks, late on a clear winter afternoon. Its five steps: snowy pines, hot springs, frozen lake, ice caves,
 -- summit temple. The northern lights stand over the winter palace.
 local rgb = Color3.fromRGB
 return {
@@ -22,5 +22,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "winterpalace", back = 200, up = -1, scale = 1.3 },
 	gate = { asset = "FrozenGate", lit = rgb(120, 236, 255) },
-	mood = { ambient = rgb(112, 124, 168), outdoor = rgb(124, 140, 190), air = rgb(150, 180, 236), decay = rgb(120, 110, 190), haze = 1.5, density = 0.28, clock = 18.5, brightness = 2.2 },
+	mood = { ambient = rgb(110, 120, 160), outdoor = rgb(130, 144, 190), air = rgb(255, 206, 214), decay = rgb(150, 130, 200), haze = 1.6, density = 0.28, clock = 17.3, brightness = 2.1 },
 }
