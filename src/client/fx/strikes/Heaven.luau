@@ -169,7 +169,8 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		fold(fan, 0)
 		-- the leaf's flat side leads, as it would to push the air
 		local function hold(hub: Vector3, out: Vector3, way: Vector3)
-			fan.cf = CFrame.fromMatrix(hub, way, out)
+			-- a grown fan is held by the end of its handle, or the handle would hide the hunter
+			fan.cf = CFrame.fromMatrix(hub + out * 1.7 * math.max(0, fan.scale - 1), way, out)
 		end
 		-- degrees up from pointing at the prey, in the plane between hunter and prey
 		local function sweep(hub: Vector3, deg: number)
@@ -180,31 +181,32 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 
 		if full then
 			-- Quiet: the whole arena breathes in towards the fan.
-			Stage.dolly(ground - F * 7 + R * 4.5 + UP * 0.9, ground - F * 5.5 + R * 6 + UP * 1.6, ground + UP * 2.4, ground + UP * 3, 0.95, 52, 42, Ease.out, -6)
-			clouds(around(math.ceil(many * 0.6), 13, 1.5, ground + UP * 0.6), 1.15, sky, function(_, at, t)
+			Stage.dolly(ground - F * 11 + R * 6 + UP * 1, ground - F * 10 + R * 8 + UP * 1.8, ground + UP * 4, ground + UP * 5, 0.95, 60, 54, Ease.out, -6)
+			clouds(around(math.ceil(many * 0.6), 9, 1.2, ground + UP * 0.6), 1.15, sky, function(_, at, t)
 				local k = Ease.inn(math.min(1, t / 0.95))
 				local d = at - ground
 				return ground + CFrame.Angles(0, k * 1.6, 0) * (d * V(1 - k * 0.8, 1, 1 - k * 0.8)) + UP * k * 1.5
 			end)
 			for i = 0, 2 do
 				Clock.later(i * 0.26, function()
-					Vfx.ring(CFrame.new(ground + UP * 0.25), 13 - i * 2, 1.5, 0.45, if i == 1 then PALE else sky, "wave", 2)
+					Vfx.ring(CFrame.new(ground + UP * 0.25), 7 - i, 1.5, 0.45, if i == 1 then PALE else sky, "wave", 2)
 				end)
 			end
 			fold(fan, 1)
 			Clock.run(0.62, function(a)
 				fan.scale = 0.72 + 0.2 * a
-				sweep(grip, 20 - 28 * Ease.out(a))
+				sweep(grip, 66 + 10 * Ease.out(a))
 			end)
 			-- one flick, and it is open
 			Snd.play("tick", 0.8, 0.8)
-			Vfx.star(grip - F * 4, 5, 0.3, WHITE)
-			Vfx.ring(CFrame.lookAt(grip, grip + R) * CFrame.Angles(math.rad(90), 0, 0), 1, 9, 0.35, PALE)
+			Vfx.star(grip + UP * 5, 6, 0.3, WHITE)
+			Vfx.ring(CFrame.lookAt(grip + UP * 2, grip + UP * 2 + F) * CFrame.Angles(math.rad(90), 0, 0), 1, 9, 0.35, PALE)
 			Stage.shake(0.3)
-			Clock.run(0.3, function(a)
-				fold(fan, 1 - Ease.back(math.min(1, a * 1.6)))
+			Clock.run(0.36, function(a)
+				fold(fan, 1 - Ease.back(math.min(1, a * 1.8)))
 				fan.scale = 0.92 + 0.15 * a
-				sweep(grip, -8 - 24 * Ease.out(a))
+				-- open for everyone to see, then down for the swing
+				sweep(grip, 76 - 108 * Ease.inn(math.max(0, a - 0.55) / 0.45))
 			end)
 		else
 			Stage.look(ground + F * 8 + R * 7 + UP * 2.6, M, 62)
@@ -218,7 +220,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		Stage.lines(0.9, PALE)
 		Stage.shake(0.6)
 		local size = math.clamp(h / 9, 1.4, Tune.get("fanSize"))
-		local low = G + F * far * 0.62 + R * far * 0.72 + UP * 1.6
+		local low = G + F * far * 0.8 + R * far * 0.5 + UP * 1.6
 		Stage.look(low, G + UP * h * 0.7, 80, 5)
 		Clock.run(if full then 0.13 else 0.08, function(a)
 			fan.scale = 1.07 + (size - 1.07) * a
@@ -233,7 +235,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 
 		local deck = G + UP * (h * 1.1 + Tune.get("fanHeight"))
 		local rise = if full then Tune.get("fanLiftSeconds") else 0.32
-		local peak = if full then deck + UP * h * 0.34 else M + UP * (h * 0.5 + 8)
+		local peak = if full then deck + UP * (h * 0.42 + 1.5) else M + UP * (h * 0.5 + 8)
 		local spin = Tune.get("fanTumble")
 		c.shake = 0.05
 		c.still = true
@@ -257,8 +259,8 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		local parting = { t = nil :: number? }
 		if full then
 			-- wide enough to fill the view beside the giant, low enough to leave it standing clear
-			local bank = around(many, r + math.max(14, h * 0.38), math.max(5, h * 0.17), deck)
-			for _, s in around(math.ceil(many / 2), r + 4, math.max(4, h * 0.12), deck - UP * 3) do
+			local bank = around(many, r + math.max(9, h * 0.42), math.max(3.4, h * 0.17), deck - UP)
+			for _, s in around(math.ceil(many / 2), r + 4, math.max(3, h * 0.12), deck - UP * 3) do
 				table.insert(bank, s)
 			end
 			stopBank = clouds(bank, 7, sky, function(i, at, t)
@@ -272,23 +274,26 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		Clock.run(rise, function(a)
 			local k = Ease.out(a)
 			carry(M:Lerp(peak, k), CFrame.Angles(math.rad(-26 * spin * k), math.rad(80 * spin * k), math.rad(14 * spin * math.sin(a * 3))))
-			sweep(grip, 98)
+			-- small again and leaning back, or it would hide what it threw
+			fan.scale = size + (1.2 - size) * Ease.both(math.min(1, a * 2.2))
+			sweep(grip, 98 + 24 * k)
 		end)
 		Stage.lines(0)
 
 		local top = peak
 		if full then
 			-- Above the clouds. No wind, no weight, a moon. This is the breath before the fall.
-			local side = deck + F * (far * 0.78) + R * far * 0.62
+			local near = math.max(25, h * 1.35)
+			local side = deck + F * (near * 0.78) + R * near * 0.62
 			Stage.grade({ b = -0.02, c = 0.14, s = -0.15, tint = Color3.fromRGB(196, 214, 255) }, 0.08)
-			local moon = deck - F * (r + 60) - R * (r + 48) + UP * (h * 0.6 + 14)
+			local moon = deck - F * (r + 60) - R * (r + 30) + UP * (h * 0.75 + 12)
 			local disc = CFrame.lookAt(moon, side)
 			local wide = math.max(17, h * 0.42)
 			local hang = Tune.get("fanHang")
 			Vfx.play("beam", hang + 0.4, { color = Color3.fromRGB(150, 176, 235) }, function(a)
 				return disc * CFrame.Angles(math.rad(90), 0, 0), V(wide, 0.2, wide), math.max(0, a - 0.85) * 6
 			end)
-			Vfx.ring(CFrame.new(deck + UP), r, math.min(far * 0.6, r + 24), 0.8, PALE, "wave", 5)
+			Vfx.ring(CFrame.new(deck + UP), r, math.min(near * 0.6, r + 24), 0.8, PALE, "wave", 5)
 			Stage.dolly(side + UP * (h * 0.22 + 3), side - F * 3 + UP * (h * 0.36 + 5), peak, peak + UP * h * 0.06, hang, 66, 60, Ease.linear, -4)
 			local motes, stopMotes = Vfx.stream(CFrame.new(peak), "mote", 40, PALE, 1.2, V(r * 3, h, r * 3))
 			Clock.run(hang * 0.62, function(a)
@@ -304,8 +309,10 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			clouds({ { at = high - UP * 1.6, size = 2.6 }, { at = high - UP * 1.9 + R * 2.4, size = 1.7 }, { at = high - UP * 1.9 - R * 2.4, size = 1.8 } }, hang * 0.6 + 0.3, sky, function(_, at)
 				return at
 			end)
-			Stage.dolly(high + F * 9 + R * 6 - UP * 2.4, high + F * 7.5 + R * 5 - UP * 2.8, high + UP * 3.4, high + UP * 4.2, hang * 0.5, 62, 54, Ease.out, 8)
-			grip = high + UP * 4.6
+			-- far enough for the whole fan, from below, so it stands against the sky
+			local back, aimUp = (F * 9 + R * 5) * (0.6 + 0.58 * size), UP * (2 + 3.4 * size)
+			Stage.dolly(high + back * 1.1 - UP * 2.4, high + back - UP * 2.8, high + aimUp * 0.9, high + aimUp, hang * 0.5, 66, 60, Ease.out, 8)
+			grip = high + UP * 4.2
 			Stage.shake(0.25)
 			Clock.run(hang * 0.5, function(a)
 				fan.rush = 6 + 20 * a
@@ -316,7 +323,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			motes.Name = "done"
 			for i = 1, 2 do
 				local p = high + V(rnd:NextNumber(-14, 14), 26, rnd:NextNumber(-14, 14))
-				Vfx.bolt(p, grip + UP * size * 4, 0.35, if i == 1 then GOLD else VIOLET, 0.16, 3)
+				Vfx.bolt(p + UP * size * 6, grip + UP * size * 6, 0.35, if i == 1 then GOLD else VIOLET, 0.16, 3)
 			end
 		else
 			grip = ground + UP * 2.6 - F * 1.2
@@ -447,7 +454,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 					local age = Clock.t - since[i]
 					local k = Ease.back(math.min(1, age / 0.22)) * (0.85 + 0.15 * math.sin(Clock.t * 7 + i * 2)) * (1 - s.gone)
 					local spot = s.place(i)
-					local big = wide * Tune.get("starSize") * (if i == 9 or i == 4 then 1.5 else 1) * math.max(k, 0.01)
+					local big = wide * Tune.get("starSize") * 0.7 * (if i == 9 or i == 4 then 1.5 else 1) * math.max(k, 0.01)
 					Vfx.set(p, CFrame.lookAt(spot, spot - cam.LookVector, cam.UpVector), V(big, big, 1), s.gone)
 				end
 			end
@@ -507,20 +514,23 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		rig:pose(POSE.aim, if full then 0.35 else 0.1)
 		Stage.grade({ b = -0.04, c = 0.18, s = 0, tint = Color3.fromRGB(196, 200, 255) }, 0.25)
 
-		local wide = math.max(24, h * 0.6)
-		local sky = G - F * (r + 16) + UP * (h * 1.25 + 34 + wide * 0.8)
+		local wide = math.max(40, h * 1.3)
+		local sky = G - F * (r + 16) + UP * (h * 1.25 + 34 + wide * 0.5)
 		local down = (M - sky).Unit
 		local aim = (sky - ground).Unit
+		-- drawn in the plane that faces the hunter, or it would be seen from below as a thin line
+		local view = (sky - ground - F * 8).Unit
+		local flatDown = (down - view * down:Dot(view)).Unit
 		local bow = ground + UP * 4 - F * 1.6
 
 		if full then
 			-- Quiet: one knee down, one light on the string.
-			Stage.dolly(ground - F * 6.5 - R * 3.6 + UP * 1.2, ground - F * 5 - R * 4.8 + UP * 1.7, ground + UP * 3, ground + UP * 3.6, 0.9, 50, 40, Ease.out, 6)
+			Stage.dolly(ground - F * 11 - R * 8 + UP * 1, ground - F * 8.5 - R * 10 + UP * 1.6, ground + UP * 4, ground + UP * 4.6, 0.9, 60, 52, Ease.out, 6)
 			local motes, stop = Vfx.stream(CFrame.new(ground + UP * 2), "mote", 46, blue, 0.8, V(20, 6, 20))
 			wp.rush = 4
 			for i = 0, 2 do
 				Clock.later(i * 0.24, function()
-					Vfx.ring(CFrame.lookAt(bow, bow + aim) * CFrame.Angles(math.rad(90), 0, 0), 5 - i, 0.4, 0.3, if i == 2 then GOLD else blue)
+					Vfx.ring(CFrame.lookAt(bow, bow + aim) * CFrame.Angles(math.rad(90), 0, 0), 3.4 - i * 0.7, 0.4, 0.3, if i == 2 then GOLD else blue)
 				end)
 			end
 			Clock.run(0.85, function(a)
@@ -553,15 +563,15 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			shaft.set(bow:Lerp(sky, Ease.out(a)) + aim * 2, aim, 1 + 2 * a)
 		end)
 		shaft.stop()
-		Vfx.star(sky, wide * 0.7, 0.35, WHITE, 8)
+		Vfx.star(sky, wide * 0.45, 0.35, WHITE, 8)
 		Vfx.burst(sky, "spark", if full then 40 else 16, blue, 1.6)
 
-		local stars = constellation(sky, R, down, wide, blue)
+		local stars = constellation(sky, R, flatDown, wide, blue)
 		local every = if full then Tune.get("bowStarEvery") else 0.012
 		if full then
 			-- Star by star, each a little higher in tone, until the shape can only be one thing.
 			local eye = G + F * far * 0.8 + R * far * 0.34 + UP * 2
-			Stage.dolly(eye, eye + F * 4, sky, sky + down * wide * 0.1, every * 9 + 0.35, 74, 64, Ease.both, -5)
+			Stage.dolly(eye, eye + F * 4, sky - UP * wide * 0.1, sky - UP * wide * 0.2, every * 9 + 0.35, 74, 64, Ease.both, -5)
 			c.extra = function(p)
 				p.head = CFrame.Angles(math.rad(30), 0, 0)
 			end
@@ -572,7 +582,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 				Snd.play("tick", 0.7 + i * 0.09, 0.6)
 			end
 			if full then
-				Vfx.star(stars.place(i), wide * (if i == 9 then 0.6 else 0.26), 0.25, if i >= 8 then GOLD else WHITE)
+				Vfx.star(stars.place(i), wide * (if i == 9 then 0.4 else 0.18), 0.25, if i >= 8 then GOLD else WHITE)
 				Stage.shake(0.1 + i * 0.02)
 			end
 			Clock.wait(every)
@@ -602,7 +612,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 		c.still = true
 		if full then
 			local tip = stars.place(9)
-			Vfx.star(tip, wide * 0.75, 0.3, WHITE, 8)
+			Vfx.star(tip, wide * 0.45, 0.3, WHITE, 8)
 			Clock.wait(Tune.get("bowHush"))
 		end
 
@@ -630,7 +640,7 @@ return function(kit: { impact: (any, Color3, Color3) -> (), afterimage: (any, CF
 			local a = math.clamp(t / fall, 0, 1)
 			if full and a < 0.55 then
 				local p = from:Lerp(M, Ease.inn(a))
-				return CFrame.lookAt(p - down * 15 * girth ^ 0.5 + (F + R * 0.6) * 7 * girth, p + down * 30), 88 + 14 * a
+				return CFrame.lookAt(p - down * 15 * girth ^ 0.5 + (F + R * 0.6) * 7 * girth, p + down * 12), 88 + 14 * a
 			end
 			return CFrame.lookAt(eye, M:Lerp(from, 0.22 * (1 - a))) * CFrame.Angles(0, 0, math.rad(-5)), 82
 		end)
