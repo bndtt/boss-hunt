@@ -4,7 +4,7 @@ Roblox allows no violent contact in store pictures: strike shows the moment befo
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from store_kit import *
 from icon import fox, ground
-want = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['fox', 'strike', 'farm', 'soul']
+want = (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []) or ['fox', 'strike', 'farm', 'soul']
 SIZE, OUT = (2400, 1350), (1920, 1080)
 RARITY = ('#d6e0f0', '#48e876', '#3a96ff', '#b24eff', '#ff8e0e', '#ff2854', '#96faff')
 def prop(n, at, yaw=0, k=1.0, lib='Scenery', **mk): return place(lib, at, rot(0, yaw, 0), k, only=[n], **mk)

@@ -4,7 +4,7 @@ Roblox allows no violent contact in store pictures: the blade never touches the 
 Writes assets/store/icon_<x>.png (512) and the phone sizes in assets/store/check."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from store_kit import *
-want = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['a', 'b', 'c']
+want = (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []) or ['a', 'b', 'c']
 
 def ground(col, r=400, **k): solid(lathe([(r, 0), (.01, .02)], col, 24), rough=.9, **k)
 
