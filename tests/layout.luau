@@ -241,6 +241,25 @@ each(function()
 	Choice.close()
 end)
 
+where = "a second world boss"
+local function says(root: any, word: string): boolean
+	for _, object in drawn(root) do
+		if object.ClassName == "TextLabel" and string.find(object.Text or "", word, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+local full = state
+state = table.clone(full)
+state.residents = { residents[6] }
+Choice.show({ id = "fox", species = "NineTails", rarity = 1, size = 3, absorb = 10, gold = 10, retire = 5 }, false)
+Choice.showReplace()
+check(says(gui("BossHuntChoice"), "PER FARM"), "the page does not say why the old one has to go")
+check(not says(gui("BossHuntChoice"), "FARM FULL"), "a farm with room is called full")
+Choice.close()
+state = full
+
 for name, menu in { Shop = "BossHuntShop", Stats = "BossHuntStats", Book = "BossHuntBook" } do
 	local module = Roblox.require(`client/ui/{name}`)
 	each(function()
