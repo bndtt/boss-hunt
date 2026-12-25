@@ -11,6 +11,11 @@ local TODAY = #Config.regions
 if table.find({ ... }, "new") then
 	NewRegions.apply(Config)
 end
+if table.find({ ... }, "magma") then
+	for id, hp in require("./proposal_magma") :: any do
+		Rules.species(Config, id).hp = hp
+	end
+end
 
 local RUNS = 300
 local FIGHT_SECONDS = 6
