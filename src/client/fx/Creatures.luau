@@ -49,6 +49,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	SkullSpider = { height = 16.4, radius = 7, long = 21, span = 13, base = 0.92, burst = Color3.fromRGB(190, 110, 255) },
 	SoulWarden = { height = 24.4, radius = 5, span = 7, burst = Color3.fromRGB(110, 250, 230) },
 	SoulJudge = { height = 61, radius = 16, span = 21.5, burst = Color3.fromRGB(80, 245, 225) },
+	PlanetSnail = { height = 8.5, radius = 4.6, long = 13, burst = Color3.fromRGB(255, 170, 110) },
+	MoonMoth = { height = 12, radius = 4, span = 9, burst = Color3.fromRGB(255, 150, 200) },
+	StarStag = { height = 21, radius = 4.6, long = 19, span = 7, base = 0.82, burst = Color3.fromRGB(150, 220, 255) },
+	EclipseKeeper = { height = 19, radius = 5, span = 9.2, burst = Color3.fromRGB(255, 200, 90) },
+	NovaSamurai = { height = 23.6, radius = 5.2, span = 8, burst = Color3.fromRGB(255, 130, 80) },
+	StarWhale = { height = 61, radius = 16, long = 50, span = 45, burst = Color3.fromRGB(255, 130, 200) },
 }
 Creatures.info = INFO
 
@@ -104,6 +110,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	SoulWarden = { stride = 12 },
 	-- he walks on his hands: his arms are the legs, and an elbow points back
 	SoulJudge = { leg = 34, swing = 11, bend = -1 },
+	PlanetSnail = { stride = 5 },
+	MoonMoth = { stride = 11 },
+	StarStag = { leg = 7, swing = 24 },
+	EclipseKeeper = { stride = 14 },
+	NovaSamurai = { leg = 8.3, swing = 24 },
+	StarWhale = { stride = 26 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -863,6 +875,104 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.beads = A(sin(t * 0.8 - 0.8) * 2 + w * sin(g * 2) * 1.5, 0, sin(t * 0.6) * 1.5)
 		p.scroll = T(0, sin(t * 0.7) * 0.8, 0) * A(sin(t * 0.5) * 1.5, sin(t * 0.4) * 12, sin(t * 0.6) * 1.5)
 		return bob, 0
+	end,
+	PlanetSnail = function(t, w, p, g)
+		-- it pulls itself along: the neck reaches out, the world on its back rolls after it
+		local reaching = w * sin(g) + (1 - w) * 0.35 * sin(t * 1.1)
+		p.neck = T(0, -reaching * 0.12, -reaching * 0.5) * A(-reaching * 7 - w * 3, sin(t * 0.55) * 16 * (1 - w), sin(t * 0.8) * 3)
+		p.shell = T(0, 0, reaching * 0.25) * A(sin(t * 1.1 - 0.5) * 2 - w * cos(g) * 4, 0, sin(t * 0.9) * 2)
+		-- turning about the leaning axis of the planet
+		local lean = A(16, 0, -20)
+		p.planet, p.ring = lean * A(0, t * 26 % 360, 0) * lean:Inverse(), lean * A(0, -t * 40 % 360, 0) * lean:Inverse()
+		p.moon = A(-28, 0, 14) * A(0, t * 55 % 360, 0) * A(-28, 0, 14):Inverse()
+		-- now and then an eye goes for a look round by itself
+		local peek = math.max(0, sin(t * 0.7)) ^ 4 * (1 - w)
+		p.eyeR = A(sin(t * 1.3) * 7 - peek * 16, sin(t * 0.9) * 14, -6 * sin(t * 1.1) - peek * 12)
+		p.eyeL = A(sin(t * 1.3 + 1.4) * 7, sin(t * 0.9 + 1) * 14, 6 * sin(t * 1.1 + 0.8))
+		return 0, 0
+	end,
+	MoonMoth = function(t, w, p, g)
+		local rate = t * 5.2
+		local beat = sin(rate)
+		p.wingR, p.wingL = A(0, beat * 27 + 8, beat * 7), A(0, -beat * 27 - 8, -beat * 7)
+		p.lowR, p.lowL = A(0, sin(rate - 0.7) * 20 + 6, sin(rate - 0.7) * 6), A(0, -sin(rate - 0.7) * 20 - 6, -sin(rate - 0.7) * 6)
+		p.body = A(-w * 14 + sin(t * 1.1) * 3, sin(t * 0.7) * 8 * (1 - w), sin(t * 0.9) * 4 + w * sin(g) * 6)
+		p.head = A(w * 9 + sin(t * 1.4) * 4, sin(t * 0.8) * 14 * (1 - w), 0)
+		p.antR, p.antL = A(sin(t * 2.6) * 6, 0, sin(t * 2.1) * 7), A(sin(t * 2.6 + 0.8) * 6, 0, -sin(t * 2.1 + 0.8) * 7)
+		p.tail = A(w * 22 + sin(t * 1.7) * 7, 0, sin(t * 1.2) * 5)
+		p.legs = A(sin(t * 3.1) * 6 + w * 16, 0, 0)
+		return 1.4 + sin(t * 1.5) * 0.6 - beat * 0.28, 0
+	end,
+	StarStag = function(t, w, p, g)
+		local calm = 1 - w
+		local bob = legs("StarStag", PAIRS, w, g, p)
+		p.body = A(w * sin(g * 2) * 1.2, 0, 0)
+		-- it lowers its head to the ground it once came from, then looks up again
+		local graze = math.max(0, sin(t * 0.5)) ^ 5 * calm
+		p.neck = A(-graze * 52 + sin(t * 0.9) * 2 + w * (sin(g * 2) * 3 - 5), sin(t * 0.4) * 8 * calm, 0)
+		p.head = A(graze * 18 + sin(t * 0.9 + 0.7) * 3 - w * sin(g * 2) * 3, sin(t * 0.4 + 0.3) * 14 * calm * (1 - graze), sin(t * 0.6) * 3)
+		p.hornR, p.hornL = A(0, 0, sin(t * 1.3) * 1.2), A(0, 0, -sin(t * 1.3) * 1.2)
+		local flick = math.max(0, sin(t * 1.7)) ^ 10
+		p.earR, p.earL = A(0, -flick * 24, sin(t * 0.9) * 6), A(0, flick * 24, -sin(t * 0.9) * 6)
+		p.mane = A(sin(t * 1.6) * 3 - w * 5, sin(t * 1.9) * 5, 0)
+		p.tail = A(sin(t * 1.4) * 6 + w * 8, sin(t * 1.8) * 15, 0)
+		local tilt = A(-16)
+		p.halo = tilt * A(0, 0, t * 24 % 360) * tilt:Inverse()
+		return bob, 0
+	end,
+	EclipseKeeper = function(t, w, p, g)
+		-- nothing about him hurries; only the fire behind his head does
+		local calm, sway = 1 - w, w * sin(g)
+		p.body = A(sin(t * 0.9) * 1.5 - w * 9, sin(t * 0.35) * 6 * calm, sin(t * 0.6) * 1.5 + sway * 2)
+		p.hem = A(sin(t * 1.3) * 5 - w * 13, sin(t * 0.8) * 6, sin(t * 1.0) * 4)
+		p.head = A(sin(t * 0.9 + 0.6) * 2 + w * 7, sin(t * 0.4) * 10 * calm, sin(t * 0.5) * 3)
+		p.corona = A(0, 0, t * 14 % 360)
+		-- the sun goes up as the moon goes down
+		local weigh = sin(t * 0.7)
+		p.upR, p.upL = A(-w * 4, 0, weigh * 8), A(-w * 4, 0, weigh * 8)
+		p.sleeveR, p.sleeveL = A(sin(t * 1.2) * 5 - w * 14, 0, -weigh * 7), A(sin(t * 1.2 + 1) * 5 - w * 14, 0, -weigh * 7)
+		p.sun = T(0, sin(t * 1.6) * 0.25, 0) * A(0, 0, sin(t * 0.8) * 20)
+		p.moonE = T(0, sin(t * 1.6 + 1.8) * 0.25, 0) * A(0, 0, sin(t * 0.9) * 16)
+		p.sashR, p.sashL = A(sin(t * 1.3) * 6 - w * 12, sin(t * 0.9) * 7, 0), A(sin(t * 1.3 + 1) * 6 - w * 12, -sin(t * 0.9 + 1) * 7, 0)
+		p.orbit = A(sin(t * 0.6) * 6, t * 26 % 360, sin(t * 0.5) * 5)
+		p.rock = T(0, sin(t * 1.1) * 0.3, 0) * A(0, -t * 17 % 360, 0)
+		return 0.9 + sin(t * 0.9) * 0.4, 0
+	end,
+	NovaSamurai = function(t, w, p, g)
+		local s, calm = sweep(g), 1 - w
+		p.torso = A(sin(t * 1.2) * 1.5 - w * 4, w * s * 7, 0)
+		p.head = A(sin(t * 1.2 + 1) * 2 + w * 4, sin(t * 0.45) * 18 * calm, 0)
+		-- the star that fell in still turns
+		local face = A(66, 0, 18)
+		p.disc = face * A(0, t * 160 % 360, 0) * face:Inverse()
+		p.halo = A(0, 0, t * 18 % 360)
+		p.capeR, p.capeL = A(sin(t * 1.3) * 3 - w * (11 + sin(g * 2) * 4), sin(t * 0.9) * 3, 0), A(sin(t * 1.3 + 0.8) * 3 - w * (11 + sin(g * 2) * 4), -sin(t * 0.9 + 0.8) * 3, 0)
+		-- standing, he crosses the blades once in a while and lets them ring
+		local cross = math.max(0, sin(t * 0.6)) ^ 8 * calm
+		p.armR, p.armL = A(w * s * 16 + sin(t * 1.2) * 3 + cross * 22, 0, 7 - cross * 6), A(-w * s * 16 + sin(t * 1.2 + 0.6) * 3 + cross * 22, 0, -7 + cross * 6)
+		p.foreR, p.foreL = A(8 + sin(t * 1.2) * 3 + cross * 14, cross * 34, 0), A(8 + sin(t * 1.2 + 0.6) * 3 + cross * 14, -cross * 34, 0)
+		return legs("NovaSamurai", TWO, w, g, p), 0
+	end,
+	StarWhale = function(t, w, p, g)
+		-- one slow wave runs from the sea of stars up to the brow, and the wings answer it
+		local calm = 1 - w
+		local function wave(late: number): number
+			return calm * sin(t * 0.8 - late) + w * sin(g - late)
+		end
+		p.pool, p.spray = A(0, -t * 16 % 360, 0), T(0, sin(t * 1.1) * 1, 0) * A(0, t * 11 % 360, 0)
+		p.low = A(wave(0) * 1.6, 0, sin(t * 0.5) * 1.2)
+		p.mid = A(wave(0.6) * 2.4 - w * 2, sin(t * 0.33) * 5 * calm, sin(t * 0.5 - 0.6) * 1.6)
+		p.head = A(wave(1.2) * 3.4 - w * 3, sin(t * 0.33 + 0.5) * 9 * calm, sin(t * 0.5 - 1.2) * 2.2)
+		p.crown = T(0, sin(t * 0.9) * 0.6, 0) * A(-24, 0, 0) * A(0, t * 22 % 360, 0) * A(24, 0, 0)
+		local beat = wave(1.6)
+		p.wingAR, p.wingAL = A(beat * 5, beat * -7, beat * 11), A(beat * 5, beat * 7, -beat * 11)
+		local tip = wave(2.4)
+		p.wingBR, p.wingBL = A(tip * 4, tip * -9, tip * 15), A(tip * 4, tip * 9, -tip * 15)
+		p.finR, p.finL = A(wave(1) * 12, 0, 6 + wave(1.8) * 9), A(wave(1.3) * 12, 0, -6 - wave(2.1) * 9)
+		p.fluke = A(wave(3) * 11, sin(t * 0.7) * 6, sin(t * 0.6) * 4)
+		p.calfA = T(0, sin(t * 0.9) * 2, 0) * A(0, -t * 23 % 360, 0)
+		p.calfB = T(0, sin(t * 0.8 + 2) * 2, 0) * A(0, -t * 31 % 360, 0)
+		return 0, 0
 	end,
 }
 
