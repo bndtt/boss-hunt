@@ -1,7 +1,7 @@
 -- Studio only. Set workspace attribute "Show" to play any scene on demand, e.g.
 --   look 0 20 60 0 10 0 (camera at, looking at)
 --   gate 3 [Desert] (lights that many seals; 5 opens it)     herd [walk|idle Desert] (one of each creature on step 1)
---   strike JadeSaber BullDemon full [step x z degrees size region]     (full, tap or weak)
+--   strike JadeSaber BullDemon full [step, or boss for the arena, x z degrees size region]     (full, tap or weak)
 --   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm [resident id to replace]     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     book Desert | off     board 8     guide arrow | ring | trail | off     menu (dev menu)
 --   world [seconds of bell] (calls the world boss for real)     world go     world hit 0.6     ui world (its bar and card)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
@@ -48,7 +48,7 @@ local function run(line: string)
 	workspace:SetAttribute("ShowState", "running")
 	workspace:SetAttribute("ShowTime", 0)
 	started, base = not ending, Clock.t
-	local ground = Layout.step(w[10] or "Forest", tonumber(w[5]) or 3) + Vector3.new(tonumber(w[6]) or 0, 0, tonumber(w[7]) or 0)
+	local ground = (if w[5] == "boss" then Layout.boss(w[10] or "Forest").Position else (Layout.step(w[10] or "Forest", tonumber(w[5]) or 3))) + Vector3.new(tonumber(w[6]) or 0, 0, tonumber(w[7]) or 0)
 	local at = CFrame.new(ground) * CFrame.Angles(0, math.pi + math.rad(tonumber(w[8]) or 0), 0)
 	-- as in a real fight: herds stand still and out of sight, tags are off
 	local staged = w[1] ~= "gate" and w[1] ~= "herd" and w[1] ~= "look"
