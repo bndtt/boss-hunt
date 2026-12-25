@@ -75,6 +75,7 @@ Roblox.source("client/Game/Targets", setmetatable({
 Roblox.source("client/Game/Farm", setmetatable({
 	pick = function() return nil, math.huge end,
 	nearest = function() return world.home end,
+	setKey = function(id, key) world.homeKey = id and key end,
 }, { __index = function() return nothing end }))
 Roblox.source("client/Game/Places", setmetatable({
 	pick = function() return nil, math.huge end,
@@ -475,17 +476,31 @@ test("a strike drops the selection of the HUD, and A then opens the soul only", 
 end)
 
 test("the hint names the button as it is on the controller", function()
-	world.near = "boar"
+	world.near, world.home = "boar", resident(1)
 	Roblox.run(0.5)
 	equal(world.key, "X", "Xbox")
+	equal(world.homeKey, "Y", "Xbox, retire")
 	local before = input.GetStringForKeyCode
-	input.GetStringForKeyCode = function() return "ButtonSquare" end
+	input.GetStringForKeyCode = function(_, key)
+		return if key == Enum.KeyCode.ButtonX then "ButtonSquare" else "ButtonTriangle"
+	end
 	Roblox.run(0.5)
 	equal(world.key, "□", "PlayStation")
+	equal(world.homeKey, "△", "PlayStation, retire")
 	input.GetStringForKeyCode = before
 	input.PreferredInput = Enum.PreferredInput.Touch
 	Roblox.run(0.5)
 	equal(world.key, nil, "touch")
+	equal(world.homeKey, nil, "touch, retire")
+end)
+
+test("a controller that dies in the middle of a press lets go of it", function()
+	world.near = "boar"
+	down("ButtonX")
+	Roblox.run(0.3)
+	equal(StrikeControl.isHolding(), true, "holding")
+	input.GamepadDisconnected:Fire()
+	equal(StrikeControl.isHolding(), false, "holding")
 end)
 
 -- NEXT

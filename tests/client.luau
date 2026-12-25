@@ -129,7 +129,7 @@ local function signal(): any
 	}
 end
 local input = Roblox.UserInputService
-for _, name in { "InputBegan", "InputChanged", "InputEnded", "WindowFocusReleased" } do
+for _, name in { "InputBegan", "InputChanged", "InputEnded", "WindowFocusReleased", "GamepadDisconnected" } do
 	input[name] = signal()
 end
 local function pointer(x: number, y: number): any

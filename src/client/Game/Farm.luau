@@ -30,6 +30,8 @@ local held: { [string]: boolean } = {}
 local building: { [string]: boolean } = {}
 local landing: { [string]: CFrame } = {}
 local coinClock = 0
+-- the resident a gamepad's retire button would take, and that button's name
+local keyId: string?, keyText: string? = nil, nil
 
 local function plot(): CFrame?
 	local index = player:GetAttribute("Plot")
@@ -68,7 +70,39 @@ local function makeTag(catch: any, anchor: Part): BillboardGui
 		Text = Format.short(catch.gold),
 		TextColor3 = Theme.gold,
 	})
+	local key = Kit.text(tag, {
+		Name = "Key",
+		Size = UDim2.fromScale(0.18, 0.46),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Theme.panel,
+		ZIndex = 5,
+		Visible = false,
+	})
+	Kit.corner(key, 6)
 	return tag
+end
+
+local function showKey(id: string, visible: boolean)
+	local resident = residents[id]
+	local key = resident and resident.tag:FindFirstChild("Key") :: TextLabel?
+	if key then
+		key.Visible = visible
+		key.Text = keyText or ""
+	end
+end
+
+-- Only for a gamepad: a finger or a mouse just taps the creature, and nothing else would tell of the button.
+function Farm.setKey(id: string?, text: string?)
+	if id == keyId and text == keyText then
+		return
+	end
+	if keyId then
+		showKey(keyId, false)
+	end
+	keyId, keyText = id, text
+	if id then
+		showKey(id, text ~= nil)
+	end
 end
 
 local function build(catch: any)

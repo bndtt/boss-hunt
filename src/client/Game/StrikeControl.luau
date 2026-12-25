@@ -312,15 +312,27 @@ local function step()
 	end
 end
 
+-- On a PlayStation controller Roblox's X is the square, and its cross is another button.
+local PLAYSTATION: { [string]: string } = { ButtonSquare = "□", ButtonTriangle = "△" }
+
+local function padKey(key: Enum.KeyCode, xbox: string): string
+	return PLAYSTATION[UserInputService:GetStringForKeyCode(key)] or xbox
+end
+
 local function keyName(): string?
 	local preferred = UserInputService.PreferredInput
 	if preferred == Enum.PreferredInput.KeyboardAndMouse then
 		return "E"
 	elseif preferred == Enum.PreferredInput.Gamepad then
-		-- on a PlayStation controller this button is the square, and its cross is another one
-		return if UserInputService:GetStringForKeyCode(Enum.KeyCode.ButtonX) == "ButtonSquare" then "□" else "X"
+		return padKey(Enum.KeyCode.ButtonX, "X")
 	end
 	return nil
+end
+
+local function hintRetire(part: BasePart?)
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local catch = if pad and part and not blocked() then Farm.nearest(part.Position, Tune.get("retireReach")) else nil
+	Farm.setKey(if catch then catch.id else nil, if catch then padKey(Enum.KeyCode.ButtonY, "Y") else nil)
 end
 
 function StrikeControl.start()
@@ -328,6 +340,8 @@ function StrikeControl.start()
 	UserInputService.InputChanged:Connect(inputChanged)
 	UserInputService.InputEnded:Connect(inputEnded)
 	UserInputService.WindowFocusReleased:Connect(StrikeControl.cancel)
+	-- one that runs out of battery in the middle of a press would hold it for good
+	UserInputService.GamepadDisconnected:Connect(StrikeControl.cancel)
 	RunService.RenderStepped:Connect(step)
 
 	task.spawn(function()
@@ -340,6 +354,7 @@ function StrikeControl.start()
 			Targets.setKey(id, key)
 			WorldBosses.setKey(if worldId then key else nil)
 			Places.setKey(if id or worldId then nil else key)
+			hintRetire(part)
 		end
 	end)
 end
