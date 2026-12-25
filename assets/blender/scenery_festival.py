@@ -14,7 +14,7 @@ def spike(p0, p1, r, color, bend=(0, 0, 0), flat=.45, seg=6, n=6, up=(0, 1, 0), 
 stone = lambda p, n: mix(rgb('#4a3a68'), rgb('#bfa8cc'), .48 + .44 * n[1] - .16 * n[2]); stone2 = lambda p, n: mix(rgb('#352850'), rgb('#8f7ab0'), .48 + .44 * n[1] - .16 * n[2]); tile = lambda p, n: mix(rgb('#1f2a6a'), rgb('#6a8af0'), .46 + .5 * n[1]); tileR = lambda p, n: mix(rgb('#7a1030'), rgb('#ff6a5a'), .46 + .48 * n[1]); bark = lambda p, n: mix(rgb('#3a2030'), rgb('#9a6a5c'), .44 + .36 * n[1] + .14 * math.sin(p[1] * 2.1 + p[0] * 3))
 stripes = lambda c0, c1, k=1.2: (lambda p, n: mix(rgb('#d8c0a8'), rgb('#fffaf0'), .5 + .42 * n[1]) if int((p[0] + 40) / k) % 2 else mix(rgb(c0), rgb(c1), .5 + .42 * n[1]))
 def pole(nm, x, z, h, r=.4, col=None, y=0): S.add(nm, tube([(x, y - .4, z), (x, y + h, z)], [r, r * .84], col or LACQ, 7, 1, 1, V3))
-def string(nm, p0, p1, sag, n, r=.8, cols=(('#ff4a3c', '#ffc86a'), ('#ff5a9a', '#ffe0ec'), ('#4a8aff', '#d8f0ff'))):
+def string(nm, p0, p1, sag, n, r=.8, cols=(('#e8382c', '#ff9a4a'), ('#e0408a', '#ff9ac4'), ('#2f6ae0', '#8ac4ff'))):
     p0, p1 = Vector(p0), Vector(p1); mid = (p0 + p1) / 2 - Vector((0, sag, 0)); P_ = catmull([p0, mid, p1], n + 1); S.add(nm, tube([p0, mid, p1], [.08] * 3, INK, 3, n + 1)); [mini_lantern(S, nm, tuple(P_[i] - Vector((0, r * 1.3, 0))), r, r * 2.2, *cols[i % len(cols)]) for i in range(1, n + 1)]
 
 # ---- cherry lane
@@ -100,15 +100,15 @@ for nm, sd in (('cliffS1', 5), ('cliffS2', 9)):
         w, h, d = r.uniform(7.6, 9.4), r.uniform(12, 23), 9; c = (('#5a2c3a', '#c07a68'), ('#3a2a60', '#8a78c0'), ('#6a2440', '#d0708a'))[(i + sd) % 3]; z = r.uniform(-1.5, 2.5); S.add(nm, box((x, h / 2 - 1, z), (w, h, d), tone(*c))); lv = max(2, int(h / 6))
         for k in range(lv):
             y = 3.2 + k * 6.0
-            if y < h - 3: S.add(nm, box((x, y, z - d / 2 - .06), (w * .78, 2.9, .2), lambda p, n, x=x, w=w: mix(rgb('#ff8a3c'), rgb('#ffe09a'), .5 + .5 * math.cos((p[0] - x) / w * 9))), 'g'); S.add(nm, box((x, y, z - d / 2 - .2), (w * .09, 3.3, .3), tone(*c)))
+            if y < h - 3: S.add(nm, box((x, y, z - d / 2 - .06), (w * .78, 2.9, .2), lambda p, n, x=x, w=w: mix(rgb('#b8481c'), rgb('#ff9a4a'), .5 + .5 * math.cos((p[0] - x) / w * 9))), 'g'); S.add(nm, box((x, y, z - d / 2 - .2), (w * .09, 3.3, .3), tone(*c)))
             if k: S.add(nm, box((x, y - 2.6, z - d / 2 - .9), (w * 1.04, .4, 2.2), tile if (i + k) % 2 else tileR, rot(-14, 0, 0)))
         S.add(nm, lite_roof((x, h - 1.2, z), w * 1.34, d * 1.4, r.uniform(3.6, 5), tile if i % 2 else tileR, 1.7))
-        if h > 18: S.add(nm, box((x, h + 5.2, z), (w * .6, 5.4, d * .55), tone(*c))); S.add(nm, box((x, h + 5.4, z - d * .28), (w * .4, 2.4, .3), WARM), 'g'); S.add(nm, lite_roof((x, h + 7.6, z), w * .94, d * .9, 3.4, tile, 1.5))
+        if h > 18: S.add(nm, box((x, h + 5.2, z), (w * .6, 5.4, d * .55), tone(*c))); S.add(nm, box((x, h + 5.4, z - d * .28), (w * .4, 2.4, .3), '#e07a34'), 'g'); S.add(nm, lite_roof((x, h + 7.6, z), w * .94, d * .9, 3.4, tile, 1.5))
     string(nm, (-20, 13, -6.4), (0, 14, -6.4), 3.2, 4, .95); string(nm, (0, 14, -6.4), (21, 12.4, -6.4), 3.2, 4, .95)
 nm = seg('ledgeS'); S.add(nm, box((0, 2.9, 0), (26.6, 6.6, 1.8), stone2)); [S.add(nm, box((-11 + i * 4.4, 3.0, -.95), (3.6, 4.4, .24), LACQ if i % 2 else tone('#e8892a', '#ffe08a'))) for i in range(6)]; [S.add(nm, flat_star((-11 + i * 4.4, 3.0, -1.12), 1.2, PAPER if i % 2 else LACQ)) for i in range(6)]; S.add(nm, box((0, 6.2, -.1), (26.6, .5, 2.6), INK))
 for i in range(5): x = -13 + i * 6.5; S.add(nm, box((x, 7.6, 0), (.7, 2.8, .7), LACQ)); S.add(nm, lathe([(.55, 9.0), (.02, 10)], GOLD, 5, (x, 0, 0)))
-S.add(nm, box((0, 8.2, 0), (26.6, .36, .4), LACQ)); [mini_lantern(S, nm, (-9.75 + i * 6.5, 7.3, -.3), .55, 1.2, *(('#ff4a3c', '#ffc86a') if i % 2 else ('#ff5a9a', '#ffe0ec'))) for i in range(4)]
-nm = seg('lampS'); S.add(nm, lathe([(1.4, -.1), (1.3, .6), (.7, 1.0)], stone2, 8, hard=22)); pole(nm, 0, 0, 6.6, .3); S.add(nm, tube([(-1.8, 6.3, 0), (0, 6.6, 0), (1.8, 6.3, 0)], [.16, .22, .16], LACQ, 5, 3)); [paper_lantern(S, nm, (q * 1.5, 4.9, 0), .8, 1.8, *(('#ff4a3c', '#ffc86a') if q > 0 else ('#ff5a9a', '#ffe0ec')), sides=7, tassel=False) for q in (1, -1)]; S.add(nm, lite_roof((0, 6.8, 0), 4.6, 2.6, 1.3, tile, .6))
+S.add(nm, box((0, 8.2, 0), (26.6, .36, .4), LACQ)); [mini_lantern(S, nm, (-9.75 + i * 6.5, 7.3, -.3), .55, 1.2, *(('#e8382c', '#ff9a4a') if i % 2 else ('#e0408a', '#ff9ac4'))) for i in range(4)]
+nm = seg('lampS'); S.add(nm, lathe([(1.4, -.1), (1.3, .6), (.7, 1.0)], stone2, 8, hard=22)); pole(nm, 0, 0, 6.6, .3); S.add(nm, tube([(-1.8, 6.3, 0), (0, 6.6, 0), (1.8, 6.3, 0)], [.16, .22, .16], LACQ, 5, 3)); [paper_lantern(S, nm, (q * 1.5, 4.9, 0), .8, 1.8, *(('#e8382c', '#ff9a4a') if q > 0 else ('#e0408a', '#ff9ac4')), sides=7, tassel=False) for q in (1, -1)]; S.add(nm, lite_roof((0, 6.8, 0), 4.6, 2.6, 1.3, tile, .6))
 def rail(x, tilt):
     for q in (1, -1):
         S.add('stairs', box((x * q, 3.0, -8), (1.3, 1.9, 17.2), stone2, rot(tilt, 0, 0), .1)); S.add('stairs', box((x * q, 5.6, -8), (.42, .4, 17.0), LACQ, rot(tilt, 0, 0), .05))
@@ -117,20 +117,20 @@ region_kit.stairs(S, ('#c8204a', '#ff8a6a'), ('#8a4f1c', '#f0c058'), ('#4a3a68',
 
 # ---- far off: a wheel of lights and a pagoda in lanterns
 nm = seg('wheel'); C_ = Vector((0, 30, 0)); [S.add(nm, ring(r, .5, LACQ, (0, 30, z), rot(90, 0, 0), 24, 4)) for r, z in ((19, -1.6), (19, 1.6))]; S.add(nm, lathe([(2.4, -2.4), (2.4, 2.4)], GOLD, 10, tuple(C_), rot(90, 0, 0))); S.add(nm, flat_star((0, 30, -2.8), 3.2, SUNNY), 'g')
-for i in range(12): a = i / 12 * math.tau; d = Vector((math.cos(a), math.sin(a), 0)); S.add(nm, tube([C_ + d * 2, C_ + d * 19], [.34, .26], PAPER, 4, 1, 1, V3)); mini_lantern(S, nm, tuple(C_ + d * 19 - Vector((0, 3.0, 0))), 2.0, 4.2, *(('#ff4a3c', '#ffc86a'), ('#ff5a9a', '#ffe0ec'), ('#4a8aff', '#d8f0ff'))[i % 3], sides=7)
+for i in range(12): a = i / 12 * math.tau; d = Vector((math.cos(a), math.sin(a), 0)); S.add(nm, tube([C_ + d * 2, C_ + d * 19], [.34, .26], PAPER, 4, 1, 1, V3)); mini_lantern(S, nm, tuple(C_ + d * 19 - Vector((0, 3.0, 0))), 2.0, 4.2, *(('#e8382c', '#ff9a4a'), ('#e0408a', '#ff9ac4'), ('#2f6ae0', '#8ac4ff'))[i % 3], sides=7)
 [S.add(nm, tube([(q * 13, -6, z), (q * 1.0, 30, z * .5)], [1.1, .8], INK, 5, 1, 1, V3)) for q in (1, -1) for z in (-4, 4)]
 nm = seg('farpagoda'); y = 0
-for i, w in enumerate((13, 11, 9.2, 7.4, 5.6)): S.add(nm, box((0, y + 3.4, 0), (w * .7, 7, w * .7), tone('#6a2440', '#d0708a'))); S.add(nm, box((0, y + 3.4, 0), (w * .46, 3.4, w * .74), WARM), 'g'); S.add(nm, box((0, y + 3.4, 0), (w * .74, 3.4, w * .46), WARM), 'g'); S.add(nm, lite_roof((0, y + 6.4, 0), w * 1.36, w * 1.36, 3.4, tile if i % 2 else tileR, 2, .3)); [mini_lantern(S, nm, (qx * w * .62, y + 5.6, qz * w * .62), .8, 1.8, sides=5) for qx in (1, -1) for qz in (1, -1)]; y += 8.4
+for i, w in enumerate((13, 11, 9.2, 7.4, 5.6)): S.add(nm, box((0, y + 3.4, 0), (w * .7, 7, w * .7), tone('#6a2440', '#d0708a'))); S.add(nm, box((0, y + 3.4, 0), (w * .46, 3.4, w * .74), '#ffc478')); S.add(nm, box((0, y + 3.4, 0), (w * .74, 3.4, w * .46), '#ffc478')); S.add(nm, lite_roof((0, y + 6.4, 0), w * 1.36, w * 1.36, 3.4, tile if i % 2 else tileR, 2, .3)); [mini_lantern(S, nm, (qx * w * .62, y + 5.6, qz * w * .62), .8, 1.8, sides=5) for qx in (1, -1) for qz in (1, -1)]; y += 8.4
 S.add(nm, spike((0, y - 1, 0), (0, y + 6, 0), .8, GOLD, (0, 0, 0), 1, 5, 3, V3))
 
 # ---- behind the arena: a castle of paper and light, a great fox mask over its door, fireworks over its roofs
-nm = seg('papercastle'); S.add(nm, box((0, 5, 12), (140, 12, 74), stone2, None, .6)); S.add(nm, box((0, 11.4, 12), (143, 1.4, 77), LACQ, None, .3)); lit = lambda p, n: mix(rgb('#ff7a3c'), rgb('#ffe9a8'), .5 + .5 * math.sin(p[0] * .35) * math.sin(p[1] * .5))
+nm = seg('papercastle'); S.add(nm, box((0, 5, 12), (140, 12, 74), stone2, None, .6)); S.add(nm, box((0, 11.4, 12), (143, 1.4, 77), LACQ, None, .3)); lit = lambda p, n: mix(rgb('#b8481c'), rgb('#ffa858'), .5 + .5 * math.sin(p[0] * .35) * math.sin(p[1] * .5))
 for i in range(10): S.add(nm, box((0, .8 + i * 1.18, -48 + i * 2.7), (26, 1.5, 6), stone if i % 2 else stone2)); S.add(nm, box((0, .92 + i * 1.18, -48.1 + i * 2.7), (9, 1.5, 6), LACQ))
 y = 12
 for k, (w, h) in enumerate(((80, 19), (60, 16), (43, 14), (28, 12), (16, 10))):
     dz = w * .5; S.add(nm, box((0, y + h / 2, 12), (w * .8, h, dz), tone('#7a2848', '#e08a8a'), None, .3)); S.add(nm, box((0, y + h * .46, 12), (w * .75, h * .56, dz + .9), lit), 'g'); nc = 9 if k < 2 else 7
     for i in range(nc): x = (i / (nc - 1) - .5) * w * .8; S.add(nm, tube([(x, y, 12 - dz / 2 - 1.2), (x, y + h, 12 - dz / 2 - 1.2)], [w * .015, w * .013], LACQ, 6, 1, 1, V3))
-    S.add(nm, roof((0, y + h - .6, 12), w * 1.2, dz * 1.56, 8.4 - k * .7, lift=5.4 - k * .7, col=tile if k % 2 == 0 else tileR, ridge=.5)); n_ = 8 - k; [mini_lantern(S, nm, ((i / (n_ - 1) - .5) * w * 1.08, y + h - 4.6 + k * .4, 12 - dz * .78), 1.7 - .2 * k, 3.8 - .4 * k, *(('#ff4a3c', '#ffc86a') if i % 2 else ('#ff5a9a', '#ffe0ec')), sides=8) for i in range(n_)]; y += h + 5.6 - k * .3
+    S.add(nm, roof((0, y + h - .6, 12), w * 1.2, dz * 1.56, 8.4 - k * .7, lift=5.4 - k * .7, col=tile if k % 2 == 0 else tileR, ridge=.5)); n_ = 8 - k; [mini_lantern(S, nm, ((i / (n_ - 1) - .5) * w * 1.08, y + h - 4.6 + k * .4, 12 - dz * .78), 1.7 - .2 * k, 3.8 - .4 * k, *(('#e8382c', '#ff9a4a') if i % 2 else ('#e0408a', '#ff9ac4')), sides=8) for i in range(n_)]; y += h + 5.6 - k * .3
 S.add(nm, lathe([(1.4, 0), (2.4, 2.6), (.9, 6), (.1, 14)], GOLD, 8, (0, y - 1, 12))); stamp(S, nm, mask('fox'), (0, 36, -13.6), None, 11.5)
 for q in (1, -1):
     for x, h, z, k in ((50, 44, -2, 1), (62, 30, -12, 0)): S.add(nm, box((q * x, 12 + h / 2, z), (15, h, 15), tone('#4a2a60', '#a888d0'), None, .3)); S.add(nm, box((q * x, 12 + h * .55, z), (10, h * .5, 15.8), lit), 'g'); S.add(nm, roof((q * x, 11 + h, z), 24, 24, 7, lift=4, col=tileR if k else tile, ridge=.3)); S.add(nm, roof((q * x, 11 + h * .5, z), 21, 21, 3.4, lift=2.4, col=tile, ridge=.7)); paper_lantern(S, nm, (q * x, 16 + h * .3, z - 11.4), 3.0, 6.6)
@@ -141,10 +141,10 @@ for i, (x, yy, z, R_, c0, c1) in enumerate(((-58, 104, 34, 26, ROSE, '#ffe0ec'),
 # ---- the gate: two giant paper lanterns for posts and a pair of fans that fold away as the doors open
 g = Asset('FestivalGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0))
 g.add('frame', box((0, 34.2, .2), (40, 6.6, 5), LACQ, None, .5)); g.add('frame', box((0, 38.2, 0), (45, 1.5, 7), INK, None, .3)); g.add('frame', box((0, 30.9, .2), (32, 1.3, 6), GOLD, None, .2)); g.add('frame', roof((0, 39.2, 0), 58, 19, 8.8, lift=6, col=tile, ridge=.5)); g.add('frame', tube([(-15, 49.2, 0), (0, 47.6, 0), (15, 49.2, 0)], [1.1, 1.0, 1.1], GOLD, 7, 10)); stamp(g, 'frame', mask('fox'), (0, 45, -8.4), rot(-6, 0, 0), 6.4)
-for i in range(7): x = -18 + i * 6; paper_lantern(g, 'frame', (x, 34.4, -3.6), 1.35, 3.0, *(('#ff4a3c', '#ffc86a') if i % 2 else ('#ff5a9a', '#ffe0ec')), sides=9, tassel=False) if i != 3 else None
+for i in range(7): x = -18 + i * 6; paper_lantern(g, 'frame', (x, 34.4, -3.6), 1.35, 3.0, *(('#e8382c', '#ff9a4a') if i % 2 else ('#e0408a', '#ff9ac4')), sides=9, tassel=False) if i != 3 else None
 for q in (1, -1):
     [g.add('frame', lathe([(2.9, -.4), (2.9, 1.2), (2.2, 2), (1.9, 3), (1.7, h - 2), (2.3, h)], LACQ, 11, (x * q, 0, .2), hard=28)) for x, h in ((16.8, 39), (33.4, 28))]; [g.add('frame', ring(r, .3, GOLD, (x * q, y, .2), None, 16, 4)) for x, r, y in ((16.8, 2.0, 5), (16.8, 1.9, 28), (33.4, 2.0, 5), (33.4, 1.9, 22))]
-    g.add('frame', box((25 * q, 28.6, .2), (22, 1.6, 4), INK, None, .3)); g.add('frame', roof((25.4 * q, 29.2, .2), 26, 11, 5, lift=3, col=tileR, ridge=.55)); paper_lantern(g, 'frame', (25 * q, 15.4, -.6), 6.2, 19, '#ff3a3c', '#ffc05a', sides=20); g.add('frame', tube([(25 * q, 28, -.6), (25 * q, 25.4, -.6)], [.4, .4], INK, 6, 1, 1, V3)); g.add('frame', star4((25 * q, 15.4, -7.0), 3.4, '#8a1028', None, 5, .5, .12)); g.add('frame', box((25 * q, 2, 1.6), (15, 4.4, 2.4), stone2, None, .2))
+    g.add('frame', box((25 * q, 28.6, .2), (22, 1.6, 4), INK, None, .3)); g.add('frame', roof((25.4 * q, 29.2, .2), 26, 11, 5, lift=3, col=tileR, ridge=.55)); paper_lantern(g, 'frame', (25 * q, 15.4, -.6), 6.2, 19, '#d82a2c', '#ff9440', sides=20); g.add('frame', tube([(25 * q, 28, -.6), (25 * q, 25.4, -.6)], [.4, .4], INK, 6, 1, 1, V3)); g.add('frame', star4((25 * q, 15.4, -7.0), 3.4, '#8a1028', None, 5, .5, .12)); g.add('frame', box((25 * q, 2, 1.6), (15, 4.4, 2.4), stone2, None, .2))
     cherry_ = [(20.6, 3.0, -3.4, 2.4), (23, 1.6, -5, 2.0), (31, 1.8, -4.6, 2.6), (36.6, 3.2, -2.6, 3.0), (34.4, 1.2, -5.4, 1.8)]; [g.add('frame', clump((x * q, y, z), (r, r * .72, r), 700 + i, '#e0609c', '#ffdcec')) for i, (x, y, z, r) in enumerate(cherry_)]
 for q in (1, -1):
     sg = 'doorR' if q > 0 else 'doorL'; g.add(sg, box((6.6 * q, 15, 0), (12.8, 30, 2.0), lambda p, n: mix(rgb('#4a1f7a'), rgb('#9a5ae0'), smooth(0, 30, p[1]) + .2 * n[1]), None, .3)); [g.add(sg, box((6.6 * q, y, -.5), (12.9, 1.3, 2.4), GOLD, None, .25)) for y in (.9, 29)]; [g.add(sg, box((x * q, 15, -.5), (.9, 27, 2.2), GOLD, None, .2)) for x in (12.4, .6)]
