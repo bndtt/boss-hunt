@@ -153,25 +153,6 @@ function Regions.shows(id: string, now: boolean): boolean
 	return now and (leave == 0 or far < math.max(leave, Tune.get("regionScenery") + 60))
 end
 
--- Whether all models are there that a gate shows: its own and its five creatures.
-function Regions.gateReady(id: string): boolean
-	for _, asset in Regions.gateNeeds(id) do
-		if not Mesh.ready(asset) then
-			return false
-		end
-	end
-	return true
-end
-function Regions.gateNeeds(id: string): { string }
-	for _, entry in Config.regions do
-		local look = RegionLook.of(id)
-		if entry.id == id and look then
-			return { look.gate.asset, table.unpack(entry.species) }
-		end
-	end
-	return { "Scenery" }
-end
-
 -- Set by the scenery and the gates when they have been placed.
 local dressed: { [string]: boolean } = {}
 local gated: { [string]: boolean } = {}
@@ -228,7 +209,9 @@ function Regions.start()
 			local at = views()
 			local asset = Regions.next(at, missing)
 			if asset then
-				local ok, problem = pcall(Mesh.get, asset, true)
+				-- the plaza and a jump under way must not stand back behind the giants of other farms
+				local waited = visiting ~= nil or table.find(CORE, asset) ~= nil
+				local ok, problem = pcall(Mesh.get, asset, not waited)
 				if not ok then
 					retryAt[asset] = os.clock() + RETRY
 					warn("[BossHunt]", problem)

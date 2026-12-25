@@ -253,13 +253,23 @@ local function paintAll(gate: Gate)
 	end
 end
 
+-- Its own model and its five creatures.
+local function loaded(gate: Gate): boolean
+	for _, species in gate.species do
+		if not Mesh.ready(species) then
+			return false
+		end
+	end
+	return Mesh.ready(gate.asset)
+end
+
 -- Dresses whatever has its models by now. Never yields; a gate that fails is tried again later.
 local function finish()
 	if not arched and Mesh.ready("Scenery") then
 		arches()
 	end
 	for _, gate in gates do
-		if not gate.puppet and os.clock() >= gate.retryAt and Regions.gateReady(gate.id) then
+		if not gate.puppet and os.clock() >= gate.retryAt and loaded(gate) then
 			local ok, problem = pcall(dress, gate)
 			if ok then
 				paintAll(gate)
