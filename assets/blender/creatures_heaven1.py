@@ -1,7 +1,6 @@
 """The Heavenly Palace's first three creatures.   blender -b --factory-startup --python-exit-code 1 -P assets/blender/creatures_heaven1.py [-- look CloudRam]
-   With "look" as the first name, only pictures are made (several sides on a pale sky, in .tmp/look) and no game file is touched.
-   "pose=<file.json>" after it bends the model the way MOVES does, see tools/pose_dump.luau."""
-import sys, json, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
+   With "look" as the first name, only pictures are made (several sides on a pale sky, in .tmp/look) and no game file is touched."""
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 _src = (pathlib.Path(__file__).parent / 'creatures.py').read_text(); exec(compile(_src[:_src.index('out = {}')], 'creatures.py', 'exec'))
 out = {}
 def both(a, seg, sh, mat='m'): a.add(seg, sh, mat); a.add(seg, mirror(sh), mat)
@@ -135,29 +134,16 @@ for sg in ('head', 'jaw'):
 out['StormCrane'] = s
 
 # ------------------------------------------------------------------ pictures and export
-def posed(a, pose):
-    """The same chain Mesh.puppet uses: each segment turns about its pivot, inside its parent."""
-    M = {}
-    for sn in a.order:
-        g = a.segs[sn]; pv = Matrix.Translation(Vector(g['pivot'])); own = pv @ Matrix(pose.get(sn, Matrix.Identity(4))) @ pv.inverted(); M[sn] = (M[g['parent']] if g['parent'] else Matrix.Identity(4)) @ own
-    for m_ in a.meshes: k = np.array(M[m_['seg']]); m_['V'] = m_['V'] @ k[:3, :3].T + k[:3, 3] + np.array([0, pose.get('bob', 0), 0])
 def clear_stage():
     for o in list(bpy.context.scene.collection.objects):
         if o.type in ('LIGHT', 'CAMERA') or o.name.startswith('g'): bpy.data.objects.remove(o)
 names = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-look = 'look' in names; pose = next((json.loads(pathlib.Path(q[5:]).read_text()) for q in names if q.startswith('pose=')), None); names = [q for q in names if q != 'look' and not q.startswith('pose=')] or list(out)
+look = 'look' in names; names = [q for q in names if q != 'look'] or list(out)
 H = dict(CloudRam=10, JadeRabbit=12.5, StormCrane=16); L = ROOT / '.tmp/look'; L.mkdir(parents=True, exist_ok=True)
 for q in names:
     fresh(); a = out[q].bake(); hh = H[q]
     if not look: a.export()
     P = np.concatenate([m_['V'] for m_ in a.meshes]); print(q, a.tris(), 'tris', len(a.meshes), 'meshes; low', P.min(0).round(1), 'high', P.max(0).round(1))
-    if pose:
-        rest = [m_['V'] for m_ in a.meshes]
-        for i, ps in enumerate(pose[q]):
-            fresh()
-            for m_, v_ in zip(a.meshes, rest): m_['V'] = v_
-            posed(a, ps); a.to_scene(); render(L / f'{q}_pose{i}.png', (hh * 1.5, hh * .7, -hh * 1.3), (0, hh * .46, 0), lens=48, size=(420, 420), bg=(.62, .76, .95))
-        continue
     a.to_scene()
     if look:
         for i, (x, y, z) in enumerate(((.85, .8, -1.8), (0, .55, -2), (2, .5, 0), (-1.1, 1.0, 1.6))): clear_stage(); render(L / f'{q}_{i}.png', (hh * x, hh * y, hh * z), (0, hh * .46, 0), lens=48, size=(640, 640), bg=(.62, .76, .95))

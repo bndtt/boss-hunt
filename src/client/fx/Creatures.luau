@@ -2,7 +2,9 @@
 local Clock = require(script.Parent.Clock)
 local Mesh = require(script.Parent.Mesh)
 local Palette = require(script.Parent.Palette)
+local Soles = require(script.Parent.Soles) :: { [string]: { [string]: { { number } } } }
 local Vfx = require(script.Parent.Vfx)
+local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune")) :: any
 
 local Creatures = {}
 -- long = nose to tail, span = middle to wing tip, where that is much more than the radius says
@@ -41,100 +43,255 @@ local function T(x: number, y: number, z: number): CFrame
 end
 
 type Pose = { [string]: CFrame }
--- Each returns the pose, a vertical bob and a squash amount. w = walk speed 0..1.
+-- How each one gets about, at scale 1. stride = studs covered in one full cycle (both steps), so the feet keep up with
+-- the ground. With legs it follows from leg = hip height (or reach, for legs that sweep sideways) and swing = degrees
+-- either way. bend = -1 where the joint of a two-legged creature points back, as a bird's does.
+local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: number? } } = {
+	JellySpirit = { stride = 8 },
+	WildBoar = { leg = 3, swing = 26 },
+	BambooBear = { leg = 3.6, swing = 26 },
+	MoonWolf = { leg = 4.4, swing = 28 },
+	JadeGolem = { leg = 4.4, swing = 23 },
+	BullDemon = { leg = 7.9, swing = 24 },
+	ForestKing = { stride = 15 },
+	Scarab = { leg = 2.2, swing = 22 },
+	Scorpion = { leg = 2.9, swing = 18 },
+	Cobra = { stride = 7 },
+	JackalGuard = { leg = 5.7, swing = 27 },
+	StoneSphinx = { leg = 5.7, swing = 23 },
+	FireLizard = { leg = 1.5, swing = 34 },
+	MagmaTurtle = { leg = 2.6, swing = 26 },
+	LavaHound = { leg = 5.5, swing = 27 },
+	ObsidianKnight = { leg = 6.9, swing = 24 },
+	VolcanoDragon = { stride = 14 },
+	CloudRam = { leg = 3.7, swing = 26 },
+	JadeRabbit = { stride = 6 },
+	StormCrane = { leg = 6.3, swing = 21, bend = -1 },
+	NineTails = { leg = 17, swing = 13 },
+	SandColossus = { stride = 18 },
+}
+Creatures.gait = GAIT
+
+local function strideOf(species: string): number
+	local gait = GAIT[species]
+	if gait and gait.leg and gait.swing then
+		return 4 * gait.leg * sin(math.rad(gait.swing * Tune.get("walkSwing")))
+	end
+	return if gait and gait.stride then gait.stride else 8
+end
+
+-- -1..1, nearly straight lines: a planted foot has to travel at the steady speed of the ground.
+local function sweep(g: number): number
+	return math.asin(0.96 * sin(g)) / 1.287
+end
+-- 1 halfway through bringing the foot forward, 0 while it carries weight.
+local function raised(g: number): number
+	local up = math.max(0, cos(g))
+	return up * math.sqrt(up) ^ 1.5
+end
+local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
+
+-- Hip, knee and foot of every leg with a knee, seen from the side: angles as A() turns them, taken from the model once.
+type Limb = { hip: Vector3, foot: Vector3, thigh: number, shin: number, hipAngle: number, shinAngle: number, side: number }
+local limbs: { [string]: { [string]: Limb } } = {}
+local function angleOf(v: Vector3): number
+	return math.atan2(v.Z, v.Y)
+end
+local function wrap(a: number): number
+	return (a + math.pi) % (2 * math.pi) - math.pi
+end
+local function limbsOf(species: string): { [string]: Limb }
+	if limbs[species] then
+		return limbs[species]
+	end
+	local list: { [string]: Limb } = {}
+	local asset = Mesh.get(species)
+	for name, seg in asset.segs do
+		local shin = asset.segs[(name:gsub("^leg", "shin"))]
+		if shin and shin ~= seg then
+			for _, piece in asset.pieces do
+				if piece.seg == name:gsub("^leg", "shin") and not list[name] then
+					local flat = Vector3.new(0, 1, 1)
+					local hip, knee = seg.pivot * flat, shin.pivot * flat
+					local foot = piece.center * flat - Vector3.new(0, piece.size.Y / 2, 0)
+					local lean = wrap(angleOf(knee - hip) - angleOf(foot - hip))
+					-- on two legs the knee goes forward; the long foot in front of it would say the opposite
+					local upright = name == "legL" or name == "legR"
+					list[name] = {
+						hip = hip, foot = foot, thigh = (knee - hip).Magnitude, shin = (foot - knee).Magnitude,
+						hipAngle = angleOf(knee - hip), shinAngle = angleOf(foot - knee), side = GAIT[species].bend or if lean < 0 and not upright then -1 else 1,
+					}
+				end
+			end
+		end
+	end
+	limbs[species] = list
+	return list
+end
+
+-- Turns of thigh and shin, in radians, that put the foot this far up and back from where it stands.
+local function reach(limb: Limb, up: number, back: number): (number, number)
+	local goal = limb.foot + Vector3.new(0, up, back) - limb.hip
+	local a, b = limb.thigh, limb.shin
+	local d = math.clamp(goal.Magnitude, math.abs(a - b) + 0.01, a + b - 0.001)
+	local bend = math.acos(math.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1))
+	local thigh = angleOf(goal) + limb.side * bend
+	local knee = Vector3.new(0, cos(thigh), sin(thigh)) * a
+	local turn = wrap(thigh - limb.hipAngle)
+	return turn, wrap(angleOf(goal.Unit * d - knee) - limb.shinAngle - turn)
+end
+
+-- Height of the lowest point of a foot after its thigh and shin are turned. Without a knee: pass the hip as the knee.
+local function lowest(points: { { number } }, hip: Vector3, knee: Vector3, thigh: number, shin: number): number
+	local both = thigh + shin
+	local ct, st, cb, sb = cos(thigh), sin(thigh), cos(both), sin(both)
+	local kneeY = hip.Y + (knee.Y - hip.Y) * ct - (knee.Z - hip.Z) * st
+	local low = math.huge
+	for _, point in points do
+		low = math.min(low, kneeY + (point[1] - knee.Y) * cb - (point[2] - knee.Z) * sb)
+	end
+	return low
+end
+
+local SOFT = 0.03
+-- Steps the legs that hang down. Returns the bob that keeps the standing foot on the ground.
+local function legs(species: string, list: { { any } }, w: number, g: number, p: Pose): number
+	local gait = GAIT[species] :: any
+	local swing = gait.swing * Tune.get("walkSwing")
+	local bob = -gait.leg * (1 - cos(math.rad(sweep(g) * swing)))
+	if w <= 0 then
+		for _, item in list do
+			p[item[1]] = CFrame.identity
+		end
+		return 0
+	end
+	local knees, segs = limbsOf(species), Mesh.get(species).segs
+	-- soft knees: a leg that gets quite straight snaps when it bends again
+	if next(knees) then
+		bob -= gait.leg * SOFT
+	end
+	for _, item in list do
+		local name, at = item[1], g + item[2]
+		local lift, limb = raised(at) * gait.leg, knees[name]
+		local hip = segs[name].pivot
+		-- a foot is long: turned with its leg, its toes or heel would go into the ground, so the leg slides up into the hip by as much
+		local points = Soles[species] and Soles[species][name] or { { 0, hip.Z } }
+		local rest = lowest(points, hip, hip, 0, 0)
+		if not limb then
+			local turn = math.rad(sweep(at) * swing * w)
+			local up = rest + lift * 0.08 * w - bob * w - lowest(points, hip, hip, turn, 0)
+			p[name] = T(0, up, 0) * CFrame.fromOrientation(turn, 0, 0)
+		else
+			local knee = segs[(name:gsub("^leg", "shin"))].pivot
+			local thigh, shin = reach(limb, lift * 0.13 - bob, -sweep(at) * gait.leg * sin(math.rad(swing)))
+			-- the angles are blended, not the goal: a leg that stands almost straight would snap at the first bit of bend
+			thigh, shin = thigh * w, shin * w
+			local up = rest + (lift * 0.13 - bob) * w - lowest(points, hip, knee, thigh, shin)
+			p[name] = T(0, up, 0) * CFrame.fromOrientation(thigh, 0, 0)
+			p[(name:gsub("leg", "shin"))] = CFrame.fromOrientation(shin, 0, 0)
+		end
+	end
+	return bob * w
+end
+local FRONT = { { "legFL", 0 }, { "legFR", math.pi } }
+local HOP = 0.7 -- share of the rabbit's step spent in the air
+local TWO = { { "legL", 0 }, { "legR", math.pi } }
+
+-- Legs that stick out sideways: they sweep round and lift at the tip.
+local function crawl(species: string, list: { { any } }, w: number, g: number, p: Pose)
+	local swing = (GAIT[species] :: any).swing * Tune.get("walkSwing") * w
+	for _, item in list do
+		local name, at = item[1], g + item[2]
+		local side = if name:sub(-1) == "R" then 1 else -1
+		p[name] = A(0, side * sweep(at) * swing, side * raised(at) * w * 13)
+	end
+end
+local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
+local SPRAWL = { { "legFR", 0 }, { "legBL", 0 }, { "legFL", math.pi }, { "legBR", math.pi } }
+local FOUR = { { "legAR", 0 }, { "legBL", 0 }, { "legAL", math.pi }, { "legBR", math.pi } }
+
+-- Each returns the pose, a vertical bob and a squash amount. w = how much it walks, 0..1, blended when it starts and
+-- stops. g = the walk cycle in radians: it only advances with the ground covered, so use it, not t, for steps.
 -- Any squash but 0 resizes every part every frame, so only the jelly breathes that way.
-local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
-	JellySpirit = function(t, w, p)
-		local hop = if w > 0 then math.abs(sin(t * 5)) else 0
+local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = {
+	JellySpirit = function(t, w, p, g)
+		local hop = math.abs(sin(g)) * w
 		p.tip = A(sin(t * 2.1) * 12 - w * 10, 0, sin(t * 1.6) * 14)
 		p.armL, p.armR = A(0, 0, -14 + sin(t * 3) * 16 - hop * 25), A(0, 0, 14 - sin(t * 3) * 16 + hop * 25)
 		p.body = A(sin(t * 1.3) * 3, sin(t * 0.7) * 6, 0)
-		return hop * 1.6, sin(t * 3) * 0.045 + (if w > 0 then (hop - 0.5) * 0.16 else 0)
+		return hop * 1.6, sin(t * 3) * 0.045 + (hop - 0.5 * w) * 0.16
 	end,
-	MoonWolf = function(t, w, p)
+	MoonWolf = function(t, w, p, g)
 		p.tail = A(sin(t * 1.7) * 8, sin(t * 2.3) * 24, 0)
-		if w > 0 then
-			for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
-				local s = sin(t * 7 + (if i > 2 then math.pi else 0))
-				p[leg] = A(s * 30)
-				p[(leg:gsub("leg", "shin"))] = A(-math.max(0, cos(t * 7 + (if i > 2 then math.pi else 0))) * 38)
-			end
-			p.head = A(-6 + sin(t * 14) * 4)
-			return math.abs(sin(t * 7)) * 0.35, 0
-		end
-		p.head = A(sin(t * 1.1) * 5, sin(t * 0.55) * 22, 0)
+		local calm = 1 - w
+		p.head = A(sin(t * 1.1) * 5 * calm + w * (sin(g * 2) * 3 - 5), sin(t * 0.55) * 22 * calm, 0)
 		p.jaw = A(-5 - 5 * math.max(0, sin(t * 6)))
-		return 0, 0
+		return legs("MoonWolf", PAIRS, w, g, p), 0
 	end,
-	WildBoar = function(t, w, p)
+	WildBoar = function(t, w, p, g)
 		p.tail = A(sin(t * 5) * 10, sin(t * 7) * 24, 0)
-		if w > 0 then
-			for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
-				p[leg] = A(sin(t * 8 + (if i > 2 then math.pi else 0)) * 34)
-			end
-			p.head = A(6 + sin(t * 8) * 5)
-			p.body = A(sin(t * 8) * 2.5)
-			return math.abs(sin(t * 8)) * 0.4, 0
-		end
 		-- pawing the ground, about to charge
-		local paw = math.max(0, sin(t * 0.8)) ^ 3
-		p.legFR = A(-paw * 22 + paw * sin(t * 9) * 20)
-		p.head = A(paw * 14 + sin(t * 1.3) * 3, sin(t * 0.6) * 16 * (1 - paw), 0)
-		return 0, 0
+		local calm = 1 - w
+		local paw = math.max(0, sin(t * 0.8)) ^ 3 * calm
+		local bob = legs("WildBoar", PAIRS, w, g, p)
+		p.legFR *= A(-paw * 22 + paw * sin(t * 9) * 20)
+		p.head = A(paw * 14 + sin(t * 1.3) * 3 * calm + w * (6 + sin(g * 2) * 4), sin(t * 0.6) * 16 * (1 - paw) * calm, 0)
+		p.body = A(0, 0, w * sin(g) * 2)
+		return bob, 0
 	end,
-	BambooBear = function(t, w, p)
-		local s = sin(t * 3.4)
+	BambooBear = function(t, w, p, g)
+		local s = sweep(g)
 		p.torso = A(sin(t * 1.4) * 2, w * s * 8, w * s * 6 + (1 - w) * sin(t * 0.9) * 2)
 		p.head = A(sin(t * 1.4 + 1) * 3, sin(t * 0.5) * 18, w * -s * 5)
 		p.armL, p.armR = A(-w * s * 26 + sin(t * 1.4) * 3, 0, -4), A(w * s * 26 + sin(t * 1.4 + 0.7) * 3, 0, 4)
 		p.foreL, p.foreR = A(26 + sin(t * 1.4) * 5), A(26 + sin(t * 1.4 + 1.2) * 5)
-		p.legL, p.legR = A(w * s * 26), A(-w * s * 26)
-		return w * math.abs(s) * 0.45, 0
+		return legs("BambooBear", TWO, w, g, p), 0
 	end,
-	JadeGolem = function(t, w, p)
-		local s = sin(t * 3.2)
+	JadeGolem = function(t, w, p, g)
+		local s = sweep(g)
 		p.torso = A(sin(t * 1.2) * 2, w * s * 7, w * s * 5)
 		p.head = A(sin(t * 1.2 + 1) * 3, sin(t * 0.6) * 16, 0)
 		p.armL, p.armR = A(-w * s * 24 + sin(t * 1.2) * 4, 0, -4), A(w * s * 24 + sin(t * 1.2 + 0.6) * 4, 0, 4)
 		p.fistL, p.fistR = A(12 + sin(t * 1.4) * 5) * T(0, sin(t * 1.8) * 0.25, 0), A(12 + sin(t * 1.4 + 1) * 5) * T(0, sin(t * 1.8 + 2) * 0.25, 0)
-		p.legL, p.legR = A(w * s * 22), A(-w * s * 22)
-		return w * math.abs(s) * 0.5, 0
+		return legs("JadeGolem", TWO, w, g, p), 0
 	end,
-	BullDemon = function(t, w, p)
-		local s = sin(t * 4)
+	BullDemon = function(t, w, p, g)
+		local s = sweep(g)
 		p.torso = A(-5 + sin(t * 1.8) * 2.5, w * s * 9, 0)
 		p.head = A(5 + sin(t * 1.8 + 1) * 4, sin(t * 0.7) * 18, 0)
-		p.armL, p.armR = A(-w * s * 32 + 6, 0, -9 - sin(t * 1.8) * 2), A(w * s * 32 + 6, 0, 9 + sin(t * 1.8) * 2)
+		p.armL, p.armR = A(-w * s * 24 + 6, 0, -9 - sin(t * 1.8) * 2), A(w * s * 24 + 6, 0, 9 + sin(t * 1.8) * 2)
 		p.foreL, p.foreR = A(24 + sin(t * 1.8) * 4), A(24 + sin(t * 1.8 + 0.7) * 4)
-		p.legL, p.legR = A(w * s * 30, 0, -3), A(-w * s * 30, 0, 3)
-		p.shinL, p.shinR = A(-w * math.max(0, -s) * 40), A(-w * math.max(0, s) * 40)
-		return w * math.abs(s) * 0.5, 0
+		local bob = legs("BullDemon", TWO, w, g, p)
+		p.legL *= A(0, 0, -3)
+		p.legR *= A(0, 0, 3)
+		return bob, 0
 	end,
-	ForestKing = function(t, w, p)
-		p.robe = A(0, 0, sin(t * 0.7) * 1.2 + w * sin(t * 2) * 3)
-		p.torso = A(sin(t * 0.9) * 2, sin(t * 0.45) * 7, 0)
-		p.head = A(-8 + sin(t * 0.9 + 1) * 4, sin(t * 0.5) * 14, sin(t * 0.7) * 3)
-		p.armL, p.armR = A(8 + sin(t * 0.9) * 6, 0, -10 - sin(t * 0.8) * 5), A(8 + sin(t * 0.9 + 1) * 6, 0, 10 + sin(t * 0.8) * 5)
+	ForestKing = function(t, w, p, g)
+		-- no feet to see under the robe: he strides by turning and rocking it from one side to the other
+		local s = sin(g) * w
+		p.robe = A(-w * 3, s * 9, sin(t * 0.7) * 1.2 + cos(g) * w * 3.5)
+		p.torso = A(sin(t * 0.9) * 2 - w * 2, sin(t * 0.45) * 7 * (1 - w) - s * 15, -cos(g) * w * 2.5)
+		p.head = A(-8 + sin(t * 0.9 + 1) * 4 + w * 4, sin(t * 0.5) * 14 * (1 - w) + s * 6, sin(t * 0.7) * 3)
+		p.armL, p.armR = A(8 + sin(t * 0.9) * 6 + s * 20, 0, -10 - sin(t * 0.8) * 5), A(8 + sin(t * 0.9 + 1) * 6 - s * 20, 0, 10 + sin(t * 0.8) * 5)
 		p.foreL, p.foreR = A(16 + sin(t * 1.1) * 9, 0, 0), A(16 + sin(t * 1.1 + 2) * 9, 0, 0)
-		return sin(t * 0.9) * 0.5 + 0.4, 0
+		return sin(t * 0.9) * 0.5 + 0.4 + w * math.abs(cos(g)) * 0.7, 0
 	end,
-	Scarab = function(t, w, p)
-		for i, leg in { "legAR", "legBL", "legCR", "legAL", "legBR", "legCL" } do
-			local s = sin(t * 10 + (if i > 3 then math.pi else 0))
-			p[leg] = A(w * s * 16, w * s * 12, (1 - w) * sin(t * 1.5 + i) * 2)
+	Scarab = function(t, w, p, g)
+		crawl("Scarab", SIX, w, g, p)
+		for i, item in SIX do
+			p[item[1]] *= A(0, 0, (1 - w) * sin(t * 1.5 + i) * 2)
 		end
 		-- now and then the wing cases lift and the light inside shows
 		local open = math.max(0, sin(t * 0.7)) ^ 6 * (1 - w)
 		p.shellR, p.shellL = A(-open * 16, open * 30, -open * 14), A(-open * 16, -open * 30, open * 14)
 		p.sun = A(0, 0, t * 26)
 		p.head = A(sin(t * 1.3) * 4, sin(t * 0.7) * 12, 0)
-		p.body = A(0, 0, w * sin(t * 10) * 3)
-		return w * math.abs(sin(t * 10)) * 0.2 + open * 0.3, 0
+		p.body = A(0, 0, w * sin(g) * 1)
+		return open * 0.3, 0
 	end,
-	Scorpion = function(t, w, p)
-		local s = sin(t * 9)
-		p.legAR, p.legBL = A(0, w * s * 14, 0), A(0, w * s * 14, 0)
-		p.legAL, p.legBR = A(0, -w * s * 14, 0), A(0, -w * s * 14, 0)
+	Scorpion = function(t, w, p, g)
+		crawl("Scorpion", FOUR, w, g, p)
+		p.body = A(0, w * sin(g) * 1.5, 0)
 		-- the tail coils back, then jabs
 		local jab = math.max(0, sin(t * 0.9)) ^ 12 * (1 - w)
 		p.tailA = A(-6 + sin(t * 1.1) * 4 + jab * 12, sin(t * 0.8) * 9, 0)
@@ -142,180 +299,159 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.sting = A(sin(t * 1.1 + 1.2) * 6 - jab * 20, 0, 0)
 		p.armR, p.armL = A(0, 6 + sin(t * 1.3) * 7, 0), A(0, -6 - sin(t * 1.3 + 0.8) * 7, 0)
 		p.clawR, p.clawL = A(0, sin(t * 2.6) * 9, 0), A(0, -sin(t * 2.6 + 1) * 9, 0)
-		return w * math.abs(s) * 0.18, 0
+		return 0, 0
 	end,
-	Cobra = function(t, w, p)
+	Cobra = function(t, w, p, g)
 		local sway = sin(t * 1.2)
-		p.coil = A(0, w * sin(t * 4) * 14 + sin(t * 0.5) * 5, 0)
-		p.neck = A(w * -10 + sin(t * 0.9) * 3, sway * 10, sway * 7)
-		p.head = A(4 + sin(t * 0.9 + 0.8) * 5 + w * 8, sin(t * 1.2 + 0.7) * 12, -sway * 9)
+		-- slithers: the coil swings from side to side and the raised neck answers a little later
+		p.coil = T(sin(g) * w * 0.7, 0, 0) * A(0, w * cos(g) * 20 + sin(t * 0.5) * 5, 0)
+		p.neck = A(w * -4 + sin(t * 0.9) * 3, sway * 10 * (1 - w) - w * cos(g - 0.5) * 16, sway * 7 * (1 - w) + w * sin(g - 0.9) * 9)
+		p.head = A(4 + sin(t * 0.9 + 0.8) * 5 + w * 3, sin(t * 1.2 + 0.7) * 12 * (1 - w), -sway * 9 * (1 - w) - w * sin(g - 0.9) * 8)
 		p.jaw = A(-7 - 9 * math.max(0, sin(t * 2.3)) ^ 3)
-		return w * math.abs(sin(t * 4)) * 0.25, 0
+		return 0, 0
 	end,
-	JackalGuard = function(t, w, p)
-		local s = sin(t * 4)
+	JackalGuard = function(t, w, p, g)
+		local s = sweep(g)
 		p.torso = A(sin(t * 1.3) * 2 - w * 5, w * s * 9, 0)
 		p.head = A(sin(t * 1.3 + 1) * 3 + w * 4, sin(t * 0.5) * 24 * (1 - w), 0)
 		p.armL, p.armR = A(-w * s * 28 + sin(t * 1.3) * 3, 0, -5), A(w * s * 9 + sin(t * 1.3 + 0.6) * 2, 0, 5)
 		p.foreL, p.foreR = A(18 + w * 16), A(6 - w * s * 9)
-		p.legL, p.legR = A(w * s * 30), A(-w * s * 30)
-		p.shinL, p.shinR = A(-w * math.max(0, cos(t * 4)) * 34), A(-w * math.max(0, -cos(t * 4)) * 34)
-		return w * math.abs(s) * 0.35, 0
+		-- the arm with the staff stays up when the body dips, or the staff would stab the ground
+		local bob = legs("JackalGuard", TWO, w, g, p)
+		p.armR = T(0, -bob * 0.6, 0) * p.armR
+		p.foreR = T(0, -bob * 0.6, 0) * p.foreR
+		return bob, 0
 	end,
-	StoneSphinx = function(t, w, p)
-		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
-			p[leg] = A(w * sin(t * 3.4 + (if i > 2 then math.pi else 0)) * 24)
-		end
+	StoneSphinx = function(t, w, p, g)
 		local beat = sin(t * 1.1)
 		p.wingR, p.wingL = A(0, 0, beat * 9), A(0, 0, -beat * 9)
 		p.head = A(sin(t * 0.8) * 3, sin(t * 0.45) * 20 * (1 - w), 0)
 		p.tail = A(sin(t * 0.9) * 6, sin(t * 1.4) * 22, 0)
-		p.body = A(w * sin(t * 6.8) * 1.5, 0, w * sin(t * 3.4) * 2.5)
-		return w * math.abs(sin(t * 3.4)) * 0.35, 0
+		p.body = A(0, 0, w * sin(g) * 2)
+		return legs("StoneSphinx", PAIRS, w, g, p), 0
 	end,
-	FireLizard = function(t, w, p)
-		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
-			local s = sin(t * 8 + (if i > 2 then math.pi else 0))
-			p[leg] = A(w * s * 14, w * s * 22, 0)
-		end
-		p.body = A(0, w * sin(t * 8) * 7, 0)
-		p.head = A(sin(t * 1.6) * 4, sin(t * 0.7) * 16 * (1 - w) - w * sin(t * 8) * 7, 0)
+	FireLizard = function(t, w, p, g)
+		crawl("FireLizard", SPRAWL, w, g, p)
+		p.body = A(0, w * sin(g) * 2, 0)
+		p.head = A(sin(t * 1.6) * 4, sin(t * 0.7) * 16 * (1 - w) - w * sin(g) * 5, 0)
 		p.jaw = A(-5 - 9 * math.max(0, sin(t * 1.9)) ^ 3)
-		p.tailA, p.tailB = A(0, sin(t * 2.1) * 14 + w * sin(t * 8 + 1) * 10, 0), A(0, sin(t * 2.1 - 0.9) * 18 + w * sin(t * 8) * 12, 0)
-		return w * math.abs(sin(t * 8)) * 0.2, 0
+		p.tailA, p.tailB = A(0, sin(t * 2.1) * 14 + w * sin(g - 0.8) * 10, 0), A(0, sin(t * 2.1 - 0.9) * 18 + w * sin(g - 1.6) * 12, 0)
+		return 0, 0
 	end,
-	MagmaTurtle = function(t, w, p)
-		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
-			p[leg] = A(w * sin(t * 3 + (if i > 2 then math.pi else 0)) * 20)
-		end
+	MagmaTurtle = function(t, w, p, g)
 		p.head = A(sin(t * 0.9) * 6, sin(t * 0.5) * 18, 0) * T(0, 0, sin(t * 0.6) * 0.35)
 		p.tail = A(0, sin(t * 1.8) * 20, 0)
-		p.body = A(w * sin(t * 6) * 1.2, 0, w * sin(t * 3) * 3)
-		return w * math.abs(sin(t * 3)) * 0.25 + sin(t * 1.1) * 0.06, 0
+		p.body = A(0, 0, w * sin(g))
+		return legs("MagmaTurtle", PAIRS, w, g, p) + sin(t * 1.1) * 0.06, 0
 	end,
-	LavaHound = function(t, w, p)
-		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
-			local s = sin(t * 7 + (if i > 2 then math.pi else 0))
-			p[leg] = A(w * s * 30)
-			p[(leg:gsub("leg", "shin"))] = A(-w * math.max(0, cos(t * 7 + (if i > 2 then math.pi else 0))) * 36)
-		end
+	LavaHound = function(t, w, p, g)
 		p.tail = A(sin(t * 1.9) * 9, sin(t * 2.6) * 26, 0)
-		p.head = A(-3 + sin(t * 1.2) * 5 + w * sin(t * 14) * 4, sin(t * 0.6) * 20 * (1 - w), 0)
+		p.head = A(-3 + sin(t * 1.2) * 5 + w * sin(g * 2) * 3, sin(t * 0.6) * 20 * (1 - w), 0)
 		p.jaw = A(-6 - 6 * math.max(0, sin(t * 7)))
-		return w * math.abs(sin(t * 7)) * 0.4, 0
+		return legs("LavaHound", PAIRS, w, g, p), 0
 	end,
-	ObsidianKnight = function(t, w, p)
-		local s = sin(t * 3.2)
+	ObsidianKnight = function(t, w, p, g)
+		local s = sweep(g)
 		p.torso = A(sin(t * 1.1) * 1.5 - w * 4, w * s * 8, 0)
 		p.head = A(sin(t * 1.1 + 1) * 3, sin(t * 0.45) * 20 * (1 - w), 0)
 		p.cape = A(-5 + sin(t * 1.4) * 5 - w * 14, sin(t * 0.9) * 4, 0)
 		p.armL, p.armR = A(-w * s * 24 + sin(t * 1.1) * 3, 0, -5), A(w * s * 12 + sin(t * 1.1 + 0.6) * 3, 0, 5)
 		p.foreL, p.foreR = A(14 + w * 14), A(10 + sin(t * 1.1) * 3)
-		p.legL, p.legR = A(w * s * 28), A(-w * s * 28)
-		p.shinL, p.shinR = A(-w * math.max(0, cos(t * 3.2)) * 30), A(-w * math.max(0, -cos(t * 3.2)) * 30)
-		return w * math.abs(s) * 0.4, 0
+		return legs("ObsidianKnight", TWO, w, g, p), 0
 	end,
-	VolcanoDragon = function(t, w, p)
+	VolcanoDragon = function(t, w, p, g)
 		-- two slow beats, then the wings are held wide for a moment
-		local beat = sin(t * 1.5) * (0.55 + 0.45 * sin(t * 0.35))
+		-- its legs are one piece with the body, so it does not walk: it leaves its rock and flies low over the ground
+		local beat = sin(t * 1.5) * (0.55 + 0.45 * sin(t * 0.35)) * (1 - w) + sin(g) * w * 1.2
+		local tip = sin(t * 1.5 - 0.7) * (1 - w) + sin(g - 0.8) * w
 		p.wingR, p.wingL = A(0, beat * 8, beat * 22), A(0, -beat * 8, -beat * 22)
-		p.wingBR, p.wingBL = A(0, 0, sin(t * 1.5 - 0.7) * 20), A(0, 0, -sin(t * 1.5 - 0.7) * 20)
-		p.body = A(sin(t * 0.8) * 1.5, sin(t * 0.4) * 4, 0)
+		p.wingBR, p.wingBL = A(0, 0, tip * 20), A(0, 0, -tip * 20)
+		p.body = A(sin(t * 0.8) * 1.5 - w * 7, sin(t * 0.4) * 4 * (1 - w), 0)
+		p.mount = T(0, -12 * w, 0)
 		p.neckA = A(sin(t * 0.8) * 5, sin(t * 0.5) * 9, sin(t * 0.6) * 3)
 		p.neckB = A(-sin(t * 0.8 + 0.6) * 6, sin(t * 0.5 + 0.7) * 10, 0)
 		p.head = A(4 + sin(t * 0.8 + 1.1) * 6, sin(t * 0.5 + 1.3) * 12, sin(t * 0.7) * 4)
 		p.jaw = A(-4 - 13 * math.max(0, sin(t * 0.55)) ^ 4)
-		p.tail = A(0, sin(t * 0.7) * 7, 0)
-		p.armL, p.armR = A(sin(t * 0.9) * 8), A(sin(t * 0.9 + 1) * 8)
-		return 0, 0
+		p.tail = A(0, sin(t * 0.7) * 7 + w * sin(g - 1.2) * 6, 0)
+		p.armL, p.armR = A(sin(t * 0.9) * 8 - w * 18), A(sin(t * 0.9 + 1) * 8 - w * 18)
+		return -w * sin(g - 0.5) * 1.3, 0
 	end,
-	CloudRam = function(t, w, p)
-		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
-			local late = if i > 2 then math.pi else 0
-			p[leg] = A(w * sin(t * 6 + late) * 28)
-			p[(leg:gsub("leg", "shin"))] = A(-w * math.max(0, cos(t * 6 + late)) * 38)
-		end
+	CloudRam = function(t, w, p, g)
 		-- now and then it lowers the horns and scrapes a hoof; the flashes wait inside the wool and strike out of the belly
-		local butt = math.max(0, sin(t * 0.75)) ^ 4 * (1 - w)
-		if butt > 0 then
-			p.legFR = A(butt * (12 + sin(t * 8) * 18))
-			p.shinFR = A(-butt * 34)
-		end
-		p.head = A(sin(t * 1.3) * 3 - butt * 24 + w * sin(t * 12) * 4, sin(t * 0.55) * 18 * (1 - butt) * (1 - w), 0)
+		local calm = 1 - w
+		local butt = math.max(0, sin(t * 0.75)) ^ 4 * calm
+		local bob = legs("CloudRam", PAIRS, w, g, p)
+		p.legFR *= A(butt * (9 + sin(t * 8) * 12))
+		p.shinFR = (p.shinFR or CFrame.identity) * A(-butt * 20)
+		p.head = A(sin(t * 1.3) * 3 * calm - butt * 24 + w * sin(g * 2) * 4, sin(t * 0.55) * 18 * (1 - butt) * calm, 0)
 		p.jaw = A(-4 * math.max(0, sin(t * 2.1)) ^ 3)
 		p.tail = A(sin(t * 3) * 6, sin(t * 6) * 18, 0)
-		p.body = A(w * sin(t * 12) * 1.5 - butt * 3, 0, w * sin(t * 6) * 2)
+		p.body = A(-butt * 3, 0, w * sin(g) * 2)
 		p.boltA = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.3)))), 0)
 		p.boltB = T(0, 3 * (1 - math.min(1, 3 * math.max(0, sin(t * 2.9 + 2)))), 0)
-		return w * math.abs(sin(t * 6)) * 0.35, 0
+		return bob, 0
 	end,
-	JadeRabbit = function(t, w, p)
-		if w > 0 then
-			-- a hop with a short rest on the ground; the ears and the scarf come down later than the rabbit
-			local step = t * 1.7 % 1
-			local air = if step < 0.7 then sin(step / 0.7 * math.pi) else 0
-			local push = if step < 0.7 then cos(step / 0.7 * math.pi) else -1 + (step - 0.7) / 0.15
-			push = math.clamp(push, -1, 1)
-			p.body = A(push * 9 * air - (1 - air) * 6, 0, 0)
-			p.head = A(-push * 7 * air + (1 - air) * 5)
-			p.earL, p.earR = A(-10 - push * 20, 0, 4), A(-10 - push * 20, 0, -4)
-			p.legL, p.legR = A(-(push + 0.35) * 16 * air), A(-(push + 0.35) * 16 * air)
-			p.footL, p.footR = A(-(push + 0.4) * 14 * air), A(-(push + 0.4) * 14 * air)
-			p.scarf = A(-14 - push * 22)
-			p.pestle, p.mortar = T(0.2 * air, 0.3 * air, 0), T(0, -0.1 * air, 0)
-			p.armR = A(air * 7)
-			return air * 1.9, 0
-		end
-		-- three quick pounds, then a look around; lift runs along the slanted pestle
+	JadeRabbit = function(t, w, p, g)
+		-- standing: three quick pounds, then a look around; lift runs along the slanted pestle
+		local calm = 1 - w
 		local round = t * 0.32 % 1
-		local lift = if round < 0.6 then math.abs(sin(round / 0.6 * math.pi * 3)) else 0
-		p.pestle = T(0.58 * lift, 0.8 * lift, 0)
-		p.armR = A(lift * 20, 0, lift * 5)
+		local lift = if round < 0.6 then math.abs(sin(round / 0.6 * math.pi * 3)) * calm else 0
+		local look = if round > 0.6 then sin((round - 0.6) / 0.4 * math.pi * 2) * 24 * calm else 0
+		-- walking: a hop, then a short rest; the ears and the scarf come down later than the rabbit
+		local step = g / (2 * math.pi) % 1
+		local flying = step < HOP
+		local air = if flying then sin(step / HOP * math.pi) * w else 0
+		local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+		local low = (w - air) * 6
+		-- while the feet are down the rabbit is carried back with the ground, in the air it catches up
+		local slide = (1 - HOP) / 2 * (GAIT.JadeRabbit.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP))
+		p.body = T(0, 0, slide * w) * A(push * 9 * air - low + lift * 3 - 1.5 * calm)
+		p.head = A(-push * 7 * air + low * 0.8 - lift * 5 + sin(t * 1.4) * 2 * calm, look, 0)
+		local twitchL, twitchR = math.max(0, sin(t * 2.3)) ^ 10 * calm, math.max(0, sin(t * 1.9 + 2)) ^ 10 * calm
+		local ears = -10 * w - push * 20 - lift * 7
+		p.earL = A(ears + sin(t * 1.4) * 4 * calm, 0, twitchL * 16 + w * 4)
+		p.earR = A(ears + sin(t * 1.4 + 0.5) * 4 * calm, 0, -twitchR * 16 - w * 4)
+		-- the soles stay level while the body crouches
+		local leg, foot = -(push + 0.35) * 16 * air, -(push + 0.4) * 14 * air
+		p.legL, p.legR = A(leg + low), A(leg + low)
+		p.footL, p.footR = A(foot), A(foot)
+		p.scarf = A(-14 * w - push * 22 + sin(t * 2.2) * 8 * calm, sin(t * 1.6) * 8, 0)
+		p.pestle = T(0.58 * lift + 0.2 * air, 0.8 * lift + 0.3 * air, 0)
 		p.mortar = T(0, -0.08 * (1 - lift), 0)
-		p.body = A(lift * 3 - 1.5)
-		p.head = A(-lift * 5 + sin(t * 1.4) * 2, if round > 0.6 then sin((round - 0.6) / 0.4 * math.pi * 2) * 24 else 0, 0)
-		local twitch = math.max(0, sin(t * 2.3)) ^ 10
-		p.earL, p.earR = A(-lift * 7 + sin(t * 1.4) * 4, 0, twitch * 16), A(-lift * 7 + sin(t * 1.4 + 0.5) * 4, 0, -math.max(0, sin(t * 1.9 + 2)) ^ 10 * 16)
-		p.scarf = A(sin(t * 2.2) * 8, sin(t * 1.6) * 8, 0)
-		p.tail = A(0, sin(t * 9) * 12 * twitch, 0)
+		p.armR = A(lift * 20 + air * 7, 0, lift * 5)
 		p.armL = A(sin(t * 1.4) * 2)
-		return 0, 0
+		p.tail = A(0, sin(t * 9) * 12 * twitchL, 0)
+		return air * 1.9, 0
 	end,
-	StormCrane = function(t, w, p)
-		if w > 0 then
-			-- high, slow steps with half-folded wings; the head stays back, then darts ahead with each step
-			for i, side in { "L", "R" } do
-				local late = if i == 1 then 0 else math.pi
-				local lift = math.max(0, cos(t * 4 + late))
-				p["leg" .. side] = A(sin(t * 4 + late) * 24 - lift * 14)
-				p["shin" .. side] = A(lift * 56)
-			end
-			local dart = sin(t * 8)
-			p.wingR, p.wingL = A(0, -26, -14 + dart * 2), A(0, 26, 14 - dart * 2)
-			p.wingBR, p.wingBL = A(0, -20, -16 + dart * 3), A(0, 20, 16 - dart * 3)
-			p.neckA, p.neckB, p.head = A(-4 + dart * 7), A(-dart * 4), A(4 - dart * 3)
-			p.body = A(0, 0, sin(t * 4) * 2.5)
-			p.tail = A(0, sin(t * 4) * 6, 0)
-			return math.abs(cos(t * 4)) * 0.3, 0
-		end
-		-- stands on one leg for a while; now and then the wings snap open and the beak claps
+	StormCrane = function(t, w, p, g)
+		-- standing: on one leg for a while; now and then the wings snap open and the beak claps
+		local calm = 1 - w
 		local tuck = math.clamp(sin(t * 0.45) * 2.5 + 0.4, 0, 1)
-		tuck = tuck * tuck * (3 - 2 * tuck)
-		local flare = math.max(0, sin(t * 0.9 - 1)) ^ 8
-		p.legR, p.shinR = A(-tuck * 34), A(tuck * 104)
+		tuck = tuck * tuck * (3 - 2 * tuck) * calm
+		local flare = math.max(0, sin(t * 0.9 - 1)) ^ 8 * calm
+		local shut = calm - flare
+		local bob = legs("StormCrane", TWO, w, g, p)
+		-- a crane lifts its feet much higher than the others
+		local highL, highR = raised(g) * w, raised(g + math.pi) * w
+		p.legL *= A(-highL * 14 - flare * 5, 0, tuck * 3)
+		p.legR *= A(-highR * 14 - tuck * 26)
+		p.shinL = (p.shinL or CFrame.identity) * A(highL * 44)
+		p.shinR = (p.shinR or CFrame.identity) * A(highR * 44 + tuck * 58)
 		p.body = A(flare * 5, 0, -tuck * 3)
-		p.legL = A(-flare * 5, 0, tuck * 3)
-		local rest = 1 - flare
-		p.wingR, p.wingL = A(0, -10 * rest, sin(t * 1.3) * 4 - 12 * rest + flare * 8), A(0, 10 * rest, -sin(t * 1.3) * 4 + 12 * rest - flare * 8)
-		p.wingBR, p.wingBL = A(0, -8 * rest, sin(t * 1.3 - 0.7) * 6 - 10 * rest + flare * 8), A(0, 8 * rest, -sin(t * 1.3 - 0.7) * 6 + 10 * rest - flare * 8)
-		p.neckA = A(sin(t * 0.8) * 4 + flare * 8, sin(t * 0.5) * 12 * rest, 0)
-		p.neckB = A(-sin(t * 0.8 + 0.6) * 4, sin(t * 0.5 + 0.6) * 14 * rest, 0)
-		p.head = A(sin(t * 0.8 + 1) * 4 + flare * 8, sin(t * 0.5 + 1.1) * 18 * rest, 0)
+		-- walking: half-folded wings; the head stays back, then darts ahead with each step
+		local dart, beat, late = sin(g * 2) * w, sin(t * 1.3) * calm, sin(t * 1.3 - 0.7) * calm
+		local back, up = -10 * shut - 26 * w, beat * 4 - 12 * shut + flare * 8 - 14 * w + dart * 2
+		p.wingR, p.wingL = A(0, back, up), A(0, -back, -up)
+		back, up = -8 * shut - 20 * w, late * 6 - 10 * shut + flare * 8 - 16 * w + dart * 3
+		p.wingBR, p.wingBL = A(0, back, up), A(0, -back, -up)
+		p.neckA = A(sin(t * 0.8) * 4 * calm + flare * 8 + dart * 7 - w * 4, sin(t * 0.5) * 12 * shut, 0)
+		p.neckB = A(-sin(t * 0.8 + 0.6) * 4 * calm - dart * 4, sin(t * 0.5 + 0.6) * 14 * shut, 0)
+		p.head = A(sin(t * 0.8 + 1) * 4 * calm + flare * 8 - dart * 3 + w * 4, sin(t * 0.5 + 1.1) * 18 * shut, 0)
 		p.jaw = A(-flare * 14 * math.abs(sin(t * 12)))
-		p.tail = A(sin(t * 1.3) * 5, sin(t * 0.9) * 5, 0)
-		return 0, 0
+		p.tail = A(sin(t * 1.3) * 5, sin(t * 0.9) * 5 * calm + w * sin(g) * 6, 0)
+		return bob, 0
 	end,
-	NineTails = function(t, w, p)
+	NineTails = function(t, w, p, g)
 		-- the tails move as one wave through the fan, each joint a little later than the one before it
 		for i = 1, 9 do
 			local late = i * 0.55
@@ -327,8 +463,15 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		end
 		local breath = sin(t * 1.1) * 1.2
 		p.chest = A(breath)
+		-- a low prowl: the haunches stay folded and only shuffle, the front legs do the walking
+		local bob = legs("NineTails", FRONT, w, g, p)
 		-- the front legs hang on the chest, and its paws stay where they are
-		p.legFR, p.legFL = A(-breath), A(-breath)
+		p.legFR *= A(-breath)
+		p.legFL *= A(-breath)
+for name, at in { legBR = g, legBL = g + math.pi } do
+			p[name] = T(0, raised(at) * w * 0.8 - bob, sweep(at) * w * -3) * A(raised(at) * w * -4)
+		end
+		p.body = A(0, w * sin(g) * 3, w * sin(g) * 0.7)
 		p.neck = A(sin(t * 0.6) * 3, sin(t * 0.37) * 9, 0)
 		p.head = A(sin(t * 0.8) * 4, sin(t * 0.37 + 0.5) * 12, sin(t * 0.5) * 7)
 		p.jaw = A(-10 * math.max(0, sin(t * 0.6)) ^ 5)
@@ -336,17 +479,19 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.earR, p.earL = A(0, 0, -twitch * 14), A(0, 0, math.max(0, sin(t * 1.3 + 1)) ^ 12 * 14)
 		p.bell = A(sin(t * 1.9) * 6, 0, sin(t * 1.4) * 8)
 		p.shideR, p.shideL = A(sin(t * 1.6) * 7, 0, 4), A(sin(t * 1.6 + 1) * 7, 0, -4)
-		return 0, 0
+		return bob, 0
 	end,
-	SandColossus = function(t, w, p)
-		p.storm, p.storm2 = A(0, -t * 46 % 360, 0), A(0, -t * 34 % 360, 0)
+	SandColossus = function(t, w, p, g)
+		-- rides its whirl, which spins up, and pulls itself along with one arm after the other
+		local s, spin = sin(g) * w, math.deg(g)
+		p.storm, p.storm2 = A(0, (-t * 46 - spin) % 360, 0), A(0, (-t * 34 - spin * 0.6) % 360, 0)
 		p.ruins = A(0, t * 17 % 360, 0) * T(0, sin(t * 0.8) * 0.8, 0)
-		p.torso = A(sin(t * 0.7) * 2, sin(t * 0.4) * 8, sin(t * 0.55) * 1.5)
+		p.torso = A(sin(t * 0.7) * 2 - w * 7, sin(t * 0.4) * 8 * (1 - w) - s * 9, sin(t * 0.55) * 1.5 + cos(g) * w * 3)
 		p.head = T(0, sin(t * 1.1) * 0.7, 0) * A(5 + sin(t * 0.7) * 3, sin(t * 0.33) * 16, 0)
 		p.halo = A(0, 0, t * 9)
-		p.armL, p.armR = A(sin(t * 0.8) * 7, 0, -4 - sin(t * 0.7) * 5), A(sin(t * 0.8 + 1.1) * 7, 0, 4 + sin(t * 0.7) * 5)
+		p.armL, p.armR = A(sin(t * 0.8) * 7 + w * 8 + s * 24, 0, -4 - sin(t * 0.7) * 5), A(sin(t * 0.8 + 1.1) * 7 + w * 8 - s * 24, 0, 4 + sin(t * 0.7) * 5)
 		p.handL, p.handR = T(0, sin(t * 1.2) * 0.6, 0) * A(8 + sin(t) * 8), T(0, sin(t * 1.2 + 1.6) * 0.6, 0) * A(8 + sin(t + 1.4) * 8)
-		return sin(t * 0.8) * 0.5 + 0.3 + w * 0.4, 0
+		return sin(t * 0.8) * 0.5 + 0.3 + w * 0.5 * math.abs(cos(g)), 0
 	end,
 }
 
@@ -367,7 +512,7 @@ function Creatures.build(species: string, opts: { rarity: number?, size: number?
 	end
 	local self = setmetatable({
 		species = species, puppet = Mesh.puppet(species), cf = CFrame.identity, mode = "idle", t = rnd:NextNumber(0, 20),
-		scale = scale, grow = 1, squash = Vector3.one, still = false, shake = 0, lift = 0, extra = nil,
+		scale = scale, grow = 1, walk = 0, gait = rnd:NextNumber(0, 6), squash = Vector3.one, still = false, shake = 0, lift = 0, extra = nil,
 		height = info.height * scale, radius = info.radius * scale, burst = info.burst, rarity = (o :: any).rarity or 1,
 	}, Creature)
 	self.model = self.puppet.model
@@ -421,6 +566,24 @@ function Creature:play(mode: string)
 	self.model.Parent = if mode == "hidden" then nil else workspace
 end
 
+-- How far it walked since the last update, turning on the spot included. A jump to another place is not walking.
+local function walked(self, dt: number): number
+	local old, new = self.seen, self.cf
+	self.seen = new
+	if self.mode == "march" then
+		return 5 * math.sqrt(self.scale) * dt
+	elseif not old then
+		return 0
+	end
+	local step = (new.Position - old.Position) * Vector3.new(1, 0, 1)
+	local turned = math.acos(math.clamp(old.LookVector:Dot(new.LookVector), -1, 1))
+	local far = step.Magnitude
+	if far > 60 * dt + 0.5 or turned > 14 * dt + 0.1 then
+		return 0
+	end
+	return math.max(far, turned * self.radius * 0.6)
+end
+
 -- Holds its pose and costs nothing until rest(false): for giants far away.
 function Creature:rest(on: boolean)
 	self.resting = on
@@ -469,11 +632,20 @@ local function update(self, dt: number)
 		return
 	end
 	self.posed = true
-	if not self.still then
+	-- the pose follows the real movement, not what play() was told: whatever carries it over the ground makes it step
+	local far = walked(self, dt)
+	if self.resting then
+		self.walk = 0
+	elseif not self.still then
 		self.t += dt
+		local wanted = if far > 0.3 * dt then 1 else 0
+		local blend = dt / math.max(0.01, Tune.get("walkBlend"))
+		self.walk += math.clamp(wanted - self.walk, -blend, blend)
+		local turn = far / (strideOf(self.species) * self.scale * self.grow) * Tune.get("walkTempo")
+		self.gait += math.min(turn, Tune.get("walkFastest") * dt) * 2 * math.pi
 	end
 	local pose: Pose = {}
-	local bob, sq = MOVES[self.species](self.t, if self.mode == "walk" then 1 else 0, pose)
+	local bob, sq = MOVES[self.species](self.t, self.walk, pose, self.gait)
 	if self.extra then
 		self.extra(pose)
 	end
@@ -502,12 +674,17 @@ Clock.each(function(dt)
 		return
 	end
 	local eye = workspace.CurrentCamera.CFrame
+	local smooth = Tune.get("walkSmooth")
 	for c in live do
 		c.skip = (c.skip or 0) + 1
+		c.owed = (c.owed or 0) + dt
 		local to = c.cf.Position - eye.Position
-		local far = to.Magnitude > 260 * c.scale or (to:Dot(eye.LookVector) < -20 * c.scale)
-		if not far or c.skip % 6 == 0 then
-			update(c, dt)
+		local away = to.Magnitude / c.scale
+		local every = if away > smooth * 2 or to:Dot(eye.LookVector) < -20 * c.scale then 6 elseif away > smooth then 3 else 1
+		if c.skip % every == 0 then
+			-- the frames left out count too, or far ones would move in slow motion
+			update(c, c.owed)
+			c.owed = 0
 		end
 	end
 	return
