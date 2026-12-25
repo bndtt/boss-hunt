@@ -1,5 +1,6 @@
 local Clock = require(script.Parent.Clock)
 local Mesh = require(script.Parent.Mesh)
+local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
 
 local Weapons = {}
 Weapons.color = {
@@ -7,6 +8,7 @@ Weapons.color = {
 	ThunderHammer = Color3.fromRGB(110, 205, 255), JinguBang = Color3.fromRGB(255, 164, 38),
 	StormRing = Color3.fromRGB(70, 240, 220), DragonScythe = Color3.fromRGB(255, 96, 30),
 	ScarabSickle = Color3.fromRGB(255, 190, 50), Dragonmaw = Color3.fromRGB(255, 110, 30),
+	TideTrident = Color3.fromRGB(40, 226, 235), AbyssAnchor = Color3.fromRGB(60, 200, 255),
 }
 
 local held: { [Model]: any } = {}
@@ -19,6 +21,18 @@ local function motion(p, t: number, speed: number)
 		-- its own running angle: speed times total time would jump whenever the speed changes
 		p.pose.spin = CFrame.Angles(p.turned * 1.1, 0, 0)
 		p.pose.eye = CFrame.new(0, math.sin(t * 2) * 0.18, 0) * CFrame.Angles(0, t * 0.9, 0)
+		return
+	end
+	if id == "TideTrident" then
+		p.water = (p.water or 0) + Clock.dt * speed * Tune.get("tridentWater")
+		p.pose.spin = CFrame.Angles(0, p.water, 0)
+		p.pose.float = CFrame.new(0, math.sin(t * 2.2) * 0.2, 0) * CFrame.Angles(0, t * 0.5, 0)
+		return
+	elseif id == "AbyssAnchor" then
+		-- both ends of the chain lie on this axis, so it swings without leaving the ring or the shank
+		p.pose.chain = CFrame.Angles(0, math.sin(t * 1.7) * Tune.get("anchorChain"), 0)
+		p.pose.squeeze = CFrame.Angles(0, math.sin(t * 0.8) * 0.16, 0)
+		p.pose.float = CFrame.new(0, math.sin(t * 1.6) * 0.25, 0) * CFrame.Angles(0, t * 0.6, 0)
 		return
 	end
 	p.pose.spin = if id == "JinguBang" then CFrame.Angles(0, t * 3 * speed, 0) else CFrame.Angles(0, 0, t * 1.5 * speed)
@@ -39,6 +53,14 @@ local GRIP = CFrame.fromMatrix(Vector3.new(0, -0.15, 0), Vector3.xAxis, -Vector3
 Weapons.GRIP = GRIP
 -- How a weapon is carried while no scene poses the hunter. The scythe's blade would hang into the ground.
 local CARRY = { DragonScythe = CFrame.Angles(math.rad(98), 0, 0) }
+-- The hand slides a little down the grip, or the end of the shaft would touch the ground.
+CARRY.TideTrident = CFrame.Angles(math.rad(98), 0, 0) * CFrame.new(0, 0.4, 0)
+local function carry(kind: string): CFrame
+	if kind == "AbyssAnchor" then
+		return CFrame.Angles(math.rad(90 + Tune.get("anchorLean")), 0, 0) * CFrame.new(0, 0.4, 0)
+	end
+	return CARRY[kind] or CFrame.identity
+end
 
 function Weapons.handCFrame(character: Model): CFrame?
 	local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
@@ -122,7 +144,7 @@ RunService:BindToRenderStep("BossHuntWeapons", Enum.RenderPriority.Camera.Value 
 			if not p.away then
 				local cf = Weapons.handCFrame(p.character)
 				if cf then
-					p.cf = cf * (if p.posed then CFrame.identity else CARRY[p.kind] or CFrame.identity)
+					p.cf = cf * (if p.posed then CFrame.identity else carry(p.kind))
 					p:apply()
 				end
 			end
