@@ -170,7 +170,7 @@ test("legs on a straight or sideways stride push back while they carry weight", 
 			end
 			for _, leg in list do
 				local pivot = segs[leg].pivot
-				local shin = leg:gsub("leg", "shin")
+				local shin, foot = leg:gsub("leg", "shin"), leg:gsub("leg", "foot")
 				local points = {}
 				if Soles[name] then
 					for i, point in Soles[name][leg] do
@@ -181,7 +181,7 @@ test("legs on a straight or sideways stride push back while they carry weight", 
 				end
 				for i, point in points do
 					local key = leg .. i
-					local world = c.puppet.cf.Position + (place[if segs[shin] then shin else leg] * point) * c.scale
+					local world = c.puppet.cf.Position + (place[if segs[foot] then foot elseif segs[shin] then shin else leg] * point) * c.scale
 					local before = last[key]
 					last[key] = world
 					if before and world.Y < best then

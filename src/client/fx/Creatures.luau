@@ -29,6 +29,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	ThunderGod = { height = 62, radius = 12, span = 28, base = 1.1, burst = Color3.fromRGB(255, 220, 70) },
+	Phoenix = { height = 64, radius = 10, long = 34, span = 40, burst = Color3.fromRGB(255, 120, 40) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
 Creatures.info = INFO
@@ -71,6 +72,7 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number? } } = {
 	VolcanoDragon = { stride = 14 },
 	NineTails = { leg = 17, swing = 13 },
 	ThunderGod = { leg = 16.5, swing = 20 },
+	Phoenix = { leg = 13.9, swing = 20 },
 	SandColossus = { stride = 18 },
 }
 Creatures.gait = GAIT
@@ -434,6 +436,45 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		end
 		p.shide = A(4 + sin(t * 1.7) * 5 + w * math.abs(s) * 9, 0, sin(t * 1.2) * 4)
 		return legs("ThunderGod", TWO, w, g, p), 0
+	end,
+	Phoenix = function(t, w, p, g)
+		local s, c = sweep(g), cos(g)
+		-- slow beats, held high for a moment every now and then; walking, the wings hang lower and keep its balance
+		local beat = sin(t * 1.3) * (0.6 + 0.4 * sin(t * 0.31))
+		local low = w * 16
+		p.wingR, p.wingL = A(beat * 4, -beat * 5, beat * 10 - low + w * s * 6), A(beat * 4, beat * 5, -beat * 10 + low + w * s * 6)
+		local fold = sin(t * 1.3 - 0.8) * 9 - w * 8
+		p.wingBR, p.wingBL = A(0, 0, fold), A(0, 0, -fold)
+		for i = 1, 5 do
+			local spread = sin(t * 1.3 - 1.2) * (i - 3) * 2.4 + sin(t * 2.7 + i * 0.9) * 1.6
+			p["quill" .. i .. "R"], p["quill" .. i .. "L"] = A(sin(t * 2.1 + i) * 3, 0, -spread), A(sin(t * 2.1 + i) * 3, 0, spread)
+		end
+		-- the train follows as one wave, each half a little later
+		for i = 1, 7 do
+			local late = i * 0.5
+			p["tail" .. i .. "a"] = A(sin(t * 0.9 + late) * 3, sin(t * 0.6 + late) * 4 - w * c * 5, 0)
+			p["tail" .. i .. "b"] = A(sin(t * 0.9 + late - 0.9) * 7, sin(t * 0.6 + late - 0.8) * 5, 0)
+		end
+		-- a bird looks around in quick turns, not in a sway
+		local glance = math.clamp(sin(t * 0.7) * 5, -1, 1) * (1 - w)
+		p.body = A(sin(t * 1.3) * 1.5 * (1 - w))
+		p.neckA = A(sin(t * 1.3 + 0.5) * 3 - w * c * 4, glance * 8, 0)
+		p.neckB = A(-sin(t * 1.3 + 0.9) * 4 + w * c * 6, glance * 10, 0)
+		p.head = A(3 + sin(t * 1.3 + 1.2) * 3 - w * c * 3, glance * 14, math.clamp(sin(t * 0.43) * 4, -1, 1) * 7)
+		p.jaw = A(-16 * math.max(0, sin(t * 0.5)) ^ 10)
+		p.crest = A(sin(t * 1.7) * 3 - 9 * math.max(0, sin(t * 0.5)) ^ 6, 0, 0)
+		p.gem = A(sin(t * 1.9) * 5, 0, sin(t * 1.4) * 6)
+		-- the lifted leg swings ahead with its claws hanging, the other one stays flat. The legs hang on the body: at rest
+		-- its breathing must not move the claws
+		local still = -sin(t * 1.3) * 1.5 * (1 - w)
+		local swing = (GAIT.Phoenix :: any).swing * Tune.get("walkSwing") * w
+		for side, at in { R = g, L = g + math.pi } do
+			local turn, up = sweep(at) * swing, raised(at) * w
+			-- the foot stands a little before the hip, so the leg slides in the hip to keep the claws level
+			local slide = -1.1 * sin(math.rad(turn))
+			p["leg" .. side], p["shin" .. side], p["foot" .. side] = T(0, slide, 0) * A(turn + up * 14 + still), A(up * 26), A(-turn - up * 58)
+		end
+		return -13.9 * (1 - cos(math.rad(s * swing))), 0
 	end,
 	SandColossus = function(t, w, p, g)
 		-- rides its whirl, which spins up, and pulls itself along with one arm after the other
