@@ -43,6 +43,7 @@ Power lock: x43 the region before. Number names go up to Dc (`ui/Format.luau`), 
 - **A part may turn 9 degrees a frame at most.** Usual causes: a leg that is nearly straight (put the knee pivot forward), a beat that starts at once, a spin that depends on `w`.
 - `legs()` is for legs that hang down, `crawl()` for legs to the side (add those to `SPRAWL` in `tools/soles.py`). An arm can be a leg: the Soul Judge.
 - `tube()` pinches where the path runs along `up`: pass `up=(0, 0, 1)` for upright, `(1, 0, 0)` for tusks and tails.
+- **Every creature in the walk test fails at once?** One pose function throws an error and stops the loop they all share: look at the first name that fails. At a standstill `legs()` sets no shins, so never write `p.shinR *= ...`.
 - `mirror()` mirrors the colours too: a half-black, half-white figure needs its own colour per side.
 - A flat outline with a hollow (crescent, ring) fills up when made with `plate()`: use `crescent()`, `ring()` or a tube.
 - Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
