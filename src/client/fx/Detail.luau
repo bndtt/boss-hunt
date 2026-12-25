@@ -44,9 +44,11 @@ local function seen(at: Vector3, reach: number): boolean
 end
 
 -- Seconds a creature may keep the pose it has. 0 = every frame, math.huge = until it comes into view.
+-- at = its feet, size = its longest side.
 function Detail.gap(at: Vector3, drawnAt: Vector3, size: number, scale: number): number
+	local middle, reach = Vector3.yAxis * (size / 2), size / 2 * margin
 	-- where it was last drawn counts too, or it would be left standing there
-	if not seen(at, size * margin) and not seen(drawnAt, size * margin) then
+	if not seen(at + middle, reach) and not seen(drawnAt + middle, reach) then
 		return unseen
 	end
 	local away = (at - eye).Magnitude

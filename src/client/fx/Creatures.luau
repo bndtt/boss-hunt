@@ -396,7 +396,7 @@ function Creatures.build(species: string, opts: { rarity: number?, size: number?
 	local self = setmetatable({
 		species = species, puppet = Mesh.puppet(species), cf = CFrame.identity, mode = "idle", t = rnd:NextNumber(0, 20),
 		scale = scale, grow = 1, walk = 0, gait = rnd:NextNumber(0, 6), squash = Vector3.one, still = false, shake = 0, lift = 0, extra = nil,
-		owed = 0, reach = math.max(info.height, info.radius * 2, info.span or 0, info.long or 0) * scale, drawn = nil :: Vector3?, pose = {} :: Pose,
+		owed = 0, reach = math.max(info.height, info.radius * 2, (info.span or 0) * 2, info.long or 0) * scale, drawn = nil :: Vector3?, pose = {} :: Pose,
 		height = info.height * scale, radius = info.radius * scale, burst = info.burst, rarity = (o :: any).rarity or 1,
 	}, Creature)
 	self.model = self.puppet.model

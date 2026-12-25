@@ -60,12 +60,9 @@ def group(asset):
 def play(root, phone, build, measure):
     """Runs the client in the fake Roblox and returns its lines, split at the tabs."""
     arguments = ["phone" if phone else "pc", str(build), str(measure)]
-    code = list((root / "src/client/fx").glob("*.luau")) + list((root / "src/shared").glob("*.luau"))
+    code = [p for p in (root / "src/client/fx").rglob("*.luau") if p.parent.name != "meshes"] + list((root / "src/shared").rglob("*.luau"))
     code += [root / "src/client/Game" / f"{n}.luau" for n in ("Fx", "Safety", "Data", "Targets", "Farm", "Neighbours", "Wander")]
     code += [root / "src/client/ui/Tags.luau"]
-    for extra in ("src/client/Game/Quality.luau",):
-        if (root / extra).exists():
-            code.append(root / extra)
     for path in code:
         name = str(path.relative_to(root / "src"))[: -len(".luau")]
         arguments += [re.sub(r"\.client$", "", name), path.read_text()]
@@ -161,16 +158,17 @@ def main():
 
     print(f"\n### standing in the world ({'PC' if o.pc else 'phone'} settings)\n")
     rows = []
-    for name in ("scenery", "gates"):
-        rows.append([name, len(parts[name]), sum(by_id[p[0]]["tris"] if p[0] in by_id else 12 for p in parts[name]), sum(p[1] for p in parts[name]), len({p[0] for p in parts[name]})])
-    table(rows, ["what", "parts", "triangles", "with shadow", "different meshes"])
+    for name in cameras:
+        here = parts[name + "/scenery"] + parts[name + "/gates"]
+        rows.append([name, len(parts[name + "/scenery"]), len(parts[name + "/gates"]), sum(by_id[p[0]]["tris"] if p[0] in by_id else 12 for p in here), sum(p[1] for p in here)])
+    table(rows, ["place", "scenery parts", "gate parts", "triangles", "with shadow"])
 
     print("\n### on screen (nothing hidden behind something else is left out)\n")
     rows, moves = [], []
     for name, cam in cameras.items():
         eye, look = cam[:3], cam[3:]
         near, seen = [], []
-        for p in parts["scenery"] + parts["gates"] + parts[name]:
+        for p in parts[name + "/scenery"] + parts[name + "/gates"] + parts[name]:
             if in_view(p[3], eye, look):
                 seen.append(p)
                 if math.dist(p[3][:3], eye) - p[3][3] <= LOW_DISTANCE:

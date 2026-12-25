@@ -340,7 +340,8 @@ Clock.each(function(dt)
 		-- five whole creatures no bigger than a hand: from afar they cost as much as a herd and cannot be made out
 		local from, within = workspace.CurrentCamera.CFrame.Position, Tune.get("powerStatues")
 		for _, gate in gates do
-			local home = if (gate.cf.Position - from).Magnitude <= within then gate.puppet.model else nil
+			-- without a model it has not been loaded yet
+			local home = if gate.puppet and (gate.cf.Position - from).Magnitude <= within then gate.puppet.model else nil
 			for _, socket in gate.sockets do
 				if socket.statue.model.Parent ~= home then
 					socket.statue.model.Parent = home

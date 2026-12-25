@@ -141,7 +141,7 @@ local function list(name: string, roots: { any })
 				local s = d.Size
 				seen += 1
 				print(`part\t{name}\t{d.MeshId or "Part"}\t{if d.CastShadow == false then 0 else 1}\t{if d.Transparency > 0 then 1 else 0}\t{p.X}\t{p.Y}\t{p.Z}\t{s.Magnitude / 2}`)
-			elseif d.ClassName == "ParticleEmitter" or d.ClassName == "Highlight" or d.ClassName == "PointLight" then
+			elseif d.ClassName == "ParticleEmitter" or d.ClassName == "Highlight" and d.Enabled ~= false or d.ClassName == "PointLight" then
 				print(`extra\t{name}\t{d.ClassName}\t{d.Rate or 1}`)
 			end
 		end
@@ -197,13 +197,16 @@ end
 Roblox.source("client/Game/Store", { get = function() return { residents = farm(1), power = 1e9, weapon = "DragonScythe", seals = {}, opened = {} } end })
 
 local task = Roblox.task
+-- a branch that loads regions by distance starts this itself
+pcall(function()
+	Roblox.require("client/fx/Regions").start()
+end)
 task.spawn(Roblox.require, "client/fx/Scenery")
 pcall(function()
 	task.spawn(Roblox.require, "client/fx/Thin")
 end)
 run(20)
 Roblox.require("client/fx/Creatures")
-list("scenery", { workspace.Scenery })
 local gates = Roblox.require("client/fx/Gates")
 local before = {}
 for _, item in workspace:GetChildren() do
@@ -211,14 +214,9 @@ for _, item in workspace:GetChildren() do
 end
 task.spawn(gates.update, { seals = {}, power = 0, opened = {} })
 run(5)
-local gateRoots = {}
 for _, item in workspace:GetChildren() do
-	if not before[item] then
-		table.insert(gateRoots, item)
-	end
 	before[item] = true
 end
-list("gates", gateRoots)
 ignoreErrors()
 
 local Targets = Roblox.require("client/Game/Targets")
@@ -249,13 +247,17 @@ local function scene(name: string, at: any, look: any)
 	end
 	print(`write\t{name}\tCFrame products\t{cframes / frames}`)
 	print(`write\t{name}\tms of script in this harness\t{spent * 1000 / frames}`)
-	local moving = {}
+	local moving, gateRoots = {}, {}
 	for _, item in workspace:GetChildren() do
-		if not before[item] and item ~= character and item.Name ~= "BossHuntAnchor" then
+		if item.Name:match("Gate$") or item.Name:match("^Exit") or item.Name == "torii" then
+			table.insert(gateRoots, item)
+		elseif not before[item] and item ~= character and item.Name ~= "BossHuntAnchor" then
 			table.insert(moving, item)
 		end
 	end
 	list(name, moving)
+	list(name .. "/scenery", { workspace.Scenery })
+	list(name .. "/gates", gateRoots)
 	local c = camera.CFrame
 	print(`camera\t{name}\t{c.X}\t{c.Y}\t{c.Z}\t{c.LookVector.X}\t{c.LookVector.Y}\t{c.LookVector.Z}`)
 	ignoreErrors()
