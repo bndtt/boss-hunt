@@ -36,6 +36,8 @@ type Record = {
 	-- what the farm earned before this session, for the client's welcome card
 	away: any,
 	paidAt: number,
+	-- the same moment in Unix seconds, for the save
+	paidOn: number,
 	hold: { species: string, at: number, letGo: number? }?,
 	struckAt: number,
 	wonAt: number,
@@ -147,7 +149,7 @@ local function pay(record: Record)
 	local profile = record.profile
 	local before = profile.gold
 	Session.accrue(ctx, profile, now - record.paidAt)
-	record.paidAt = now
+	record.paidAt, record.paidOn = now, os.time()
 	analytics.earned(record.player, "Farm", profile.gold - before, profile.gold)
 end
 
@@ -228,10 +230,12 @@ end
 local function loadRecord(player: Player)
 	local record: Record? = nil
 	local session = vault.open(tostring(player.UserId), function(profile)
-		if record then
+		-- The last save may be tried for half an hour. The farm was paid in the first try, while its owner was still here;
+		-- from that moment on they are away.
+		if record and records[player] == record then
 			pay(record)
 		end
-		return Save.pack(ctx, profile, os.time())
+		return Save.pack(ctx, profile, if record then record.paidOn else os.time())
 	end)
 	vaultSessions[player] = session
 	if not vault.load(session) then
@@ -246,6 +250,7 @@ local function loadRecord(player: Player)
 		profile = session.profile,
 		away = session.away,
 		paidAt = os.clock(),
+		paidOn = os.time(),
 		hold = nil,
 		struckAt = -math.huge,
 		wonAt = -math.huge,

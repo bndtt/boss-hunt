@@ -78,6 +78,7 @@ local Layout = Roblox.require("shared/Layout")
 local WorldBoss = Roblox.require("server/WorldBoss")
 -- the server's own store, made slow by the tests that need the time around a yield
 local storeSeconds = 0
+local storeDown = false
 local Vault = Roblox.require("server/Vault")
 local memory = Vault.memory
 Vault.memory = function()
@@ -87,6 +88,9 @@ Vault.memory = function()
 		update = function(key, transform)
 			if storeSeconds > 0 then
 				Roblox.task.wait(storeSeconds)
+			end
+			if storeDown then
+				error("the store is down", 0)
 			end
 			return store.update(key, transform)
 		end,
@@ -493,6 +497,26 @@ test("a slow store gives no second copy of anything", function()
 	storeSeconds = 0
 	leave(fourth)
 	Roblox.run(5)
+end)
+
+test("a farm stops at the moment its owner leaves, however long the last save takes", function()
+	local player = join()
+	assert(ask(player, "Choose", win(player, "JellySpirit").catch.id, "farm"))
+	Roblox.run(60)
+	local before = state(player)
+	assert(before.goldPerSec > 0)
+	storeDown = true
+	leave(player)
+	Roblox.run(600)
+	storeDown = false
+	-- the next try of the last save, and then the farm away from home
+	Roblox.run(10)
+	local again = join(player.UserId)
+	Roblox.run(1)
+	local after = state(again)
+	local away = before.goldPerSec * Config.offline.rate * 612
+	assert(math.abs(after.gold - before.gold - away) < before.goldPerSec * 5, `{after.gold - before.gold} gold, {away} expected`)
+	leave(again)
 end)
 
 test("the world boss is struck from near, in its time, and at its pace", function()
