@@ -116,7 +116,11 @@ test("every model loads", function()
 			table.insert(names, name)
 		end
 	end
-	task.spawn(Mesh.preload, names)
+	task.spawn(function()
+		for _, name in names do
+			Mesh.get(name)
+		end
+	end)
 	Roblox.run(20)
 	for _, name in names do
 		equal(Mesh.ready(name), true, name)
@@ -322,38 +326,213 @@ local function shortOfMemory(broken: string): () -> ()
 	end
 end
 
-test("a gate whose model fails does not stop the others, and comes later", function()
-	local gates = Roblox.require("client/fx/Gates")
-	local function count(name: string): number
-		local n = 0
-		for _, item in workspace:GetChildren() do
-			n += if item.Name == name then 1 else 0
+-- Where the player stands on the road decides what is loaded. The queue runs from here on.
+local Regions = Roblox.require("client/fx/Regions")
+local RegionLook = Roblox.require("client/fx/RegionLook")
+local Tune = Roblox.require("shared/Tune")
+local function stand(z: number)
+	character.CFrame = CFrame.new(0, 0, z)
+	workspace.CurrentCamera.CFrame = CFrame.new(0, 10, z)
+end
+local function count(name: string): number
+	local n = 0
+	for _, item in workspace:GetChildren() do
+		n += if item.Name == name then 1 else 0
+	end
+	return n
+end
+
+test("every open region has its look and its ground, made of pieces that exist", function()
+	local function segments(asset: string): { [string]: boolean }
+		local found = {}
+		local main = Roblox.require(`client/fx/meshes/{asset}`)
+		for part = 1, main.parts do
+			for _, m in Roblox.require(`client/fx/meshes/{asset}{if part == 1 then "" else "_" .. part}`).meshes do
+				found[m[1]] = true
+			end
 		end
-		return n
+		return found
+	end
+	for number, entry in Config.regions do
+		equal(Layout.REGIONS[number].id, entry.id, "road order")
+		local look = RegionLook.of(entry.id)
+		assert(look, `fx/regions/{entry.id}`)
+		local ground = Roblox.require(`shared/regions/{entry.id}`)
+		equal(#ground.steps, Layout.STEPS, "coloured steps")
+		equal(#look.steps, Layout.STEPS, "dressed steps")
+		equal(#look.cliffs, 2, "cliffs")
+		local pieces, used = segments(look.asset), { look.ledge, look.lamp }
+		local function use(list: { string })
+			for _, seg in list do
+				table.insert(used, seg)
+			end
+		end
+		for _, step in look.steps do
+			use(step.tall)
+			use(step.low)
+			use(step.big)
+		end
+		use(look.cliffs)
+		use(look.far)
+		use(look.flat or {})
+		for _, far in look.skyline or {} do
+			table.insert(used, far.seg)
+		end
+		for _, seg in used do
+			assert(pieces[seg], `{look.asset} has no {seg}`)
+		end
+		local gate = segments(look.gate.asset)
+		for _, seg in { "socket", "socketGlow", "doorL", "doorR" } do
+			assert(gate[seg], `{look.gate.asset} has no {seg}`)
+		end
+	end
+end)
+
+-- What would be loaded from these views, in order.
+local function order(views: any): ({ string }, { [string]: number })
+	local list, at = {}, {}
+	while true do
+		local asset = Regions.next(views, function(name)
+			return at[name] == nil
+		end)
+		if not asset then
+			return list, at
+		end
+		table.insert(list, asset)
+		at[asset] = #list
+	end
+end
+
+test("at the start only the shared models and the first region load, nearest first", function()
+	local _, at = order({ { z = Layout.SPAWN.Position.Z } })
+	equal(at.Scenery, 1)
+	assert(at.Landmarks <= 3 and at.Fx <= 3, "shared models first")
+	assert(at.JellySpirit < at.WildBoar and at.WildBoar < at.JadeGolem and at.JadeGolem < at.ForestKing, "along the road")
+	assert(at.Soul and at.SoulLotus and at.ForestGate, "souls and gate")
+	assert(at.ThunderHammer > at.ForestKing, "what only the shop shows comes last")
+	for _, far in { "DesertScenery", "Scarab", "SoulSun", "DesertGate", "LavaScenery", "VolcanoDragon", "NineTails", "StormRing" } do
+		equal(at[far], nil, far)
+	end
+end)
+
+test("a region loads on the way to it: scenery first, creatures later", function()
+	local border = Layout.region("Desert").z
+	local _, early = order({ { z = border + Tune.get("regionScenery") - 1 } })
+	assert(early.DesertScenery, "scenery in time")
+	equal(early.Scarab, nil, "creatures not yet")
+	local _, near = order({ { z = border + Tune.get("regionNear") - 1 } })
+	assert(near.Scarab and near.SandColossus and near.DesertGate and near.SoulJar, "all of it")
+	assert(near.DesertScenery < near.Scarab and near.Scarab < near.SandColossus, "in that order")
+	equal(near.LavaScenery, nil, "the one after it")
+	assert(Tune.get("regionNear") > Tune.get("bossBuildDistance") and Tune.get("regionNear") > Tune.get("herdBuildDistance"), "before herds appear")
+	local _, back = order({ { z = Layout.gate("Desert").Position.Z + 5 } })
+	assert(back.StoneSphinx < back.Scarab, "nearest first from the other end too")
+end)
+
+test("the region behind the shrine button loads after everything near", function()
+	local _, at = order({ { z = 0 }, { z = Layout.gate("Lava").Position.Z, later = 3000 } })
+	assert(at.VolcanoDragon and at.LavaScenery, "loaded")
+	assert(at.ForestKing < at.BullDemon and at.ForestKing < at.LavaScenery, "after the Forest")
+	equal(at.Scarab, nil, "not the one between")
+end)
+
+test("a gate whose model fails still blocks, does not stop the others, and comes later", function()
+	local gates = Roblox.require("client/fx/Gates")
+	local seals = {}
+	for _, species in Config.regions[1].species do
+		seals[species] = true
 	end
 	local restore = shortOfMemory("ForestGate")
+	local ready = Mesh.ready
+	Mesh.ready = function(name)
+		return name ~= "ForestGate" and ready(name)
+	end
 	gates.update({ seals = {}, power = 0, opened = {} })
-	equal(count("GateBlock"), #Config.regions - 1, "gates while one fails")
+	Roblox.run(1)
+	equal(count("GateBlock"), #Config.regions, "blocks from the start")
+	equal(count("ForestGate"), 0, "the broken gate")
+	equal(count("DesertGate"), 1, "another gate")
 	equal(count("ExitForest"), 1, "exit")
+	-- it opens while its model is missing, and is found open later
+	gates.update({ seals = seals, power = 0, opened = {} })
+	equal(workspace:FindFirstChild("GateBlock").CanCollide, false, "way through")
 	restore()
-	gates.update({ seals = {}, power = 0, opened = {} })
-	gates.update({ seals = {}, power = 0, opened = {} })
-	equal(count("GateBlock"), #Config.regions, "gates afterwards")
+	Mesh.ready = ready
+	Roblox.run(6)
+	gates.update({ seals = seals, power = 0, opened = {} })
+	Roblox.run(6)
+	equal(count("ForestGate"), 1, "gate afterwards")
+	equal(count("GateBlock"), #Config.regions, "blocks, once")
 	equal(count("ExitForest"), 1, "exit, once")
 end)
 
-test("scenery whose model fails does not stop the rest, and comes later", function()
-	local restore = shortOfMemory("DesertScenery")
+test("scenery comes with its region, once, and phones clear it again", function()
+	stand(Layout.SPAWN.Position.Z)
+	Regions.setShrine(nil)
+	local ready = Mesh.ready
+	local broken = true
+	Mesh.ready = function(name)
+		return not (broken and name == "DesertScenery") and ready(name)
+	end
 	task.spawn(Roblox.require, "client/fx/Scenery")
 	Roblox.run(10)
-	local some = #workspace.Scenery:GetChildren()
-	assert(workspace.Scenery:FindFirstChild("BoardFace") and some > 500, `only {some} pieces`)
-	restore()
-	Roblox.run(10)
-	local all = #workspace.Scenery:GetChildren()
-	assert(all > some + 200, `{some} pieces, then {all}`)
-	Roblox.run(10)
-	equal(#workspace.Scenery:GetChildren(), all, "placed once")
+	local scenery = workspace.Scenery
+	local start = #scenery:GetChildren()
+	assert(scenery:FindFirstChild("BoardFace") and start > 500, `only {start} pieces`)
+	assert(scenery:FindFirstChild("pyramid") and scenery:FindFirstChild("volcano"), "the skyline does not wait for the regions")
+	equal(scenery:FindFirstChild("cactus"), nil, "the far Desert")
+	assert(workspace:GetAttribute("SceneryReady"), "settled")
+
+	stand(Layout.region("Desert").z + 100)
+	Roblox.run(5)
+	equal(#scenery:GetChildren(), start, "while its model is missing")
+	equal(workspace:GetAttribute("SceneryReady"), nil, "still to come")
+	broken = false
+	Roblox.run(5)
+	local both = #scenery:GetChildren()
+	assert(both > start + 200, `{start} pieces, then {both}`)
+	Roblox.run(5)
+	equal(#scenery:GetChildren(), both, "placed once")
+
+	stand(400)
+	Roblox.run(5)
+	equal(#scenery:GetChildren(), both, "a computer keeps it")
+	Tune.set("regionLeave", 760)
+	Roblox.run(5)
+	equal(#scenery:GetChildren(), start, "a phone clears it")
+	equal(Regions.ready("Desert"), false, "cleared")
+	stand(Layout.region("Desert").z + 100)
+	Roblox.run(5)
+	equal(#scenery:GetChildren(), both, "and gets it back")
+	Tune.set("regionLeave", nil)
+	Mesh.ready = ready
+end)
+
+test("a jump waits for a region that is not there, and no longer than allowed", function()
+	stand(Layout.SPAWN.Position.Z)
+	equal(Regions.ready("Lava"), false, "not placed yet")
+	local arrived = false
+	task.spawn(function()
+		Regions.visit("Lava", 20)
+		arrived = true
+	end)
+	equal(arrived, false, "waits")
+	Roblox.run(8)
+	equal(arrived, true, "arrives")
+	equal(Regions.ready("Lava"), true, "all there")
+
+	Regions.setDressed("Lava", false)
+	arrived = false
+	task.spawn(function()
+		Regions.visit("Lava", 2)
+		arrived = true
+	end)
+	Roblox.run(1)
+	equal(arrived, false, "still waiting")
+	Roblox.run(1.5)
+	equal(arrived, true, "gives up")
+	Regions.setDressed("Lava", true)
+	stand(0)
 end)
 
 local function freshMesh()
@@ -394,6 +573,54 @@ test("a model that keeps failing can be asked for again, without its text", func
 	for _, m in Roblox.require("client/fx/meshes/JadeSaber").meshes do
 		equal(m[9], nil, "mesh text")
 	end
+end)
+
+test("a creature of a region nobody loaded goes ahead of the queue, and is whole", function()
+	local mesh = freshMesh()
+	Roblox.bakeSeconds = 0.1
+	local done = {}
+	local function load(name: string, later: boolean?)
+		task.spawn(function()
+			mesh.get(name, later)
+			table.insert(done, name)
+		end)
+	end
+	load("SunSpear", true)
+	Roblox.run(0.5)
+	load("WildBoar")
+	Roblox.run(30)
+	equal(done[1], "WildBoar", "the one somebody waits for")
+	equal(done[2], "SunSpear", "the other one still comes")
+
+	-- the queue already works on it when somebody needs it
+	mesh, done = freshMesh(), {}
+	load("SunSpear", true)
+	load("WildBoar", true)
+	Roblox.run(0.3)
+	load("WildBoar")
+	Roblox.run(30)
+	assert(done[1] == "WildBoar" and #done == 3, "moved to the front")
+	Roblox.bakeSeconds = 0
+end)
+
+test("one segment can be had before its model, also while that loads", function()
+	Roblox.forget("client/fx/meshes/DesertScenery")
+	Roblox.forget("client/fx/meshes/DesertScenery_2")
+	local mesh = freshMesh()
+	local before = Roblox.bakes
+	local pieces
+	Roblox.bakeSeconds = 0.05
+	task.spawn(function()
+		pieces = mesh.segment("DesertScenery", "pyramid")
+	end)
+	Roblox.run(0.1)
+	task.spawn(mesh.get, "DesertScenery")
+	Roblox.run(20)
+	assert(pieces and #pieces > 0, "the segment")
+	equal(mesh.ready("DesertScenery"), true)
+	local all = mesh.get("DesertScenery").pieces
+	equal(Roblox.bakes - before, #all, "each piece made once")
+	Roblox.bakeSeconds = 0
 end)
 
 test("cancelling whoever waits for a model does not stop the loading", function()
