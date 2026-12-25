@@ -66,6 +66,7 @@ local nothing = function() end
 local function frame(): any
 	local f = Roblox.new("Frame")
 	f.AbsoluteSize = { X = 60, Y = 20 }
+	Roblox.new("UIStroke").Parent = f
 	return f
 end
 local Kit = setmetatable({}, { __index = function() return frame end })
