@@ -168,7 +168,7 @@ local function legs(species: string, list: { { any } }, w: number, g: number, p:
 		local name, at = item[1], g + item[2]
 		local lift, limb = raised(at) * gait.leg, knees[name]
 		local hip = segs[name].pivot
-		-- a foot is long: turned with its leg, its toes or heel would go into the ground, so the leg gives way by as much
+		-- a foot is long: turned with its leg, its toes or heel would go into the ground, so the leg slides up into the hip by as much
 		local points = Soles[species] and Soles[species][name] or { { 0, hip.Z } }
 		local rest = lowest(points, hip, hip, 0, 0)
 		if not limb then
@@ -177,16 +177,12 @@ local function legs(species: string, list: { { any } }, w: number, g: number, p:
 			p[name] = T(0, up, 0) * CFrame.fromOrientation(turn, 0, 0)
 		else
 			local knee = segs[(name:gsub("^leg", "shin"))].pivot
-			local wanted, back = lift * 0.13 - bob, -sweep(at) * gait.leg * sin(math.rad(swing))
-			local up = wanted
-			local thigh, shin = reach(limb, up, back)
-			for _ = 1, 3 do
-				up += rest + wanted - lowest(points, hip, knee, thigh, shin)
-				thigh, shin = reach(limb, up, back)
-			end
+			local thigh, shin = reach(limb, lift * 0.13 - bob, -sweep(at) * gait.leg * sin(math.rad(swing)))
 			-- the angles are blended, not the goal: a leg that stands almost straight would snap at the first bit of bend
-			p[name] = CFrame.fromOrientation(thigh * w, 0, 0)
-			p[(name:gsub("leg", "shin"))] = CFrame.fromOrientation(shin * w, 0, 0)
+			thigh, shin = thigh * w, shin * w
+			local up = rest + (lift * 0.13 - bob) * w - lowest(points, hip, knee, thigh, shin)
+			p[name] = T(0, up, 0) * CFrame.fromOrientation(thigh, 0, 0)
+			p[(name:gsub("leg", "shin"))] = CFrame.fromOrientation(shin, 0, 0)
 		end
 	end
 	return bob * w
