@@ -10,6 +10,7 @@ local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Shop = require(script.Parent.Shop)
 local Stats = require(script.Parent.Stats)
+local Modal = require(script.Parent.Modal)
 local Tags = require(script.Parent.Tags)
 local Sfx = require(script.Parent.Sfx)
 local RareNotice = require(script.Parent.RareNotice)
@@ -104,6 +105,16 @@ local function setBar(value: number)
 	end
 end
 
+-- The reward and welcome cards leave the HUD in reach, a gamepad's selection reaches it behind any menu, and a strike
+-- waits here for the server's answer: a menu opened then would lie over another one, or over the scene.
+local function openMenu(open: () -> ())
+	if fighting or Modal.isOpen() then
+		Sfx.play("deny")
+	else
+		open()
+	end
+end
+
 local function build()
 	local stats = Kit.box(gui, {
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -113,10 +124,8 @@ local function build()
 	Screen.fit(gui, stats, 800, 400, 0.8, 1.7)
 
 	-- jade and an arrow, like everything here that opens something
-	powerRow = Kit.button(stats, { Size = UDim2.fromOffset(152, 38), Frame = 0.8, Tone = "jade", Selectable = true }, function()
-		if not fighting then
-			Stats.open()
-		end
+	powerRow = Kit.button(stats, { Size = UDim2.fromOffset(152, 38), Reach = { 4, 7, 4 }, Frame = 0.8, Tone = "jade", Selectable = true }, function()
+		openMenu(Stats.open)
 	end)
 	local rest = powerRow:FindFirstChildOfClass("UIScale")
 	if rest then
@@ -242,7 +251,7 @@ local function build()
 	})
 	Screen.fit(gui, shopHolder, 800, 400, 0.8, 1.7)
 	local shopButton = Kit.button(shopHolder, { Size = UDim2.fromScale(1, 1), Selectable = true, Tone = "jade", Frame = 0.9 }, function()
-		Shop.open()
+		openMenu(Shop.open)
 	end)
 	Kit.frets(shopButton, 14, 7, { 1, 2, 3, 4 })
 	Kit.tassel(shopButton, 0.5, 26)

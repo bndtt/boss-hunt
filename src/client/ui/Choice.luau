@@ -96,7 +96,7 @@ local function residentCard(
 	return card, stroke
 end
 
--- The second page, only for a full farm: who lives there, and a button under each to absorb it for half its power. The new
+-- The second page, for a full farm, or for a world boss that already lives there: who lives there, and a button under each to absorb it for half its power. The new
 -- creature then moves in.
 function Choice.showReplace()
 	local parent, catch = root, catchShown
@@ -119,7 +119,7 @@ function Choice.showReplace()
 	row = page
 	local holder = Kit.box(page, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 14),
+		Position = UDim2.new(0.5, 0, 0.5, 4),
 		Size = UDim2.fromOffset(640, 278),
 	})
 	Screen.fit(gui, holder, 710, 352, 0.55, 1.7)
@@ -140,15 +140,17 @@ function Choice.showReplace()
 	})
 	Icons.make(panel, "up", { Position = UDim2.fromOffset(208, 20), Size = UDim2.fromOffset(28, 28), Rotation = 90 }, Theme.white)
 	Icons.make(panel, "home", { Position = UDim2.fromOffset(244, 6), Size = UDim2.fromOffset(54, 54) })
+	-- a farm holds one of each world boss, however much room it has
+	local double = Data.Rules.worldBoss(Data.Config, catch.species) ~= nil and #residents == 1 and residents[1].species == catch.species
 	Kit.text(panel, {
 		Position = UDim2.fromOffset(302, 18),
 		Size = UDim2.fromOffset(210, 30),
-		Text = `FARM FULL {#(state :: any).residents}/{(state :: any).slots}`,
+		Text = if double then "ONLY 1 PER FARM" else `FARM FULL {#(state :: any).residents}/{(state :: any).slots}`,
 	})
 	Kit.text(panel, {
 		Position = UDim2.fromOffset(60, 64),
 		Size = UDim2.fromOffset(520, 19),
-		Text = "ABSORB ONE FOR 50% TO MAKE ROOM",
+		Text = if double then "ABSORB THE OLD ONE FOR 50%" else "ABSORB ONE FOR 50% TO MAKE ROOM",
 		TextColor3 = Theme.accent,
 	})
 
@@ -163,6 +165,7 @@ function Choice.showReplace()
 		local take = Kit.button(panel, {
 			Position = UDim2.fromOffset(x, 222),
 			Size = UDim2.fromOffset(94, 44),
+			Reach = { 2, 0, 11 },
 			Tone = "jade",
 		}, function()
 			Choice.pick("farm", resident.id)
@@ -179,6 +182,7 @@ function Choice.showReplace()
 	local back = Kit.button(panel, {
 		Position = UDim2.fromOffset(580, 10),
 		Size = UDim2.fromOffset(44, 44),
+		Reach = { 12, 10, 10 },
 		Tone = "red",
 		ZIndex = 7,
 	}, function()

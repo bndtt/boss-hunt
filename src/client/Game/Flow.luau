@@ -40,6 +40,11 @@ local finishedListener: (() -> ())? = nil
 -- the soul whose menu is open and waiting for the player
 local asking: string? = nil
 
+-- whether the player is holding a press on a creature; StrikeControl knows, and it needs this module itself
+local holding: () -> boolean = function()
+	return false
+end
+
 local wonAt = -math.huge
 
 -- world-boss souls whose opening this client has shown, and whether they have to wait for the fall to finish
@@ -54,6 +59,10 @@ end
 
 function Flow.onFinished(listener: () -> ())
 	finishedListener = listener
+end
+
+function Flow.setHolding(isHolding: () -> boolean)
+	holding = isHolding
 end
 
 local function showWorld(visible: boolean)
@@ -226,12 +235,19 @@ local function sendStrike(species: string, heldSeconds: number, rareId: string?,
 	end
 end
 
+local function isAlive(): boolean
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
+end
+
 -- After the gain in power has been seen, which plays where the card would lie.
 local function showReward(weaponId: string)
 	task.spawn(function()
 		repeat
 			task.wait(0.1)
-		until not busy and not Hud.isGaining() and not Modal.isOpen()
+			-- any menu gives up a press, and a card for a dead player would be closed with the old character
+		until not busy and not holding() and isAlive() and not Hud.isGaining() and not Modal.isOpen()
 		Reward.show(weaponId)
 	end)
 end
@@ -357,14 +373,13 @@ function Flow.checkPending()
 	if busy or not catch or resolved[catch.id] then
 		return
 	end
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not humanoid or humanoid.Health <= 0 then
+	if not isAlive() then
 		return
 	end
+	local character = player.Character
 	-- a creature's soul was opened right after the strike; this one has not been seen yet
 	local fresh = Data.Rules.worldBoss(Data.Config, catch.species) ~= nil and not openedWorld[catch.id]
-	if fresh and (worldHeld or Modal.isOpen()) then
+	if fresh and (worldHeld or holding() or Modal.isOpen()) then
 		return
 	end
 	run(function(alive: Alive): (() -> ())?

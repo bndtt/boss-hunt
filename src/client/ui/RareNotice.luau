@@ -24,6 +24,13 @@ function RareNotice.build(gui: ScreenGui)
 	})
 	holder = frame
 	Screen.fit(gui, frame, 800, 400, 0.8, 1.7)
+	-- on a phone the shop button above it (centred at 0.34) needs more room than the screen's share leaves
+	local function place()
+		local height = gui.AbsoluteSize.Y
+		frame.Position = UDim2.new(1, -10, 0, math.max(height * 0.58, height * 0.34 + 110 * Screen.scale(gui, 800, 400, 0.8, 1.7)))
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
 	local panel = Kit.panel(frame, { Size = UDim2.fromScale(1, 1), Tone = "gold", Frame = 0.9 })
 	stroke = Kit.outline(panel, Theme.gold, 3)
 	art = Kit.box(panel, { Position = UDim2.fromOffset(3, -16), Size = UDim2.fromOffset(70, 68) })

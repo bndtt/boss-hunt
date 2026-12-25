@@ -272,6 +272,7 @@ function Book.open(regionId: string?)
 	local close = Kit.button(panel, {
 		Position = UDim2.fromOffset(580, 12),
 		Size = UDim2.fromOffset(46, 46),
+		Reach = { 10, 10, 10 },
 		Tone = "red",
 		ZIndex = 7,
 	}, Book.close)
@@ -281,6 +282,7 @@ function Book.open(regionId: string?)
 		local button = Kit.button(panel, {
 			Position = UDim2.fromOffset(x, 126),
 			Size = UDim2.fromOffset(52, 108),
+			Reach = { 5, 5, 5 },
 			Tone = "jade",
 			Frame = 0.85,
 		}, function()

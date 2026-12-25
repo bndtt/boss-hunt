@@ -161,6 +161,7 @@ local function slotRow(panel: Frame): (any) -> ()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 61),
 		Size = UDim2.fromOffset(190, 50),
+		Reach = { 8, 5, 8 },
 		Tone = "gold",
 	}, function()
 		local state = Store.get()
@@ -240,10 +241,10 @@ function Shop.open()
 
 	local holder = Kit.box(backdrop, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 8),
+		Position = UDim2.new(0.5, 0, 0.5, 4),
 		Size = UDim2.fromOffset(WIDTH, HEIGHT),
 	})
-	-- the roof stands 43 above the panel; the tassels may hang over the edge of a small phone
+	-- the roof stands 43 above the panel, the tassels hang 35 below it
 	Screen.fit(gui, holder, 690, HEIGHT + 78, 0.55, 1.8)
 	local panel = Kit.panel(holder, { Size = UDim2.fromScale(1, 1) })
 	Kit.roof(panel, 676, 52, 9)
@@ -263,6 +264,7 @@ function Shop.open()
 	local close = Kit.button(panel, {
 		Position = UDim2.fromOffset(WIDTH - 58, 8),
 		Size = UDim2.fromOffset(42, 42),
+		Reach = { 12, 12, 7 },
 		Tone = "red",
 		ZIndex = 7,
 	}, Shop.close)

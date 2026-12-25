@@ -287,6 +287,7 @@ function Stats.open()
 	local close = Kit.button(panel, {
 		Position = UDim2.fromOffset(WIDTH - 60, 24),
 		Size = UDim2.fromOffset(46, 46),
+		Reach = { 10, 10, 10 },
 		Tone = "red",
 		ZIndex = 7,
 	}, Stats.close)

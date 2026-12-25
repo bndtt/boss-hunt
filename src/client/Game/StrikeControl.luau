@@ -101,6 +101,8 @@ local function begin(id: string, input: InputObject?, key: Enum.KeyCode?, from: 
 	if not character or not root() or not state or not target then
 		return
 	end
+	-- a key can start a strike while a finger is still down on something else, whose release would then go unseen
+	tap = nil
 	Net.hold(target.species)
 	owner(id).engage(id)
 	TimingBar.hide()
