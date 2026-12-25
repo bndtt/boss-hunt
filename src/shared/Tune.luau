@@ -37,6 +37,7 @@ Tune.specs = {
 	spec("Gain", "gainStay", "Seconds the damage gained stays", 1.2, 0.3, 4, 0.1),
 	spec("Gain", "gainBossTime", "A boss takes this many times longer", 1.4, 1, 3, 0.1),
 	spec("Gain", "gainBossDrops", "A boss gives this many times the drops", 2, 1, 4, 0.25),
+	spec("Weapons", "heavenWeaponLife", "How much the Cloud Fan and Star Bow move", 1, 0, 3, 0.1),
 	spec("Strikes", "cameraClearance", "Lowest camera height above the ground", 0.8, 0.2, 6, 0.1),
 	spec("Strikes", "cameraClears", "Lanterns this near the camera vanish", 26, 0, 60, 1),
 	spec("Strikes", "cameraWallGap", "Camera stays this far from the cliffs", 14, 2, 40, 1),

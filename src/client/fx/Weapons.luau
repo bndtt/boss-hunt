@@ -1,5 +1,6 @@
 local Clock = require(script.Parent.Clock)
 local Mesh = require(script.Parent.Mesh)
+local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
 
 local Weapons = {}
 Weapons.color = {
@@ -7,6 +8,7 @@ Weapons.color = {
 	ThunderHammer = Color3.fromRGB(110, 205, 255), JinguBang = Color3.fromRGB(255, 164, 38),
 	StormRing = Color3.fromRGB(70, 240, 220), DragonScythe = Color3.fromRGB(255, 96, 30),
 	ScarabSickle = Color3.fromRGB(255, 190, 50), Dragonmaw = Color3.fromRGB(255, 110, 30),
+	CloudFan = Color3.fromRGB(120, 215, 255), StarBow = Color3.fromRGB(190, 150, 255),
 }
 
 local held: { [Model]: any } = {}
@@ -19,6 +21,28 @@ local function motion(p, t: number, speed: number)
 		-- its own running angle: speed times total time would jump whenever the speed changes
 		p.pose.spin = CFrame.Angles(p.turned * 1.1, 0, 0)
 		p.pose.eye = CFrame.new(0, math.sin(t * 2) * 0.18, 0) * CFrame.Angles(0, t * 0.9, 0)
+		return
+	end
+	if id == "CloudFan" or id == "StarBow" then
+		-- a scene that folds the fan or draws the bow poses these segments itself
+		if p.posed then
+			return
+		end
+		local life = Tune.get("heavenWeaponLife")
+		if id == "CloudFan" then
+			for i = 1, 5 do
+				p.pose["w" .. i] = CFrame.Angles(math.rad(3) * life * math.sin(t * 1.8 - i * 0.7), 0, 0)
+			end
+			p.pose.eye = CFrame.Angles(p.turned * 1.6 * life, 0, 0)
+			p.pose.float = CFrame.new(0, math.sin(t * 5) * 0.12 * life, 0) * CFrame.Angles(math.sin(t * 1.3) * 0.06 * life, 0, 0)
+		else
+			local breath = math.rad(1.6) * life * math.sin(t * 1.7)
+			p.pose.limbU, p.pose.limbL = CFrame.Angles(breath, 0, 0), CFrame.Angles(-breath, 0, 0)
+			p.pose.strU, p.pose.strL = CFrame.Angles(-breath, 0, 0), CFrame.Angles(breath, 0, 0)
+			p.pose.rings = CFrame.Angles(0, 0, p.turned * 0.9 * life)
+			p.pose.arrow = CFrame.Angles(0, 0, -p.turned * 0.6 * life)
+			p.pose.float = CFrame.new(0, 0, math.sin(t * 1.4) * 0.14 * life)
+		end
 		return
 	end
 	p.pose.spin = if id == "JinguBang" then CFrame.Angles(0, t * 3 * speed, 0) else CFrame.Angles(0, 0, t * 1.5 * speed)
@@ -38,7 +62,13 @@ end
 local GRIP = CFrame.fromMatrix(Vector3.new(0, -0.15, 0), Vector3.xAxis, -Vector3.zAxis, Vector3.yAxis)
 Weapons.GRIP = GRIP
 -- How a weapon is carried while no scene poses the hunter. The scythe's blade would hang into the ground.
-local CARRY = { DragonScythe = CFrame.Angles(math.rad(98), 0, 0) }
+local CARRY = {
+	DragonScythe = CFrame.Angles(math.rad(98), 0, 0),
+	-- leans back over the shoulder with its face to the camera; upright, its front blade would reach the ground
+	CloudFan = CFrame.Angles(math.rad(122), 0, 0) * CFrame.Angles(0, 0, math.rad(-14)) * CFrame.Angles(0, math.rad(-50), 0),
+	-- level at the hip, arrow up: held upright its lower wing would be in the ground
+	StarBow = CFrame.Angles(0, math.rad(202), 0),
+}
 
 function Weapons.handCFrame(character: Model): CFrame?
 	local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")

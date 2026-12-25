@@ -54,10 +54,11 @@ def cloud_fan():
     storm = lambda p, n: (lambda r: mix(mix(mix(rgb('#2b2a78'), rgb('#6a63d6'), smooth(1.2, 3.4, r)), rgb('#b9d4ff'), smooth(2.7, 4.0, r + .4 * n[1])), rgb('#ffffff'), smooth(3.7, 4.9, r + .7 * n[1])))(math.hypot(p[1] - H.y, p[2] - H.z))
     steel = lambda p, n: (lambda r: mix(pale(p, n), mix(rgb('#7f93e8'), rgb('#ffffff'), .25 + .6 * abs(n[0]) + .35 * n[1]), smooth(5.6, 8.6, r)))(math.hypot(p[1] - H.y, p[2] - H.z))
     # handle
-    a.add('hold', tube([(0, -1.9, 0), (0, 0, 0), (0, 1.5, 0)], [.17, .19, .26], '#232a63', 8, 6)); wrap(a, -1.5, 1.0, .2, '#ffd257', '#3f56c8')
-    a.add('hold', lathe([(.18, -.2), (.4, -.1), (.3, .02), (.46, .14), (.22, .28)], gold, 8, (0, 1.12, 0), hard=18)); a.add('hold', lathe([(.2, .14), (.4, 0), (.3, -.2), (.1, -.36)], gold, 8, (0, -1.85, 0), hard=18))
-    a.add('hold', ring(.55, .13, gold, (0, -2.62, 0), rot(0, 0, 90), 18, 6)); a.add('hold', ball((0, -2.62, 0), .27, SKY, sub=1, hard=10), 'g')
-    for q in (1, -1): a.add('hold', tube([(0, -3.05, 0), (.1 * q, -3.6, .5), (.02, -3.9 - .4 * (q > 0), 1.4), (.16 * q, -4.7 - .7 * (q > 0), 1.9), (0, -4.8 - .9 * (q > 0), 2.9)], [.1, .3, .26, .2, .02], two('#4b57d6', '#d6e6ff'), 6, 12, .35, up=(1, 0, 0)))
+    a.add('hold', tube([(0, -1.6, 0), (0, 0, 0), (0, 1.5, 0)], [.17, .19, .26], '#232a63', 8, 6)); wrap(a, -1.25, 1.0, .2, '#ffd257', '#3f56c8')
+    a.add('hold', lathe([(.18, -.2), (.4, -.1), (.3, .02), (.46, .14), (.22, .28)], gold, 8, (0, 1.12, 0), hard=18)); a.add('hold', lathe([(.2, .14), (.4, 0), (.3, -.2), (.1, -.36)], gold, 8, (0, -1.55, 0), hard=18))
+    a.add('hold', ring(.55, .13, gold, (0, -2.25, 0), rot(0, 0, 90), 18, 6)); a.add('hold', ball((0, -2.25, 0), .27, SKY, sub=1, hard=10), 'g')
+    # ribbons tied under the rivet; at the pommel they would drag through the ground
+    for q in (1, -1): a.add('hold', tube([(.15 * q, 1.0, .1), (.3 * q, .35, 1.0), (.12 * q, .75 + .3 * q, 2.0), (.35 * q, .1 + .3 * q, 3.0), (.1 * q, .5 + .5 * q, 4.1 + .4 * q)], [.12, .34, .3, .22, .02], two('#4b57d6', '#d6e6ff'), 6, 16, .3, up=(1, 0, 0)))
     # horned yoke that carries the rivet
     for q in (1, -1): a.add('hold', tube([(0, 1.2, .1 * q), (0, 1.35, .9 * q), (0, 2.0, 1.55 * q), (0, 2.9, 1.5 * q), (0, 3.4, 1.05 * q)], [.3, .34, .28, .17, .01], gold, 7, 16, up=(1, 0, 0)))
     # leaves
