@@ -50,11 +50,11 @@ end
 local function pick(st)
 	local region = R.currentRegion(C, st.seals)
 	local goal = R.nextGoal(C, region.id, st.seals)
-	if goal and damage(st, "perfect") >= R.species(C, goal).hp then return goal, region end
+	if goal and not R.strikeRefusal(C, goal, st) and damage(st, "perfect") >= R.species(C, goal).hp then return goal, region end
 	local target = first.species[1]
 	for _, entry in C.regions do
 		for _, id in entry.species do
-			if damage(st, "perfect") >= R.species(C, id).hp then target = id end
+			if not R.strikeRefusal(C, id, st) and damage(st, "perfect") >= R.species(C, id).hp then target = id end
 		end
 		if entry == region then break end
 	end
@@ -72,7 +72,7 @@ end
 
 -- true from the moment a later region opens until its first seal is lit
 local function justArrived(i)
-	if not st.seals[C.regions[i - 1].boss] then return false end
+	if not R.regionOpen(C, C.regions[i].id, st) then return false end
 	for _, id in C.regions[i].species do
 		if st.seals[id] then return false end
 	end

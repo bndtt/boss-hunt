@@ -72,6 +72,16 @@ test("slot prices, rare timing and the timing windows are listed", function()
 	end
 end)
 
+test("a region that asks for power can have it changed", function()
+	for _, region in Config.regions do
+		local spec = byPath[`regions.{region.id}.power`]
+		equal(spec ~= nil, region.power ~= nil, region.id)
+	end
+	local cfg = fresh()
+	equal((apply(cfg, "regions.Desert.power", 500)), true)
+	equal(cfg.regions[2].power, 500)
+end)
+
 test("no odds, guarantee or start values", function()
 	for _, spec in specs do
 		for _, banned in { "chance", "Chance", "rarit", "Rarity", "sizes", "minSize", "guarantee", "start%." } do

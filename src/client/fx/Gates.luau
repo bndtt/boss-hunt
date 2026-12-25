@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local shared = game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared")
 local Layout = require(shared:WaitForChild("Layout"))
 local Config = require(shared:WaitForChild("Config")) :: any
+local Rules = require(shared:WaitForChild("Rules")) :: any
 local Tune = require(shared:WaitForChild("Tune"))
 local Clock = require(script.Parent.Clock)
 local Creatures = require(script.Parent.Creatures)
@@ -11,6 +12,11 @@ local Mesh = require(script.Parent.Mesh)
 local Snd = require(script.Parent.Snd)
 local Stage = require(script.Parent.Stage)
 local Vfx = require(script.Parent.Vfx)
+local ui = script.Parent.Parent:WaitForChild("ui")
+local Kit = require(ui:WaitForChild("Kit")) :: any
+local Icons = require(ui:WaitForChild("Icons")) :: any
+local Theme = require(ui:WaitForChild("Theme")) :: any
+local Format = require(ui:WaitForChild("Format")) :: any
 
 local Gates = {}
 local V = Vector3.new
@@ -71,11 +77,46 @@ local function build(entry: any)
 	table.insert(gates, gate)
 end
 
--- The way out of a boss arena: a veil of light between two pillars until that boss is beaten.
-type Exit = { boss: string, cf: CFrame, color: Color3, veil: Model, block: Part, sheets: { Part } }
+-- The way out of a boss arena: a veil of light between two pillars until that boss is beaten and the player has the
+-- power the next region asks for, which a sign on the veil shows.
+type Sign = { part: Part, scale: UIScale, fill: Frame, number: TextLabel, shown: number }
+type Exit = { region: string, cf: CFrame, color: Color3, veil: Model, block: Part, sheets: { Part }, sign: Sign?, open: boolean }
 local exits: { Exit } = {}
+local SIGN = Vector2.new(640, 330)
 
-local function buildExit(entry: any, color: Color3)
+local function buildSign(part: Part, color: Color3): Sign
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Sign"
+	gui.ZIndexBehavior, gui.Face, gui.LightInfluence, gui.MaxDistance = Enum.ZIndexBehavior.Sibling, Enum.NormalId.Front, 0, 260
+	gui.SizingMode, gui.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, SIGN
+	gui.Parent = part
+	local panel = Kit.panel(gui, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.96, 0.92),
+		Tone = "night",
+		Frame = 2.4,
+	})
+	local scale = Kit.new("UIScale", {}, panel)
+	Icons.make(panel, "power", { Position = UDim2.fromScale(0.06, 0.02), Size = UDim2.fromScale(0.32, 0.62) })
+	local number = Kit.text(panel, { Position = UDim2.fromScale(0.38, 0.1), Size = UDim2.fromScale(0.54, 0.5) })
+	local line = number:FindFirstChildOfClass("UIStroke")
+	line.Thickness = 9
+	local well = Kit.box(panel, { Position = UDim2.fromScale(0.08, 0.66), Size = UDim2.fromScale(0.84, 0.2), BackgroundTransparency = 0, BackgroundColor3 = Theme.ink })
+	Kit.corner(well, 18)
+	Kit.stroke(well, Theme.gold, 6)
+	local fill = Kit.box(well, { Size = UDim2.fromScale(0, 1), BackgroundTransparency = 0, BackgroundColor3 = color })
+	Kit.corner(fill, 18)
+	return { part = part, scale = scale, fill = fill, number = number, shown = 0 }
+end
+
+local function paintSign(sign: Sign, fraction: number)
+	sign.shown = fraction
+	sign.fill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
+	sign.number.TextColor3 = if fraction >= 1 then Theme.green else Theme.white
+end
+
+local function buildExit(entry: any, beyond: any, color: Color3)
 	local cf = Layout.exit(entry.id)
 	local model = Instance.new("Model")
 	model.Name = "Exit" .. entry.id
@@ -89,10 +130,13 @@ local function buildExit(entry: any, color: Color3)
 		p.Parent = model
 		return p
 	end
-	local exit: Exit = { boss = entry.boss, cf = cf, color = color, veil = model, block = Instance.new("Part"), sheets = {} }
+	local exit: Exit = { region = beyond.id, cf = cf, color = color, veil = model, block = Instance.new("Part"), sheets = {}, sign = nil, open = false }
 	for i = 0, 5 do
 		local w = Layout.EXIT_WIDTH / 6
 		table.insert(exit.sheets, part(V(w - 0.3, 30, 0.6), CFrame.new((i - 2.5) * w, 15, (i % 2) * 0.8), Vfx.tone(color, true), { Material = Enum.Material.Neon, Transparency = 0.74 }))
+	end
+	if beyond.power then
+		exit.sign = buildSign(part(V(16, 16 * SIGN.Y / SIGN.X, 0.2), CFrame.new(0, 11, -1.6), color, { Transparency = 1 }), color)
 	end
 	local block = exit.block
 	block.Name, block.Anchored, block.Transparency, block.CanQuery, block.CastShadow = "ExitBlock", true, 1, false, false
@@ -109,12 +153,7 @@ local function buildExit(entry: any, color: Color3)
 	table.insert(exits, exit)
 end
 
-local function dissolve(exit: Exit, animate: boolean)
-	exit.block:Destroy()
-	if not animate then
-		exit.veil:Destroy()
-		return
-	end
+local function dissolve(exit: Exit)
 	Snd.play("boom", 0.7, 0.7)
 	Vfx.shards(exit.cf.Position + V(0, 12, 0), { count = 40, color = exit.color, color2 = Color3.new(1, 1, 1), speed = 30, up = 14, gravity = 30, size = 1.6, life = 1.6, spread = 10 })
 	Clock.go(0.8, function(a)
@@ -122,9 +161,31 @@ local function dissolve(exit: Exit, animate: boolean)
 			sheet.CFrame = exit.cf * CFrame.new((i - 3.5) * Layout.EXIT_WIDTH / 6, 15 + a * 26 * (1 + i % 3 * 0.3), 0)
 			sheet.Transparency = 0.74 + 0.26 * a
 		end
+		if exit.sign then
+			exit.sign.scale.Scale = 1 - Clock.Ease.inn(a)
+		end
 	end, function()
 		exit.veil:Destroy()
 	end)
+end
+
+local function openExit(exit: Exit, animate: boolean)
+	exit.open = true
+	exit.block:Destroy()
+	local sign = exit.sign
+	if not animate then
+		exit.veil:Destroy()
+	elseif sign and sign.shown < 1 then
+		-- its bar is seen to fill up first
+		local from = sign.shown
+		Clock.go(Tune.get("veilFill"), function(a)
+			paintSign(sign, from + (1 - from) * Clock.Ease.out(a))
+		end, function()
+			dissolve(exit)
+		end)
+	else
+		dissolve(exit)
+	end
 end
 
 local function near(gate: { cf: CFrame }): boolean
@@ -168,7 +229,9 @@ local function swing(gate: Gate, animate: boolean)
 	end)
 end
 
-function Gates.update(seals: { [string]: boolean })
+-- state is the latest State, or anything with its seals, power and opened regions.
+function Gates.update(state: any)
+	local seals: { [string]: boolean } = state.seals
 	if building then
 		return
 	end
@@ -181,14 +244,24 @@ function Gates.update(seals: { [string]: boolean })
 		end
 		for i, entry in Config.regions do
 			if Config.regions[i + 1] and LOOK[Config.regions[i + 1].id] then
-				buildExit(entry, LOOK[Config.regions[i + 1].id].lit)
+				buildExit(entry, Config.regions[i + 1], LOOK[Config.regions[i + 1].id].lit)
 			end
 		end
 		building = false
 	end
 	for _, exit in exits do
-		if seals[exit.boss] and exit.veil.Parent then
-			dissolve(exit, near(exit))
+		if exit.open then
+			continue
+		end
+		local sign, need = exit.sign, Rules.region(Config, exit.region).power
+		if sign and need then
+			-- the number can be changed while playing
+			sign.number.Text = Format.short(need)
+		end
+		if Rules.regionOpen(Config, exit.region, state) then
+			openExit(exit, near(exit))
+		elseif sign and need then
+			paintSign(sign, if need > 0 then state.power / need else 1)
 		end
 	end
 	for _, gate in gates do

@@ -75,7 +75,7 @@ local function run(line: string)
 				end
 				seals[region.boss] = true
 			end
-			Gates.update(seals)
+			Gates.update({ seals = seals, power = math.huge, opened = {} })
 		elseif w[1] == "herd" then
 			local id = w[3] or "Forest"
 			local spot = Layout.herd(id, 1)

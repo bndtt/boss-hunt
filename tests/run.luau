@@ -39,6 +39,11 @@ local function context(random: (() -> number)?): Session.Context
 	return { cfg = Config, rules = Rules, random = random or rolls() }
 end
 
+-- Someone with these seals, and power enough for every region unless told otherwise.
+local function who(seals: { [string]: boolean }, power: number?, opened: { [string]: boolean }?)
+	return { seals = seals, power = power or 1e9, opened = opened or {}, weapon = "JadeSaber" }
+end
+
 local FOREST, DESERT, LAVA = Config.regions[1], Config.regions[2], Config.regions[3]
 
 local function lightSeals(profile, region: any?)
@@ -550,16 +555,16 @@ test("each step is clearly tougher and pays more than the one below, all along t
 end)
 
 test("a region is closed until the boss before it is beaten", function()
-	equal(Rules.regionOpen(Config, "Forest", {}), true, "the first is always open")
-	equal(Rules.regionOpen(Config, "Desert", {}), false)
-	equal(Rules.regionOpen(Config, "Lava", {}), false)
-	equal(Rules.regionOpen(Config, "Abyss", {}), false, "no such region")
+	equal(Rules.regionOpen(Config, "Forest", who({})), true, "the first is always open")
+	equal(Rules.regionOpen(Config, "Desert", who({})), false)
+	equal(Rules.regionOpen(Config, "Lava", who({})), false)
+	equal(Rules.regionOpen(Config, "Abyss", who({})), false, "no such region")
 
 	local ctx = context()
 	local profile = Session.new(ctx)
 	profile.power = 1e9
 	lightSeals(profile, FOREST)
-	equal(Rules.regionOpen(Config, "Desert", profile.seals), false, "five seals are not the boss")
+	equal(Rules.regionOpen(Config, "Desert", profile), false, "five seals are not the boss")
 	for _, species in DESERT.species do
 		local ok, reason = Session.strike(ctx, profile, species, 0)
 		equal(ok, false, species)
@@ -574,9 +579,9 @@ test("a region is closed until the boss before it is beaten", function()
 	table.clear(profile.seals)
 	win(ctx, profile, FOREST.boss)
 	absorbPending(ctx, profile)
-	equal(Rules.regionOpen(Config, "Desert", profile.seals), true)
+	equal(Rules.regionOpen(Config, "Desert", profile), true)
 	for _, species in DESERT.species do
-		equal(Rules.strikeRefusal(Config, species, profile.seals), nil, species)
+		equal(Rules.strikeRefusal(Config, species, profile), nil, species)
 	end
 end)
 
@@ -604,7 +609,7 @@ test("Lava is closed until the Sand Colossus is beaten", function()
 	profile.power = 1e9
 	lightSeals(profile, DESERT)
 	lightSeals(profile, LAVA)
-	equal(Rules.regionOpen(Config, "Lava", profile.seals), false, "five seals are not the boss")
+	equal(Rules.regionOpen(Config, "Lava", profile), false, "five seals are not the boss")
 	for _, species in { "FireLizard", "MagmaTurtle", "LavaHound", "ObsidianKnight", "BullDemon", "VolcanoDragon" } do
 		local ok, reason = Session.strike(ctx, profile, species, 0)
 		equal(ok, false, species)
@@ -613,9 +618,9 @@ test("Lava is closed until the Sand Colossus is beaten", function()
 
 	win(ctx, profile, DESERT.boss)
 	absorbPending(ctx, profile)
-	equal(Rules.regionOpen(Config, "Lava", profile.seals), true)
+	equal(Rules.regionOpen(Config, "Lava", profile), true)
 	for _, species in LAVA.species do
-		equal(Rules.strikeRefusal(Config, species, profile.seals), nil, species)
+		equal(Rules.strikeRefusal(Config, species, profile), nil, species)
 	end
 end)
 
@@ -651,7 +656,7 @@ test("Bull Demon can be struck in Lava and nowhere else", function()
 	local struck, result = Session.strike(ctx, profile, "BullDemon", 0)
 	equal(struck, true)
 	equal(result.win, true)
-	equal(Rules.strikeRefusal(Config, "Dragon", profile.seals), "bad", "a creature that is nowhere")
+	equal(Rules.strikeRefusal(Config, "Dragon", profile), "bad", "a creature that is nowhere")
 end)
 
 test("the first win lights a seal, a loss does not", function()
@@ -689,8 +694,8 @@ test("no single creature can be skipped on the way to the boss", function()
 		for _, species in FOREST.species do
 			seals[species] = species ~= missing or nil
 		end
-		equal(Rules.strikeRefusal(Config, "ForestKing", seals), "sealed", missing)
-		equal(Rules.strikeRefusal(Config, missing, seals), nil, "the creature itself can be struck")
+		equal(Rules.strikeRefusal(Config, "ForestKing", who(seals)), "sealed", missing)
+		equal(Rules.strikeRefusal(Config, missing, who(seals)), nil, "the creature itself can be struck")
 		equal(Rules.openGate(Config, seals), nil)
 	end
 end)
@@ -1087,10 +1092,145 @@ test("the board puts the richest first, shares equal ranks and keeps eight", fun
 end)
 
 test("the guide sends a player to the goal only once it can be beaten", function()
-	equal(Rules.guideSpecies(Config, 100, "JadeSaber", {}), "JellySpirit")
-	equal(Rules.guideSpecies(Config, 112, "JadeSaber", { JellySpirit = true }), "JellySpirit")
-	equal(Rules.guideSpecies(Config, 160, "JadeSaber", { JellySpirit = true }), "WildBoar")
-	equal(Rules.guideSpecies(Config, 300, "JadeSaber", { JellySpirit = true }), "WildBoar")
+	equal(Rules.guideSpecies(Config, who({}, 100)), "JellySpirit")
+	equal(Rules.guideSpecies(Config, who({ JellySpirit = true }, 112)), "JellySpirit")
+	equal(Rules.guideSpecies(Config, who({ JellySpirit = true }, 160)), "WildBoar")
+	equal(Rules.guideSpecies(Config, who({ JellySpirit = true }, 300)), "WildBoar")
+end)
+
+test("a region also waits for its power, and says so", function()
+	local need = DESERT.power :: number
+	local seals = { [FOREST.boss] = true }
+	equal(FOREST.power, nil, "the first asks for nothing")
+	equal(Rules.regionOpen(Config, "Desert", who(seals, need - 1)), false)
+	equal(Rules.regionOpen(Config, "Desert", who(seals, need)), true, "exactly enough")
+	equal(Rules.strikeRefusal(Config, DESERT.species[1], who(seals, need - 1)), "power")
+	equal(Rules.strikeRefusal(Config, DESERT.boss, who(seals, need - 1)), "power")
+	equal(Rules.strikeRefusal(Config, DESERT.boss, who(seals, need)), "sealed", "its own seals come after")
+	equal(Rules.strikeRefusal(Config, DESERT.species[1], who({}, need - 1)), "sealed", "the boss comes first")
+	equal(Rules.strikeRefusal(Config, FOREST.species[1], who(seals, 0)), nil)
+	equal(Rules.powerLock(Config, who({}, 0)), nil)
+	equal(Rules.powerLock(Config, who(seals, need - 1)).id, "Desert")
+	equal(Rules.powerLock(Config, who(seals, need)), nil)
+end)
+
+test("the server refuses a strike in a region that wants more power", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.seals[FOREST.boss] = true
+	profile.power = (DESERT.power :: number) - 1
+	local ok, reason = Session.strike(ctx, profile, DESERT.species[1], 0)
+	equal(ok, false)
+	equal(reason, "power")
+	equal(profile.opened.Desert, nil)
+	profile.power += 1
+	equal((Session.strike(ctx, profile, DESERT.species[1], 0)), true)
+	equal(profile.opened.Desert, true)
+end)
+
+test("a region that was open once stays open when its number is raised", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	profile.weapon = "DragonScythe"
+	lightSeals(profile, FOREST)
+	profile.power = (DESERT.power :: number) - 1
+	local _, result = Session.strike(ctx, profile, FOREST.boss, 0)
+	equal(result.win, true)
+	equal(profile.opened.Desert, nil, "one short")
+	absorbPending(ctx, profile)
+	equal(profile.opened.Desert, true, "the soul was enough")
+	local state = Session.snapshot(ctx, profile)
+	equal(state.opened.Desert, true)
+	state.opened.Lava = true
+	equal(profile.opened.Lava, nil, "a copy")
+
+	local before = DESERT.power
+	DESERT.power = 1e12
+	local stays, other = Rules.regionOpen(Config, "Desert", profile), Rules.regionOpen(Config, "Desert", who(profile.seals, 1e6))
+	DESERT.power = before
+	equal(stays, true)
+	equal(other, false, "someone who was never let in")
+end)
+
+test("sending a giant off the farm can open a region", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	win(ctx, profile, "JadeGolem")
+	farmPending(ctx, profile)
+	profile.seals[FOREST.boss] = true
+	profile.power = (DESERT.power :: number) - 1
+	equal((Session.retire(ctx, profile, profile.residents[1].id)), true)
+	equal(profile.opened.Desert, true)
+end)
+
+test("the bar measures damage against the next creature, or power against a locked region", function()
+	local goal = Rules.goal(Config, who({}, 100))
+	equal(goal.species, "JellySpirit")
+	equal(goal.value, 100)
+	equal(goal.max, 100)
+	equal(goal.hint, "yes")
+	goal = Rules.goal(Config, who({ JellySpirit = true }, 160))
+	equal(goal.species, "WildBoar")
+	equal(goal.hint, "perfect")
+
+	local seals = {}
+	for _, species in FOREST.species do
+		seals[species] = true
+	end
+	seals[FOREST.boss] = true
+	goal = Rules.goal(Config, who(seals, 1100))
+	equal(goal.species, nil)
+	equal(goal.region, "Desert")
+	equal(goal.value, 1100)
+	equal(goal.max, DESERT.power)
+	equal(Rules.goal(Config, who(seals, DESERT.power)).species, DESERT.species[1])
+	for _, region in Config.regions do
+		for _, species in region.species do
+			seals[species] = true
+		end
+		seals[region.boss] = true
+	end
+	equal(Rules.goal(Config, who(seals)), nil, "everything is beaten")
+end)
+
+test("short of a region's power, the guide leads to the soul that gives the most", function()
+	local seals = { [FOREST.boss] = true }
+	for _, species in FOREST.species do
+		seals[species] = true
+	end
+	equal(Rules.guideSpecies(Config, who(seals, 1700)), "BambooBear")
+	equal(Rules.guideSpecies(Config, who(seals, 1999)), "BambooBear")
+	local strong = who(seals, 1999)
+	strong.weapon = "JinguBang"
+	equal(Rules.guideSpecies(Config, strong), "ForestKing", "beaten bosses count")
+	equal(Rules.guideSpecies(Config, who(seals, 2e9)), "Scarab", "let in: on to the goal")
+end)
+
+test("the soul behind a rise in power is found by comparing two states", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local function soulOf(change: () -> ()): string?
+		local before = Session.snapshot(ctx, profile)
+		change()
+		local soul = Rules.gainedFrom(before, Session.snapshot(ctx, profile))
+		return if soul then soul.species else nil
+	end
+	win(ctx, profile, "WildBoar")
+	equal(soulOf(function()
+		absorbPending(ctx, profile)
+	end), "WildBoar", "absorbed")
+	win(ctx, profile, "MoonWolf")
+	equal(soulOf(function()
+		farmPending(ctx, profile)
+	end), nil, "moved to the farm")
+	profile.slots = 1
+	win(ctx, profile, "JadeGolem")
+	equal(soulOf(function()
+		farmPending(ctx, profile, profile.residents[1].id)
+	end), "MoonWolf", "the one that was replaced")
+	equal(soulOf(function()
+		Session.retire(ctx, profile, profile.residents[1].id)
+	end), "JadeGolem", "sent off")
 end)
 
 test("a guided walk keeps to the road and takes every ramp in between", function()

@@ -410,8 +410,8 @@ local function updateHerd(herd: Herd, playerFeet: Vector3)
 end
 
 local function signalFor(target: Target): (string, Color3)
-	-- a region not yet open, or a boss behind its seals: exactly what the server would refuse
-	if state and Data.Rules.strikeRefusal(Data.Config, target.species, state.seals) then
+	-- a region not yet open, for its boss or for its power, or a boss behind its seals: exactly what the server would refuse
+	if state and Data.Rules.strikeRefusal(Data.Config, target.species, state) then
 		return "lock", Theme.white
 	end
 	local hint = if state then Data.Rules.hint(Data.Config, state.power, state.weapon, target.species) else "no"

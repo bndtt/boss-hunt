@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Data = require(script.Parent.Data)
 local Store = require(script.Parent.Store)
+local Fx = require(script.Parent.Fx)
+local Flow = require(script.Parent.Flow)
 local Targets = require(script.Parent.Targets)
 local Hud = require(script.Parent.Parent.ui.Hud)
 local Shop = require(script.Parent.Parent.ui.Shop)
@@ -37,6 +39,9 @@ local function redraw()
 	end
 	Hud.update(state)
 	Targets.refresh(state)
+	if not Flow.isBusy() then
+		Fx.gates(state)
+	end
 end
 
 local function scheduleRedraw()

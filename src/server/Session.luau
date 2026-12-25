@@ -17,6 +17,8 @@ export type Profile = {
 	-- catches whose rarity and size were rolled here; a rare spawn's were announced, so it does not count
 	rolled: number,
 	seals: { [string]: boolean },
+	-- regions that have let this player in once; a later, higher power number never shuts them again
+	opened: { [string]: boolean },
 	beatenRares: { [string]: boolean },
 }
 
@@ -37,6 +39,7 @@ function Session.new(ctx: Context): Profile
 		catches = 0,
 		rolled = 0,
 		seals = {},
+		opened = {},
 		beatenRares = {},
 	}
 end
@@ -70,7 +73,8 @@ function Session.strike(
 	if not species or type(heldSeconds) ~= "number" or heldSeconds ~= heldSeconds or heldSeconds < 0 then
 		return false, "bad"
 	end
-	local refusal = rules.strikeRefusal(cfg, speciesId, profile.seals)
+	rules.recordOpened(cfg, profile)
+	local refusal = rules.strikeRefusal(cfg, speciesId, profile)
 	if refusal then
 		return false, refusal
 	end
@@ -119,6 +123,7 @@ function Session.strike(
 	local region = rules.place(cfg, speciesId)
 	local firstKing = region.boss == speciesId and not profile.seals[speciesId]
 	profile.seals[speciesId] = true
+	rules.recordOpened(cfg, profile)
 	profile.seen[rules.seenKey(speciesId, catch.rarity, catch.size)] = true
 	result.catch = table.clone(catch)
 
@@ -163,6 +168,7 @@ function Session.choose(ctx: Context, profile: Profile, catchId: any, mode: any,
 	end
 
 	profile.pending = nil
+	ctx.rules.recordOpened(ctx.cfg, profile)
 	return true, nil
 end
 
@@ -173,6 +179,7 @@ function Session.retire(ctx: Context, profile: Profile, residentId: any): (boole
 	end
 	local resident = table.remove(profile.residents, index) :: any
 	profile.power += resident.retire
+	ctx.rules.recordOpened(ctx.cfg, profile)
 	return true, nil
 end
 
@@ -231,6 +238,7 @@ function Session.snapshot(ctx: Context, profile: Profile): any
 		seen = table.clone(profile.seen),
 		catches = profile.catches,
 		seals = table.clone(profile.seals),
+		opened = table.clone(profile.opened),
 	}
 end
 

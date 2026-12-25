@@ -24,7 +24,8 @@ return {
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
-	-- creature at index k lives on step k of the road. reward is the weapon for the first win over the boss
+	-- creature at index k lives on step k of the road. reward is the weapon for the first win over the boss. power is what
+	-- a player needs, besides that boss, before the region lets them in
 	regions = {
 		{
 			id = "Forest",
@@ -34,17 +35,19 @@ return {
 		},
 		{
 			id = "Desert",
+			power = 2000,
 			species = { "Scarab", "Scorpion", "Cobra", "JackalGuard", "StoneSphinx" },
 			boss = "SandColossus",
 			reward = "StormRing",
 		},
 		{
 			id = "Lava",
+			power = 90000,
 			species = { "FireLizard", "MagmaTurtle", "LavaHound", "ObsidianKnight", "BullDemon" },
 			boss = "VolcanoDragon",
 			reward = "DragonScythe",
 		},
-	} :: { { id: string, species: { string }, boss: string, reward: string? } },
+	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
 	-- the golden or giant creature on the road. Every is measured from one appearance to the next; grace lets a
 	-- hit that was started in time still count

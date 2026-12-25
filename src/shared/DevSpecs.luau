@@ -128,6 +128,10 @@ function DevSpecs.list(cfg: any): { Spec }
 		amount(`{path}.price`, "Weapons", `{weapon.name} price`, weapon.price, 0, 1000)
 	end
 
+	for _, region in cfg.regions or {} do
+		amount(`regions.{region.id}.power`, "Regions", `{region.id} opens at power`, region.power, 0, 1000)
+	end
+
 	local startSlots = if cfg.start then cfg.start.slots else 0
 	for index, price in cfg.slotPrices or {} do
 		amount(`slotPrices.{index}`, "Farm slots", `Slot {startSlots + index} price`, price, 0, 1000)

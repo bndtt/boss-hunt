@@ -28,6 +28,7 @@ Tune.specs = {
 	spec("Strikes", "cameraWallGap", "Camera stays this far from the cliffs", 14, 2, 40, 1),
 	spec("World", "moodSeconds", "Light change between regions", 3, 0, 12, 0.5),
 	spec("World", "gateSeconds", "Boss gate opening time", 1.8, 0.4, 5, 0.1),
+	spec("World", "veilFill", "Veil sign fills up before it opens", 0.6, 0.1, 3, 0.1),
 	spec("World", "rareBeamWidth", "Rare spawn beam width", 4, 1, 14, 0.5),
 	spec("Herds", "herdSize", "Creatures in a herd", 6, 2, 8, 1),
 	spec("Herds", "herdWalkSpeed", "Walking speed", 5, 0, 14, 0.5),

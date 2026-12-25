@@ -3,6 +3,7 @@
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
+local Format = require(script.Parent.Format)
 local Screen = require(script.Parent.Screen)
 local Modal = require(script.Parent.Modal)
 local Data = require(script.Parent.Parent.Game.Data)
@@ -33,6 +34,8 @@ local root: TextButton? = nil
 local count: TextLabel
 local dots: Frame
 local pages: Frame
+local price: Frame -- the power a closed region asks for
+local priceText: TextLabel
 local cards: { Card } = {}
 local page = 1
 local dotsShown: string? = nil
@@ -55,8 +58,7 @@ function Book.close()
 end
 
 local function regionOpen(region: any, state: any): boolean
-	local seals = if state then state.seals else {}
-	return Data.Rules.regionOpen(Data.Config, region.id, seals)
+	return if state then Data.Rules.regionOpen(Data.Config, region.id, state) else region == Data.Config.regions[1]
 end
 
 local function newCard(index: number, species: string, boss: boolean): Card
@@ -176,6 +178,11 @@ local function paint(state: any)
 		paintCard(card, entries[card.species], open)
 	end
 	paintDots(state)
+	price.Visible = not open and region.power ~= nil
+	if price.Visible then
+		priceText.Text = Format.short(region.power)
+		priceText.TextColor3 = if state and state.power >= region.power then Theme.green else Theme.white
+	end
 end
 
 -- Only the page on show has pictures.
@@ -249,6 +256,13 @@ function Book.open(regionId: string?)
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 14),
 		Size = UDim2.fromOffset(180, 40),
+	})
+	price = Kit.box(panel, { Position = UDim2.fromOffset(440, 17), Size = UDim2.fromOffset(130, 34), Visible = false })
+	Icons.make(price, "power", { Size = UDim2.fromOffset(36, 36) })
+	priceText = Kit.text(price, {
+		Position = UDim2.fromOffset(40, 5),
+		Size = UDim2.fromOffset(88, 26),
+		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	pages = Kit.box(panel, {
 		Position = UDim2.fromOffset(70, 66),

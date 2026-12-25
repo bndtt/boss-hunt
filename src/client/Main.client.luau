@@ -65,7 +65,7 @@ local function characterAdded(character: Model)
 	equip()
 	if Store.get() then
 		-- an interrupted show may have left the gates behind
-		Fx.gates(Store.get().seals)
+		Fx.gates(Store.get())
 	end
 	task.delay(1, Flow.checkPending)
 end
@@ -100,7 +100,7 @@ end)
 Flow.onFinished(function()
 	equip()
 	-- held back during the show, so that a gate swings open where it can be seen
-	Fx.gates(Store.get().seals)
+	Fx.gates(Store.get())
 end)
 
 local function apply(state: any)
@@ -110,7 +110,7 @@ local function apply(state: any)
 	Targets.refresh(state)
 	Farm.sync(state)
 	if not Flow.isBusy() then
-		Fx.gates(state.seals)
+		Fx.gates(state)
 	end
 	Flow.dropStale(state)
 	equip()
