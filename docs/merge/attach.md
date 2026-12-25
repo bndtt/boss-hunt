@@ -19,4 +19,4 @@
 
 **Look at in Studio, switched on:** the door in the shop's top row beside a long gold number, the page on a small phone, the second hit after a near miss (two scenes in a row, each must give control back), burst position, gamepad.
 
-**Not checked:** anything in Studio.
+**Not checked:** anything in Studio. `assets/preview/attachments_page_sketch.png` is drawn from the same offsets by a script, with letters for the small icons; it is not a screenshot.

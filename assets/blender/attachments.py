@@ -24,7 +24,7 @@ def horn(add):
     for t in (-.9, 0, .9): add(ball((-1.48 + 1.6 * math.sin(t), -2.6, -1.6 * math.cos(t)), .27, '#28e0b4'), 'g')
 
 def toad(add):
-    skin = lambda p, n: mix(rgb('#c26a08'), rgb('#ffe676'), .5 + .5 * n[1] + .1 * p[1])
+    skin = lambda p, n: mix(rgb('#c25a00'), rgb('#ffcf2e'), .5 + .5 * n[1] + .1 * p[1])
     add(blob([ball((0, -.9, .3), (2.35, 1.55, 1.9), skin), ball((0, .25, -.55), (1.75, 1.15, 1.35), skin), ball((-1, 1.2, -.7), .62, skin), ball((1, 1.2, -.7), .62, skin),
               ball((-2.05, -1.75, -.5), (.85, .7, 1.1), skin), ball((2.05, -1.75, -.5), (.85, .7, 1.1), skin)], .13, 3200, 5))
     for s in (-1, 1):
@@ -33,7 +33,7 @@ def toad(add):
     for x, y in ((-1.5, -.1), (1.55, -.05), (0, .95)): add(ball((x, y, -1.05 if y < .5 else -1.3), .17, '#fff0a0'))
     M = rot(90, 0, 0); at = (0, -.75, -2.05)
     add(tube([(-1.25, -.05, -1.62), (0, -.35, -1.95), (1.25, -.05, -1.62)], [.07, .09, .07], '#7a3606', 6, 10))
-    add(lathe([(.02, -.16), (.95, -.16), (1.12, -.05), (1.12, .1), (.95, .18), (.02, .18)], two('#d98a10', '#fff2a8'), 24, at, M, 25)); add(box((0, -.75, -2.25), (.46, .46, .12), '#7a3c08'))
+    add(lathe([(.02, -.16), (.95, -.16), (1.12, -.05), (1.12, .1), (.95, .18), (.02, .18)], two('#ff9d0a', '#ffe14a'), 24, at, M, 25)); add(box((0, -.75, -2.25), (.46, .46, .12), '#7a3c08'))
 
 def feather(add):
     edge = lambda p, n: mix(mix(rgb('#e02a1c'), rgb('#ff8a1e'), smooth(-2.2, .8, p[1])), rgb('#ffe066'), smooth(.6, 3.0, p[1]))
@@ -42,7 +42,7 @@ def feather(add):
         return [(x * k, y) for x, y in right] + [(-x * k, y) for x, y in reversed(right[:-1])]
     T = rot(0, 0, -24)
     add(plate(outline(1.2), .5, edge, T, (0, 0, 0), .55))
-    add(plate([(x * .62, y * .72 + .35) for x, y in outline(1.0)], .3, '#fff0a0', T, (0, 0, -.3), .5), 'g')
+    add(plate([(x * .62, y * .72 + .35) for x, y in outline(1.0)], .3, '#ffd23a', T, (0, 0, -.3), .5))
     add(ball(tuple(T @ Vector((0, 1.0, -.55))), (.55, .68, .18), '#18c8a8', T), 'g'); add(ball(tuple(T @ Vector((0, 1.0, -.7))), (.26, .34, .14), '#0c2f66', T))
     add(tube([tuple(T @ Vector(v)) for v in ((0, 2.6, -.4), (0, 0, -.42), (0, -1.7, -.3), (-.2, -3.3, 0))], [.03, .1, .14, .09], gold, 8, 14))
     for s, y in ((-1, -1.75), (1, -1.95)): add(tube([tuple(T @ Vector(v)) for v in ((0, y, 0), (s * .7, y - .15, 0), (s * .95, y - .75, 0))], [.16, .22, .02], '#ff7a22', 8, 8))
@@ -86,8 +86,11 @@ def drum(add):
     for i in range(3):
         t = i * math.tau / 3 + .5; at = lambda r, d: (math.cos(t + d) * r, math.sin(t + d) * r, -1.16)
         add(tube([at(.92, 0), at(1.35, .5), at(1.62, 1.05), at(1.72, 1.6)], [.55, .42, .22, .02], '#3a2fb0', 10, 12, .35, (0, 0, 1)))
-    bolt = [(.1, 1.5), (.95, 1.5), (.5, .45), (1.1, .45), (-.45, -1.55), (-.05, -.15), (-.6, -.15)]
-    for x, y, k, tilt in ((2.35, 1.85, .95, -18), (-2.5, -1.75, .8, -12)): add(plate([(a * k, b * k) for a, b in bolt], .3, '#fff27a', rot(0, 0, tilt), (x, y, -1.7)), 'g')
+    # three slabs each, so the zigzag stays sharp
+    for x, y, k, tilt in ((2.3, 1.9, 1.05, -14), (-2.3, -1.9, .95, -14)):
+        T = rot(0, 0, tilt)
+        for part in ([(.05, 1.75), (1.0, 1.75), (.35, .2), (-.75, .2)], [(-.75, .3), (.95, .3), (.6, -.3), (-.3, -.3)], [(-.1, -.2), (.85, -.2), (-.75, -2.0)]):
+            add(plate([(a * k, b * k) for a, b in part], .36, two('#ff9a10', '#ffe838', .8), T, (x, y, -1.75)))
 
 def mask(add):
     face = lambda p, n: mix(rgb('#86101f'), rgb('#ff4f3e'), .5 + .45 * n[1] - .12 * n[2])
@@ -110,14 +113,14 @@ def pearl(add):
         a = math.radians(t); o = lambda r, y: (math.cos(a) * r, y, math.sin(a) * r)
         add(tube([o(.7, -2.35), o(1.75, -1.75), o(2.15, -.5), o(1.75, .55)], [.42, .4, .32, .22], claw, 9, 14)); add(tube([o(1.8, .4), o(1.6, .95), o(1.2, 1.3)], [.23, .16, .02], '#fff6da', 8, 7))
     add(lathe([(.02, -3.05), (1.2, -3.0), (1.35, -2.75), (.95, -2.45), (.9, -2.1), (.02, -1.9)], claw, 20))
-    flame = lambda p, n: mix(rgb('#18c8a8'), rgb('#d8fff0'), smooth(.8, 3.2, p[1]))
-    for x, h, b in ((0, 3.35, .15), (-1.35, 2.7, -.35), (1.35, 2.7, .35)): add(tube([(x * .8, 1.35, .7), (x * 1.15, 2.05, .6), (x + b, h, .5)], [.62, .42, .02], flame, 9, 10), 'g')
+    flame = lambda p, n: mix(rgb('#0fa890'), rgb('#7dffdc'), smooth(.8, 3.2, p[1]))
+    for x, h, b in ((0, 3.35, .15), (-1.35, 2.7, -.35), (1.35, 2.7, .35)): add(tube([(x * .8, 1.35, .7), (x * 1.15, 2.05, .6), (x + b, h, .5)], [.62, .42, .02], flame, 9, 10))
 
 icon('OniHorn', horn, 7.6, look=(.3, .1, 0))
 icon('GoldToad', toad, 6.6, cam=(-4, 5, -14), look=(0, -.4, 0))
 icon('PhoenixFeather', feather, 7.8, cam=(-2, 2, -14), look=(0, 0, 0))
 icon('CraneMirror', crane, 8.2, cam=(-3, 2.5, -14), look=(0, -.2, 0))
 icon('LuckyCat', cat, 7.4, look=(.2, 0, 0))
-icon('ThunderDrum', drum, 7.6, cam=(-5, 4, -14))
+icon('ThunderDrum', drum, 8.8, cam=(-5, 4, -14))
 icon('DemonMask', mask, 7.2, cam=(-4, 2, -14), look=(0, .4, 0))
 icon('DragonPearl', pearl, 7.6, cam=(-4, 4, -14), look=(0, .1, 0))

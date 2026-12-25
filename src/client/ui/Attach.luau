@@ -51,7 +51,8 @@ local SIGNS: { [string]: { before: string, after: string?, text: (number) -> str
 	overkill = { before = "coin", text = function(value)
 		return `x{value}`
 	end },
-	jackpot = { before = "coin", text = function(value)
+	-- seconds of the farm's gold
+	jackpot = { before = "home", text = function(value)
 		return `{value}s`
 	end },
 }
@@ -147,6 +148,8 @@ local function sign(parent: GuiObject, entry: any)
 		Position = UDim2.fromOffset(start + 23, 1),
 		Size = UDim2.fromOffset(wide, 18),
 		Text = look.text(entry.value),
+		-- green for what it gives, so that it is never read as a price
+		TextColor3 = Theme.green,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 3,
 	})
@@ -165,8 +168,9 @@ local function card(panel: Frame, index: number, entry: any): (any) -> ()
 	end)
 	local art = Attach.picture(button, entry.id, {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 3),
-		Size = UDim2.fromOffset(66, 66),
+		-- below the lights, for one that has them
+		Position = UDim2.new(0.5, 0, 0, if entry.charge then 12 else 3),
+		Size = if entry.charge then UDim2.fromOffset(57, 57) else UDim2.fromOffset(66, 66),
 		ZIndex = 2,
 	})
 	sign(button, entry)
