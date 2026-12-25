@@ -71,7 +71,7 @@ Pin this comment: "Staged to show it. The real chance is 0.05%."
 |---|---|---|
 | 0-1 | **Hook:** the two big buttons | You can only pick ONE |
 | 1-5 | Absorb: the soul flows in, the power number climbs | Stronger now |
-| 5-10 | Farm: the creature walks on your farm, gold comes in | Richer forever |
+| 5-10 | Farm: the creature walks on your farm, gold comes in | Gold every second |
 | 10-13 | Back to the two buttons, frozen | ABSORB or FARM? |
 
 A question people can answer with one word gets comments.
@@ -83,7 +83,7 @@ A question people can answer with one word gets comments.
 |---|---|---|
 | 0-1 | **Hook:** giant legs behind a small fence | My neighbour is showing off |
 | 1-5 | Camera tilts up to the Colossal Forest King | *(none)* |
-| 5-9 | Your own farm: one little Jelly Spirit. `farm JellySpirit 1 1`, or a real one | Mine: |
+| 5-9 | Your own farm with one little Jelly Spirit (catch one for real: `hunt`, then `choose farm`) | Mine: |
 | 9-12 | Back up to the giant | I need a bigger boss |
 
 Record it after the walking animations are merged: creatures that glide look unfinished. It is a staged neighbour, so write it as a joke, not as "a real player's farm".
@@ -117,7 +117,7 @@ This clip takes the most cutting. Do it once you have footage from 1 and 5.
 |---|---|---|
 | 0-1 | **Hook:** the sky goes dark over the village | When the bell rings, run |
 | 1-5 | Running to the place behind the village | *(none)* |
-| 5-9 | The Nine-Tailed Fox steps out, camera from low down | Nine tails. Nine lives. |
+| 5-9 | The Nine-Tailed Fox steps out, camera from low down | Nine tails. One of you isn't enough. |
 | 9-14 | Hits; a tail flame goes out | Everyone fights together |
 | 14-16 | Cut on a hit | Every 8 minutes |
 
@@ -129,7 +129,7 @@ If you have testers, record this one with them: real people jumping at the fox b
 | Second | Picture | Words on screen |
 |---|---|---|
 | 0-1 | **Hook:** the timing bar, large | Say NOW at the perfect moment |
-| 1-4 | The bar runs; at the green part a short freeze | 3... 2... 1... |
+| 1-4 | The bar runs; at the marked zone a short freeze | 3... 2... 1... |
 | 4-5 | Release | Too late? |
 | 5-9 | The perfect hit, full scene | PERFECT = 1.5x damage |
 | 9-11 | The bar again, so the clip loops | Again |

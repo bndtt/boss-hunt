@@ -87,7 +87,7 @@ Ask in this order, always the same way. Wait after each one; count to five in yo
    *(The first thing to fix.)*
 4. **"What's the difference between absorb and farm? When would you pick which?"**
    *(The heart of the game. A wrong answer is our mistake.)*
-5. **"I'm not allowed to be sad: would you open it again tomorrow? What for?"**
+5. **"Be honest, I won't be sad: would you open it again tomorrow? What for?"**
    *(The "what for" is the real answer. "Yeah, maybe" means no.)*
 
 Don't ask "Did you like it?" Everybody says yes to be kind.
