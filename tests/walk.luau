@@ -37,6 +37,7 @@ end
 
 local Creatures = Roblox.require("client/fx/Creatures")
 local Clock = Roblox.require("client/fx/Clock")
+local Soles = Roblox.require("client/fx/Soles")
 local Tune = Roblox.require("shared/Tune")
 local Config = Roblox.require("shared/Config")
 Clock.each(function()
@@ -169,23 +170,23 @@ test("legs on a straight or sideways stride push back while they carry weight", 
 			end
 			for _, leg in list do
 				local pivot = segs[leg].pivot
-				local crawls = name == "Scarab" or name == "Scorpion" or name == "FireLizard"
-				local side = if leg:sub(-1) == "R" then 1 else -1
 				local shin = leg:gsub("leg", "shin")
-				local paw = pivot
-				for _, piece in creature.puppet.asset.pieces do
-					if piece.seg == shin then
-						paw = piece.center
-						break
+				local points = {}
+				if Soles[name] then
+					for i, point in Soles[name][leg] do
+						points[i] = Vector3.new(pivot.X, point[1], point[2])
 					end
+				else
+					points[1] = Vector3.new(pivot.X + (if leg:sub(-1) == "R" then 1 else -1) * gait.leg, 0, pivot.Z)
 				end
-				local foot = if crawls then Vector3.new(pivot.X + side * gait.leg, 0, pivot.Z) else Vector3.new(paw.X, 0, paw.Z)
-				local world = c.puppet.cf.Position + (place[if segs[shin] then shin else leg] * foot) * c.scale
-				local before = last[leg]
-				last[leg] = world
-				local height = world.Y
-				if before and height < best then
-					best, bestSlip = height, math.abs(world.Z - before.Z)
+				for i, point in points do
+					local key = leg .. i
+					local world = c.puppet.cf.Position + (place[if segs[shin] then shin else leg] * point) * c.scale
+					local before = last[key]
+					last[key] = world
+					if before and world.Y < best then
+						best, bestSlip = world.Y, math.abs(world.Z - before.Z)
+					end
 				end
 			end
 			if best < math.huge then
@@ -214,12 +215,15 @@ test("starting and stopping never snaps a limb", function()
 		creature:setCFrame(CFrame.lookAt(Vector3.zero, -Vector3.zAxis))
 		Roblox.run(1)
 		local last = creature.puppet.pose
+		local worst, where = 0, ""
 		local function calm(c: any)
 			for part, pose in c.puppet.pose do
 				local before = last[part]
 				if before and not part:match("^storm") then
 					local jump = turnOf(before:ToObjectSpace(pose))
-					assert(jump < 9, `{name}: {part} jumps {jump} degrees in one frame, walk {c.walk}`)
+					if jump > worst then
+						worst, where = jump, `{part} with walk {c.walk}`
+					end
 				end
 			end
 			last = c.puppet.pose
@@ -227,6 +231,12 @@ test("starting and stopping never snaps a limb", function()
 		for _ = 1, 4 do
 			carry(creature, 1.3, SPEED, calm)
 			carry(creature, 0.7, 0, calm)
+		end
+		if arguments[1] == "poses" then
+			print(string.format("%-14s fastest turn %.1f degrees in a frame: %s", name, worst, where))
+		end
+		if worst > 9 then
+			table.insert(Roblox.errors, `{name} snaps: {worst} degrees in one frame, {where}`)
 		end
 		creature:destroy()
 	end

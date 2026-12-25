@@ -2,6 +2,7 @@
 local Clock = require(script.Parent.Clock)
 local Mesh = require(script.Parent.Mesh)
 local Palette = require(script.Parent.Palette)
+local Soles = require(script.Parent.Soles) :: { [string]: { [string]: { { number } } } }
 local Vfx = require(script.Parent.Vfx)
 local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune")) :: any
 
@@ -55,7 +56,7 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number? } } = {
 	Cobra = { stride = 7 },
 	JackalGuard = { leg = 5.7, swing = 27 },
 	StoneSphinx = { leg = 5.7, swing = 23 },
-	FireLizard = { leg = 1.8, swing = 30 },
+	FireLizard = { leg = 1.5, swing = 34 },
 	MagmaTurtle = { leg = 2.6, swing = 26 },
 	LavaHound = { leg = 5.5, swing = 27 },
 	ObsidianKnight = { leg = 6.9, swing = 24 },
@@ -79,7 +80,8 @@ local function sweep(g: number): number
 end
 -- 1 halfway through bringing the foot forward, 0 while it carries weight.
 local function raised(g: number): number
-	return math.max(0, cos(g)) ^ 1.5
+	local up = math.max(0, cos(g))
+	return up * math.sqrt(up) ^ 1.5
 end
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
 
@@ -131,28 +133,58 @@ local function reach(limb: Limb, up: number, back: number): (number, number)
 	return turn, wrap(angleOf(goal.Unit * d - knee) - limb.shinAngle - turn)
 end
 
+-- Height of the lowest point of a foot after its thigh and shin are turned. Without a knee: pass the hip as the knee.
+local function lowest(points: { { number } }, hip: Vector3, knee: Vector3, thigh: number, shin: number): number
+	local both = thigh + shin
+	local ct, st, cb, sb = cos(thigh), sin(thigh), cos(both), sin(both)
+	local kneeY = hip.Y + (knee.Y - hip.Y) * ct - (knee.Z - hip.Z) * st
+	local low = math.huge
+	for _, point in points do
+		low = math.min(low, kneeY + (point[1] - knee.Y) * cb - (point[2] - knee.Z) * sb)
+	end
+	return low
+end
+
+local SOFT = 0.03
 -- Steps the legs that hang down. Returns the bob that keeps the standing foot on the ground.
 local function legs(species: string, list: { { any } }, w: number, g: number, p: Pose): number
 	local gait = GAIT[species] :: any
 	local swing = gait.swing * Tune.get("walkSwing")
 	local bob = -gait.leg * (1 - cos(math.rad(sweep(g) * swing)))
-	local knees = limbsOf(species)
+	if w <= 0 then
+		for _, item in list do
+			p[item[1]] = CFrame.identity
+		end
+		return 0
+	end
+	local knees, segs = limbsOf(species), Mesh.get(species).segs
+	-- soft knees: a leg that gets quite straight snaps when it bends again
 	if next(knees) then
-		-- a little lower than standing: a leg that is quite straight snaps open and shut
-		bob -= gait.leg * 0.03
+		bob -= gait.leg * SOFT
 	end
 	for _, item in list do
 		local name, at = item[1], g + item[2]
-		local up, limb = raised(at), knees[name]
+		local lift, limb = raised(at) * gait.leg, knees[name]
+		local hip = segs[name].pivot
+		-- a foot is long: turned with its leg, its toes or heel would go into the ground, so the leg gives way by as much
+		local points = Soles[species] and Soles[species][name] or { { 0, hip.Z } }
+		local rest = lowest(points, hip, hip, 0, 0)
 		if not limb then
-			p[name] = T(0, up * w * gait.leg * 0.08, 0) * A(sweep(at) * swing * w)
-		elseif w > 0 then
-			local thigh, shin = reach(limb, up * gait.leg * 0.13 - bob, -sweep(at) * gait.leg * sin(math.rad(swing)))
+			local turn = math.rad(sweep(at) * swing * w)
+			local up = rest + lift * 0.08 * w - bob * w - lowest(points, hip, hip, turn, 0)
+			p[name] = T(0, up, 0) * CFrame.fromOrientation(turn, 0, 0)
+		else
+			local knee = segs[(name:gsub("^leg", "shin"))].pivot
+			local wanted, back = lift * 0.13 - bob, -sweep(at) * gait.leg * sin(math.rad(swing))
+			local up = wanted
+			local thigh, shin = reach(limb, up, back)
+			for _ = 1, 3 do
+				up += rest + wanted - lowest(points, hip, knee, thigh, shin)
+				thigh, shin = reach(limb, up, back)
+			end
 			-- the angles are blended, not the goal: a leg that stands almost straight would snap at the first bit of bend
 			p[name] = CFrame.fromOrientation(thigh * w, 0, 0)
 			p[(name:gsub("leg", "shin"))] = CFrame.fromOrientation(shin * w, 0, 0)
-		else
-			p[name] = CFrame.identity
 		end
 	end
 	return bob * w
@@ -300,7 +332,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 	MagmaTurtle = function(t, w, p, g)
 		p.head = A(sin(t * 0.9) * 6, sin(t * 0.5) * 18, 0) * T(0, 0, sin(t * 0.6) * 0.35)
 		p.tail = A(0, sin(t * 1.8) * 20, 0)
-		p.body = A(0, 0, w * sin(g) * 3)
+		p.body = A(0, 0, w * sin(g))
 		return legs("MagmaTurtle", PAIRS, w, g, p) + sin(t * 1.1) * 0.06, 0
 	end,
 	LavaHound = function(t, w, p, g)
@@ -352,7 +384,9 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		-- the front legs hang on the chest, and its paws stay where they are
 		p.legFR *= A(-breath)
 		p.legFL *= A(-breath)
-		p.legBR, p.legBL = T(0, raised(g) * w * 0.8, 0) * A(sweep(g) * w * 14), T(0, raised(g + math.pi) * w * 0.8, 0) * A(-sweep(g) * w * 14)
+for name, at in { legBR = g, legBL = g + math.pi } do
+			p[name] = T(0, raised(at) * w * 0.8 - bob, sweep(at) * w * -3) * A(raised(at) * w * -4)
+		end
 		p.body = A(0, w * sin(g) * 3, w * sin(g) * 2)
 		p.neck = A(sin(t * 0.6) * 3, sin(t * 0.37) * 9, 0)
 		p.head = A(sin(t * 0.8) * 4, sin(t * 0.37 + 0.5) * 12, sin(t * 0.5) * 7)
