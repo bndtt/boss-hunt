@@ -71,11 +71,13 @@ function Picture.creature(parent: GuiObject, species: string, rarity: number?, _
 end
 
 local SPAN = { JadeSaber = { -3.6, 9.2 }, SunSpear = { -1.5, 10 }, ThunderHammer = { -3, 9 }, JinguBang = { -6.6, 6.6 }, StormRing = { -2.4, 9.3 }, DragonScythe = { -6.6, 11.6 }, ScarabSickle = { -2.2, 10.4 }, Dragonmaw = { -3.2, 12 } }
+-- blades that are thin from the front, so they are shown from the side
+local FLAT = { JadeSaber = true, StormRing = true, DragonScythe = true, ScarabSickle = true, Dragonmaw = true }
 function Picture.weapon(parent: GuiObject, weapon: string)
 	local s = SPAN[weapon]
 	local len = s[2] - s[1]
 	show(parent, weapon, function() end, function(t)
-		return CFrame.Angles(0, 0, math.rad(if weapon == "ThunderHammer" then -24 else -40)) * CFrame.Angles(0, (if weapon == "JadeSaber" then 1.5 else 0.5) + math.sin(t * 0.8) * 0.5, 0)
+		return CFrame.Angles(0, 0, math.rad(if weapon == "ThunderHammer" then -24 else -40)) * CFrame.Angles(0, (if FLAT[weapon] then 1.5 else 0.5) + math.sin(t * 0.8) * 0.5, 0)
 	end, Vector3.new(len, len, len) * 0.82, Vector3.new(0, (s[1] + s[2]) / 2, 0))
 end
 

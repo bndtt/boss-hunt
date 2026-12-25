@@ -136,7 +136,7 @@ local function buildExit(entry: any, beyond: any, color: Color3)
 		table.insert(exit.sheets, part(V(w - 0.3, 30, 0.6), CFrame.new((i - 2.5) * w, 15, (i % 2) * 0.8), Vfx.tone(color, true), { Material = Enum.Material.Neon, Transparency = 0.74 }))
 	end
 	if beyond.power then
-		exit.sign = buildSign(part(V(16, 16 * SIGN.Y / SIGN.X, 0.2), CFrame.new(0, 11, -1.6), color, { Transparency = 1 }), color)
+		exit.sign = buildSign(part(V(14, 14 * SIGN.Y / SIGN.X, 0.2), CFrame.new(0, 6.2, -1.6), color, { Transparency = 1 }), color)
 	end
 	local block = exit.block
 	block.Name, block.Anchored, block.Transparency, block.CanQuery, block.CastShadow = "ExitBlock", true, 1, false, false

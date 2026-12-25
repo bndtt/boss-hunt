@@ -7,16 +7,16 @@ for i = 1, #arguments, 2 do
 end
 -- the interface only has to exist here: every call gives a frame, every colour is white
 local frame = function()
-	local made = Instance.new("Frame")
-	Instance.new("UIStroke").Parent = made
+	local made = Roblox.new("Frame")
+	Roblox.new("UIStroke").Parent = made
 	return made
 end
-Roblox.source("client/ui/Theme", setmetatable({ rarity = {} }, { __index = function() return Color3.new(1, 1, 1) end }))
+Roblox.source("client/ui/Theme", setmetatable({ rarity = {} }, { __index = function() return {} end }))
 Roblox.source("client/ui/Kit", setmetatable({}, { __index = function() return frame end }))
 Roblox.source("client/ui/Modal", { apply = function() end })
 
 Roblox.source("client/ui/Art", { set = function() end })
-Roblox.source("client/ui/Icons", { make = function() return Instance.new("Frame") end })
+Roblox.source("client/ui/Icons", { make = frame })
 Roblox.source("client/ui/Format", { short = tostring })
 
 local passed, failed = 0, 0

@@ -428,7 +428,7 @@ local env = {
 	game = { GetService = function(_, name) return services[name] or new(name) end },
 	workspace = workspace, task = task, Enum = Enum, Vector3 = Vector3, CFrame = CFrame,
 	Color3 = { new = color, fromRGB = function(r, g, b) return color(r / 255, g / 255, b / 255) end },
-	Vector2 = holder("Vector2"), UDim = holder("UDim"), ColorSequenceKeypoint = keys, ColorSequence = holder("ColorSequence"),
+	Vector2 = { new = function(x, y) return { X = x or 0, Y = y or 0 } end }, UDim = holder("UDim"), ColorSequenceKeypoint = keys, ColorSequence = holder("ColorSequence"),
 	UDim2 = { new = function(...) return { ... } end, fromScale = function(x, y) return { x, 0, y, 0 } end, fromOffset = function(x, y) return { 0, x, 0, y } end },
 	TweenInfo = { new = function(seconds) return { seconds = seconds or 1 } end },
 	NumberRange = { new = function(a, b) return { Min = a, Max = b or a } end },
