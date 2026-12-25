@@ -45,6 +45,12 @@ local Config = {
 		{ id = "SkullSpider", name = "Skull Spider", hp = 2.6e13, absorb = 2.2e10, gold = 41000 },
 		{ id = "SoulWarden", name = "Soul Warden", hp = 6e13, absorb = 9e10, gold = 53000 },
 		{ id = "SoulJudge", name = "Soul Judge", hp = 1.6e14, absorb = 2.2e11, gold = 80000 },
+		{ id = "PlanetSnail", name = "Planet Snail", hp = 2.3e14, absorb = 2.4e11, gold = 104000 },
+		{ id = "MoonMoth", name = "Moon Moth", hp = 6.2e14, absorb = 3.9e11, gold = 134000 },
+		{ id = "StarStag", name = "Star Stag", hp = 1.35e15, absorb = 6.1e11, gold = 172000 },
+		{ id = "EclipseKeeper", name = "Eclipse Keeper", hp = 2.5e15, absorb = 9.6e11, gold = 220000 },
+		{ id = "NovaSamurai", name = "Nova Samurai", hp = 5.8e15, absorb = 4e12, gold = 285000 },
+		{ id = "StarWhale", name = "Star Whale", hp = 1.55e16, absorb = 9.5e12, gold = 430000 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -91,6 +97,12 @@ local Config = {
 			power = 35e9,
 			species = { "CandleImp", "GraveToad", "Ferryman", "SkullSpider", "SoulWarden" },
 			boss = "SoulJudge",
+		},
+		{
+			id = "Celestial",
+			power = 1.55e12,
+			species = { "PlanetSnail", "MoonMoth", "StarStag", "EclipseKeeper", "NovaSamurai" },
+			boss = "StarWhale",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
