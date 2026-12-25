@@ -1,6 +1,13 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 15:20. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 15:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+
+## Your job now
+**Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
+
+- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Everything in it was done four times today.
+- **Next is region 10.** Suggestions of the last agent, not discussed with Artemis: a clockwork city of wooden puppets; a dream garden of giant insects and mushrooms; a world painted in ink, black and white with one red; storm islands with ghost ships; a jungle of ruins. The festival is evening, so start with something bright.
+- After each region: commit, fast-forward `main`, look at it in Studio, update this file and `GAME_STATE.md`, and show Artemis the Studio photos.
 
 ## Right now
 **The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Four more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival** (24 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`; 29 helper branches were merged on the night of 2026-12-25.
@@ -66,6 +73,7 @@ Updated 2026-12-25, 15:20. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - What each helper wanted looked at: `docs/merge/<name>.md`, "Look at in Studio".
 
 ## Known problems
+- Saved power and gold stop at 9e15 (`LARGEST` in `src/server/Save.luau`), and one Fortune Cat is worth 1.8e16. Harmless while saving is off and region 9 is locked; raise it before that region opens.
 - A standing foot still slips 12 to 33% of the ground covered.
 - Roblox needs "Allow Mesh / Image APIs" on, and an ID-verified owner, or no model appears in the published game.
 - A script that times every hit perfectly wins about 17 times a minute; the fastest honest player about 13. All attacks tried: `docs/security_review.md`.
@@ -73,10 +81,11 @@ Updated 2026-12-25, 15:20. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - `Save.VERSION` is 2 once a save holds attachments or daily tasks. Older code refuses newer saves.
 
 ## Next steps, in order
-1. Artemis' playtest feedback, and the brief from ChatGPT.
-2. Longer regions, together with the new things to do.
-3. The list under "Not checked yet".
-4. Launch: `docs/launch/checklist.md`, after its texts are brought up to five regions.
+1. **Region 10 and on, for as long as Artemis hasn't playtested** (see "Your job now").
+2. Artemis' playtest feedback, and the brief from ChatGPT. Both go before new regions as soon as they arrive.
+3. Longer regions, together with the new things to do.
+4. The list under "Not checked yet".
+5. Launch: `docs/launch/checklist.md`, after its texts are brought up to five regions.
 
 ## Commands
 - All tests: `sh tests/all.sh` (three minutes); with a number behind it, on a copy with that many regions open. One region: `sh tests/region.sh Heaven open`. After adding a creature with legs: `python3 tools/soles.py`.

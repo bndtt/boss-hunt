@@ -1,0 +1,48 @@
+# Building a new region
+
+How regions 6 to 9 were made on 2026-12-25, one after the other by one agent. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best example to copy: the Spirit Festival (`*festival*`), the newest and lightest for its look.
+
+A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
+
+## Order of work
+1. **Worktree:** `git worktree add .tmp/wt/<name> -b <name> main`, and work only there. Rojo sends every file of the main folder to Studio at once.
+2. **Theme:** another palette, time of day and skyline than its neighbours. Six creatures with six different silhouettes and ways of moving (walks, crawls, hops, floats, rolls, flies). One idea per creature that fits in a sentence.
+3. **Creatures:** `assets/blender/creatures_<theme>1.py` (the first three) and `2.py` (the two strongest and the boss). Add `-- look back Name` to only draw. Look at every picture.
+4. **Walks:** `src/client/fx/Creatures.luau`: one line each in `INFO` and `GAIT`, one function in `MOVES`. Then `python3 tools/soles.py`, `sh tests/walk.sh` three times (it starts at random moments), and pictures of the walk: `sh tests/strips.sh all > .tmp/poses.txt; python3 tools/walkstrips.py .tmp/poses.txt Name ...` → `assets/preview/walk/`.
+5. **Souls:** `assets/blender/souls_<theme>.py`, two of them, "shards fly", `f1`..`f9` light up. Register all six creatures in `Palette.soul`.
+6. **Scenery and gate:** `assets/blender/scenery_<theme>.py`, with `region_kit` for stairs, sockets and pictures. Pieces: 2 tall, 3 to 4 low and 2 big per step, two cliffs, ledge, lamp, 2 to 3 far pieces, one great building for `behind`, and the gate.
+7. **Data:** `src/client/fx/regions/<Id>.luau` (look, light), `src/shared/regions/<Id>.luau` (ground), and in `Config.luau` the six species and the region at the end of their lists. **Don't touch `OPEN`.**
+8. **Check:** `sh tools/region_build.sh <Id> <theme> [night]`, `python3 tools/region_cost.py`, `sh tests/all.sh`.
+9. **Commit, then in the main folder** `git merge --ff-only <name>`. Rojo passes it on.
+10. **Studio:** `sh tools/studio_open.sh <n>` (Edit mode), `python3 tools/region_shots.py .tmp/x.png <n> step1,step2,step3,step4,step5,gate,boss`, stop Play (`python3 tools/studio.py stop`), `sh tools/studio_open.sh 5`. Studio decides about light: try moods live with `tools/region_mood.py`. The first photo of a run often still has the light of the region before.
+11. **Notes:** `GAME_STATE.md`, `docs/CONTRACT.md` (ids), `HANDOFF.md`, wiki `boss-hunt-design` and `boss-hunt-ideas`.
+
+## Sizes
+- Creatures 8 to 24 studs high, rising with their place; boss 55 to 64, at most about 45 to each side. They face -z, feet at y = 0.
+- Triangles: creatures 3,500 to 14,000, boss up to 31,000, gate 8,000 to 13,000. **Whole region 160,000 to 255,000.** Cliffs, ledge, lamp and far pieces stand there 20 to 40 times: 500 to 1,300 each.
+- At most nine mesh files per model; the export stops with a message above that.
+
+## First numbers
+Steps from one creature to the next, starting at the boss before. Not simulated; they assume weapons twice as strong per region.
+
+| | 1st | 2nd | 3rd | 4th | 5th | boss |
+|---|---|---|---|---|---|---|
+| health x | 1.4 | 2.7 | 2.2 | 1.85 | 2.3 | 2.7 |
+| absorb x | 1.05 | 1.65 | 1.6 | 1.6 | 4.2 | 2.4 |
+| gold x | 1.3 | 1.3 | 1.3 | 1.3 | 1.3 | 1.5 |
+
+Power lock: x43 the region before. Number names go up to Sx (`ui/Format.luau`).
+
+## Traps
+- **Legs under a body that sways slide.** Give them no parent (`seg2('leg', pivot)`), or the test says "skates".
+- **A part may turn 9 degrees a frame at most.** Usual causes: a leg that is nearly straight (put the knee pivot forward), a beat that starts at once, a spin that depends on `w`.
+- `legs()` is for legs that hang down, `crawl()` for legs to the side (add those to `SPRAWL` in `tools/soles.py`). An arm can be a leg: the Soul Judge.
+- `tube()` pinches where the path runs along `up`: pass `up=(0, 0, 1)` for upright, `(1, 0, 0)` for tusks and tails.
+- `mirror()` mirrors the colours too: a half-black, half-white figure needs its own colour per side.
+- A flat outline with a hollow (crescent, ring) fills up when made with `plate()`: use `crescent()`, `ring()` or a tube.
+- Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
+- Pieces along the road are seen from +z: a face on a lamp or stair post needs a half turn.
+- Chinese and Japanese folklore is fine. **No figures of a living religion, no totem poles, no sun with rays, no blood.** All designs original.
+
+## Before one opens
+A shop weapon and a boss weapon with their scenes, `tools/sim_economy.luau`, music, the tests that count on five regions, and for the Festival or later also `LARGEST` in `src/server/Save.luau`: saved power and gold stop at 9e15, and one Fortune Cat is worth 1.8e16.
