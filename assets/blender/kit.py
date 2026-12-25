@@ -143,7 +143,7 @@ class Asset:
         s.meshes = []
         for sn in s.order:
             for mat, shapes in s.segs[sn]['mats'].items():
-                V, F, C, pal, palI, key = [], [], [], [], {}, {}
+                V, F, Q = [], [], []
                 for sh in shapes:
                     bm = sh.bm.copy(); bmesh.ops.triangulate(bm, faces=bm.faces); bm.normal_update()
                     sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(sh.hard)]
@@ -155,13 +155,14 @@ class Asset:
                         for v in f.verts:
                             p, n = R(v.co), R(v.normal); c = sh.color(p, n)
                             if ao and mat == 'm': k = .80 + .20 * smooth(-.9, .7, n[1]); c = tuple(x * k for x in c)
-                            q = tuple(int(round(max(0, min(1, x)) * 63)) for x in c)
-                            if q not in palI:
-                                if len(pal) < 255: palI[q] = len(pal); pal.append(q)
-                                else: palI[q] = min(range(len(pal)), key=lambda i: sum((a - b) ** 2 for a, b in zip(pal[i], q)))
-                            ids.append(base + v.index); cols.append(palI[q])
-                        F.append(ids); C.append(cols)
+                            ids.append(base + v.index); cols.append(tuple(int(round(max(0, min(1, x)) * 63)) for x in c))
+                        F.append(ids); Q.append(cols)
                     bm.free()
+                # A mesh holds 255 colours. With more, all of them get a little coarser, so that a small red strap on a
+                # large furry body stays red.
+                step = 1
+                while len(near := {q: tuple(min(63, int(round(x / step) * step)) for x in q) for f in Q for q in f}) and len(set(near.values())) > 255: step += .5
+                pal = sorted(set(near.values())); palI = {q: i for i, q in enumerate(pal)}; C = [[palI[near[q]] for q in f] for f in Q]
                 P = np.array(V); lo, hi = P.min(0), P.max(0); s.meshes.append(dict(seg=sn, mat=mat, V=P, F=F, C=C, pal=pal, c=(lo + hi) / 2, size=np.maximum(hi - lo, .02)))
         return s
     def tris(s): return sum(len(m['F']) for m in s.meshes)

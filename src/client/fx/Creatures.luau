@@ -55,6 +55,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	EclipseKeeper = { height = 19, radius = 5, span = 9.2, burst = Color3.fromRGB(255, 200, 90) },
 	NovaSamurai = { height = 23.6, radius = 5.2, span = 8, burst = Color3.fromRGB(255, 130, 80) },
 	StarWhale = { height = 61, radius = 16, long = 50, span = 45, burst = Color3.fromRGB(255, 130, 200) },
+	SnowMonkey = { height = 9.6, radius = 3.4, span = 3.9, burst = Color3.fromRGB(150, 235, 255) },
+	TuskSeal = { height = 10.6, radius = 4.6, long = 15, span = 6.4, burst = Color3.fromRGB(120, 190, 255) },
+	FrostOwl = { height = 15.8, radius = 4.4, span = 5.5, burst = Color3.fromRGB(110, 220, 255) },
+	LanternYeti = { height = 18, radius = 5.6, span = 7.5, burst = Color3.fromRGB(255, 200, 110) },
+	SnowMaiden = { height = 21, radius = 4.6, span = 9.5, burst = Color3.fromRGB(190, 235, 255) },
+	GlacierMammoth = { height = 63, radius = 17, long = 74, burst = Color3.fromRGB(110, 235, 255) },
 }
 Creatures.info = INFO
 
@@ -116,6 +122,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	EclipseKeeper = { stride = 14 },
 	NovaSamurai = { leg = 8.3, swing = 24 },
 	StarWhale = { stride = 26 },
+	SnowMonkey = { leg = 1.9, swing = 30 },
+	TuskSeal = { leg = 3, swing = 23 },
+	FrostOwl = { leg = 2.6, swing = 25 },
+	LanternYeti = { leg = 6, swing = 21 },
+	SnowMaiden = { stride = 12 },
+	GlacierMammoth = { leg = 22, swing = 14 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -973,6 +985,107 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.calfA = T(0, sin(t * 0.9) * 2, 0) * A(0, -t * 23 % 360, 0)
 		p.calfB = T(0, sin(t * 0.8 + 2) * 2, 0) * A(0, -t * 31 % 360, 0)
 		return 0, 0
+	end,
+	SnowMonkey = function(t, w, p, g)
+		-- he would rather not get out, so the tub waddles
+		local calm = 1 - w
+		p.tub = A(-w * 3, w * sweep(g) * 8, sin(t * 0.9) * 1.5 * calm + w * sin(g) * 6)
+		p.body = T(0, sin(t * 1.3) * 0.12 - 0.05, 0) * A(sin(t * 1.3) * 2, 0, sin(t * 0.8) * 3 * calm - w * sin(g) * 5)
+		p.head = A(sin(t * 1.3 + 0.6) * 4 - 3 * calm, sin(t * 0.5) * 14 * calm, sin(t * 0.7) * 5)
+		p.towel = A(sin(t * 1.3 + 1) * 2, sin(t * 0.7) * 5, -sin(t * 0.7) * 4)
+		-- a ladle of hot water over the head, once in a while
+		local pour = math.max(0, sin(t * 0.55)) ^ 6 * calm
+		p.armR = A(sin(t * 1.3) * 4 + pour * 42, pour * 16, 0)
+		p.ladle = A(pour * 24, 0, -pour * 18)
+		p.armL = A(sin(t * 1.1 + 1) * 5, 0, -4 - sin(t * 1.4) * 6)
+		p.steam = T(0, sin(t * 1.2) * 0.25, 0) * A(w * 12, sin(t * 0.6) * 9, sin(t * 0.9) * 4)
+		p.duck = T(0, sin(t * 2.1) * 0.08, 0) * A(0, sin(t * 0.7) * 26, sin(t * 2.1 + 0.5) * 7)
+		local bob = legs("SnowMonkey", TWO, w, g, p)
+		p.legL, p.legR = T(0, raised(g) * 0.35 * w, 0) * p.legL, T(0, raised(g + math.pi) * 0.35 * w, 0) * p.legR
+		return bob, 0
+	end,
+	TuskSeal = function(t, w, p, g)
+		-- the flippers row him along on his belly, the rest of him rolls after
+		local calm = 1 - w
+		local half = (GAIT.TuskSeal :: any).leg * sin(math.rad((GAIT.TuskSeal :: any).swing * Tune.get("walkSwing")))
+		for _, item in FRONT do
+			local at = g + item[2]
+			p[item[1]] = T(0, raised(at) * 0.9 * w, -sweep(at) * half * w) * A(0, 0, (if item[1]:sub(-1) == "R" then 1 else -1) * raised(at) * w * 8)
+		end
+		p.body = A(sin(t * 1.1) * 1 * calm + w * sin(g * 2) * 2, w * sin(g) * 4, w * sin(g) * 5)
+		-- he throws his head back and barks
+		local bark = math.max(0, sin(t * 0.7)) ^ 8 * calm
+		p.chest = A(sin(t * 1.1 + 0.4) * 2 + bark * 9, sin(t * 0.5) * 6 * calm, 0)
+		p.head = A(sin(t * 1.1 + 0.9) * 3 + bark * 16 + w * sin(g * 2 - 0.6) * 4, sin(t * 0.5 + 0.4) * 13 * calm, sin(t * 0.8) * 3)
+		p.jaw = A(-2 - bark * 17 * (0.6 + 0.4 * sin(t * 15)))
+		p.bell = A(sin(t * 2.4) * 7 + w * sin(g * 2 - 1) * 14, 0, sin(t * 2.0) * 7 + w * sin(g - 0.8) * 12)
+		p.tail = A(sin(t * 1.4) * 5, sin(t * 1.0) * 11 + w * sin(g - 1.2) * 14, 0)
+		p.pack = A(0, 0, -w * sin(g - 0.5) * 3)
+		return 0, 0
+	end,
+	FrostOwl = function(t, w, p, g)
+		local calm = 1 - w
+		p.body = A(w * -4 + sin(t * 1.1) * 1, w * sweep(g) * 6, w * sin(g) * 7)
+		-- an owl turns its head, holds it there, and turns it back
+		local look = math.clamp(sin(t * 0.5) * 2.4, -1, 1)
+		p.head = A(sin(t * 1.1 + 0.5) * 2 + w * 3, look * 52 * calm, math.max(0, sin(t * 0.37)) ^ 6 * 24 * calm - w * sin(g) * 4)
+		p.mask = T(0, 0, sin(t * 1.1) * -0.05)
+		local ruffle = math.max(0, sin(t * 0.62)) ^ 10 * calm
+		p.wingR, p.wingL = A(w * 8, ruffle * 14, 3 + sin(t * 1.1) * 2 + ruffle * 26 + w * 9), A(w * 8, -ruffle * 14, -3 - sin(t * 1.1) * 2 - ruffle * 26 - w * 9)
+		p.tipR, p.tipL = A(0, 0, sin(t * 1.1 - 0.5) * 2 + ruffle * 16), A(0, 0, -sin(t * 1.1 - 0.5) * 2 - ruffle * 16)
+		p.tail = A(sin(t * 1.3) * 4 + w * sin(g * 2) * 5, 0, 0)
+		return legs("FrostOwl", TWO, w, g, p), 0
+	end,
+	LanternYeti = function(t, w, p, g)
+		local s, calm = sweep(g), 1 - w
+		p.torso = A(sin(t * 1.1) * 2 - w * 5, w * s * 8, w * s * 3)
+		p.head = A(sin(t * 1.1 + 0.8) * 3 + w * 4, sin(t * 0.42) * 22 * calm, sin(t * 0.6) * 3)
+		p.jaw = A(-2 - 12 * math.max(0, sin(t * 0.65)) ^ 6 * (0.7 + 0.3 * sin(t * 13)))
+		-- the arm with the lamp keeps it upright; now and then he lifts it to see who is there
+		local lift = math.max(0, sin(t * 0.52)) ^ 6 * calm
+		p.armR = T(0, lift * 0.7 + w * 0.5, 0) * A(w * s * 9 + lift * 12, 0, 3)
+		p.foreR = A(-w * s * 9 - lift * 12, 0, -3)
+		p.lamp = A(sin(t * 1.7) * 8 - w * 7 + w * sin(g * 2) * 8, sin(t * 0.8) * 18, sin(t * 1.4) * 8)
+		p.armL, p.foreL = A(-w * s * 24 + sin(t * 1.1 + 1) * 3, 0, -5 - sin(t * 1.1) * 2), A(14 + sin(t * 1.1 + 1.4) * 5)
+		p.cloak = A(sin(t * 1.2) * 2 - w * (7 + sin(g * 2) * 3), 0, sin(t * 0.9) * 1.5)
+		return legs("LanternYeti", TWO, w, g, p), 0
+	end,
+	SnowMaiden = function(t, w, p, g)
+		local calm, sway = 1 - w, w * sin(g)
+		p.robe = A(-w * 8 + sin(t * 0.9) * 1, sway * 4, sin(t * 0.7) * 1.5)
+		p.hem = A(sin(t * 1.3) * 5 - w * 12, sin(t * 0.9) * 6, sin(t * 1.1) * 4)
+		p.torso = A(sin(t * 0.9 + 0.5) * 1.5 + w * 2, sin(t * 0.45) * 7 * calm - sway * 4, sin(t * 0.7 + 0.5) * 2)
+		p.head = A(sin(t * 0.9 + 1) * 3 + w * 5, sin(t * 0.45 + 0.5) * 12 * calm, sin(t * 0.55) * 7)
+		p.hair = A(-math.abs(sin(t * 0.8)) * 4 - w * 16, sin(t * 1.1) * 6, sin(t * 0.9) * 5)
+		p.lockR, p.lockL = A(sin(t * 1.4) * 4 - w * 9, 0, sin(t * 1.2) * 4), A(sin(t * 1.4 + 0.8) * 4 - w * 9, 0, sin(t * 1.2 + 0.8) * 4)
+		-- she turns the parasol, and the fringe of ice swings out
+		p.armR = A(sin(t * 0.9) * 3, 0, sin(t * 0.8) * 2)
+		local lean = A(6, 0, -7)
+		p.shade = lean * A(0, t * 34 % 360, 0) * lean:Inverse()
+		p.fringe = T(0, sin(t * 2.2) * 0.06, 0)
+		p.armL = A(8 + sin(t * 0.7) * 8, sin(t * 0.6) * 7, -5 - sin(t * 0.7 + 0.6) * 6)
+		p.sleeveR, p.sleeveL = A(sin(t * 1.2) * 6 - w * 14, 0, sin(t * 1.0) * 5), A(sin(t * 1.2 + 1) * 6 - w * 14, 0, -sin(t * 1.0 + 1) * 5)
+		p.bow = A(sin(t * 1.3) * 4 - w * 8, 0, sin(t * 0.9) * 3)
+		p.flakes = T(0, sin(t * 0.6) * 0.8, 0) * A(sin(t * 0.5) * 6, -t * 32 % 360, 0)
+		return sin(t * 1.1) * 0.35 + 0.35, 0
+	end,
+	GlacierMammoth = function(t, w, p, g)
+		local calm, s = 1 - w, sweep(g)
+		local bob = legs("GlacierMammoth", PAIRS, w, g, p)
+		p.body = A(w * sin(g * 2) * 0.8, 0, w * sin(g) * 1.2)
+		p.head = A(sin(t * 0.6) * 2 + w * sin(g * 2 - 0.5) * 2.5, sin(t * 0.33) * 8 * calm - w * s * 2, sin(t * 0.45) * 2 - w * sin(g) * 1.5)
+		-- the trunk swings low, then goes up for a long call
+		local call = math.max(0, sin(t * 0.42)) ^ 6 * calm
+		local swing = sin(t * 0.7) * 6 + w * sin(g) * 6
+		p.trunkA = A(sin(t * 0.8) * 3 + call * 38, swing * 0.4, swing)
+		p.trunkB = A(sin(t * 0.8 - 0.6) * 4 + call * 44, 0, swing * 1.1)
+		p.trunkC = A(sin(t * 0.8 - 1.2) * 6 + call * 40, 0, swing * 1.2)
+		p.earR, p.earL = A(0, -math.max(0, sin(t * 0.9)) ^ 3 * 26 - w * 6, 0), A(0, math.max(0, sin(t * 0.9 + 0.3)) ^ 3 * 26 + w * 6, 0)
+		p.skirt = A(-w * 1.5, w * sin(g - 0.6) * 1.5, sin(t * 0.8) * 0.8 - w * sin(g - 0.6) * 2)
+		p.tail = A(sin(t * 0.9) * 4 + w * 5, 0, sin(t * 1.1) * 13)
+		p.palace = A(0, 0, -w * sin(g - 0.3) * 0.8)
+		p.aurora = A(sin(t * 0.8) * 4, sin(t * 0.55) * 11, sin(t * 0.7) * 5)
+		return bob, 0
 	end,
 }
 
