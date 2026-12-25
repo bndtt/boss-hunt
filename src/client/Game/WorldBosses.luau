@@ -213,6 +213,11 @@ function WorldBosses.get(id: string): any
 	return if current then { species = current.id, alive = true } else nil
 end
 
+-- Out and not beaten yet, however far away.
+function WorldBosses.isStanding(): boolean
+	return standing() ~= nil
+end
+
 function WorldBosses.engage(_: string) end
 
 function WorldBosses.release(_: string) end

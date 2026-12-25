@@ -12,6 +12,7 @@ local Safety = require(script.Parent.Safety)
 local Targets = require(script.Parent.Targets)
 local RareSpawns = require(script.Parent.RareSpawns)
 local Farm = require(script.Parent.Farm)
+local Music = require(script.Parent.Music)
 local ui = script.Parent.Parent.ui
 local Hud = require(ui.Hud)
 local Shop = require(ui.Shop)
@@ -106,6 +107,7 @@ end
 
 local function cleanup()
 	stopSkip()
+	Music.hush(false)
 	Choice.close()
 	Farm.releaseAll()
 	showWorld(true)
@@ -312,6 +314,7 @@ function Flow.strike(id: string, heldSeconds: number)
 		local catch = result.catch
 		if catch then
 			listenSkip()
+			Music.hush(true)
 			local reveal = Fx.openSoul({ character = character, from = from, catch = catch })
 			stopSkip()
 			if not alive() then
@@ -373,6 +376,7 @@ function Flow.checkPending()
 		if fresh then
 			openedWorld[catch.id] = true
 			listenSkip()
+			Music.hush(true)
 			reveal = Fx.openSoul({ character = character, from = worldSoulFrom(character :: Model), catch = catch })
 			stopSkip()
 			if not alive() then

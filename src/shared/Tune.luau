@@ -107,6 +107,13 @@ Tune.specs = {
 	spec("World boss", "worldBarDistance", "Health bar takes the goal's place within", 640, 0, 3000, 20),
 	spec("World boss", "worldHurry", "Seconds left that turn red", 15, 0, 60, 1),
 	spec("World boss", "worldSoulAhead", "Soul opens this far ahead, when you are not there", 12, 4, 40, 1),
+	spec("Music", "musicVolume", "Loudness", 0.35, 0, 1, 0.05),
+	spec("Music", "musicFade", "Seconds to fade between places", 3, 0, 10, 0.25),
+	spec("Music", "musicFadeFight", "Seconds to fade into a fight", 0.8, 0, 6, 0.1),
+	spec("Music", "musicSettle", "Seconds in a new place before it changes", 0.75, 0, 5, 0.25),
+	spec("Music", "musicHush", "Loudness while a soul opens", 0.35, 0, 1, 0.05),
+	spec("Music", "musicHushSeconds", "Seconds to become quieter there", 0.8, 0, 4, 0.1),
+	spec("Music", "musicWorldDistance", "World boss music within", 230, 60, 500, 10),
 } :: { Spec }
 
 local byId: { [string]: Spec } = {}
