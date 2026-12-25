@@ -26,6 +26,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
+	PearlCrab = { height = 8.9, radius = 4.8, burst = Color3.fromRGB(110, 245, 230) },
 }
 Creatures.info = INFO
 
@@ -258,6 +259,23 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.armL, p.armR = A(sin(t * 0.8) * 7, 0, -4 - sin(t * 0.7) * 5), A(sin(t * 0.8 + 1.1) * 7, 0, 4 + sin(t * 0.7) * 5)
 		p.handL, p.handR = T(0, sin(t * 1.2) * 0.6, 0) * A(8 + sin(t) * 8), T(0, sin(t * 1.2 + 1.6) * 0.6, 0) * A(8 + sin(t + 1.4) * 8)
 		return sin(t * 0.8) * 0.5 + 0.3 + w * 0.4, 0
+	end,
+	PearlCrab = function(t, w, p)
+		for i, leg in { "legAR", "legBL", "legCR", "legAL", "legBR", "legCL" } do
+			local late = if i > 3 then math.pi else 0
+			local side = if leg:sub(-1) == "R" then 1 else -1
+			-- swings on the ground, lifts on the way forward
+			p[leg] = A(0, side * w * sin(t * 8 + late) * 15, side * (w * math.max(0, cos(t * 8 + late)) * 17 + (1 - w) * sin(t * 1.4 + i) * 1.5))
+		end
+		p.body = A(sin(t * 1.4) * 1.5, 0, w * sin(t * 8) * 4)
+		p.house = A(0, 0, -w * sin(t * 8 - 0.5) * 5 + sin(t * 1.1) * 1.5)
+		p.pearl = T(0, sin(t * 1.8) * 0.12, 0) * A(0, t * 40 % 360, 0)
+		-- two quick snaps, then a pause
+		local snap = math.max(0, sin(t * 0.9)) ^ 4 * math.max(0, sin(t * 9)) * (1 - w)
+		p.armR, p.armL = A(sin(t * 1.4) * 5 + w * sin(t * 8) * 5, sin(t * 0.8) * 6, 0), A(sin(t * 1.4 + 1) * 6 - w * sin(t * 8) * 5, -sin(t * 0.8 + 0.6) * 6, 0)
+		p.clawR, p.clawL = A(0, 0, 10 + sin(t * 1.4) * 5 - snap * 26), A(0, 0, -10 - sin(t * 1.4 + 1) * 5 + snap * 26)
+		p.eyeR, p.eyeL = A(sin(t * 1.2) * 7, sin(t * 0.6) * 14, -sin(t * 0.9) * 6), A(sin(t * 1.2 + 0.8) * 7, sin(t * 0.6) * 14, sin(t * 0.9) * 6)
+		return w * math.abs(sin(t * 8)) * 0.2, 0
 	end,
 }
 
