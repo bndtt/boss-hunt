@@ -112,14 +112,16 @@ def blade(d, f, ring=0.4):
 
 
 def bronze(d, f, ring=1.2):
-    return partials(d, f, [(0.5, 0.5, ring * 1.2), (1, 1, ring), (1.19, 0.7, ring * 0.8), (1.5, 0.5, ring * 0.6), (2, 0.8, ring * 0.6), (2.004, 0.5, ring * 0.6),
+    return partials(d, f, [(0.5, 0.2, ring * 1.2), (1, 1, ring), (1.19, 0.7, ring * 0.8), (1.5, 0.5, ring * 0.6), (2, 0.8, ring * 0.6), (2.004, 0.5, ring * 0.6),
                            (2.74, 0.45, ring * 0.35), (3.76, 0.3, ring * 0.25), (5.3, 0.2, ring * 0.14), (7.1, 0.12, ring * 0.08)], 0.002)
 
 
 def boom(d, f0, f1, tau, drive=3.0):
     """A low hit. Driven hard, so a phone that can't play the note still plays its overtones."""
     x = np.sin(glide(d, f0, f1, 0.35)) * decay(d, tau, 0.002)
-    return np.tanh(drive * x) / np.tanh(drive) * np.exp(-times(d) / (tau * 2.5))
+    x = (np.tanh(drive * x + 0.7) - np.tanh(0.7)) * np.exp(-times(d) / (tau * 2.5))
+    # the deep note keeps only a share, the overtones carry the hit
+    return 1.9 * spectrum(x, lambda w: 0.2 + 0.8 / (1 + (330 / np.maximum(w, 1e-3)) ** 4))
 
 
 def crack(d, low, high, tau):
@@ -156,7 +158,7 @@ def growl(d, f0, f1, rough=27):
     t = times(d)
     p = glide(d, f0, f1)
     x = sum(np.sin(k * p + 0.6 * np.sin(2 * np.pi * rough * t)) / k for k in range(1, 26))
-    x = spectrum(x, lambda w: 0.25 + np.exp(-((w - 520) / 220) ** 2) + 0.8 * np.exp(-((w - 1250) / 380) ** 2))
+    x = spectrum(x, lambda w: 0.06 + np.exp(-((w - 520) / 220) ** 2) + 0.8 * np.exp(-((w - 1250) / 380) ** 2))
     return x * (0.75 + 0.25 * np.sin(2 * np.pi * rough * t)) * 0.7
 
 
@@ -242,7 +244,7 @@ def spear_impact(d):
 
 @sound("strikes", 0.95)
 def hammer_windup(d):
-    drum = [(t, 0.55 + 0.45 * t / 0.7, boom(0.3, 260, 120, 0.07, 3)) for t in (0, 0.2, 0.36, 0.49, 0.59, 0.67, 0.74)]
+    drum = [(t, 0.55 + 0.45 * t / 0.7, boom(0.3, 340, 170, 0.07, 3)) for t in (0, 0.2, 0.36, 0.49, 0.59, 0.67, 0.74)]
     return room(mix(d, *drum, (0, 0.35, bolt(d, 500, 9) * swell(d, 0.9, 2))), 0.4, 0.2)
 
 
@@ -285,7 +287,7 @@ def staff_impact(d):
 def ring_windup(d):
     t = times(d)
     hum = sum(np.sin(2 * np.pi * f * t) for f in (D4, D4 * 1.012, A4, A4 * 1.009, D5)) * 0.25
-    return mix(d, (0, 0.6, hum * swell(d, 0.9, 1.4)), (0, 1.1, air(d, [(0, 900), (1, 3400)], 0.8) * swell(d, 0.9, 1.6) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t))))
+    return mix(d, (0, 0.6, hum * swell(d, 0.9, 0.9)), (0, 1.1, air(d, [(0, 900), (1, 3400)], 0.8) * swell(d, 0.9, 1.6) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t))))
 
 
 @sound("strikes", 1.1)
@@ -620,7 +622,7 @@ def rare_spawn(d):
 @sound("world", 3.0)
 def boss_bell(d):
     """One stroke; the game plays it three times."""
-    x = bronze(d, 233, 1.3) * (1 + 0.18 * np.sin(2 * np.pi * 2.3 * times(d)))
+    x = bronze(d, D4, 1.3) * (1 + 0.18 * np.sin(2 * np.pi * 2.3 * times(d)))
     return room(mix(d, (0, 1, x), (0, 0.5, boom(0.4, 250, 120, 0.07)), (0, 0.25, crack(0.05, 500, 5000, 0.01))), 1.2, 0.25)
 
 
@@ -689,7 +691,7 @@ def step_big(d):
 
 @sound("world", 0.8, -1)
 def step_giant(d):
-    return room(mix(d, (0, 1.1, boom(d, 230, 78, 0.16, 5)), (0, 0.4, crack(0.2, 200, 2200, 0.04)),
+    return room(mix(d, (0, 1.1, boom(d, 250, 92, 0.16, 5)), (0, 0.4, crack(0.2, 200, 2200, 0.04)),
                     (0.04, 0.4, grains(d - 0.04, 24, lambda u: crack(0.03, 500, 3500, 0.007) * rng.uniform(0.2, 1), lambda u: u ** 1.5 * 0.7, lambda u: 1 - u))), 0.5, 0.2)
 
 
@@ -790,7 +792,7 @@ def phoenix_cry(d):
 
 @sound("spare", 1.0, 1)
 def thunder_drum(d):
-    skin = partials(d, 128, [(1, 1, 0.22), (1.59, 0.8, 0.14), (2.14, 0.7, 0.12), (2.65, 0.5, 0.08), (3.6, 0.35, 0.05)])
+    skin = partials(d, 185, [(1, 1, 0.22), (1.59, 0.8, 0.14), (2.14, 0.7, 0.12), (2.65, 0.5, 0.08), (3.6, 0.35, 0.05)])
     return room(mix(d, (0, 1, skin), (0, 0.8, boom(0.7, 270, 100, 0.13, 4)), (0, 0.4, crack(0.06, 400, 5000, 0.012)), (0.02, 0.35, bolt(0.5, 900, 0.1))), 0.8, 0.25)
 
 

@@ -1,7 +1,7 @@
 # Branch `sounds`
 
 **Done**
-- `assets/audio/sfx.py` builds all 107 sounds from sines and noise (no samples): `assets/audio/sfx/<moment>.ogg`, mono 44.1 kHz, 1.7 MB. It measures each finished file and marks what is outside its limits. Notes are in D major pentatonic, the same home note as the `music` branch.
+- `assets/audio/sfx.py` builds all 103 sounds from sines and noise (no samples): `assets/audio/sfx/<moment>.ogg`, mono 44.1 kHz, 1.7 MB. It measures each finished file and marks what is outside its limits. Notes are in D major pentatonic, the same home note as the `music` branch.
 - `assets/audio/preview/<group>.wav`: every sound of a group in a row; `contents.txt` there says what plays when.
 - `src/shared/SoundBank.luau`: the switch. One line per moment, all 0 now. 0 = the Roblox sound of today, or silence where there was none.
 - `src/client/fx/OwnSound.luau` plays ours; `Snd.at(moment, ...)` and `Sfx.play(name, speed, moment)` try it first. Old `Snd.play` calls keep working.
@@ -9,7 +9,7 @@
 
 **To switch our sounds on** (needs Artemis' OK)
 1. Listen to the previews. **Nobody has heard these sounds**; they were only measured.
-2. Upload the `.ogg` files as Audio for the account or group that owns the game. Check Roblox's monthly upload limit first; if it is under 107, start with the hits (`*_impact`, `*_swing`, `hit_*`), `tap_1` to `tap_7`, `soul_open*`, then the menu.
+2. Upload the `.ogg` files as Audio for the account or group that owns the game. Check Roblox's monthly upload limit first; if it is under 103, start with the hits (`*_impact`, `*_swing`, `hit_*`), `tap_1` to `tap_7`, `soul_open*`, then the menu.
 3. Put each asset id behind its moment in `SoundBank.luau`. A half-filled table is fine.
 
 **Shared files touched**: `Tune.luau` (one block "Sounds"), `Strikes.luau` (existing `Snd.play` lines became `Snd.at`, plus one line for the wind-up and one for `too_weak`), `tests/fx.sh` (SoundBank in the list), single lines in `SoulOpening`, `WorldBoss`, `Gates`, `RareBeam`, `Flow`, `Gain`, `Hud`, `Reward`, `WelcomeBack`, `RareSpawns`, `WorldBosses`, `Travel`.
