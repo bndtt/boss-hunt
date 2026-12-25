@@ -227,9 +227,14 @@ end
 local raw = setmetatable({}, { __mode = "k" }) :: any
 local methods, Inst = {}, {}
 local PARTS = { Part = true, MeshPart = true }
+local GUI = { Frame = true, TextLabel = true, TextButton = true, ImageLabel = true, ViewportFrame = true }
+local SIGNALS = { Destroying = true, Changed = true, AncestryChanged = true, Activated = true, InputBegan = true, InputEnded = true, MouseEnter = true, MouseLeave = true }
 local function new(class: string): any
 	local self = setmetatable({}, Inst)
 	raw[self] = { props = { ClassName = class, Name = class, Transparency = 0, Size = Vector3.one, CFrame = IDENTITY, Position = Vector3.zero, Anchored = false }, kids = {}, attributes = {}, signals = {} }
+	if class == "UIScale" then
+		self.Scale = 1
+	end
 	return self
 end
 Roblox.new = new
@@ -246,7 +251,9 @@ Inst.__index = function(self, key)
 		return data.props[key]
 	elseif methods[key] then
 		return methods[key]
-	elseif key == "Destroying" or key == "Changed" or key == "AncestryChanged" then
+	elseif key == "AbsoluteSize" or key == "AbsolutePosition" then
+		return Roblox.absolute(self)[key]
+	elseif SIGNALS[key] then
 		data.signals[key] = data.signals[key] or signal()
 		return data.signals[key]
 	end
@@ -306,7 +313,20 @@ function methods:ClearAllChildren()
 end
 function methods:IsA(class)
 	local own = raw[self].props.ClassName
-	return own == class or class == "BasePart" and PARTS[own] == true
+	return own == class or class == "BasePart" and PARTS[own] == true or class == "GuiObject" and GUI[own] == true
+end
+function methods:FindFirstChildWhichIsA(class, deep)
+	for _, kid in if deep then self:GetDescendants() else raw[self].kids do
+		if kid:IsA(class) then
+			return kid
+		end
+	end
+	return nil
+end
+function methods:GetPropertyChangedSignal(name)
+	local signals = raw[self].signals
+	signals[name] = signals[name] or signal()
+	return signals[name]
 end
 function methods:FindFirstChild(name)
 	for _, kid in raw[self].kids do
@@ -348,6 +368,35 @@ function methods:Play() end
 function methods:Stop() end
 function methods:GetPlayingAnimationTracks() return {} end
 function methods:GetPlayers() return self:GetChildren() end
+
+-- ---------------------------------------------------------------- where things are on screen
+-- The screen inside Roblox's safe area. Its corner is at 0, 0 here.
+Roblox.screen = flat(1920, 1022)
+local function udim2(value: any): any
+	return if type(value) == "table" and #value == 4 then value else { 0, 0, 0, 0 }
+end
+-- Scales, offsets, anchors, UIScale and square icons, as Roblox lays them out. Rotation is ignored.
+function Roblox.absolute(self): any
+	local props = raw[self].props
+	if props.ClassName == "ScreenGui" then
+		return { AbsoluteSize = Roblox.screen, AbsolutePosition = flat(0, 0), factor = 1 }
+	end
+	assert(GUI[props.ClassName] and props.Parent, `{props.ClassName} {props.Name} is not on the screen`)
+	local parent = Roblox.absolute(props.Parent)
+	local scale = self:FindFirstChildOfClass("UIScale")
+	local own = if scale then scale.Scale or 1 else 1
+	local factor = parent.factor * own
+	local s, p, a = udim2(props.Size), udim2(props.Position), props.AnchorPoint or flat(0, 0)
+	local size = flat(parent.AbsoluteSize.X * s[1] * own + s[2] * factor, parent.AbsoluteSize.Y * s[3] * own + s[4] * factor)
+	if self:FindFirstChildOfClass("UIAspectRatioConstraint") then
+		local side = math.min(size.X, size.Y)
+		size = flat(side, side)
+	end
+	local at = parent.AbsolutePosition
+		+ flat(parent.AbsoluteSize.X * p[1] + p[2] * parent.factor, parent.AbsoluteSize.Y * p[3] + p[4] * parent.factor)
+		- size * a
+	return { AbsoluteSize = size, AbsolutePosition = at, factor = factor }
+end
 
 -- ---------------------------------------------------------------- services
 local workspace = new("Workspace")
@@ -435,7 +484,7 @@ Roblox.UserInputService = { TouchEnabled = false, MouseEnabled = true }
 local services = {
 	Lighting = Lighting, Players = Players, TweenService = TweenService, AssetService = AssetService, StarterGui = StarterGui,
 	ReplicatedStorage = ReplicatedStorage, UserInputService = Roblox.UserInputService,
-	RunService = { RenderStepped = RenderStepped, PreSimulation = PreSimulation, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end },
+	RunService = { RenderStepped = RenderStepped, Heartbeat = RenderStepped, PreSimulation = PreSimulation, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end },
 	EncodingService = { Base64Decode = function() return buffer.create(6) end },
 	SoundService = new("SoundService"), Debris = { AddItem = function() end },
 }
@@ -454,6 +503,7 @@ local env = {
 	NumberRange = { new = function(a, b) return { Min = a, Max = b or a } end },
 	NumberSequenceKeypoint = { new = function(t, v) return { Time = t, Value = v } end },
 	NumberSequence = { new = function(list) return { Keypoints = if type(list) == "table" then list else {} } end },
+	Font = { new = function(name) return name end },
 	Content = { fromObject = function(o) return o end },
 	Instance = { new = new },
 	Random = { new = function()
@@ -521,5 +571,6 @@ end
 function Roblox.dead(instance: any): boolean
 	return raw[instance].dead == true
 end
+Roblox.Vector2 = env.Vector2
 Roblox.task, Roblox.Vector3, Roblox.CFrame, Roblox.Enum = task, Vector3, CFrame, Enum
 return Roblox

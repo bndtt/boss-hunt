@@ -119,7 +119,7 @@ function Choice.showReplace()
 	row = page
 	local holder = Kit.box(page, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 14),
+		Position = UDim2.new(0.5, 0, 0.5, 4),
 		Size = UDim2.fromOffset(640, 278),
 	})
 	Screen.fit(gui, holder, 710, 352, 0.55, 1.7)
@@ -163,6 +163,7 @@ function Choice.showReplace()
 		local take = Kit.button(panel, {
 			Position = UDim2.fromOffset(x, 222),
 			Size = UDim2.fromOffset(94, 44),
+			Reach = { 2, 0, 11 },
 			Tone = "jade",
 		}, function()
 			Choice.pick("farm", resident.id)
@@ -179,6 +180,7 @@ function Choice.showReplace()
 	local back = Kit.button(panel, {
 		Position = UDim2.fromOffset(580, 10),
 		Size = UDim2.fromOffset(44, 44),
+		Reach = { 12, 10, 10 },
 		Tone = "red",
 		ZIndex = 7,
 	}, function()
