@@ -1,8 +1,9 @@
 -- The feeling of being under water: rays of light, rising bubbles and schools of fish. A small, fixed number of them
 -- goes along with the player through every region whose look has `water`; nothing exists anywhere else.
 local Players = game:GetService("Players")
-local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
-local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
+local shared = game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared")
+local Layout = require(shared:WaitForChild("Layout"))
+local Tune = require(shared:WaitForChild("Tune"))
 local Clock = require(script.Parent:WaitForChild("Clock"))
 local Mesh = require(script.Parent:WaitForChild("Mesh"))
 local Stage = require(script.Parent:WaitForChild("Stage"))
@@ -81,7 +82,7 @@ local function fill(place: Wet, rays: number, bubbles: number, schools: number):
 			if piece.seg == place.water.fish then
 				for i = 1, schools do
 					local p = piece.part:Clone()
-					p.CastShadow = false
+					p.Size, p.CastShadow = piece.size, false
 					p.Parent = folder
 					table.insert(shoal, { part = p, center = piece.center, side = if i % 2 == 0 then 1 else -1, z = (i - 0.5) / schools * ROAD, turn = i * 1.9 })
 				end
@@ -97,7 +98,7 @@ local function fill(place: Wet, rays: number, bubbles: number, schools: number):
 	for i, s in shoal do
 		parts[#pearls + i] = s.part
 	end
-	local light, bright = -1, NumberSequence.new(1)
+	local light = -1
 	local function step(at: Vector3)
 		-- a scene has its own light and its cameras stand anywhere, so nothing may hang in front of them
 		local parent = if Stage.active then nil else workspace
@@ -110,7 +111,7 @@ local function fill(place: Wet, rays: number, bubbles: number, schools: number):
 		local want = Tune.get("waterRayLight")
 		if want ~= light then
 			light = want
-			bright = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 1 - want), NumberSequenceKeypoint.new(1, 1) })
+			local bright = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 1 - want), NumberSequenceKeypoint.new(1, 1) })
 			for _, r in shafts do
 				r.beam.Transparency = bright
 			end
