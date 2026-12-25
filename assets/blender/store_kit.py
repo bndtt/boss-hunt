@@ -78,7 +78,7 @@ def sun(d, e, col='#ffffff', soft=2):
 def lamp(at, e, col='#ffffff', r=1.0):
     l = bpy.data.lights.new('p', 'POINT'); l.energy = e; l.color = L(col); l.shadow_soft_size = r; o = bpy.data.objects.new('p', l); bpy.context.scene.collection.objects.link(o); o.location = B(at)
 def area(at, to, e, col='#ffffff', size=10):
-    l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.color = L(col); l.size = size; o = bpy.data.objects.new('a', l); bpy.context.scene.collection.objects.link(o); o.location = B(at); o.rotation_euler = (B(to) - B(at)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
+    l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.color = L(col); l.size = size; o = bpy.data.objects.new('a', l); bpy.context.scene.collection.objects.link(o); o.location = B(at); o.rotation_euler = (B(to) - B(at)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = o.visible_glossy = False
 def start(ambient='#202850', k=1.0, fog=None):
     fresh(); FOG.clear(); FOG.update(dict(col=None, near=0, far=1, top=None)); FOG.update(fog or {}); w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*L(ambient), 1); bg.inputs[1].default_value = k
 CAM = {}
