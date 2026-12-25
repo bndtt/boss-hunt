@@ -14,6 +14,8 @@ local function expect(label, got, want)
 	say(if got == want then "ok  " else "BAD ", label, if got == want then "" else `got {got}, wanted {want}`)
 end
 local first, last = C.regions[1], C.regions[#C.regions]
+-- the pause between wins is for people; this script would spend its whole time waiting
+N.Dev:InvokeServer("timing.winCooldown", 0)
 -- how far along the road the region of a creature is
 local function along(species)
 	return table.find(C.regions, (R.place(C, species)))
