@@ -135,6 +135,11 @@ function Farm.sync(state: any)
 			if not ok then
 				warn(`[BossHunt] could not place a resident: {problem}`)
 			end
+			local latest = Store.get()
+			if latest ~= state then
+				Farm.sync(latest)
+				return
+			end
 		end
 	end
 end

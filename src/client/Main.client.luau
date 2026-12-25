@@ -130,7 +130,8 @@ local function apply(state: any)
 	Stats.refresh(state)
 	Book.refresh(state)
 	Targets.refresh(state)
-	Farm.sync(state)
+	-- on its own: it waits for models, and by then this State is an old one that must not decide anything below
+	task.spawn(Farm.sync, state)
 	if not Flow.isBusy() then
 		Fx.gates(state)
 	end
