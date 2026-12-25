@@ -7,7 +7,7 @@ only = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 fresh()
 flat = Matrix(((0, 0, 1), (0, 1, 0), (1, 0, 0)))
 AQUA, GLOW, FOAM = '#38f0e6', '#8dfff2', two('#8fd8e6', '#ffffff')
-navy, coral = two('#0b1c44', '#3a74c8'), lambda p, n: mix(rgb('#d8345e'), rgb('#ffb0a0'), .5 + .5 * n[1] + .3 * n[0])
+navy, coral = two('#0b1c44', '#3a74c8'), lambda p, n: mix(rgb('#f0486e'), rgb('#ffc0ae'), .5 + .5 * n[1] + .3 * n[0])
 pearl = lambda p, n: mix(mix(rgb('#b9a4e0'), rgb('#fff6ec'), .55 + .5 * n[1]), rgb('#8ff0ea'), .55 * smooth(.2, .95, abs(n[2])))
 
 def blade(a, seg, spine, wid, th, inner, outer, edge=None, n=36, mat='c', glow=.09):
@@ -40,7 +40,7 @@ def curl(a, seg, at, start, r0, turns, w, sgn, col, mat='m'):
     a0 = math.radians(start); c = Vector((0, at[0], at[1])) + Vector((0, math.cos(a0 + sgn * math.pi / 2), math.sin(a0 + sgn * math.pi / 2))) * r0; pts = []
     for i in range(15):
         t = i / 14; g = a0 - sgn * math.pi / 2 + sgn * t * turns * math.tau; r = r0 * (1 - .8 * t); pts.append(c + Vector((0, math.cos(g) * r, math.sin(g) * r)))
-    a.add(seg, tube(pts, [w, w * .95, w * .7, w * .5, w * .25], col, 7, 26, .8, up=(1, 0, 0)), mat)
+    a.add(seg, tube(pts, [w, w * .95, w * .7, w * .5, w * .25], col, 6, 15, .8, up=(1, 0, 0)), mat)
 
 def link(c, d, o, L, W_, r, col):
     """One chain link along d; o = the direction its flat side faces."""
@@ -66,6 +66,9 @@ def tide():
     a.add('hold', plate(o, .62, water, flat, (0, 0, 0), .5, center=(0, 9.8)), 'c'); a.add('hold', plate([(-.16, 7.1), (-.3, 9.0), (-.2, 10.8), (0, 12.6), (.2, 10.8), (.3, 9.0), (.16, 7.1)], .74, AQUA, flat, (0, 0, 0), .5), 'g')
     for q in (1, -1): a.add('hold', tube([(0, 8.95, 1.28 * q), (0, 10.4, 1.02 * q), (0, 11.7, .62 * q), (0, 14.1, 0)], [.03, .07, .07, .02], GLOW, 5, 14), 'g')
 
+    a.add('hold', plate([(-.62, 6.5), (-.9, 7.6), (-.42, 7.45), (-.34, 8.5), (0, 7.9), (.34, 8.5), (.42, 7.45), (.9, 7.6), (.62, 6.5)], .92, gold, flat, (0, 0, 0), .35, center=(0, 7.1)))
+    for q in (1, -1):
+        for u in (1, -1): a.add('hold', tube([(q * .3, 8.7 + i * .42, u * (.42 - .035 * i + .09 * math.sin(i * 1.9))) for i in range(9)], [.02, .06, .07, .05, .01], '#e8ffff', 5, 22, up=(1, 0, 0)), 'g')
     # the outer blades are two waves about to break: curls of foam on their backs
     for q in (1, -1):
         sp = [(5.9, .8), (6.35, 2.3), (7.7, 3.45), (9.5, 3.55), (11.1, 2.8), (12.3, 2.35)]; w = [(.3, .3), (.62, .5), (.8, .62), (.66, .6), (.42, .42), (.02, .02)]
@@ -75,13 +78,13 @@ def tide():
         a.add('hold', tube([tuple(v) for v in out[3:32]], [.05, .17, .2, .15, .03], FOAM, 7, 28, up=(1, 0, 0)))
         for i, r, tn in ((8, .72, 1.1), (15, 1.0, 1.15), (22, .78, 1.1), (28, .5, 1.05)):
             f = fr[i]; d = f[1]; start = math.degrees(math.atan2(d.z, d.y)) + 34 * q; curl(a, 'hold', (out[i].y - d.y * .3, out[i].z - d.z * .3), start, r, tn, .27 * (r / .6) ** .5, q, FOAM)
-            curl(a, 'hold', (out[i].y - d.y * .22, out[i].z - d.z * .22), start - 6 * q, r * .74, .8, .36 * r, q, two('#0f6fc0', '#3fe0e6'), 'c')
+            curl(a, 'hold', (out[i].y - d.y * .22, out[i].z - d.z * .22), start - 6 * q, r * .66, .75, .28 * r, q, two('#0f6fc0', '#3fe0e6'), 'c')
     for z, d in ((.3, (.25, .7, 1)), (-.3, (-.25, .7, -1)), (.12, (1, .8, .35)), (-.12, (-1, .8, -.35))): branch(a, 'coral', (0, 4.7, z), d, 1.15, .23, 2, rnd)
     for y, d in ((2.3, (.5, .9, 1)), (3.5, (-.4, .9, -1)), (1.8, (-.6, 1, -.6))): branch(a, 'coral', (0, y, 0), d, .62, .13, 1, rnd)
 
     # living water climbs the shaft and swings wide under the blades
     hel = lambda ph: [(math.cos(g) * r, y, math.sin(g) * r) for g, r, y in ((ph + t * math.tau * 1.7, .42 + 1.75 * smooth(.2, 1, t), 1.7 + 4.6 * t) for t in (i / 22 for i in range(23)))]
-    for ph in (0, math.pi): a.add('spin', tube(hel(ph), [.02, .2, .3, .36, .34, .24, .02], two('#1580d8', '#6ff6ee'), 7, 54, .5), 't'); a.add('spin', tube([(x * 1.06, y + .16, z * 1.06) for x, y, z in hel(ph)[6:]], [.02, .07, .09, .08, .02], FOAM, 5, 40))
+    for ph in (0, math.pi): a.add('spin', tube(hel(ph), [.02, .2, .3, .36, .34, .24, .02], two('#1580d8', '#6ff6ee'), 6, 36, .5), 't'); a.add('spin', tube([(x * 1.06, y + .16, z * 1.06) for x, y, z in hel(ph)[6:]], [.02, .07, .09, .08, .02], FOAM, 4, 27))
     for i in range(12):
         t = i * 2.4; r = 1.2 + (i % 4) * .85; a.add('float', ball((math.sin(t) * 1.1, 5.2 + i * .72, math.cos(t) * r), .1 + .05 * (i % 3), AQUA if i % 2 else '#e8ffff', sub=1), 'g')
     return a
@@ -106,7 +109,7 @@ def anchor():
     for q, y, z, k, lean in ((-1, 6.9, -5.1, 1.25, 14), (1, 7.4, 4.1, .92, -14)):
         m = Matrix.Rotation(math.radians(lean), 3, 'X') @ flat; o = [(0, -2.9), (.5, -1.6), (1.55, -.35), (.95, .1), (.7, 1.1), (0, 1.5), (-.7, 1.1), (-.95, .1), (-1.55, -.35), (-.5, -1.6)]; a.add('hold', plate([(u * k, v * k) for u, v in o], .8 * k, deep, m, (0, y, z), .45), 'c'); a.add('hold', plate([(u * k, v * k) for u, v in [(0, -2.0), (.32, -.7), (.0, .8), (-.32, -.7)]], .95 * k, AQUA, m, (0, y, z), .5), 'g')
         a.add('hold', tube([Vector((0, y, z)) + m @ Vector((u * k, v * k, 0)) for u, v in [(-1.55, -.35), (-.5, -1.6), (0, -2.9), (.5, -1.6), (1.55, -.35)]], [.02, .07, .09, .07, .02], GLOW, 5, 20), 'g')
-    fr = blade(a, 'hold', [(11.9, -1.0), (11.3, -3.4), (9.9, -5.4), (7.8, -6.9), (5.3, -7.5)], [(.02, .02), (.75, .55), (1.9, .85), (1.3, .7), (.02, .02)], .5, '#0b1430', '#2e6fc0', None, 40)
+    fr = blade(a, 'hold', [(12.1, -.7), (11.5, -3.1), (10.0, -5.3), (7.8, -6.8), (5.2, -7.5)], [(.02, .02), (.7, .42), (1.4, .72), (1.8, .85), (1.5, .74), (.8, .45), (.02, .02)], .5, '#0b1430', '#2e6fc0', None, 40)
     side = 1 if (fr[20][0] + fr[20][2]).length > fr[20][0].length else -1; edge = [f[0] + f[2] * (f[4] if side > 0 else -f[3]) for f in fr]; a.add('hold', tube([tuple(v) for v in edge[::2]], [.03, .12, .14, .12, .03], AQUA, 5, 40, up=(1, 0, 0)), 'g')
     for i in range(4): t = .2 + i * .2; p = Vector((0, 9.95 - 2.3 * t ** 2.2, 1.0 + 3.6 * t)); d = Vector((0, 1 - .55 * t, .35 + t)).normalized(); a.add('hold', spike(p + d * .4, p + d * (2.0 - .22 * i) + Vector((0, 0, .5)), .36, deep, (0, .1, -.1), .5, 5, 5), 'c')
 
