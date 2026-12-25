@@ -60,7 +60,7 @@ function Strikes.room(weapon: string, win: boolean, h: number, r: number): (numb
 		return r + 13, r + 11
 	elseif weapon == "SunSpear" then
 		return r + math.max(20, h * 0.9), 0
-	elseif weapon == "JinguBang" then
+	elseif weapon == "JinguBang" or weapon == "StormRing" or weapon == "DragonScythe" then
 		return r + math.max(16, h * 0.55), 0
 	end
 	return r + AFTER, 0
@@ -771,6 +771,308 @@ local function jinguBang(ctx)
 	ctx.stay = ground
 end
 
+-- ============================================================ STORM RING: "Eye of the Storm"
+-- Puts the middle of the ring at `at`; turn says how its axis (x) lies.
+local function ringAt(ring, at: Vector3, turn: CFrame)
+	ring.cf = CFrame.new(at) * turn * CFrame.new(0, -4.6 * ring.scale, 0)
+end
+local FLAT = CFrame.Angles(0, 0, math.rad(90))
+
+local function stormRing(ctx)
+	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
+	local turq, sand = Weapons.color.StormRing, Color3.fromRGB(255, 214, 140)
+	local ground = G + F * ctx.ahead
+	rig:place(face(ground, G))
+	Weapons.hide(ctx.char, true)
+	local ring = Weapons.prop("StormRing")
+	ring.scale, ring.rush = 0.72, 8
+	local over = ground + UP * 9.5
+	Stage.grade({ b = -0.02, c = 0.2, s = 0, tint = Color3.fromRGB(255, 226, 180) }, 0.25)
+
+	-- It lifts out of the hand and the sand begins to follow it round.
+	rig:pose(POSE.raise, 0.2, Ease.back)
+	local rise = if ctx.full then 0.85 else 0.2
+	if ctx.full then
+		Stage.dolly(ground - F * 6 + R * 5 + UP * 0.9, ground - F * 9 + R * 3 + UP * 1.4, ground + UP * 4, over - UP * 1.5, rise, 52, 64, Ease.out, 6)
+		for i = 1, 3 do
+			Clock.later(i * 0.2, function()
+				Vfx.ring(CFrame.new(ground + UP * 0.3), 9 + i * 2, 2, 0.5, if i == 2 then turq else sand, "wave", 3)
+				Vfx.burst(ground + UP * 0.4, "dust", 10, sand, 0.7)
+				Stage.shake(0.2 + 0.08 * i)
+			end)
+		end
+	else
+		Stage.look(ground + F * 8 + R * 7 + UP * 3, M:Lerp(over, 0.4), 62)
+	end
+	Clock.run(rise, function(a)
+		local e = Ease.both(a)
+		ring.scale = 0.72 + 0.5 * e
+		ring.rush = 8 + 26 * a
+		ringAt(ring, (ground + UP * 3.4):Lerp(over, e), CFrame.lookAt(Vector3.zero, -F) * CFrame.identity:Lerp(FLAT, e))
+	end)
+
+	-- Thrown flat, it circles the prey and drags a sandstorm up around it.
+	rig:pose(POSE.throwOut, 0.08)
+	Snd.play("whoosh", 0.6, 0.9)
+	Stage.shake(0.45)
+	local far = math.max(38, h * 1.5)
+	local size = math.clamp((r + 6) / 6, 1.4, 5)
+	local reach = r + 3.4 * size
+	local turns = if ctx.full then 2.6 else 0.9
+	local storm = if ctx.full then 1.35 else 0.4
+	local base = math.atan2((ground - G):Dot(R), (ground - G):Dot(F))
+	Stage.shot(function(t)
+		local a = 0.85 - t * 0.55
+		return CFrame.lookAt(G + (F * math.cos(a) + R * math.sin(a)) * far + UP * (h * 0.25 + 2 + t * h * 0.18), G + UP * h * (0.42 + 0.1 * t)), 72
+	end)
+	local trail = Vfx.trail(ring.parts[1], V(0, 0, -1.4), V(0, 0, 1.4), turq, 0.28)
+	local dust, stopDust = Vfx.stream(CFrame.new(G + UP * 2), "dust", if ctx.full then 70 else 30, sand, 1 + r * 0.08, V(r * 2.4, 2, r * 2.4))
+	local wallsMade = 0
+	Clock.run(storm, function(a)
+		local e = Ease.both(a)
+		local angle = base + turns * math.pi * 2 * e
+		local at = G + (F * math.cos(angle) + R * math.sin(angle)) * reach + UP * (h * 0.12 + h * 0.75 * e + 2)
+		if a < 0.18 then
+			at = over:Lerp(at, Ease.both(a / 0.18))
+		end
+		ring.scale = 1.2 + (size - 1.2) * math.min(1, a * 3)
+		ring.rush = 40
+		ringAt(ring, at, CFrame.lookAt(Vector3.zero, G * V(1, 0, 1) - at * V(1, 0, 1)) * CFrame.Angles(math.rad(18), 0, 0) * FLAT)
+		c.lift = h * 0.1 * e
+		c.shake = 0.1 * a
+		local want = math.floor(a * (if ctx.full then 9 else 3))
+		while wallsMade < want do
+			wallsMade += 1
+			local y = h * (0.1 + 0.95 * (wallsMade / (if ctx.full then 9 else 3)))
+			Vfx.play("wave", 0.8, { color = if wallsMade % 3 == 0 then turq else sand }, function(k)
+				local s = (r + 5) * (1.25 - 0.3 * k) + y * 0.12
+				return CFrame.new(G + UP * y) * CFrame.Angles(0, k * 6 + wallsMade, 0), V(s, 3 + h * 0.06, s), 0.72 + 0.28 * k ^ 1.5
+			end)
+			Stage.shake(0.3)
+		end
+	end)
+	trail.Enabled = false
+
+	-- The eye: every sound stops. Far above, the ring lies flat, wide enough to swallow the whole creature.
+	Stage.grade({ b = -0.04, c = 0.3, s = -0.6, tint = Color3.fromRGB(200, 250, 240) }, 0.06)
+	stopDust()
+	dust.Name = "done"
+	c.still = true
+	local wide = (r + 5) / 2.4
+	local high = G + UP * (h * 1.35 + 14)
+	ring.scale = wide
+	ring.rush = 2
+	ringAt(ring, high, FLAT)
+	if ctx.full then
+		Stage.look(G + F * (r + 9) + R * (r + 4) + UP * 1.4, high - UP * h * 0.35, 84, -5)
+		Vfx.play("beam", 0.62, { color = turq }, function(a)
+			local s = 0.3 + 1.6 * Ease.out5(a)
+			return CFrame.new(G), V(s, h * 1.35 + 14, s), 0.25 + 0.5 * a
+		end)
+		Vfx.play("circle", 0.62, { color = turq }, function(a)
+			local s = (r + 6) * Ease.back(math.min(1, a * 2.4))
+			return CFrame.new(G + UP * 0.15) * CFrame.Angles(0, a * 2, 0), V(s, s, s), math.max(0.05, a - 0.75) * 4
+		end)
+		local eye = high - UP * 1.2
+		Clock.later(0.2, function()
+			Vfx.star(eye, 14 + r, 0.35, WHITE, 8)
+		end)
+	end
+	Clock.run(if ctx.full then 0.6 else 0.18, function(a)
+		ringAt(ring, high + UP * 1.5 * a, FLAT * CFrame.Angles(a * 1.2, 0, 0))
+	end)
+
+	-- It drops, and closes.
+	Stage.lines(0.9, turq)
+	Snd.play("whoosh", 0.5, 1)
+	local waist = G + UP * h * 0.42
+	local eye = G + F * far * 0.78 + R * far * 0.7 + UP * math.max(3, h * 0.24)
+	Stage.look(eye, G + UP * h * 0.5, 80, 4)
+	ring.rush = 60
+	Clock.run(if ctx.full then 0.15 else 0.1, function(a)
+		ringAt(ring, high:Lerp(waist, Ease.inn(a)), FLAT)
+	end)
+	Clock.run(0.07, function(a)
+		ring.scale = wide * (1 - 0.72 * a)
+		ringAt(ring, waist, FLAT)
+	end)
+	Stage.lines(0)
+	impact(ctx, turq, sand)
+	Stage.grade({ c = 0.14, s = 0.15, tint = Color3.fromRGB(255, 240, 210) }, 0.2)
+	Stage.dolly(eye, eye + (eye - G).Unit * 6, waist, M + UP * h * 0.1, 0.8, 84, 64, Ease.out5)
+	for i = 1, if ctx.full then 4 else 2 do
+		Clock.later((i - 1) * 0.06, function()
+			Vfx.ring(CFrame.new(waist) * CFrame.Angles(math.rad(6 * (i - 2)), 0, 0), 2, far * (0.3 + 0.13 * i), 0.55, if i % 2 == 0 then sand else turq, if i % 2 == 0 then "ringFat" else "ring", 1)
+		end)
+	end
+	Vfx.shards(waist, { shape = "rockA", count = if ctx.full then 26 else 10, color = sand, speed = 60, up = 20, gravity = 70, size = math.clamp(h * 0.05, 0.5, 1.7), life = 1.2, material = Enum.Material.Sandstone, floor = 0.2 })
+	Vfx.burst(G + UP, "dust", 40, sand, 1.8)
+	Clock.wait(if ctx.full then 0.6 else 0.3)
+
+	-- It comes home like a boomerang.
+	rig:pose(POSE.raise, 0.18)
+	local s0 = ring.scale
+	Clock.run(if ctx.full then 0.36 else 0.22, function(a)
+		local e = Ease.both(a)
+		local hand = Weapons.handCFrame(ctx.char) or CFrame.new(ground)
+		ring.scale = s0 + (0.72 - s0) * Ease.out(a)
+		ring.rush = 60 - 55 * a
+		local home = hand * CFrame.new(0, 4.6 * ring.scale, 0)
+		ringAt(ring, waist:Lerp(home.Position, e) + R * math.sin(a * math.pi) * 9 + UP * math.sin(a * math.pi) * 3, FLAT:Lerp(hand.Rotation, e))
+	end)
+	Weapons.drop(ring)
+	Weapons.hide(ctx.char, false)
+	rig:pose(POSE.hero, 0.2)
+	Vfx.star(ground + UP * 4, 4, 0.25, turq)
+	ctx.stay = ground
+end
+
+-- ============================================================ DRAGON SCYTHE: "Harvest of the Crater"
+local function dragonScythe(ctx)
+	local rig, c, G, M, F, R, h, r = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.h, ctx.r
+	local lava, hot = Weapons.color.DragonScythe, Color3.fromRGB(255, 226, 120)
+	local ground = G + F * ctx.ahead
+	local wp = Weapons.held(ctx.char)
+	rig:place(face(ground, G))
+	Stage.grade({ b = -0.04, c = 0.22, s = 0.05, tint = Color3.fromRGB(255, 190, 160) }, 0.25)
+
+	-- Quiet: low, the blade behind him, the ground under it starting to glow.
+	rig:pose(POSE.iai, if ctx.full then 0.3 else 0.12)
+	if ctx.full then
+		wp.rush = 5
+		Stage.dolly(ground - F * 7.5 + R * 4 + UP * 0.8, ground - F * 6 + R * 6 + UP * 1.6, ground + UP * 2.4, ground + UP * 3.2, 0.9, 50, 42, Ease.out, -7)
+		local embers, stop = Vfx.stream(CFrame.new(ground + UP * 0.6), "fire", 70, lava, 0.7, V(22, 1, 22))
+		Vfx.play("circle", 0.95, { color = lava }, function(a)
+			return CFrame.new(ground + UP * 0.12) * CFrame.Angles(0, -a * 1.8, 0), 8.5 * Ease.out5(math.min(1, a * 2)), math.max(0.05, (a - 0.75) * 4)
+		end)
+		Clock.wait(0.78)
+		stop()
+		embers.Name = "done"
+	else
+		Stage.look(ground + F * 7 + R * 8 + UP * 2.6, M, 60)
+		Clock.wait(0.12)
+	end
+
+	-- Gone in a gust of embers, and up in front of a burning moon.
+	local up = ground - F * 2 + UP * math.max(h * 0.75, 11)
+	afterimage(ctx, face(ground, G), lava, 0.3)
+	Vfx.burst(ground + UP * 2, "fire", 34, lava, 1.3)
+	Snd.play("whoosh", 0.6, 0.9)
+	rig:pose(POSE.throwBack, 0.1)
+	rig:place(face(up, G))
+	Weapons.hide(ctx.char, true)
+	local scythe = Weapons.prop("DragonScythe")
+	local grown = math.clamp((up - M).Magnitude / 7.4, 1.5, 6)
+	scythe.scale = 0.72
+	-- the shaft points along `out`, the cutting edge leads along `way`
+	local function swing(hub: Vector3, out: Vector3, way: Vector3)
+		scythe.cf = CFrame.fromMatrix(hub, out:Cross(-way), out, -way)
+	end
+	local line = (M - up).Unit
+	local across = line:Cross(UP).Unit
+	if across:Dot(R) < 0 then
+		across = -across
+	end
+	-- degrees round from the line to the prey; the sweep runs from one side to the other
+	local function sweep(deg: number)
+		local a = math.rad(deg)
+		local out = line * math.cos(a) + across * math.sin(a)
+		swing(up, out, line * -math.sin(a) + across * math.cos(a))
+	end
+	if ctx.full then
+		local moon = CFrame.lookAt(up + F * 26 + UP * 10, up)
+		-- between hunter and prey, so it must not back into the prey
+		local from = up - F * 9 - UP * 3 + R * 2
+		Stage.dolly(from, from - F * 3, up + UP * 3, up + UP * 4.5, 1.0, 82, 92, Ease.out, 5)
+		Vfx.play("beam", 1.0, { color = lava }, function(a)
+			local s = 15 * Ease.back(math.min(1, a * 2.4))
+			return moon * CFrame.Angles(math.rad(90), 0, 0), V(s, 0.15, s), math.max(0, a - 0.85) * 6
+		end)
+		Vfx.play("rays", 1.0, { color = hot, trans = 0.4 }, function(a)
+			return moon * CFrame.new(0, 0, 1.2) * CFrame.Angles(0, 0, a * 0.7), V(44, 44, 1) * Ease.out5(math.min(1, a * 1.6)), 0.5 + 0.5 * math.max(0, a - 0.8) * 5
+		end)
+		Clock.run(0.92, function(a)
+			-- flat across the moon, so its outline is the whole picture
+			scythe.scale = 0.72 + 0.4 * Ease.elastic(math.max(0, a - 0.2) / 0.8)
+			scythe.cf = CFrame.lookAt(up + UP * 0.5, up + UP * 0.5 + across) * CFrame.Angles(math.rad(24 - 16 * Ease.out(a)), 0, 0)
+			rig:place(face(up + UP * math.sin(a * 3) * 0.6, G))
+			if a > 0.3 and a < 0.34 then
+				Stage.shake(0.5)
+			end
+		end)
+	else
+		Stage.look(up + F * 9 + R * 8 + UP * 2, M:Lerp(up, 0.4), 68)
+		Clock.run(0.18, function(a)
+			scythe.scale = 0.72 + (grown - 0.72) * Ease.out(a)
+			sweep(-140)
+		end)
+	end
+
+	-- One harvest. The eye keeps only the crescent.
+	rig:pose(POSE.cutThrough, 0.07)
+	Snd.play("whoosh", 0.45, 1)
+	local far = math.max(38, h * 1.5)
+	local side = G + R * far * 0.95 + F * far * 0.4 + UP * h * 0.5
+	Stage.look(side, M, 74, 7)
+	Stage.lines(1, hot)
+	local tip = Vfx.trail(scythe.parts[1], V(0, 0, -3), V(0, 0, 3), lava, 0.2)
+	Clock.run(if ctx.full then 0.2 else 0.1, function(a)
+		scythe.scale = grown
+		sweep(-130 + 250 * Ease.inn(a))
+	end)
+	tip.Enabled = false
+	local plane = CFrame.fromMatrix(up, across, line:Cross(across) * -1, -line)
+	for i = 1, if ctx.full then 3 else 1 do
+		Vfx.slash(plane * CFrame.new(0, (i - 2) * 1.4, 0), (up - M).Magnitude * (1.05 + i * 0.14), 0.2 + i * 0.05, if i == 2 then hot else lava, "slash", 2.4)
+	end
+	Stage.shake(0.6)
+	Stage.lines(0)
+	c.still = true
+
+	-- Silence. He lands with his back to it; a red line opens slowly.
+	Stage.grade({ b = -0.06, c = 0.32, s = -0.7, tint = Color3.fromRGB(255, 206, 190) }, 0.05)
+	scythe.model.Parent = nil
+	Weapons.hide(ctx.char, false)
+	wp = Weapons.held(ctx.char)
+	rig:place(CFrame.lookAt(ground, ground + F))
+	rig:pose(POSE.sheathe, 0.08)
+	local near = ground + F * 9 + R * 4.4 + UP * 1.7
+	Stage.dolly(near, near + F * 0.8, ground + UP * 3, ground + UP * 3.4 - F * 2, 1, 44, 40, Ease.linear, -4)
+	Vfx.play("beam", if ctx.full then 1.1 else 0.3, { color = hot }, function(a)
+		local grow = Ease.out5(math.min(1, a * 4))
+		return CFrame.lookAt(M, M + F) * CFrame.Angles(0, 0, math.rad(72)) * CFrame.new(0, -(r + 4) * grow, -r * 0.5), V(0.09, (r + 4) * 2 * grow, 0.09), 0
+	end)
+	Clock.wait(if ctx.full then 0.55 else 0.16)
+
+	-- The crater bites: teeth of hot rock close over it, and the lava comes up through them.
+	local eye = G + F * far * 0.85 + R * far * 0.7 + UP * math.max(2, h * 0.12)
+	Stage.look(eye, G + UP * h * 0.42, 78, -4)
+	Vfx.fangs(G, r + 3, if ctx.full then 14 else 8, math.clamp(h * 0.5, 4, 22), if ctx.full then 1.1 else 0.7, Color3.fromRGB(70, 40, 60))
+	Vfx.fangs(G, r + 7, if ctx.full then 18 else 0, math.clamp(h * 0.26, 3, 12), 1.0, Color3.fromRGB(196, 70, 30))
+	Stage.shake(0.7)
+	Snd.play("boom", 0.8, 0.7)
+	Clock.wait(if ctx.full then 0.17 else 0.08)
+	impact(ctx, lava, hot)
+	Stage.grade({ b = 0.02, c = 0.16, s = 0.2, tint = Color3.fromRGB(255, 226, 200) }, 0.15)
+	for i, w in { 1, 0.55 } do
+		Vfx.play("beam", 0.8, { color = if i == 1 then lava else hot }, function(a)
+			local s = (r + 2) * w * (if a < 0.15 then Ease.out(a / 0.15) else 1 - Ease.inn((a - 0.15) / 0.85))
+			return CFrame.new(G - UP * 3), V(s, h * 2.2 * Ease.out5(math.min(1, a * 2)) + 0.1, s), if i == 1 then 0.3 + 0.5 * a else 0.05
+		end)
+	end
+	Stage.dolly(eye, eye + (eye - G).Unit * far * 0.2, G + UP * h * 0.5, G + UP * h * 0.75, 0.85, 82, 64, Ease.out5)
+	Vfx.shards(G + UP * 2, { shape = "rockB", count = if ctx.full then 30 else 12, color = Color3.fromRGB(255, 120, 50), color2 = Color3.fromRGB(60, 40, 60), speed = 46, up = 62, gravity = 95, size = math.clamp(h * 0.055, 0.6, 1.8), life = 1.5, material = Enum.Material.Slate, floor = 0.2 })
+	Vfx.burst(G + UP * 2, "fire", 50, lava, 2)
+	local embers, stop = Vfx.stream(CFrame.new(M), "fire", 90, lava, 1.3, V(r * 2, h, r * 2))
+	Clock.wait(if ctx.full then 0.72 else 0.34)
+	stop()
+	embers.Name = "done"
+	Weapons.drop(scythe)
+	rig:pose(POSE.hero, 0.22)
+	wp.rush = 1
+	ctx.stay = ground
+end
+
 -- Too weak: the weapon rings off it like a bell, and it barely notices.
 local function bounceOff(ctx)
 	local rig, c, G, M, F, R, r, h = ctx.rig, ctx.creature, ctx.G, ctx.M, ctx.F, ctx.R, ctx.r, ctx.h
@@ -804,8 +1106,9 @@ end
 local NIGHT = {
 	JadeSaber = Color3.fromRGB(150, 235, 235), SunSpear = Color3.fromRGB(255, 176, 170),
 	ThunderHammer = Color3.fromRGB(176, 200, 255), JinguBang = Color3.fromRGB(255, 190, 205),
+	StormRing = Color3.fromRGB(255, 214, 160), DragonScythe = Color3.fromRGB(255, 130, 120),
 }
-local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thunderHammer, JinguBang = jinguBang }
+local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thunderHammer, JinguBang = jinguBang, StormRing = stormRing, DragonScythe = dragonScythe }
 
 type Request = { character: Model, creature: any, result: any, onImpact: (() -> ())?, full: boolean? }
 function Strikes.play(q: Request)

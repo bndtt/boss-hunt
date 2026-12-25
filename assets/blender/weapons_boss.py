@@ -1,11 +1,12 @@
-"""The Volcano Dragon's scythe: he bites a huge crescent of black glass, his body coils down the shaft.
-   blender -b --factory-startup --python-exit-code 1 -P assets/blender/scythe.py [-- export]"""
+"""The two boss weapons Artemis' bosses give: the Sand Colossus' Storm Ring and the Volcano Dragon's scythe.
+   blender -b --factory-startup --python-exit-code 1 -P assets/blender/weapons_boss.py"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from kit import *
 from parts import *
 fresh()
 flat = Matrix(((0, 0, 1), (0, 1, 0), (1, 0, 0)))
 HOT, MID, DEEP = '#ffb43a', '#ff6a14', '#d8260c'
+turq, sand = '#5ff5e0', two('#a06a34', '#ffe3a6')
 skin, horn, mane = two('#2a0c14', '#c8341f'), two('#1c1424', '#ffcf6a'), two('#a8201c', '#ffb03c')
 
 def crescent(a, seg, spine, back, edge, th, n=40, teeth=()):
@@ -32,7 +33,22 @@ def crescent(a, seg, spine, back, edge, th, n=40, teeth=()):
         a.add(seg, plate([(v.z, v.y) for v in o], th * .9, two('#0d0814', '#4a3578'), flat, ridge=.6), 'c')
     return P, tops
 
-s = Asset('Wingreaper').seg('hold', (0, 0, 0)).seg('float', (0, 8, 0), 'hold')
+# ================================================= STORM RING: a ring blade that turns around a floating pyramid
+a2 = Asset('StormRing').seg('hold', (0, 0, 0)).seg('spin', (0, 4.6, 0), 'hold').seg('eye', (0, 4.6, 0), 'hold')
+a2.add('hold', tube([(0, -1.5, 0), (0, 0, 0), (0, 1.1, 0)], [.17, .18, .24], '#5a1424', 8, 5)); wrap(a2, -1.2, .9, .2, '#ffcf4a', '#7a1f30'); a2.add('hold', lathe([(.01, -1.0), (.24, -.45), (.4, -.1), (.2, .12)], gold, 4, (0, -1.5, 0), hard=15)); C = Vector((0, 4.6, 0))
+arc = [(0, C.y + math.cos(t) * 3.0, math.sin(t) * 3.0) for t in (math.radians(180 + 38 * i / 4) for i in range(5))]; [a2.add('hold', tube([(0, 1.0, 0)] + [(x, y, z * q) for x, y, z in arc[1:]], [.3, .3, .26, .2, .05], gold, 7, 12)) for q in (1, -1)]
+a2.add('spin', ring(2.75, .22, gold, tuple(C), rot(0, 0, 90), 40, 6, 30)); a2.add('spin', ring(2.4, .07, turq, tuple(C), rot(0, 0, 90), 36, 5), 'g')
+for i in range(8):
+    t = i / 8 * math.tau; m_ = Matrix.Rotation(t, 3, 'X'); o = [(-.75, 2.75), (.55, 2.75), (1.35, 3.35), (1.1, 4.7), (.35, 3.75), (-.35, 3.3)]; pts = [Vector((0, y, x)) for x, y in o]; bm = bmesh.new(); th = .16; mid = Vector((0, 3.25, .25)); vs = [bm.verts.new(B(C + m_ @ v)) for v in pts]; ap = [bm.verts.new(B(C + m_ @ (mid + Vector((s_ * th, 0, 0))))) for s_ in (1, -1)]
+    for j in range(6): [bm.faces.new((vs[j], vs[(j + 1) % 6], q)) for q in ap]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); a2.add('spin', Shape(bm, sand if i % 2 else (lambda p, n: mix(rgb('#b06a14'), rgb('#fff0b0'), .5 + .4 * abs(n[0]))), 15)); a2.add('spin', tube([tuple(C + m_ @ pts[k]) for k in (1, 2, 3)], [.05, .07, .01], turq, 5, 8), 'g')
+a2.add('eye', lathe([(1.15, 0), (.02, 1.5)], sand, 4, tuple(C + Vector((0, -.35, 0))), rot(0, 45, 0), 15)); a2.add('eye', lathe([(.02, 0), (1.15, .75)], two('#6b4426', '#c99658'), 4, tuple(C + Vector((0, -1.15, 0))), rot(0, 45, 0), 15)); a2.add('eye', ring(1.02, .09, turq, tuple(C + Vector((0, -.37, 0))), None, 4, 4), 'g')
+for q in (1, -1): e = plate([(-.42, 0), (-.2, .2), (.0, .26), (.2, .2), (.42, 0), (.2, -.16), (0, -.2), (-.2, -.16)], .16, '#ffe36a', rot(0, 90, 0) @ rot(-26, 0, 0), (.58 * q, 4.55, 0)); a2.add('eye', e, 'g')
+for i in range(9): t = i / 9 * math.tau * 1.6; r_ = .5 + i * .16; a2.add('eye', rock((math.cos(t) * r_, 1.6 + i * .22, math.sin(t) * r_), (.22, .24, .22), sand, 30 + i, 9))
+
+
+# ================================================= DRAGON SCYTHE: he bites a crescent of black glass, his body coils down the shaft
+s = Asset('DragonScythe').seg('hold', (0, 0, 0)).seg('float', (0, 8, 0), 'hold')
 shaft = [(0, -5.0, .5), (0, -2.4, -.05), (0, 0, 0), (0, 3.4, .22), (0, 6.6, .3), (0, 9.0, .3)]
 s.add('hold', tube(shaft, [.13, .17, .18, .2, .22, .3], two('#17101f', '#5a4a72'), 8, 20, hard=25)); wrap(s, -1.0, .9, .2, '#ffb43a', '#7a1420')
 for y, z in ((-4.2, .32), (-1.5, .0), (1.25, .05)): s.add('hold', lathe([(.2, -.22), (.34, -.12), (.26, 0), (.34, .12), (.2, .22)], gold, 8, (0, y, z), hard=18))
@@ -58,7 +74,5 @@ for q in (1, -1):
 for i in range(8):
     t = i / 7; p = Vector((0, 6.9 - 3.2 * t + 1.6 * math.sin(t * 3.1), -2.2 - 6.6 * t)); s.add('float', lathe([(.01, -.26), (.15 - .04 * (i % 3), 0), (.01, .42)], HOT if i % 2 else MID, 4, (.5 * math.sin(i * 2.3), p.y, p.z), rot(20 * (i % 3), 0, 0), hard=10), 'g')
 
-s.bake(); print(s.name, s.tris(), 'tris')
-if 'export' in sys.argv: s.export()
-fresh(); s.to_scene(at=(0, -2.6, 0)); render(ROOT / 'assets/preview/scythe_side.png', (-28, 1, 0), (0, 0.6, -3.4), ortho=20, size=(1000, 1000), bg=(.16, .18, .28), ground=False)
-fresh(); s.to_scene(at=(0, -2.6, 0)); render(ROOT / 'assets/preview/scythe_34.png', (-20, 7, -22), (0, 0.6, -3.4), ortho=20, size=(1000, 1000), bg=(.16, .18, .28), ground=False)
+for a, mid, span, look, size in ((a2, 3.4, 13.5, (0, 0, -.6), 900), (s, 2.6, 20, (0, .6, -3.4), 1000)):
+    a.bake().export(); fresh(); a.to_scene(at=(0, -mid, 0)); render(ROOT / f'assets/preview/{a.name}.png', (-24, 5, -14), look, ortho=span, size=(size, 1000), bg=(.16, .18, .28), ground=False)

@@ -15,7 +15,8 @@ local Choice = {}
 -- A tap that was skipping the soul opening must not land on a button that just appeared.
 local ARM_SECONDS = 0.45
 
-local gui = Screen.gui("BossHuntChoice", 20)
+-- above the show's own layer (Stage, 40), whose cinema bars and "BIG!" would cover the cards
+local gui = Screen.gui("BossHuntChoice", 45)
 
 local root: Frame? = nil
 local main: Frame? = nil

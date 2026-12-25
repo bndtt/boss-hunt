@@ -380,23 +380,28 @@ test("only a boss gives a first win or a reward", function()
 	equal(result.reward, nil)
 end)
 
-test("a boss without a reward gives no weapon and does not fail", function()
-	for _, region in { DESERT, LAVA } do
+test("every boss gives its own weapon, once, and it is not for sale", function()
+	for _, region in Config.regions do
 		local ctx = context()
 		local profile = Session.new(ctx)
-		equal(region.reward, nil)
 		local result = win(ctx, profile, region.boss)
-		equal(result.firstKing, true, "still the first win over it")
-		equal(result.reward, nil)
-		local owned = {}
-		for id in profile.owned do
-			table.insert(owned, id)
-		end
-		equal(table.concat(owned, ","), "JadeSaber")
-		equal(Session.snapshot(ctx, profile).seals[region.boss], true)
-		absorbPending(ctx, profile)
-		equal(win(ctx, profile, region.boss).firstKing, false)
+		equal(result.firstKing, true)
+		equal(result.reward, region.reward)
+		equal(profile.owned[region.reward], true)
+		equal(Rules.weaponPrice(Config, region.reward), nil)
 	end
+end)
+
+test("a boss without a reward gives no weapon and does not fail", function()
+	local reward = DESERT.reward
+	DESERT.reward = nil
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local result = win(ctx, profile, DESERT.boss)
+	DESERT.reward = reward
+	equal(result.firstKing, true, "still the first win over it")
+	equal(result.reward, nil)
+	equal(profile.owned[reward], nil)
 end)
 
 test("the reward weapon knows which boss gives it", function()
@@ -489,12 +494,11 @@ test("the Desert comes second, with five steps and a boss", function()
 	end
 end)
 
-test("Lava comes third and last, with five steps, a boss and no reward yet", function()
+test("Lava comes third and last, with five steps and a boss", function()
 	equal(#Config.regions, 3)
 	equal(LAVA.id, "Lava")
 	equal(table.concat(LAVA.species, ","), "FireLizard,MagmaTurtle,LavaHound,ObsidianKnight,BullDemon")
 	equal(LAVA.boss, "VolcanoDragon")
-	equal(LAVA.reward, nil)
 	for step, species in LAVA.species do
 		local region, found = Rules.place(Config, species)
 		equal(region.id, "Lava")

@@ -5,6 +5,7 @@ local Weapons = {}
 Weapons.color = {
 	JadeSaber = Color3.fromRGB(56, 255, 136), SunSpear = Color3.fromRGB(255, 132, 22),
 	ThunderHammer = Color3.fromRGB(110, 205, 255), JinguBang = Color3.fromRGB(255, 164, 38),
+	StormRing = Color3.fromRGB(70, 240, 220), DragonScythe = Color3.fromRGB(255, 96, 30),
 }
 
 local held: { [Model]: any } = {}
@@ -12,8 +13,15 @@ local props = {}
 
 local function motion(p, t: number, speed: number)
 	local id = p.asset.pieces and p.kind
+	p.turned = (p.turned or 0) + Clock.dt * speed
+	if id == "StormRing" then
+		-- its own running angle: speed times total time would jump whenever the speed changes
+		p.pose.spin = CFrame.Angles(p.turned * 1.1, 0, 0)
+		p.pose.eye = CFrame.new(0, math.sin(t * 2) * 0.18, 0) * CFrame.Angles(0, t * 0.9, 0)
+		return
+	end
 	p.pose.spin = if id == "JinguBang" then CFrame.Angles(0, t * 3 * speed, 0) else CFrame.Angles(0, 0, t * 1.5 * speed)
-	p.pose.float = CFrame.new(0, math.sin(t * 2.4) * 0.16, 0) * (if id == "JadeSaber" then CFrame.Angles(math.sin(t * 1.3) * 0.05, 0, 0) else CFrame.Angles(0, t * 0.8, 0))
+	p.pose.float = CFrame.new(0, math.sin(t * 2.4) * 0.16, 0) * (if id == "JadeSaber" then CFrame.Angles(math.sin(t * 1.3) * 0.05, 0, 0) elseif id == "DragonScythe" then CFrame.Angles(math.sin(t * 1.1) * 0.03, 0, 0) else CFrame.Angles(0, t * 0.8, 0))
 end
 
 -- A free weapon the effects can throw, spin and scale. Origin at the grip, long axis +y, edge -z.

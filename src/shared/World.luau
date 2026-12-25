@@ -15,8 +15,9 @@ local WILD = 700 -- ground runs on past the cliffs so the woods behind them stan
 local function part(size: Vector3, cf: CFrame, color: Color3, o: { [string]: any }?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
-	p.Size, p.CFrame, p.Color = size, cf, color
-	p.Material = Enum.Material.SmoothPlastic
+	-- smooth plastic mirrors the low sun as a blinding white patch; plaster does not, but shows colours a little darker
+	p.Material = Enum.Material.Plaster
+	p.Size, p.CFrame, p.Color = size, cf, Color3.new(math.min(1, color.R * 1.12), math.min(1, color.G * 1.12), math.min(1, color.B * 1.12))
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	for k, v in o or {} do
 		(p :: any)[k] = v
