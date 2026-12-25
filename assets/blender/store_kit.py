@@ -76,7 +76,7 @@ def solid(shape, **mk):
 def sun(d, e, col='#ffffff', soft=2):
     l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = L(col); l.angle = math.radians(soft); o = bpy.data.objects.new('s', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = B(d).to_track_quat('Z', 'Y').to_euler()
 def lamp(at, e, col='#ffffff', r=1.0):
-    l = bpy.data.lights.new('p', 'POINT'); l.energy = e; l.color = L(col); l.shadow_soft_size = r; o = bpy.data.objects.new('p', l); bpy.context.scene.collection.objects.link(o); o.location = B(at)
+    l = bpy.data.lights.new('p', 'POINT'); l.energy = e; l.color = L(col); l.shadow_soft_size = r; o = bpy.data.objects.new('p', l); bpy.context.scene.collection.objects.link(o); o.location = B(at); o.visible_glossy = False
 def area(at, to, e, col='#ffffff', size=10):
     l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.color = L(col); l.size = size; o = bpy.data.objects.new('a', l); bpy.context.scene.collection.objects.link(o); o.location = B(at); o.rotation_euler = (B(to) - B(at)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = o.visible_glossy = False
 def start(ambient='#202850', k=1.0, fog=None):
