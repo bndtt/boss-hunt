@@ -1,4 +1,4 @@
--- The Amber Age: a jungle in the golden hour before anybody had thought of people. Its five steps: fern meadow, hot springs,
+-- The Amber Age: a jungle under a golden sky, long before anybody had thought of people. Its five steps: fern meadow, hot springs,
 -- resin lake, nesting ground, and a dig whose diggers left in a hurry. At the end the tree that wept all the amber.
 local rgb = Color3.fromRGB
 return {
@@ -22,5 +22,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "mothertree", back = 210, up = -1, scale = 1.15 },
 	gate = { asset = "AmberGate", lit = rgb(255, 176, 60) },
-	mood = { sky = "day", ambient = rgb(118, 106, 90), outdoor = rgb(136, 122, 102), air = rgb(240, 208, 150), decay = rgb(206, 146, 84), haze = 2.2, density = 0.3, clock = 16.8, brightness = 1.9 },
+	mood = { sky = "paper", ambient = rgb(136, 116, 94), outdoor = rgb(152, 128, 102), air = rgb(240, 168, 90), decay = rgb(220, 138, 72), haze = 2.5, density = 0.31, clock = 16.6, brightness = 2 },
 }
