@@ -24,12 +24,12 @@ local FLAMES = 9
 -- The sky over the whole road darkens, with a colour effect of its own: the fight scenes use others.
 local sky: ColorCorrectionEffect? = nil
 local moodToken = 0
-local function mood(on: boolean, seconds: number)
+local function mood(on: boolean, seconds: number, tint: Color3?): number
 	moodToken += 1
 	local s = sky
 	if not s then
 		if not on then
-			return
+			return moodToken
 		end
 		s = Instance.new("ColorCorrectionEffect")
 		s.Name = "BossHuntWorldBoss"
@@ -41,15 +41,29 @@ local function mood(on: boolean, seconds: number)
 	TweenService:Create(s, TweenInfo.new(seconds, Enum.EasingStyle.Sine), {
 		Brightness = if on then -0.1 * dark else 0,
 		Contrast = if on then 0.12 * dark else 0,
-		TintColor = if on then WHITE:Lerp(Color3.fromRGB(150, 140, 235), 0.75 * dark) else WHITE,
+		TintColor = if on then WHITE:Lerp(tint or Color3.fromRGB(150, 140, 235), 0.75 * dark) else WHITE,
 	}):Play()
+	return moodToken
+end
+
+-- This file is the fox. Every other boss has a module of its own, worldbosses/<id>, with warn(base, seconds) and
+-- show(base); base is what they borrow from here.
+local base = { mood = mood, token = function(): number return moodToken end, strike = nil :: any }
+local function own(id: string): any
+	local folder = script.Parent:FindFirstChild("worldbosses")
+	local module = folder and folder:FindFirstChild(id)
+	return module and require(module)
 end
 
 local function feet(): Vector3
 	return Layout.WORLD_BOSS.Position
 end
 
-function WorldBoss.warn(_id: string, seconds: number)
+function WorldBoss.warn(id: string, seconds: number)
+	local other = own(id)
+	if other then
+		return other.warn(base, seconds)
+	end
 	mood(true, 2)
 	local mine = moodToken
 	-- the bell in the plaza, three slow strokes
@@ -98,6 +112,10 @@ local Boss = {}
 Boss.__index = Boss
 
 function WorldBoss.show(id: string)
+	local other = own(id)
+	if other then
+		return other.show(base)
+	end
 	local c = Creatures.build(id, {})
 	local at = feet()
 	c:setCFrame(Layout.WORLD_BOSS)
@@ -175,6 +193,20 @@ function Boss:setHealth(fraction: number)
 	self.lit = want
 end
 
+-- The hunter in the middle of a leap, for a leap that is cut off.
+local leaping: any = nil
+function WorldBoss.abort()
+	local rig = leaping
+	leaping = nil
+	if rig then
+		local held = Weapons.held(rig.character)
+		if held then
+			held.rush = 1
+		end
+		rig:release()
+	end
+end
+
 -- One leap at its chest and back again, short enough to do every two seconds.
 function Boss:strike(q: { character: Model, weapon: string, quality: string })
 	local char, c = q.character, self.creature
@@ -183,6 +215,7 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart
 	Weapons.equip(char, q.weapon)
 	local rig = Rig.new(char)
+	leaping = rig
 	local from = root.Position - UP * rig.hip
 	local ok, err = xpcall(function()
 		local away = ((from - self.position) * V(1, 0, 1))
@@ -217,7 +250,7 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 		Vfx.slash(CFrame.lookAt(chest, chest - out) * CFrame.Angles(0, 0, math.rad(rnd:NextNumber(-55, 55))), 15 * power, 0.32, color, "slash", 2)
 		Vfx.star(chest, 13 * power, 0.32, WHITE, 8)
 		Vfx.ring(CFrame.lookAt(chest, chest + out) * CFrame.Angles(math.rad(90), 0, 0), 1, 20 * power, 0.4, color)
-		Vfx.shards(chest, { shape = "petal", count = if perfect then 34 else 18, color = color, color2 = PALE, speed = 40, up = 12, gravity = 14, size = 1.1, life = 1.1 })
+		Vfx.shards(chest, { shape = "petal", count = if perfect then 34 else 18, color = color, color2 = self.pale or PALE, speed = 40, up = 12, gravity = 14, size = 1.1, life = 1.1 })
 		Stage.flash(WHITE, 0.01, 0.12)
 		Stage.shake(0.6 * power)
 		Stage.punch(12 * power)
@@ -243,12 +276,15 @@ function Boss:strike(q: { character: Model, weapon: string, quality: string })
 		end
 	end, debug.traceback)
 	rig:place(CFrame.lookAt(from, V(self.position.X, from.Y, self.position.Z)))
+	leaping = nil
 	rig:release()
 	Stage.finish(0)
 	if not ok then
 		error(err)
 	end
 end
+
+base.strike = Boss.strike
 
 function Boss:clean()
 	self.gone = true

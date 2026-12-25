@@ -3,6 +3,7 @@ local Clock = require(script.Parent.Clock)
 local Mesh = require(script.Parent.Mesh)
 local Palette = require(script.Parent.Palette)
 local Vfx = require(script.Parent.Vfx)
+local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
 
 local Creatures = {}
 -- long = nose to tail, span = middle to wing tip, where that is much more than the radius says
@@ -25,6 +26,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
+	ThunderGod = { height = 62, radius = 12, span = 28, base = 1.1, burst = Color3.fromRGB(255, 220, 70) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
 Creatures.info = INFO
@@ -35,6 +37,12 @@ local function A(x: number?, y: number?, z: number?): CFrame
 end
 local function T(x: number, y: number, z: number): CFrame
 	return CFrame.new(x, y, z)
+end
+
+-- The Thunder God beats a drum every so many seconds; its stick lands at this part of each beat.
+Creatures.BEAT_HIT = 0.62
+function Creatures.beat(): number
+	return Tune.get("thunderBeat")
 end
 
 type Pose = { [string]: CFrame }
@@ -248,6 +256,35 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.bell = A(sin(t * 1.9) * 6, 0, sin(t * 1.4) * 8)
 		p.shideR, p.shideL = A(sin(t * 1.6) * 7, 0, 4), A(sin(t * 1.6 + 1) * 7, 0, -4)
 		return 0, 0
+	end,
+	ThunderGod = function(t, w, p)
+		local s, c = sin(t * 2.6), cos(t * 2.6)
+		-- right and left take turns: the stick goes up in front, waits, and lands on a drum behind the shoulder
+		local beat = t / Creatures.beat()
+		local u, hit = beat % 1, Creatures.BEAT_HIT
+		local up = (1 - w) * math.clamp((u - 0.25) / 0.25, 0, 1) * math.clamp((1 - u) / 0.26, 0, 1)
+		up = up * up * (3 - 2 * up)
+		local land = (1 - w) * math.clamp((u - hit + 0.05) / 0.05, 0, 1) * math.clamp((0.8 - u) / 0.1, 0, 1)
+		local ring = if u > hit then (1 - w) * math.exp((hit - u) * 16) * sin((u - hit) * 70) else 0
+		local right = beat % 2 < 1
+		local armR, armL = if right then up else 0, if right then 0 else up
+		local sway = sin(t * 1.1)
+		p.torso = A(sway * 1.5 + up * 4 - land * 3, w * s * 8 + (armR - armL) * 9 + (1 - w) * sin(t * 0.4) * 4, w * s * 4)
+		p.head = A(sin(t * 0.8) * 3 - w * 2, (1 - w) * sin(t * 0.45) * 13 - w * s * 6, sin(t * 0.6) * 4)
+		p.hair = A(sin(t * 1.3) * 2, 0, sin(t * 0.9) * 3)
+		p.jaw = A(-3 - 9 * up - 4 * math.max(0, sin(t * 0.7)) ^ 5)
+		p.armR = A(armR * (100 + 38 * land) - w * -s * 20 + sway * 3, 0, 3 + sway * 2 - armR * 4)
+		p.armL = A(armL * (100 + 38 * land) - w * s * 20 + sway * 3, 0, -3 - sway * 2 + armL * 4)
+		p.foreR, p.foreL = A(sin(t * 1.1 + 0.8) * 5 + w * 6), A(sin(t * 1.1 + 1.6) * 5 + w * 6)
+		p.legL, p.legR = A(w * s * 24), A(-w * s * 24)
+		p.shinL, p.shinR = A(-w * math.max(0, c) * 30), A(-w * math.max(0, -c) * 30)
+		p.hoop = A(sin(t * 0.9) * 1.5 + ring * 2, 0, sin(t * 0.7) * 2 - w * s * 3)
+		for i = 1, 8 do
+			local struck = if i == (if right then 7 else 2) then ring else 0
+			p["drum" .. i] = A(struck * 9 + sin(t * 1.4 + i * 0.8) * 2.5, sin(t * 1.1 + i * 1.3) * 3, 0)
+		end
+		p.shide = A(4 + sin(t * 1.7) * 5 + w * math.abs(s) * 9, 0, sin(t * 1.2) * 4)
+		return w * math.abs(s) * 0.7, 0
 	end,
 	SandColossus = function(t, w, p)
 		p.storm, p.storm2 = A(0, -t * 46 % 360, 0), A(0, -t * 34 % 360, 0)

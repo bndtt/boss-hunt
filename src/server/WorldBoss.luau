@@ -67,9 +67,9 @@ end
 
 local function warn(machine: Machine, now: number, seconds: number): Event
 	local bosses = machine.ctx.cfg.world.bosses
-	local pick = math.min(#bosses, math.floor(machine.ctx.random() * #bosses) + 1)
+	-- in list order, so nobody meets the same one twice in a row
+	machine.id = bosses[machine.count % #bosses + 1].id
 	machine.count += 1
-	machine.id = bosses[pick].id
 	machine.key = `world{machine.count}`
 	machine.phase = "warn"
 	machine.called = nil
