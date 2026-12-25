@@ -1371,6 +1371,14 @@ local SCENE = { JadeSaber = jadeSaber, SunSpear = sunSpear, ThunderHammer = thun
 -- A model only the full scene uses: a first kill made before it has loaded gets the short cut and keeps the full one for later.
 local NEEDS = { JadeSaber = "DragonSpirit", ScarabSickle = "Scarab", Dragonmaw = "DragonSpirit" }
 
+-- For the weapon the player holds. Does not yield.
+function Strikes.prepare(weapon: string)
+	local model = NEEDS[weapon]
+	if model and not Mesh.ready(model) then
+		task.spawn(pcall, Mesh.get, model)
+	end
+end
+
 -- The scene that is playing. Everyone back to normal, with the hunter standing at `at`.
 local active: any = nil
 -- Lanterns, bowls and bushes vanish while the camera stands right behind them. Cliffs and buildings are too big for that:

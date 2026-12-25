@@ -1,6 +1,6 @@
 # sea2: Shark Guard, Tide Kraken, Sea Dragon King
 
-`main` with the walking animations (e06cc65) is already merged in here.
+`main` with the walking animations and the regions-as-data work (908ae8e) is already merged in here.
 
 **Done:** models, pictures, `INFO`, idle and walk for all three.
 - `SeaDragonKing` (56 studs, 27,500 triangles, 43 parts): a crowned serpent wound around the pearl that makes the tides, on a turning whirlpool. Body, tail and pool reach about 15 studs from the centre; whiskers and hands reach 18 to the front.
@@ -11,7 +11,7 @@
 
 **Shared files**
 - `Creatures.luau`: three lines each in `INFO` and `GAIT`, three `MOVES` blocks, at the end of each table.
-- `Preload.client.luau`: one new `Mesh.preload` line after `FxReady`, so the start doesn't wait for a closed region. `sea1` may add its own line: keep both. If `regions` loads regions on approach, move the three names there and drop the line; until then every phone loads 1 MB of mesh text it can't use yet.
+- `Preload.client.luau`: unchanged. The new `fx/Regions` loads the three once `Config.regions` lists `Underwater`; until then nothing loads them.
 - `tools/soles.py`: the Kraken counts as sprawling. `Soles.luau` is generated: after merging other creatures run `python3 tools/soles.py` again instead of solving a conflict by hand.
 
 **Not here:** names, health, prices, souls and `Config` entries (other branches).

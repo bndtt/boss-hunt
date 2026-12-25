@@ -313,6 +313,8 @@ local function build(target: Target)
 	end
 	target.creature = creature
 	target.alive = true
+	-- its soul, for the fight that may come
+	Fx.prepare(target.species)
 
 	local herd = target.herd
 	if target.arriving and herd then
@@ -416,7 +418,7 @@ local function signalFor(target: Target): (string, Color3)
 	if state and Data.Rules.strikeRefusal(Data.Config, target.species, state) then
 		return "lock", Theme.white
 	end
-	local hint = if state then Data.Rules.hint(Data.Config, state.power, state.weapon, target.species) else "no"
+	local hint = if state then Data.Rules.hint(Data.Config, state.power, state.weapon, target.species, state.attachments) else "no"
 	if hint == "yes" then
 		return "check", Theme.green
 	elseif hint == "no" then

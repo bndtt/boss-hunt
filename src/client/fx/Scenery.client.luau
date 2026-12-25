@@ -4,31 +4,36 @@ local ui = script.Parent.Parent:WaitForChild("ui")
 local Art, Format = require(ui:WaitForChild("Art")), require(ui:WaitForChild("Format"))
 local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
 local Mesh = require(script.Parent:WaitForChild("Mesh"))
+local RegionExtras = require(script.Parent:WaitForChild("RegionExtras"))
+local RegionLook = require(script.Parent:WaitForChild("RegionLook"))
+local Regions = require(script.Parent:WaitForChild("Regions"))
 
 local V = Vector3.new
 local rnd = Random.new(11)
 local root = Instance.new("Folder")
 root.Name = "Scenery"
 root.Parent = workspace
-local placed = 0
+local summit = Instance.new("Folder")
+summit.Name = "Summit"
+summit.Parent = root
 local signs: { [number]: { picture: ImageLabel, name: TextLabel, owner: Player? } } = {}
 
-local SMALL = { grass = true, flowerA = true, flowerB = true, fern = true, shroom = true, fence = true, ashgrass = true, fireflower = true, drygrass = true, bloom = true, cloud = true, peak1 = true, peak2 = true, palace = true }
-local function put(asset: string, seg: string, cf: CFrame, scale: number?)
-	local k = scale or 1
-	for _, piece in Mesh.get(asset).pieces do
-		if piece.seg == seg then
-			local p = piece.part:Clone()
-			p.Size = piece.size * k
-			p.CFrame = cf * CFrame.new(piece.center * k)
-			p.CastShadow = piece.mat ~= "g" and not SMALL[seg]
-			p.Parent = root
-		end
+-- Pieces that cast no shadow.
+local FLAT = { ["Landmarks/peak1"] = true, ["Landmarks/peak2"] = true, ["Landmarks/palace"] = true, ["Scenery/fence"] = true, ["Scenery/cloud"] = true }
+for _, r in Layout.REGIONS do
+	local look = RegionLook.of(r.id)
+	for _, seg in look and look.flat or {} do
+		FLAT[(look :: any).asset .. "/" .. seg] = true
 	end
-	placed += 1
-	if placed % 60 == 0 then
-		task.wait()
-	end
+end
+
+-- Everything is first worked out as a list, in a fixed order, and put in place when its models are there. So the world
+-- looks the same whichever region loads first, and a region that was cleared comes back exactly as it was.
+type Put = { asset: string, seg: string, cf: CFrame, scale: number, parent: Instance }
+type Plan = { Put | () -> () }
+local plan: Plan = {}
+local function put(asset: string, seg: string, cf: CFrame, scale: number?, parent: Instance?)
+	table.insert(plan, { asset = asset, seg = seg, cf = cf, scale = scale or 1, parent = parent or root })
 end
 local function deco(seg: string, at: Vector3, scale: number?, yaw: number?)
 	put("Scenery", seg, CFrame.new(at) * CFrame.Angles(0, yaw or rnd:NextNumber(0, 6.28), 0), scale)
@@ -44,11 +49,13 @@ local function plaza()
 	put("Landmarks", "bell", Layout.BELL)
 	put("Landmarks", "board", Layout.BOARD)
 	-- the list of the richest farms is drawn on this by Game/Board
-	local face = Instance.new("Part")
-	face.Name = "BoardFace"
-	face.Anchored, face.CanCollide, face.CanQuery, face.CanTouch, face.Transparency = true, false, false, false, 1
-	face.Size, face.CFrame = V(13, 6.4, 0.1), Layout.BOARD * CFrame.new(0, 6.6, -0.45)
-	face.Parent = root
+	table.insert(plan, function()
+		local face = Instance.new("Part")
+		face.Name = "BoardFace"
+		face.Anchored, face.CanCollide, face.CanQuery, face.CanTouch, face.Transparency = true, false, false, false, 1
+		face.Size, face.CFrame = V(13, 6.4, 0.1), Layout.BOARD * CFrame.new(0, 6.6, -0.45)
+		face.Parent = root
+	end)
 	deco("torii", V(0, 0, -44), 1, 0)
 	deco("torii", V(0, 0, 50), 0.9, math.pi)
 	for _, s in { -1, 1 } do
@@ -63,8 +70,7 @@ local function plaza()
 end
 
 -- Whose farm this is: their picture and name on a board by the gate.
-local function sign(index: number, cf: CFrame)
-	put("Landmarks", "board", cf, 0.62)
+local function signFace(index: number, cf: CFrame)
 	local face = Instance.new("Part")
 	face.Anchored, face.CanCollide, face.CanQuery, face.CanTouch, face.Transparency = true, false, false, false, 1
 	face.Size, face.CFrame = V(8.2, 4.4, 0.1), cf * CFrame.new(0, 4.1, -0.32)
@@ -89,6 +95,12 @@ local function sign(index: number, cf: CFrame)
 	gold.TextXAlignment = Enum.TextXAlignment.Left
 	gold.Parent = gui
 	signs[index] = { picture = picture, name = name, coin = coin, gold = gold, owner = nil }
+end
+local function sign(index: number, cf: CFrame)
+	put("Landmarks", "board", cf, 0.62)
+	table.insert(plan, function()
+		signFace(index, cf)
+	end)
 end
 
 local function label()
@@ -149,38 +161,8 @@ local function village()
 	deco("torii", V(0, 0, Layout.VILLAGE_END - 2), 1, 0)
 end
 
--- Every step of the Forest has its own trees, so you can tell where you are without a sign.
-local FOREST = {
-	{ tall = { "blossom", "blossom", "pine2" }, low = { "grass", "grass", "flowerA", "flowerB", "flowerB" }, big = { "bush", "rock1" } },
-	{ tall = { "maple", "maple", "pine2" }, low = { "grass", "fern", "shroom", "shroom" }, big = { "bush", "rock1" } },
-	{ tall = { "pine1", "pine1", "pine2" }, low = { "fern", "fern", "grass", "shroom" }, big = { "rock1", "rock2" } },
-	{ tall = { "bamboo", "bamboo", "bamboo", "pine2" }, low = { "grass", "fern", "flowerA" }, big = { "bush", "rock1" } },
-	{ tall = { "pine1", "rock2", "rock2" }, low = { "fern", "grass", "shroom" }, big = { "rock2", "rock1" } },
-}
-
-local DESERT = {
-	{ tall = { "palm1", "palm2", "rockD2" }, low = { "drygrass", "drygrass", "drygrass", "bloom" }, big = { "rockD1", "cactus" } },
-	{ tall = { "cactus", "rockD2", "rockD2" }, low = { "drygrass" }, big = { "rockD1", "bones", "cactus" } },
-	{ tall = { "palm1", "palm1", "palm2" }, low = { "bloom", "bloom", "drygrass" }, big = { "palm2", "pot" } },
-	{ tall = { "obelisk", "column", "broken" }, low = { "drygrass", "pot", "drygrass" }, big = { "ruin", "broken" } },
-	{ tall = { "column", "obelisk", "column" }, low = { "pot", "drygrass", "drygrass" }, big = { "ruin", "bones" } },
-}
-local LAVA = {
-	{ tall = { "dead1", "dead2", "basalt2" }, low = { "ashgrass", "ashgrass", "fireflower" }, big = { "basalt2", "vent" } },
-	{ tall = { "basalt1", "basalt1", "dead2" }, low = { "ashgrass" }, big = { "vent", "vent", "basalt2" } },
-	{ tall = { "dead1", "dead1", "dead2" }, low = { "fireflower", "fireflower", "ashgrass" }, big = { "skull", "basalt2" } },
-	{ tall = { "crystal", "crystal", "basalt1" }, low = { "ashgrass", "ashgrass", "fireflower" }, big = { "crystal", "skull" } },
-	{ tall = { "basalt1", "dead1", "crystal" }, low = { "ashgrass" }, big = { "vent", "skull", "vent" } },
-}
--- What a region is dressed in. small = how many of the low plants a step gets.
-local SET = {
-	Forest = { asset = "Scenery", steps = FOREST, cliffs = { "cliff1", "cliff2" }, ledge = "ledge", lamp = "lantern", far = { "pine1", "pine2" }, small = 46 },
-	Desert = { asset = "DesertScenery", steps = DESERT, cliffs = { "cliffD1", "cliffD2" }, ledge = "ledgeD", lamp = "brazier", far = { "palm1", "rockD2", "rockD2", "obelisk" }, small = 26 },
-	Lava = { asset = "LavaScenery", steps = LAVA, cliffs = { "cliffL1", "cliffL2" }, ledge = "ledgeL", lamp = "firepot", far = { "basalt1", "basalt1", "dead1" }, small = 24 },
-}
-
 local function region(id: string)
-	local set = SET[id]
+	local set = assert(RegionLook.of(id), id)
 	local function put(_: string, seg: string, cf: CFrame, scale: number?)
 		return putFrom(set.asset, seg, cf, scale)
 	end
@@ -214,6 +196,11 @@ local function region(id: string)
 		end
 	end
 	local a, gate = Layout.arena(id), Layout.gate(id)
+	-- the ring round the arena stays open for whatever follows it: the next region, or the region's own palace
+	local closed = id == Layout.REGIONS[#Layout.REGIONS].id and not set.behind
+	RegionExtras.place(set :: any, id, function(seg, cf, scale)
+		put("Scenery", seg, cf, scale)
+	end)
 	for _, s in { -1, 1 } do
 		for x = 31, w, 26 do
 			put("Scenery", set.ledge, CFrame.new(s * x, a.Y - Layout.RISE - 0.15, gate.Z + 4.6) * CFrame.Angles(0, math.pi, 0), 0.98)
@@ -226,12 +213,12 @@ local function region(id: string)
 		local t = i / 16 * math.pi * 2
 		local dir = V(math.cos(t), 0, math.sin(t))
 		-- open towards the gate, and towards the next region if there is one
-		if dir.Z < 0.86 and (dir.Z > -0.95 or id == Layout.REGIONS[#Layout.REGIONS].id) then
+		if dir.Z < 0.86 and (dir.Z > -0.95 or closed) then
 			local pos = a + dir * (Layout.ARENA_RADIUS + 20) - V(0, 1, 0)
 			put("Scenery", set.cliffs[i % 2 + 1], CFrame.lookAt(pos, V(a.X, pos.Y, a.Z)), 0.95)
 			deco(set.lamp, a + dir * (Layout.ARENA_RADIUS - 8), 1.2)
 			-- not where the next region begins
-			if dir.Z > -0.6 or id == Layout.REGIONS[#Layout.REGIONS].id then
+			if dir.Z > -0.6 or closed then
 				deco(pick(set.far), a + dir * (Layout.ARENA_RADIUS + rnd:NextNumber(46, 90)), rnd:NextNumber(1.5, 2.1))
 			end
 		end
@@ -243,13 +230,13 @@ local function skyline()
 	-- the summit always stands beyond the last region, and grows with the distance so it looks the same from the plaza
 	local far = Layout.ROAD_END - 480
 	local grow = far / -1180
-	put("Landmarks", "palace", CFrame.new(0, 250 * grow, far) * CFrame.Angles(0, math.pi, 0), 1.9 * grow)
-	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow)
-	for i, q in { { -430, -930, 1.05 }, { 470, -1060, 1.3 }, { -520, -1330, 1.4 }, { 440, -1420, 1 } } do
-		put("DesertScenery", "pyramid", CFrame.new(q[1], 10, q[2]) * CFrame.Angles(0, i * 0.4, 0), q[3])
-	end
-	for i, q in { { -470, -1620, 1.15 }, { 500, -1760, 1.4 }, { -540, -2020, 1.5 }, { 480, -2120, 1.2 } } do
-		put("LavaScenery", "volcano", CFrame.new(q[1], 20, q[2]) * CFrame.Angles(0, i * 1.3, 0), q[3])
+	put("Landmarks", "palace", CFrame.new(0, 250 * grow, far) * CFrame.Angles(0, math.pi, 0), 1.9 * grow, summit)
+	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow, summit)
+	for _, r in Layout.REGIONS do
+		local look = RegionLook.of(r.id)
+		for _, f in look and look.skyline or {} do
+			put((look :: any).asset, f.seg, CFrame.new(f.x, r.y + f.up, r.z - f.ahead) * CFrame.Angles(0, f.yaw, 0), f.scale)
+		end
 	end
 	for i, q in { { -620, -700, 1.7 }, { 640, -640, 1.5 }, { -700, -160, 1.3 }, { 720, -80, 1.4 }, { -640, 420, 1.4 }, { 660, 480, 1.2 }, { -260, 880, 1.5 }, { 280, 900, 1.6 } } do
 		put("Landmarks", if i % 2 == 0 then "peak1" else "peak2", CFrame.new(q[1], -20, q[2]) * CFrame.Angles(0, i * 1.7, 0), q[3])
@@ -263,48 +250,117 @@ local function skyline()
 	end
 end
 
--- Each part of the world is placed once all its models are there. One whose models could not be made is tried again later,
--- and does not keep the others waiting.
-type Job = { needs: { string }, place: () -> () }
-local function dress(job: Job): boolean
+-- Each part of the world is placed once all its models are there, whatever the others are waiting for. region = placed only
+-- while the player is near enough, see fx/Regions.
+type Job = { plan: Plan, needs: { string }, region: string?, items: { Instance }?, retryAt: number }
+local jobs: { Job } = {}
+local function draw(needs: { string }, make: () -> (), region: string?)
+	plan = {}
+	make()
+	table.insert(jobs, { plan = plan, needs = needs, region = region, items = nil, retryAt = 0 })
+end
+-- In this order, which decides every random number.
+draw({ "Landmarks", "Scenery" }, plaza)
+for _, r in Layout.REGIONS do
+	local look = RegionLook.of(r.id)
+	if look then
+		draw({ "Scenery", look.asset }, function()
+			region(r.id)
+		end, r.id)
+	end
+end
+draw({ "Landmarks", "Scenery" }, skyline)
+draw({ "Landmarks", "Scenery" }, village)
+-- the skyline is placed last: it waits for pieces of regions that are not loaded yet
+table.insert(jobs, table.remove(jobs, #jobs - 1) :: Job)
+
+local placed = 0
+local function ready(job: Job): boolean
 	for _, name in job.needs do
-		local ok, problem = pcall(Mesh.get, name)
-		if not ok then
-			warn("[BossHunt]", problem)
+		if not Mesh.ready(name) then
 			return false
 		end
-	end
-	local ok, problem = pcall(job.place)
-	if not ok then
-		warn("[BossHunt] scenery:", problem)
 	end
 	return true
 end
 
-local jobs: { Job } = { { needs = { "Landmarks", "Scenery" }, place = plaza } }
-for _, r in Layout.REGIONS do
-	table.insert(jobs, {
-		needs = { SET[r.id].asset },
-		place = function()
-			region(r.id)
-		end,
-	})
+local function place(job: Job)
+	local items: { Instance } = {}
+	local pieces: { [string]: { any } } = {}
+	-- all of them before the first is placed, so a failed load leaves nothing half built
+	for _, item in job.plan do
+		if type(item) == "table" then
+			local key = item.asset .. "/" .. item.seg
+			pieces[key] = pieces[key] or Mesh.segment(item.asset, item.seg)
+		end
+	end
+	for index, item in job.plan do
+		if type(item) == "function" then
+			item()
+		else
+			local key = item.asset .. "/" .. item.seg
+			for _, piece in pieces[key] do
+				local p = piece.part:Clone()
+				p.Size = piece.size * item.scale
+				p.CFrame = item.cf * CFrame.new(piece.center * item.scale)
+				p.CastShadow = piece.mat ~= "g" and not FLAT[key]
+				p.Parent = item.parent
+				table.insert(items, p)
+			end
+		end
+		if index % 60 == 0 then
+			task.wait()
+		end
+	end
+	job.items = items
+	placed += #job.plan
 end
-table.insert(jobs, { needs = { "Landmarks", "Scenery", "DesertScenery", "LavaScenery" }, place = skyline })
-table.insert(jobs, { needs = { "Landmarks", "Scenery" }, place = village })
 
-local missing: { Job } = {}
-for _, job in jobs do
-	if not dress(job) then
-		table.insert(missing, job)
+local function clear(job: Job)
+	for index, item in job.items or {} do
+		item:Destroy()
+		if index % 60 == 0 then
+			task.wait()
+		end
 	end
+	job.items = nil
+	placed -= #job.plan
 end
-workspace:SetAttribute("SceneryReady", placed)
+
+local top = Layout.REGIONS[#Layout.REGIONS].id
+local topLook = RegionLook.of(top)
+local labelled = -math.huge
 while true do
-	label()
-	local job = table.remove(missing, 1)
-	if job and not dress(job) then
-		table.insert(missing, job)
+	local waiting = false
+	for _, job in jobs do
+		local wanted = job.region == nil or Regions.shows(job.region, job.items ~= nil)
+		if job.items then
+			if not wanted then
+				Regions.setDressed(job.region :: string, false)
+				clear(job)
+			end
+		elseif wanted then
+			waiting = true
+			if ready(job) and os.clock() >= job.retryAt then
+				local ok, problem = pcall(place, job)
+				if not ok then
+					job.retryAt = os.clock() + 2
+					warn("[BossHunt] scenery:", problem)
+				elseif job.region then
+					Regions.setDressed(job.region, true)
+				end
+			end
+		end
 	end
-	task.wait(2)
+	-- nil while something is still to come: the Studio tools wait for it
+	workspace:SetAttribute("SceneryReady", if waiting then nil else placed)
+	local character = Players.LocalPlayer.Character
+	if topLook and character then
+		summit.Parent = if RegionExtras.hidesSummit(topLook :: any, top, character:GetPivot().Position.Z) then nil else root
+	end
+	if os.clock() - labelled >= 2 then
+		labelled = os.clock()
+		label()
+	end
+	task.wait(0.2)
 end

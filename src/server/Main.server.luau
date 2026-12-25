@@ -12,9 +12,12 @@ local modules = ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"
 local Config = require(modules:WaitForChild("Config")) :: any
 local Rules = require(modules:WaitForChild("Rules")) :: any
 local Layout = require(modules:WaitForChild("Layout")) :: any
+local Daily = require(modules:WaitForChild("Daily")) :: any
+local Attachments = require(modules:WaitForChild("Attachments")) :: any
 local Session = require(script.Parent.Session)
 local Save = require(script.Parent.Save)
 local Vault = require(script.Parent.Vault)
+local RealStore = require(script.Parent.RealStore)
 local Analytics = require(script.Parent.Analytics)
 local WorldBoss = require(script.Parent.WorldBoss)
 
@@ -23,6 +26,8 @@ local ctx = {
 	cfg = Config,
 	rules = Rules,
 	session = Session,
+	daily = Daily,
+	attachments = Attachments,
 	random = function(): number
 		return rng:NextNumber()
 	end,
@@ -35,10 +40,15 @@ type Record = {
 	-- what the farm earned before this session, for the client's welcome card
 	away: any,
 	paidAt: number,
+	-- the same moment in Unix seconds, for the save
+	paidOn: number,
 	hold: { species: string, at: number, letGo: number? }?,
 	struckAt: number,
 	wonAt: number,
 	slotBoughtAt: number,
+	-- when each region boss was last beaten, by id
+	bossWonAt: { [string]: number },
+	allowance: { left: number, at: number },
 }
 
 local records: { [Player]: Record } = {}
@@ -63,8 +73,25 @@ local LOAD_PROBLEMS: { [string]: string } = {
 -- Shutting down has 30 seconds in all.
 local SHUTDOWN_SECONDS = 25
 
--- Kept in this server's memory only: a permanent store needs Artemis' approval, and would replace this one line.
-local store = Vault.memory()
+-- In this server's memory, unless Artemis has turned RealStore.ENABLED on.
+local store = RealStore.choose({
+	enabled = RealStore.ENABLED,
+	studio = RunService:IsStudio(),
+	service = function()
+		return game:GetService("DataStoreService")
+	end,
+	updateRequest = function()
+		return Enum.DataStoreRequestType.UpdateAsync
+	end,
+	memory = Vault.memory,
+	now = os.clock,
+	wait = function(seconds)
+		task.wait(seconds)
+	end,
+	spawn = function(body)
+		task.spawn(body)
+	end,
+})
 
 local vault = Vault.new({
 	store = store,
@@ -83,6 +110,14 @@ local vault = Vault.new({
 		for player, own in vaultSessions do
 			if own == session then
 				player:Kick("Your farm was opened on another server.")
+			end
+		end
+	end,
+	-- the player's own client says it on screen
+	onTrouble = function(session, troubled)
+		for player, own in vaultSessions do
+			if own == session then
+				player:SetAttribute("SaveTrouble", troubled or nil)
 			end
 		end
 	end,
@@ -118,13 +153,23 @@ local function pay(record: Record)
 	local profile = record.profile
 	local before = profile.gold
 	Session.accrue(ctx, profile, now - record.paidAt)
-	record.paidAt = now
+	record.paidAt, record.paidOn = now, os.time()
 	analytics.earned(record.player, "Farm", profile.gold - before, profile.gold)
+	Daily.earned(ctx, profile, profile.gold - before)
+end
+
+-- Hands out the day's tasks when a new day has begun. True when the client has to hear of it.
+local function newDay(record: Record): boolean
+	local profile = record.profile
+	local new, paid = Daily.today(ctx, profile, os.time(), record.player.UserId)
+	analytics.earned(record.player, "Daily", paid, profile.gold)
+	return new
 end
 
 local function fullState(record: Record): any
 	local state = Session.snapshot(ctx, record.profile)
 	state.away = record.away
+	state.daily = Daily.view(ctx, record.profile)
 	return state
 end
 
@@ -165,19 +210,46 @@ local function placeAtSpawn(character: Model)
 	end
 end
 
--- nil while the save is still being read, and for good when that failed.
+-- For answering a request. nil while the save is still being read, for good when that failed, and for a player who sends
+-- more than any hand can: every request then reads as "busy".
 local function getRecord(player: Player): Record?
-	return records[player]
+	local record = records[player]
+	return if record and Rules.allow(Config, record.allowance, os.clock()) then record else nil
+end
+
+-- Where a living player stands; nil when there is nobody to strike.
+local function standing(player: Player): Vector3?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return if humanoid and humanoid.Health > 0 and root then root.Position else nil
+end
+
+-- Herds exist only on each client, so this knows the area a creature lives in and not where it stands.
+local function canReach(player: Player, region: any, step: number?): boolean
+	local at = standing(player)
+	if not at or not pcall(Layout.region, region.id) then
+		return false
+	end
+	local centre, half
+	if step then
+		centre, half = Layout.herd(region.id, step)
+	else
+		centre, half = Layout.boss(region.id).Position, Vector3.zero
+	end
+	return Rules.inReach(Config, at.X, at.Z, { x = centre.X, z = centre.Z }, { x = half.X, z = half.Z })
 end
 
 -- Yields until the player's save has been read.
 local function loadRecord(player: Player)
 	local record: Record? = nil
 	local session = vault.open(tostring(player.UserId), function(profile)
-		if record then
+		-- The last save may be tried for half an hour. The farm was paid in the first try, while its owner was still here;
+		-- from that moment on they are away.
+		if record and records[player] == record then
 			pay(record)
 		end
-		return Save.pack(ctx, profile, os.time())
+		return Save.pack(ctx, profile, if record then record.paidOn else os.time())
 	end)
 	vaultSessions[player] = session
 	if not vault.load(session) then
@@ -192,14 +264,18 @@ local function loadRecord(player: Player)
 		profile = session.profile,
 		away = session.away,
 		paidAt = os.clock(),
+		paidOn = os.time(),
 		hold = nil,
 		struckAt = -math.huge,
 		wonAt = -math.huge,
 		slotBoughtAt = -math.huge,
+		bossWonAt = {},
+		allowance = { left = Config.limits.burst, at = os.clock() },
 	}
 	record = loaded
 	records[player] = loaded
 	analytics.join(player, Config, loaded.profile, if loaded.away then loaded.away.gold else 0)
+	newDay(loaded)
 	publish(player, loaded)
 	sendState(player, loaded)
 end
@@ -259,10 +335,14 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	end
 	local now = os.clock()
 	local serverHeld = Rules.serverHeld(record.hold, species, now)
-	if Rules.strikeWait(Config, now, record.struckAt, record.wonAt) > 0 then
+	if Rules.strikeWait(Config, now, record.struckAt, record.wonAt, record.bossWonAt[species]) > 0 then
 		return false, "busy"
 	end
 	record.hold = nil
+	local region, step = Rules.place(Config, species)
+	if region and not canReach(player, region, step) then
+		return false, "far"
+	end
 	local held = Rules.verifiedHeld(Config, heldSeconds :: number, serverHeld)
 
 	pay(record)
@@ -273,8 +353,12 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 	if ok then
 		record.struckAt = now
 		analytics.struck(player, Config, record.profile, result)
+		Daily.struck(ctx, record.profile, result)
 		if (result :: any).win then
 			record.wonAt = now
+			if region.boss == species then
+				record.bossWonAt[species] = now
+			end
 		end
 		sendState(player, record)
 		-- beating something new raises what a resident world boss earns
@@ -301,8 +385,10 @@ end
 
 remotes.Choose.OnServerInvoke = function(player: Player, catchId: unknown, mode: unknown, replaceId: unknown)
 	return act(player, function(record)
+		local catch = record.profile.pending
 		local ok, reason = Session.choose(ctx, record.profile, catchId, mode, replaceId)
 		if ok then
+			Daily.chose(ctx, record.profile, catch, mode :: string)
 			analytics.chose(player)
 		end
 		if ok and mode == "farm" then
@@ -349,6 +435,23 @@ remotes.Equip.OnServerInvoke = function(player: Player, weaponId: unknown)
 	end)
 end
 
+remotes.Daily.OnServerInvoke = function(player: Player, taskId: unknown)
+	return act(player, function(record)
+		local ok, value = Daily.claim(ctx, record.profile, taskId)
+		if ok then
+			analytics.earned(player, "Daily", value, record.profile.gold)
+			return true, nil
+		end
+		return false, value
+	end)
+end
+
+remotes.Fit.OnServerInvoke = function(player: Player, weaponId: unknown, socket: unknown, id: unknown)
+	return act(player, function(record)
+		return Session.fit(ctx, record.profile, weaponId, socket, id)
+	end)
+end
+
 remotes.GetState.OnServerInvoke = function(player: Player)
 	local record = getRecord(player)
 	if not record then
@@ -376,9 +479,15 @@ task.spawn(function()
 	while true do
 		task.wait(1)
 		for player, record in records do
-			if Rules.farmGold(record.profile.residents) > 0 then
+			if newDay(record) then
 				pay(record)
-				remotes.State:FireClient(player, Session.tick(ctx, record.profile))
+				sendState(player, record)
+			elseif Rules.farmGold(record.profile.residents) > 0 then
+				local earning = Daily.isEarning(ctx, record.profile)
+				pay(record)
+				local tick = Session.tick(ctx, record.profile)
+				tick.daily = if earning then Daily.view(ctx, record.profile) else nil
+				remotes.State:FireClient(player, tick)
 			end
 		end
 	end
@@ -451,15 +560,10 @@ do
 		end
 	end
 
-	-- alive, and how far from the boss's feet; nil when there is nobody to strike
+	-- how far from the boss's feet; nil when there is nobody to strike
 	local function distance(player: Player): number?
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not humanoid or humanoid.Health <= 0 or not root then
-			return nil
-		end
-		return (root.Position - Layout.WORLD_BOSS.Position).Magnitude
+		local at = standing(player)
+		return if at then (at - Layout.WORLD_BOSS.Position).Magnitude else nil
 	end
 
 	remotes.WorldStrike.OnServerInvoke = function(player: Player, key: unknown, heldSeconds: unknown)
@@ -480,6 +584,10 @@ do
 		-- one that came a little early is asked again, and keeps its timing
 		if ok or result ~= "busy" then
 			record.hold = nil
+		end
+		if ok and Daily.worldStruck(ctx, record.profile, result) then
+			pay(record)
+			sendState(player, record)
 		end
 		if event then
 			tell(event)

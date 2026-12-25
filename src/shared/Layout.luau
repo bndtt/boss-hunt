@@ -1,6 +1,8 @@
 --!strict
 -- Where everything stands. The road climbs towards -Z: village (+Z), plaza (0), then the regions, five steps each.
 -- Every step, plot and arena is flat, because the fight scenes assume level ground around the creature.
+local Config = require(script.Parent.Config)
+
 local Layout = {}
 local V = Vector3.new
 
@@ -39,10 +41,10 @@ Layout.REGION_LENGTH = PITCH * Layout.STEPS + Layout.RAMP_LENGTH + Layout.ARENA_
 Layout.REGION_RISE = Layout.RISE * (Layout.STEPS + 1)
 
 export type Region = { id: string, z: number, y: number }
--- z, y = where the region's first ramp starts.
+-- z, y = where the region's first ramp starts. The open regions of Config, in its order.
 Layout.REGIONS = {} :: { Region }
-for i, id in { "Forest", "Desert", "Lava" } do
-	Layout.REGIONS[i] = { id = id, z = -Layout.PLAZA_RADIUS - (i - 1) * Layout.REGION_LENGTH, y = (i - 1) * Layout.REGION_RISE }
+for i, entry in Config.regions do
+	Layout.REGIONS[i] = { id = entry.id, z = -Layout.PLAZA_RADIUS - (i - 1) * Layout.REGION_LENGTH, y = (i - 1) * Layout.REGION_RISE }
 end
 -- Where the road stops for now.
 Layout.ROAD_END = -Layout.PLAZA_RADIUS - #Layout.REGIONS * Layout.REGION_LENGTH

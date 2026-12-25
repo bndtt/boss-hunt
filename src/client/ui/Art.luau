@@ -14,7 +14,10 @@ local ready: { [string]: Content } = {}
 local waiting: { [string]: { Waiter } } = {}
 
 local function source(name: string): Source
-	return require(folder:WaitForChild(name) :: ModuleScript) :: any
+	-- the attachments' pictures lie apart: they are unpacked when shown, never by preload
+	local apart = script.Parent:FindFirstChild("attachart")
+	local module = apart and apart:FindFirstChild(name) or folder:WaitForChild(name)
+	return require(module :: ModuleScript) :: any
 end
 
 local function bake(name: string): Content
