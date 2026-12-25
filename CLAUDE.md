@@ -8,7 +8,7 @@ Permanent Roblox project, separate from `../Roblox` (Benchmark Bonanza). Never e
 4. `GAME_STATE.md` explains the game and Artemis' intentions to outside AIs: Artemis connects ChatGPT to the GitHub repository for ideas. It must stand on its own, without the wiki. Update it whenever a mechanic, region, decision or idea changes.
 
 ## Needs Artemis' OK
-Publishing, uploads, paid assets, Robux products, DataStores, every git push or remote, and any mouse or keyboard control.
+Publishing, uploads, paid assets, Robux products, DataStores, every git push or remote, and any mouse or keyboard control. Artemis says when to push, at the end of a session; don't push on your own and don't keep asking.
 
 **Allowed since 2026-12-24:** a local git repository, and committing each finished, tested piece without asking.
 

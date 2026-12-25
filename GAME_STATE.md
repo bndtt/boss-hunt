@@ -49,9 +49,11 @@ One road that climbs a mountain. Behind the start is the **farm village**: 8 pla
 | Underwater Palace | Pearl Crab, Lantern Fish, Sea Horse, Shark Guard, Tide Kraken | Sea Dragon King | Tide Trident x24 | Abyss Anchor x32 | 15 million |
 | Heavenly Palace | Cloud Ram, Jade Rabbit, Storm Crane, Lion Dog, Heaven Guard | Star Emperor | Cloud Fan x48 | Star Bow x64 | 750 million |
 
-Players start with the Jade Saber (x1). A region also needs the boss before it to be beaten. In simulations each region takes about 6 to 7 minutes, so **the whole road is only about half an hour of play for someone who knows the game.**
+Players start with the Jade Saber (x1). A region also needs the boss before it to be beaten. In simulations each region takes about 6 to 7 minutes, so **the whole road is only about half an hour for a player who never pauses and always chooses well.** Real players will be slower; nobody has measured it. The reason is a design choice, not a limit: Artemis asked for a Forest of about 7 minutes, and every later region was then tuned to the same length. Longer regions are easy to make with different numbers, but they need more to do, or they just mean more repeats of the same fight.
 
-**Launch plan:** the first three regions, with Underwater and Heaven as updates. All five are open in the test version.
+**Decided, not built yet:** the Forest stays at about 7 minutes and every later region gets clearly longer, for example 7, 15, 30, 60 and 120 minutes, about 4 hours in total.
+
+**Launch plan:** all five regions. New regions and events follow as updates.
 
 ### Things that happen on the road
 - **Rare spawn:** every 2 to 3 minutes a golden or giant creature appears for 60 seconds under a beam of light. Everyone gets their own fight with it.
@@ -72,11 +74,14 @@ Shop, stats menu, soul book (which creatures and rarities you have found, no rew
 2. **Nine rarities for bosses.** "There should be a shit ton of rarities. That way we can make legendaries and mythics more common, so there's more animation to it", with crazy animations at the top.
    Names chosen: Rare, Epic, Legendary, Mythical, Celestial, Divine, Transcendent, Primordial, Eternal.
    Open: the odds, what each tier is worth without breaking the economy, and whether it covers region bosses, world bosses or both.
-3. **More to do.** What does a player do after the last boss? Why come back tomorrow? What do players do with each other?
+3. **Trading: yes, how is open.** Artemis wants players to be able to trade and will decide the rules with an idea partner.
+   Open: what can be traded (farm creatures, unopened souls, gold), how kids are protected from scams, what stops a beginner from being handed something that skips the whole road, and how copied items are prevented. Current rule: world-boss souls can't be traded.
+4. **More to do.** Artemis will work out with an idea partner what exactly is missing. What does a player do after the last boss? Why come back tomorrow? What do players do with each other?
+5. **How other Roblox games keep players.** Artemis doesn't play much Roblox and wants to learn what successful games do. Look at current games, name them, and explain the reason behind each trick in plain words.
 
 ## Weak spots we know about
 - Once the last boss falls there is no goal left. The soul book gives no rewards.
-- Players see each other's farms but can't trade, team up or compete, apart from world bosses and the board.
+- Players see each other's farms but can't trade yet, team up or compete, apart from world bosses and the board.
 - Gold piles up: about 694 thousand unspent after Lava and 20 million after Heaven, unless attachments are switched on.
 - Every fight is the same action, a timed hold and release. Only the scene and the numbers change.
 - A creature can take up to about 12 fights in a row before the next one is beatable.
