@@ -1,6 +1,7 @@
 --!strict
 -- Strike, soul opening, choice: one sequence at a time, and always back to a playable game afterwards.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Data = require(script.Parent.Data)
@@ -22,6 +23,8 @@ local Popup = require(ui.Popup)
 local Theme = require(ui.Theme)
 local Format = require(ui.Format)
 local Sfx = require(ui.Sfx)
+local Modal = require(ui.Modal)
+local Tune = require(ReplicatedStorage:WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune")) :: any
 
 local Flow = {}
 
@@ -36,7 +39,11 @@ local finishedListener: (() -> ())? = nil
 -- the soul whose menu is open and waiting for the player
 local asking: string? = nil
 
-type Alive = () -> boolean
+-- world-boss souls whose opening this client has shown, and whether they have to wait for the fall to finish
+local openedWorld: { [string]: boolean } = {}
+local worldHeld = false
+
+export type Alive = () -> boolean
 
 function Flow.isBusy(): boolean
 	return busy
@@ -139,6 +146,11 @@ local function run(body: (Alive) -> (() -> ())?)
 	task.delay(1, Flow.checkPending)
 end
 
+-- Another module's sequence, under the same rules: one at a time, and cleaned up afterwards. Yields until it is over.
+function Flow.perform(body: (Alive) -> (() -> ())?)
+	run(body)
+end
+
 -- Asks absorb or farm until the server accepts one. reveal is nil when the soul is not on screen.
 local function settle(catch: any, reveal: any, alive: Alive)
 	Choice.show(catch, reveal == nil)
@@ -179,7 +191,7 @@ local function settle(catch: any, reveal: any, alive: Alive)
 		end
 
 		Farm.release(catch.id)
-		if reason == "full" then
+		if reason == "full" or reason == "one" then
 			Choice.showReplace()
 		else
 			Sfx.play("deny")
@@ -300,6 +312,15 @@ function Flow.dropStale(state: any)
 	end
 end
 
+-- Where the boss fell, or right ahead of a player who has walked away from it.
+local function worldSoulFrom(character: Model): Vector3
+	local at, boss = character:GetPivot(), Data.Layout.WORLD_BOSS.Position
+	if (at.Position - boss).Magnitude <= Data.Config.world.reach then
+		return boss + Vector3.new(0, 6, 0)
+	end
+	return at.Position + at.LookVector * Tune.get("worldSoulAhead")
+end
+
 -- After a rejoin or respawn with a soul still waiting: the choice again, without the show.
 function Flow.checkPending()
 	local state = Store.get()
@@ -312,11 +333,32 @@ function Flow.checkPending()
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
+	-- a creature's soul was opened right after the strike; this one has not been seen yet
+	local fresh = Data.Rules.worldBoss(Data.Config, catch.species) ~= nil and not openedWorld[catch.id]
+	if fresh and (worldHeld or Modal.isOpen()) then
+		return
+	end
 	run(function(alive: Alive): (() -> ())?
 		showWorld(false)
-		settle(catch, nil, alive)
+		local reveal: any = nil
+		if fresh then
+			openedWorld[catch.id] = true
+			listenSkip()
+			reveal = Fx.openSoul({ character = character, from = worldSoulFrom(character :: Model), catch = catch })
+			stopSkip()
+			if not alive() then
+				Fx.dropReveal(reveal)
+				return nil
+			end
+		end
+		settle(catch, reveal, alive)
 		return nil
 	end)
+end
+
+-- While true, the soul of a world boss waits: it is still falling.
+function Flow.holdWorldSoul(value: boolean)
+	worldHeld = value
 end
 
 -- For death and respawn. The interrupted sequence sees it is stale and stops.

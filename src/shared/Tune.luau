@@ -85,6 +85,10 @@ Tune.specs = {
 	spec("Guide", "guideLift", "Arrow height above the ground", 0.5, 0.1, 3, 0.1),
 	spec("Guide", "guideBounce", "Bounces per second", 1.4, 0.3, 4, 0.1),
 	spec("Guide", "guidePulse", "Ring pulses per second", 1.2, 0.3, 4, 0.1),
+	spec("World boss", "worldStandOff", "Jump: distance from its feet", 46, 10, 100, 1),
+	spec("World boss", "worldBarDistance", "Health bar takes the goal's place within", 640, 0, 3000, 20),
+	spec("World boss", "worldHurry", "Seconds left that turn red", 15, 0, 60, 1),
+	spec("World boss", "worldSoulAhead", "Soul opens this far ahead, when you are not there", 12, 4, 40, 1),
 } :: { Spec }
 
 local byId: { [string]: Spec } = {}

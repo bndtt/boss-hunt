@@ -12,6 +12,8 @@ export type Profile = {
 	slots: number,
 	residents: { any },
 	pending: any?,
+	-- world-boss souls earned while another soul was still waiting to be chosen, oldest first
+	queue: { any },
 	seen: { [string]: boolean },
 	catches: number,
 	-- catches whose rarity and size were rolled here; a rare spawn's were announced, so it does not count
@@ -35,6 +37,7 @@ function Session.new(ctx: Context): Profile
 		slots = start.slots,
 		residents = {},
 		pending = nil,
+		queue = {},
 		seen = {},
 		catches = 0,
 		rolled = 0,
@@ -99,6 +102,7 @@ function Session.strike(
 		overkill = damage / species.hp,
 		bonusGold = 0,
 		firstKing = false,
+		firstWin = false,
 		reward = nil :: string?,
 		catch = nil :: any,
 	}
@@ -118,7 +122,8 @@ function Session.strike(
 	end
 	profile.pending = catch
 	local region = rules.place(cfg, speciesId)
-	local firstKing = region.boss == speciesId and not profile.seals[speciesId]
+	local firstWin = not profile.seals[speciesId]
+	local firstKing = region.boss == speciesId and firstWin
 	profile.seals[speciesId] = true
 	profile.seen[rules.seenKey(speciesId, catch.rarity, catch.size)] = true
 	result.catch = table.clone(catch)
@@ -126,6 +131,16 @@ function Session.strike(
 	result.bonusGold = rules.bonusGold(cfg, speciesId, damage)
 	profile.gold += result.bonusGold
 
+	if firstWin then
+		result.firstWin = true
+		-- a resident world boss is worth more the further its owner has come
+		for index, resident in profile.residents do
+			if rules.worldBoss(cfg, resident.species) then
+				profile.residents[index] =
+					rules.makeWorldCatch(cfg, resident.id, resident.species, resident.rarity, profile.seals)
+			end
+		end
+	end
 	if firstKing then
 		result.firstKing = true
 		if region.reward then
@@ -134,6 +149,21 @@ function Session.strike(
 		end
 	end
 	return true, result
+end
+
+-- The soul of a fallen world boss. Its rarity is rolled at the normal odds and never uses up the guarantee.
+function Session.earnWorld(ctx: Context, profile: Profile, bossId: string): any
+	local rules = ctx.rules
+	profile.catches += 1
+	local rarity = rules.rollRarity(ctx.cfg, ctx.random)
+	local catch = rules.makeWorldCatch(ctx.cfg, tostring(profile.catches), bossId, rarity, profile.seals)
+	profile.seen[rules.seenKey(bossId, catch.rarity, catch.size)] = true
+	if profile.pending then
+		table.insert(profile.queue, catch)
+	else
+		profile.pending = catch
+	end
+	return catch
 end
 
 function Session.choose(ctx: Context, profile: Profile, catchId: any, mode: any, replaceId: any): (boolean, string?)
@@ -145,10 +175,14 @@ function Session.choose(ctx: Context, profile: Profile, catchId: any, mode: any,
 	if mode == "absorb" then
 		profile.power += catch.absorb
 	elseif mode == "farm" then
-		if #profile.residents < profile.slots then
+		local room = ctx.rules.makeRoom(ctx.cfg, profile.residents, profile.slots, catch.species)
+		if not room then
 			table.insert(profile.residents, catch)
 		else
-			if replaceId == nil then
+			local twin = room[1].species == catch.species and ctx.rules.worldBoss(ctx.cfg, catch.species) ~= nil
+			if twin and replaceId ~= room[1].id then
+				return false, "one"
+			elseif replaceId == nil then
 				return false, "full"
 			end
 			local index = findResident(profile, replaceId)
@@ -163,7 +197,7 @@ function Session.choose(ctx: Context, profile: Profile, catchId: any, mode: any,
 		return false, "bad"
 	end
 
-	profile.pending = nil
+	profile.pending = table.remove(profile.queue, 1)
 	return true, nil
 end
 

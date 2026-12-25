@@ -50,4 +50,11 @@ function Travel.gate(regionId: string)
 	jump(CFrame.lookAt(at, at - gate.LookVector))
 end
 
+-- At the feet of the world boss, looking up at it.
+function Travel.worldBoss()
+	local boss = Data.Layout.WORLD_BOSS
+	local at = boss.Position + boss.LookVector * Tune.get("worldStandOff") + Vector3.new(0, 4, 0)
+	jump(CFrame.lookAt(at, at - boss.LookVector))
+end
+
 return Travel

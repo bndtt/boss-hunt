@@ -923,6 +923,20 @@ test("analytics never fails the game, and is silent without its service", functi
 	end
 end)
 
+test("a world boss on the farm and souls still waiting come back", function()
+	local ctx = context()
+	local profile = Session.new(ctx)
+	local fox = Config.world.bosses[1].id
+	Session.choose(ctx, profile, Session.earnWorld(ctx, profile, fox).id, "farm")
+	Session.earnWorld(ctx, profile, fox)
+	Session.earnWorld(ctx, profile, fox)
+	local back = Save.unpack(ctx, Save.pack(ctx, profile, 1000), 1000)
+	equal(back.residents[1].species, fox)
+	equal(back.residents[1].gold, profile.residents[1].gold)
+	equal(back.pending.id, profile.pending.id)
+	equal(#back.queue, 1)
+end)
+
 print(`{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("save tests failed", 0)

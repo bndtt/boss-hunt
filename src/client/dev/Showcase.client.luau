@@ -3,6 +3,7 @@
 --   gate 3 [Desert] (lights that many seals; 5 opens it)     herd [walk|idle Desert] (one of each creature on step 1)
 --   strike JadeSaber BullDemon full [step x z degrees size region]     (full, tap or weak)
 --   hunt 0.6 (hits the nearest creature for real, holding that long)     choose absorb | choose farm [resident id to replace]     home     shrine Forest     neighbour 3 (six giants on that plot)     shop     book Desert | off     board 8     guide arrow | ring | trail | off     menu (dev menu)
+--   world [seconds of bell] (calls the world boss for real)     world go     world hit 0.6     ui world (its bar and card)
 --   open BullDemon 5 3     absorb MoonWolf 4 4     farm JadeGolem 3 2
 -- "HoldAt" (seconds) pauses the show at that moment so one frame can be looked at.
 local RunService = game:GetService("RunService")
@@ -171,7 +172,23 @@ local REAL: { [string]: (string?, string?, string?) -> () } = {
 	neighbour = function(plot)
 		require(gameFolder.Neighbours).fake(tonumber(plot))
 	end,
-	-- one piece of the interface on its own: ui bar | retire | reward | rare | popup | welcome [gold] [hours]
+	world = function(what, held)
+		local Net = require(gameFolder.Net)
+		if what == "go" then
+			require(gameFolder.Travel).worldBoss()
+		elseif what == "hit" then
+			local WorldBosses = require(gameFolder.WorldBosses)
+			local key = WorldBosses.near((player.Character :: Model):GetPivot().Position)
+			assert(key, "no world boss in reach")
+			Net.hold(WorldBosses.get(key).species)
+			task.wait(tonumber(held) or 0)
+			WorldBosses.strike(key, tonumber(held) or 0)
+		else
+			local ok, reason = Net.dev("world.now", tonumber(what))
+			assert(ok, `refused: {reason}`)
+		end
+	end,
+	-- one piece of the interface on its own: ui bar | retire | reward | rare | world | popup | welcome [gold] [hours]
 	ui = function(which, first, second)
 		local ui = script.Parent.Parent.ui :: any
 		local catch = { id = "x", species = "BambooBear", rarity = 5, size = 3, absorb = 180, gold = 300, retire = 90 }
@@ -186,6 +203,8 @@ local REAL: { [string]: (string?, string?, string?) -> () } = {
 		elseif which == "rare" then
 			require(ui.RareNotice).show("WildBoar", 3, 1)
 			require(ui.RareNotice).update(57, 34, 40)
+		elseif which == "world" then
+			require(gameFolder.WorldBosses).preview(8)
 		elseif which == "popup" then
 			local Popup, Theme = require(ui.Popup), require(ui.Theme)
 			Popup.screen(Vector2.new(500, 300), { "cross", "power" }, "+242", Theme.red, true)

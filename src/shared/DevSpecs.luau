@@ -152,6 +152,24 @@ function DevSpecs.list(cfg: any): { Spec }
 	add("offline.rate", "Offline gold", "Share of the farm's gold", offline.rate, 0, 1, 0.05)
 	add("offline.hours", "Offline gold", "Most hours paid", offline.hours, 0, 48, 1)
 	add("offline.notice", "Offline gold", "Card after (s) away", offline.notice, 0, 600, 5)
+	local world = cfg.world or {}
+	local points = world.points or {}
+	local function giant(key: string, name: string, min: number, max: number, step: number)
+		add(`world.{key}`, "World boss", name, world[key], min, max, step)
+	end
+	giant("every", "One arrives every (s)", 30, 1800, 10)
+	giant("warn", "Bell rings before (s)", 0, 60, 1)
+	giant("life", "Stays for (s)", 10, 300, 5)
+	giant("grace", "Late hit grace (s)", 0, 10, 0.1)
+	giant("hpPerPlayer", "Health per player", 1, 40, 1)
+	add("world.points.tap", "World boss", "Points for a tap", points.tap, 0.5, 5, 0.5)
+	add("world.points.good", "World boss", "Points for a good hit", points.good, 0.5, 5, 0.5)
+	add("world.points.perfect", "World boss", "Points for a perfect hit", points.perfect, 0.5, 5, 0.5)
+	giant("minStrikes", "Strikes that earn the soul", 1, 8, 1)
+	giant("strikeEvery", "Between strikes (s)", 0.5, 10, 0.1)
+	giant("reach", "Strike reach (studs)", 20, 300, 5)
+	giant("worth", "Worth, times the best normal", 0.5, 10, 0.5)
+	giant("size", "Size, for looks", 1, #(cfg.sizes or {}), 1)
 
 	local timing = cfg.timing or {}
 	local keys = table.clone(TIMING_ORDER)

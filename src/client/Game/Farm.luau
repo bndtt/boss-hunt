@@ -118,6 +118,15 @@ function Farm.sync(state: any)
 		remove(id)
 	end
 	for id, catch in wanted do
+		local resident = residents[id]
+		-- a world boss earns more once its owner opens a region
+		if resident and resident.catch.gold ~= catch.gold then
+			resident.tag:Destroy()
+			resident.tag = makeTag(catch, resident.anchor)
+		end
+		if resident then
+			resident.catch = catch
+		end
 		-- building can yield, and another State may arrive meanwhile
 		if not residents[id] and not building[id] then
 			building[id] = true

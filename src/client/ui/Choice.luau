@@ -8,6 +8,7 @@ local Screen = require(script.Parent.Screen)
 local Modal = require(script.Parent.Modal)
 local Sfx = require(script.Parent.Sfx)
 local Store = require(script.Parent.Parent.Game.Store)
+local Data = require(script.Parent.Parent.Game.Data)
 local Fx = require(script.Parent.Parent.Game.Fx)
 
 local Choice = {}
@@ -117,7 +118,10 @@ end
 function Choice.showReplace()
 	local parent = root
 	local state = Store.get()
-	if not parent or not state or #state.residents == 0 then
+	local residents = if state and catchShown
+		then Data.Rules.makeRoom(Data.Config, state.residents, state.slots, catchShown.species)
+		else nil
+	if not parent or not residents or #residents == 0 then
 		return
 	end
 	if row then
@@ -131,7 +135,7 @@ function Choice.showReplace()
 	local holderFrame = Kit.box(parent, { Size = UDim2.fromScale(1, 1) })
 	row = holderFrame
 
-	local count = #state.residents
+	local count = #residents
 	local width = count * 94 + (count - 1) * 6
 	local strip = Kit.box(holderFrame, {
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -140,7 +144,7 @@ function Choice.showReplace()
 	})
 	Screen.fit(gui, strip, 620, 360, 0.6, 1.6)
 
-	local chosen = worstIndex(state.residents)
+	local chosen = worstIndex(residents)
 	local strokes: { UIStroke } = {}
 	local function highlight()
 		for index, stroke in strokes do
@@ -148,7 +152,7 @@ function Choice.showReplace()
 		end
 	end
 	local first: TextButton? = nil
-	for index, resident in state.residents do
+	for index, resident in residents do
 		local card, stroke = residentCard(strip, (index - 1) * 100, resident, function()
 			chosen = index
 			highlight()
@@ -170,7 +174,7 @@ function Choice.showReplace()
 
 	local confirm = sideHolder(holderFrame, true, 84, 84, 0.34)
 	local confirmButton = Kit.button(confirm, { Size = UDim2.fromScale(1, 1), Tone = "jade" }, function()
-		local resident = state.residents[chosen]
+		local resident = residents[chosen]
 		if resident then
 			Choice.pick("farm", resident.id)
 		end
@@ -180,9 +184,12 @@ function Choice.showReplace()
 	Modal.focus(confirmButton)
 end
 
+-- Whether somebody has to leave for this one: the farm is full, or this world boss already lives there.
 local function isFull(): boolean
 	local state = Store.get()
-	return state ~= nil and #state.residents >= state.slots
+	return state ~= nil
+		and catchShown ~= nil
+		and Data.Rules.makeRoom(Data.Config, state.residents, state.slots, catchShown.species) ~= nil
 end
 
 function Choice.close()

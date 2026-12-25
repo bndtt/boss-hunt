@@ -56,7 +56,10 @@ end
 
 -- What a stored catch is today, or nil when its creature is no longer in the game. The one place to change for
 -- creatures whose worth has rules of its own; the profile already has its seals here.
-function Save.remake(ctx: any, _profile: any, id: string, species: string, rarity: number, size: number): any
+function Save.remake(ctx: any, profile: any, id: string, species: string, rarity: number, size: number): any
+	if ctx.rules.worldBoss(ctx.cfg, species) then
+		return ctx.rules.makeWorldCatch(ctx.cfg, id, species, rarity, profile.seals)
+	end
 	if not ctx.rules.species(ctx.cfg, species) then
 		return nil
 	end
@@ -122,6 +125,10 @@ function Save.pack(_ctx: any, profile: any, now: number): any
 			seen[id] = text
 		end
 	end
+	local queue = {}
+	for _, catch in profile.queue do
+		table.insert(queue, packCatch(catch))
+	end
 	return {
 		version = Save.VERSION,
 		at = math.floor(now),
@@ -133,6 +140,7 @@ function Save.pack(_ctx: any, profile: any, now: number): any
 		slots = profile.slots,
 		residents = residents,
 		pending = if profile.pending then packCatch(profile.pending) else nil,
+		queue = if #queue > 0 then queue else nil,
 		seen = seen,
 		catches = profile.catches,
 		rolled = profile.rolled,
@@ -255,6 +263,9 @@ function Save.unpack(ctx: any, stored: any, now: number): (any, Away?, string?)
 		note(entry)
 	end
 	note(data.pending)
+	for _, entry in each(data.queue) do
+		note(entry)
+	end
 
 	-- Returns today's catch, or nil and the power owed for one that cannot be had any more.
 	local function read(entry: any): (any, number)
@@ -300,6 +311,16 @@ function Save.unpack(ctx: any, stored: any, now: number): (any, Away?, string?)
 		profile.pending = catch
 		-- it was still waiting for a choice, so it is paid in full, as if absorbed
 		profile.power += owed * 2
+	end
+	for _, entry in each(data.queue) do
+		local catch, owed = read(entry)
+		profile.power += owed * 2
+		if catch then
+			table.insert(profile.queue, catch)
+		end
+	end
+	if not profile.pending then
+		profile.pending = table.remove(profile.queue, 1)
 	end
 	profile.rolled = math.min(count(data.rolled) or profile.catches, profile.catches)
 

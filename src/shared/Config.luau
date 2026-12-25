@@ -58,6 +58,26 @@ return {
 		minSize = 3,
 	},
 
+	-- the giant every player on the server fights together. every runs from one arrival to the next, and the bell rings
+	-- warn seconds before it; hpPerPlayer is added by each player's first strike. worth is times the strongest normal
+	-- creature of the furthest region a player has open; size is only for looks
+	world = {
+		bosses = {
+			{ id = "NineTails", name = "Nine-Tailed Fox" },
+		},
+		every = 480,
+		warn = 20,
+		life = 90,
+		grace = 1.5,
+		hpPerPlayer = 6,
+		points = { tap = 1, good = 1, perfect = 1.5 },
+		minStrikes = 3,
+		strikeEvery = 2,
+		reach = 110,
+		worth = 2,
+		size = 3,
+	},
+
 	-- price is absent on the reward weapon, which is what keeps it out of the shop
 	weapons = {
 		{ id = "JadeSaber", name = "Jade Saber", damage = 1, price = 0 },

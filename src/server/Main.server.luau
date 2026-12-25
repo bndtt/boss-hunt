@@ -16,6 +16,7 @@ local Session = require(script.Parent.Session)
 local Save = require(script.Parent.Save)
 local Vault = require(script.Parent.Vault)
 local Analytics = require(script.Parent.Analytics)
+local WorldBoss = require(script.Parent.WorldBoss)
 
 local rng = Random.new()
 local ctx = {
@@ -239,7 +240,7 @@ end
 
 remotes.Hold.OnServerEvent:Connect(function(player: Player, species: unknown)
 	local record = getRecord(player)
-	if record and type(species) == "string" and Rules.species(Config, species) then
+	if record and type(species) == "string" and Rules.creature(Config, species) then
 		record.hold = { species = species, at = os.clock() }
 	end
 end)
@@ -273,6 +274,10 @@ remotes.Strike.OnServerInvoke = function(player: Player, species: unknown, heldS
 		record.struckAt = now
 		analytics.struck(player, Config, record.profile, result)
 		sendState(player, record)
+		-- beating something new raises what a resident world boss earns
+		if (result :: any).firstWin then
+			publish(player, record)
+		end
 	end
 	return ok, result
 end
@@ -415,4 +420,89 @@ for _, region in Config.regions do
 	if pcall(Layout.region, region.id) then
 		task.spawn(runRares, region.id)
 	end
+end
+
+-- World boss: one for the whole server. WorldBoss holds the rules, this block only gives it the time and carries messages.
+do
+	local world = WorldBoss.new(ctx, os.clock())
+	WorldBoss.live = world
+
+	local function tell(event: WorldBoss.Event)
+		for player, record in records do
+			local earned = event.earned ~= nil and event.earned[player.UserId] == true
+			if event.phase == "fallen" then
+				remotes.World:FireClient(player, { phase = "fallen", id = event.id, key = event.key, earned = earned })
+			elseif event.phase == "left" then
+				remotes.World:FireClient(player, { phase = "left", id = event.id })
+			else
+				remotes.World:FireClient(player, WorldBoss.message(world, os.clock(), player.UserId))
+			end
+			-- after the news that it fell, so the client shows the fall before the soul
+			if earned then
+				pay(record)
+				Session.earnWorld(ctx, record.profile, event.id)
+				sendState(player, record)
+			end
+		end
+	end
+
+	-- alive, and how far from the boss's feet; nil when there is nobody to strike
+	local function distance(player: Player): number?
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not humanoid or humanoid.Health <= 0 or not root then
+			return nil
+		end
+		return (root.Position - Layout.WORLD_BOSS.Position).Magnitude
+	end
+
+	remotes.WorldStrike.OnServerInvoke = function(player: Player, key: unknown, heldSeconds: unknown)
+		local record = getRecord(player)
+		if not record then
+			return false, "bad"
+		end
+		local now = os.clock()
+		local hold = record.hold
+		record.hold = nil
+		local ok, result, event = WorldBoss.strike(world, now, {
+			who = player.UserId,
+			key = key,
+			held = heldSeconds,
+			serverHeld = if hold and hold.species == world.id then now - hold.at else nil,
+			distance = distance(player),
+			pending = record.profile.pending ~= nil,
+		})
+		if event then
+			tell(event)
+		end
+		return ok, result
+	end
+
+	local function greet(player: Player)
+		local message = WorldBoss.message(world, os.clock(), player.UserId)
+		if message then
+			remotes.World:FireClient(player, message)
+		end
+	end
+	Players.PlayerAdded:Connect(greet)
+	for _, player in Players:GetPlayers() do
+		greet(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		local event = WorldBoss.leave(world, player.UserId)
+		if event then
+			tell(event)
+		end
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			local event = WorldBoss.step(world, os.clock(), #Players:GetPlayers())
+			if event then
+				tell(event)
+			end
+		end
+	end)
 end

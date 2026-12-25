@@ -17,6 +17,7 @@ end
 local holdRemote = remote("Hold")
 local stateRemote = remote("State")
 local rareRemote = remote("Rare")
+local worldRemote = remote("World")
 
 local function call(name: string, ...: any): (boolean, any, any)
 	local target = remote(name)
@@ -75,6 +76,19 @@ end
 
 function Net.strike(species: string, heldSeconds: number, rareId: string?): (boolean, any)
 	local ok, result = action("Strike", species, heldSeconds, rareId)
+	if ok and type(result) ~= "table" then
+		return false, "error"
+	end
+	return ok, result
+end
+
+-- Called with every message about the world boss, see docs/CONTRACT.md.
+function Net.onWorld(listener: (any) -> ())
+	worldRemote.OnClientEvent:Connect(listener)
+end
+
+function Net.worldStrike(key: string, heldSeconds: number): (boolean, any)
+	local ok, result = action("WorldStrike", key, heldSeconds)
 	if ok and type(result) ~= "table" then
 		return false, "error"
 	end
