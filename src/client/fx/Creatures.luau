@@ -26,6 +26,8 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
+	LionDog = { height = 16, radius = 5.2, long = 19, burst = Color3.fromRGB(255, 200, 90) },
+	HeavenGuard = { height = 20, radius = 4.8, span = 8.7, burst = Color3.fromRGB(130, 215, 255) },
 	StarEmperor = { height = 58, radius = 12, span = 15, burst = Color3.fromRGB(150, 130, 255) },
 }
 Creatures.info = INFO
@@ -250,6 +252,42 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.shideR, p.shideL = A(sin(t * 1.6) * 7, 0, 4), A(sin(t * 1.6 + 1) * 7, 0, -4)
 		return 0, 0
 	end,
+	LionDog = function(t, w, p)
+		for i, leg in { "legFL", "legBR", "legFR", "legBL" } do
+			local at = t * 4.2 + (if i > 2 then math.pi else 0)
+			p[leg] = A(w * sin(at) * 22)
+			p[(leg:gsub("leg", "shin"))] = A(-w * math.max(0, cos(at)) * 30)
+		end
+		if w > 0 then
+			-- it pushes the ball along in front of its paw
+			p.ball = T(0, 0, -2.6 - sin(t * 4.2) * 0.3) * A(-t * 150 % 360)
+		else
+			-- one paw rests on the ball and rocks it
+			local rock = sin(t * 1.1) * 4
+			p.legFR, p.shinFR = A(82 + rock), A(-74 - rock)
+			p.ball = A(-rock * 3)
+		end
+		p.body = A(w * sin(t * 8.4) * 1.5, 0, w * sin(t * 4.2) * 2)
+		p.head = A(sin(t * 1.1) * 3 + w * sin(t * 8.4) * 2, sin(t * 0.5) * 16 * (1 - w), sin(t * 0.7) * 5 * (1 - w))
+		p.jaw = A(-4 - 7 * math.max(0, sin(t * 1.6)) ^ 2)
+		p.tail = A(sin(t * 1.7) * 5, sin(t * 2.4) * 16, 0)
+		return w * math.abs(sin(t * 4.2)) * 0.35, 0
+	end,
+	HeavenGuard = function(t, w, p)
+		local s = sin(t * 3)
+		p.torso = A(sin(t * 1.1) * 1.5 - w * 3, w * s * 6, 0)
+		p.head = A(sin(t * 1.1 + 1) * 2 + w * 3, sin(t * 0.45) * 20 * (1 - w), 0)
+		p.plume = A(sin(t * 1.5) * 5 + w * 6, 0, sin(t * 1.1) * 5)
+		-- the forearms turn back what the arms do, so that the halberd and the gate stay upright
+		local lift = math.max(0, sin(t * 0.8)) ^ 10 * (1 - w)
+		p.armR, p.armL = T(0, lift * 0.9 + w * 0.5, 0) * A(w * s * 10, 0, 3), A(sin(t * 1.1) * 2 - w * s * 6, 0, -3)
+		p.foreR, p.foreL = A(-w * s * 10, 0, -3), A(-sin(t * 1.1) * 2 + w * s * 6, 0, 3)
+		p.gate = A(0, sin(t * 0.7) * 3, w * s * 2)
+		p.ribbonR, p.ribbonL = A(sin(t * 1.4) * 6 - w * 10, sin(t * 0.9) * 8, 0), A(sin(t * 1.4 + 1) * 6 - w * 10, -sin(t * 0.9 + 1) * 8, 0)
+		p.legL, p.legR = A(w * s * 26), A(-w * s * 26)
+		p.shinL, p.shinR = A(-w * math.max(0, cos(t * 3)) * 30), A(-w * math.max(0, -cos(t * 3)) * 30)
+		return 0, 0
+	end,
 	StarEmperor = function(t, w, p)
 		-- the sky in his robe turns, the near stars faster than the far ones
 		p.starsA, p.starsB = A(0, t * 9 % 360, 0), A(0, -t * 5 % 360, 0)
@@ -258,9 +296,11 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.galaxy = T(0, sin(t * 1.2) * 0.5, 0) * A(-50) * A(0, -t * 50 % 360, 0) * A(50)
 		p.moons = T(0, sin(t * 1.2 + 1.5) * 0.5, 0) * A(0, t * 34 % 360, 0)
 		local s = sin(t * 2)
-		p.legL, p.legR = A(w * s * 14), A(-w * s * 14)
-		p.robe = A(-w * 2, w * s * 3, sin(t * 0.7) * 0.8 + w * s * 1.6)
-		p.tabard = A(sin(t * 0.9) * 1 + w * (3 + math.abs(s) * 5), 0, sin(t * 0.7) * 1.5 - w * s * 2)
+		-- the feet slide under the hem: legs that swing would come through the robe
+		local up = cos(t * 2)
+		p.legL, p.legR = T(0, w * math.max(0, -up) * 0.9, w * s * 2.6), T(0, w * math.max(0, up) * 0.9, -w * s * 2.6)
+		p.robe = A(-w * 0.6, w * s * 3, sin(t * 0.7) * 0.8 + w * s * 1.2)
+		p.tabard = A(sin(t * 0.9) * 1 + w * (1 + math.abs(s) * 2), 0, sin(t * 0.7) * 1.5 - w * s * 2)
 		p.torso = A(sin(t * 0.8) * 1.2, sin(t * 0.4) * 5 - w * s * 5, 0)
 		p.head = A(-4 + sin(t * 0.8 + 1) * 3, sin(t * 0.45) * 12 * (1 - w * 0.6), sin(t * 0.6) * 2)
 		p.beard = A(sin(t * 1.1) * 3 + 2 - w * 5, 0, sin(t * 0.9) * 4)
