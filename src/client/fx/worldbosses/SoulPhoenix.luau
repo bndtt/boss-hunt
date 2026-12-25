@@ -28,7 +28,7 @@ local function blaze(color: Color3)
 		-- the paler and nearer a layer is, the later it comes and the less it covers
 		local late, tall = (layer - 1) * 0.09, 1.5 - 0.35 * layer
 		local function middle(a: number): number
-			return -2.6 + 5.4 * math.clamp((a - late) / (1 - late), 0, 1)
+			return -3.5 + 6.9 * math.clamp((a - late) / (1 - late), 0, 1)
 		end
 		Vfx.play("sheet", seconds, { color = tint }, function(a)
 			local cf, high, wide = corner()
