@@ -16,6 +16,15 @@ end
 local first, last = C.regions[1], C.regions[#C.regions]
 -- the pause between wins is for people; this script would spend its whole time waiting
 N.Dev:InvokeServer("timing.winCooldown", 0)
+N.Dev:InvokeServer("timing.bossCooldown", 0)
+local Layout = require(RS.Shared.Layout)
+-- the server only accepts a strike from beside the creature
+local function visit(species)
+	local region, step = R.place(C, species)
+	local spot = if step and region.species[step] == species then (Layout.herd(region.id, step)) else Layout.boss(region.id).Position + Vector3.new(0, 0, 30)
+	game.Players.LocalPlayer.Character:PivotTo(CFrame.new(spot + Vector3.new(0, 4, 0)))
+	task.wait(0.35)
+end
 -- how far along the road the region of a creature is
 local function along(species)
 	return table.find(C.regions, (R.place(C, species)))
@@ -35,7 +44,8 @@ local function damage(st, quality)
 end
 
 local function strike(species, held)
-	task.wait(0.8)
+	visit(species)
+	task.wait(0.45)
 	N.Hold:FireServer(species)
 	task.wait(held)
 	return N.Strike:InvokeServer(species, held)
@@ -67,7 +77,9 @@ local st = N.GetState:InvokeServer()
 if not st.seals[first.boss] and st.catches == 0 then
 	for i = 2, #C.regions do
 		local entry = C.regions[i]
+		visit(entry.species[1])
 		expect(`{entry.id} is closed at the start`, select(2, N.Strike:InvokeServer(entry.species[1], 0)), "sealed")
+		visit(entry.boss)
 		expect("so is its boss", select(2, N.Strike:InvokeServer(entry.boss, 0)), "sealed")
 	end
 end
@@ -89,7 +101,8 @@ while os.clock() - t0 < 46 and not st.seals[last.boss] do
 			did[entry.id] = true
 			expect(`{entry.boss} is sealed on arrival`, select(2, strike(entry.boss, 0)), "sealed")
 			if C.regions[i + 1] then
-				task.wait(0.8)
+				visit(C.regions[i + 1].species[1])
+				task.wait(0.5)
 				expect(`{C.regions[i + 1].id} is still closed`, select(2, N.Strike:InvokeServer(C.regions[i + 1].species[1], 0)), "sealed")
 			end
 			local far = entry.species[#entry.species]
@@ -98,7 +111,8 @@ while os.clock() - t0 < 46 and not st.seals[last.boss] do
 				expect(`the open {entry.id} answers`, ok, true)
 				expect("a too weak strike loses", ok and r.win, false)
 			end
-			task.wait(0.8)
+			visit(entry.species[1])
+			task.wait(0.5)
 			expect("made-up rare id", select(2, N.Strike:InvokeServer(entry.species[1], 0, "rare999")), "gone")
 			say("     arrived in", entry.id, "power", math.floor(st.power), "weapon", st.weapon, "first creature", R.hint(C, st.power, st.weapon, entry.species[1]))
 			st = N.GetState:InvokeServer()

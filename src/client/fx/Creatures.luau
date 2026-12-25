@@ -1,5 +1,6 @@
 -- The creatures: posed from code, so there is no animation upload.
 local Clock = require(script.Parent.Clock)
+local Detail = require(script.Parent.Detail)
 local Mesh = require(script.Parent.Mesh)
 local Palette = require(script.Parent.Palette)
 local Soles = require(script.Parent.Soles) :: { [string]: { [string]: { { number } } } }
@@ -513,9 +514,18 @@ function Creatures.build(species: string, opts: { rarity: number?, size: number?
 	local self = setmetatable({
 		species = species, puppet = Mesh.puppet(species), cf = CFrame.identity, mode = "idle", t = rnd:NextNumber(0, 20),
 		scale = scale, grow = 1, walk = 0, gait = rnd:NextNumber(0, 6), squash = Vector3.one, still = false, shake = 0, lift = 0, extra = nil,
+		owed = 0, reach = math.max(info.height, info.radius * 2, (info.span or 0) * 2, info.long or 0) * scale, drawn = nil :: Vector3?, pose = {} :: Pose,
 		height = info.height * scale, radius = info.radius * scale, burst = info.burst, rarity = (o :: any).rarity or 1,
 	}, Creature)
 	self.model = self.puppet.model
+	local least = Tune.get("powerShadow")
+	if least > 0 then
+		for i, piece in self.puppet.asset.pieces do
+			if piece.size.Magnitude * scale < least then
+				self.puppet.parts[i].CastShadow = false
+			end
+		end
+	end
 	if self.rarity >= 2 then
 		local c = Palette.of(self.rarity)
 		self.puppet:tint(c, 0.12 + 0.05 * self.rarity, c)
@@ -531,7 +541,7 @@ function Creature:aura(color: Color3)
 	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	e.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
 	e.LightEmission, e.LightInfluence = 1, 0
-	e.Rate = 3 + self.rarity * 2
+	e.Rate = (3 + self.rarity * 2) * Tune.get("powerSparks")
 	e.Lifetime = NumberRange.new(0.8, 1.6)
 	e.Speed = NumberRange.new(1 * self.scale, 3 * self.scale)
 	e.Acceleration = Vector3.new(0, 4 * self.scale, 0)
@@ -644,7 +654,8 @@ local function update(self, dt: number)
 		local turn = far / (strideOf(self.species) * self.scale * self.grow) * Tune.get("walkTempo")
 		self.gait += math.min(turn, Tune.get("walkFastest") * dt) * 2 * math.pi
 	end
-	local pose: Pose = {}
+	local pose: Pose = self.pose
+	table.clear(pose)
 	local bob, sq = MOVES[self.species](self.t, self.walk, pose, self.gait)
 	if self.extra then
 		self.extra(pose)
@@ -669,23 +680,46 @@ local function update(self, dt: number)
 	p:apply()
 end
 
+-- Only the nearest few keep their outline where outlines are dear: each one draws its creature again.
+local function outlines()
+	local eye, list = workspace.CurrentCamera.CFrame.Position, {}
+	for c in live do
+		if c.outline and c.model.Parent then
+			table.insert(list, { c = c, away = (c.cf.Position - eye).Magnitude / c.scale })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.away < b.away
+	end)
+	local most = Tune.get("powerOutlines")
+	for i, entry in list do
+		if entry.c.outline.Enabled ~= (i <= most) then
+			entry.c.outline.Enabled = i <= most
+		end
+	end
+end
+
+local outlinedAt = 0
 Clock.each(function(dt)
 	if dt == 0 then
 		return
 	end
-	local eye = workspace.CurrentCamera.CFrame
-	local smooth = Tune.get("walkSmooth")
+	Detail.look()
 	for c in live do
-		c.skip = (c.skip or 0) + 1
-		c.owed = (c.owed or 0) + dt
-		local to = c.cf.Position - eye.Position
-		local away = to.Magnitude / c.scale
-		local every = if away > smooth * 2 or to:Dot(eye.LookVector) < -20 * c.scale then 6 elseif away > smooth then 3 else 1
-		if c.skip % every == 0 then
-			-- the frames left out count too, or far ones would move in slow motion
+		c.owed += dt
+		local at = c.cf.Position
+		-- one that was never drawn still lies at the middle of the world. Those outside the world wait until they are back.
+		if not c.drawn and c.mode ~= "hidden" or c.drawn and c.model.Parent and c.owed + dt / 2 >= Detail.gap(at, c.drawn, c.reach * c.grow, c.scale) then
+			c.drawn = if c.mode == "hidden" then nil else at
+			-- the frames left out count too, or small ones would move in slow motion
 			update(c, c.owed)
 			c.owed = 0
 		end
+	end
+	outlinedAt += dt
+	if outlinedAt >= 0.5 then
+		outlinedAt = 0
+		outlines()
 	end
 	return
 end)

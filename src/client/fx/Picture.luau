@@ -8,6 +8,51 @@ local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt
 
 local Picture = {}
 
+local pictures: { [ViewportFrame]: () -> () } = {}
+local moving: { ViewportFrame } = {}
+
+local function onScreen(v: Instance): boolean
+	local at: Instance? = v
+	while at and not at:IsA("LayerCollector") do
+		if at:IsA("GuiObject") and not at.Visible then
+			return false
+		end
+		at = at.Parent
+	end
+	return at ~= nil and (at :: LayerCollector).Enabled
+end
+
+-- The biggest pictures that can be seen are the ones that turn.
+local function choose()
+	table.clear(moving)
+	for v in pictures do
+		if not v:IsDescendantOf(game) then
+			pictures[v] = nil
+		elseif v.AbsoluteSize.Y >= Tune.get("livePictureSize") and onScreen(v) then
+			table.insert(moving, v)
+		end
+	end
+	table.sort(moving, function(a, b)
+		return a.AbsoluteSize.Y > b.AbsoluteSize.Y
+	end)
+	for i = #moving, math.floor(Tune.get("livePictures")) + 1, -1 do
+		moving[i] = nil
+	end
+end
+
+local n = 0
+RunService.RenderStepped:Connect(function()
+	n += 1
+	if n % 12 == 0 then
+		choose()
+	end
+	if n % 2 == 0 then
+		for _, v in moving do
+			pictures[v]()
+		end
+	end
+end)
+
 local function view(parent: GuiObject): (ViewportFrame, Camera)
 	local v = Instance.new("ViewportFrame")
 	v.Name = "Picture"
@@ -35,23 +80,12 @@ local function show(parent: GuiObject, asset: string, fit: (any) -> (), turn: (n
 		fit(p)
 		local reach = math.max(size.X, size.Y, size.Z) * 0.5 / math.tan(math.rad(12)) * 1.12
 		cam.CFrame = CFrame.lookAt(Vector3.new(0, size.Y * 0.12, -reach), Vector3.zero)
-		local link: RBXScriptConnection
-		local n = 0
 		local function draw()
 			p.cf = turn(os.clock()) * CFrame.new(-middle)
 			p:apply()
 		end
 		draw()
-		link = RunService.RenderStepped:Connect(function()
-			if not v:IsDescendantOf(game) then
-				link:Disconnect()
-				return
-			end
-			n += 1
-			if n % 2 == 0 and v.AbsoluteSize.Y >= Tune.get("livePictureSize") then
-				draw()
-			end
-		end)
+		pictures[v] = draw
 	end)
 end
 

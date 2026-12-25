@@ -128,7 +128,7 @@ local function damageRow(panel: Frame)
 			})
 		end
 		live(Kit.text(tile, { Position = UDim2.fromOffset(8, 32), Size = UDim2.fromOffset(66, 21), TextColor3 = color }), function(state)
-			return Format.short(Data.Rules.damage(Data.Config, state.power, state.weapon, quality))
+			return Format.short(Data.Rules.damage(Data.Config, state.power, state.weapon, quality, state.attachments))
 		end)
 	end
 end
@@ -287,6 +287,7 @@ function Stats.open()
 	local close = Kit.button(panel, {
 		Position = UDim2.fromOffset(WIDTH - 60, 24),
 		Size = UDim2.fromOffset(46, 46),
+		Reach = { 10, 10, 10 },
 		Tone = "red",
 		ZIndex = 7,
 	}, Stats.close)

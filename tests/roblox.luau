@@ -36,6 +36,26 @@ V3.__div = function(a, b) return a * (1 / b) end
 V3.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
 local Vector3 = { new = function(x, y, z) return vec(x or 0, y or 0, z or 0) end, zero = vec(0, 0, 0), one = vec(1, 1, 1), xAxis = vec(1, 0, 0), yAxis = vec(0, 1, 0), zAxis = vec(0, 0, 1) }
 
+local V2 = {}
+local function flat(x: number?, y: number?): any
+	return setmetatable({ X = x or 0, Y = y or 0 }, V2)
+end
+V2.__index = function(v, key)
+	if key == "Magnitude" then
+		return math.sqrt(v.X ^ 2 + v.Y ^ 2)
+	end
+	return if key == "Lerp" then function(a, b, t) return a + (b - a) * t end else nil
+end
+V2.__add = function(a, b) return flat(a.X + b.X, a.Y + b.Y) end
+V2.__sub = function(a, b) return flat(a.X - b.X, a.Y - b.Y) end
+V2.__mul = function(a, b)
+	if type(b) == "number" then
+		return flat(a.X * b, a.Y * b)
+	end
+	return if type(a) == "number" then b * a else flat(a.X * b.X, a.Y * b.Y)
+end
+V2.__div = function(a, b) return a * (1 / b) end
+
 local CF = {}
 local function cframe(p, r, u, l): any
 	return setmetatable({ Position = p, RightVector = r, UpVector = u, LookVector = l, X = p.X, Y = p.Y, Z = p.Z }, CF)
@@ -207,9 +227,14 @@ end
 local raw = setmetatable({}, { __mode = "k" }) :: any
 local methods, Inst = {}, {}
 local PARTS = { Part = true, MeshPart = true }
+local GUI = { Frame = true, TextLabel = true, TextButton = true, ImageLabel = true, ViewportFrame = true }
+local SIGNALS = { Destroying = true, Changed = true, AncestryChanged = true, Activated = true, InputBegan = true, InputEnded = true, MouseEnter = true, MouseLeave = true }
 local function new(class: string): any
 	local self = setmetatable({}, Inst)
 	raw[self] = { props = { ClassName = class, Name = class, Transparency = 0, Size = Vector3.one, CFrame = IDENTITY, Position = Vector3.zero, Anchored = false }, kids = {}, attributes = {}, signals = {} }
+	if class == "UIScale" then
+		self.Scale = 1
+	end
 	return self
 end
 Roblox.new = new
@@ -226,7 +251,9 @@ Inst.__index = function(self, key)
 		return data.props[key]
 	elseif methods[key] then
 		return methods[key]
-	elseif key == "Destroying" or key == "Changed" or key == "AncestryChanged" then
+	elseif key == "AbsoluteSize" or key == "AbsolutePosition" then
+		return Roblox.absolute(self)[key]
+	elseif SIGNALS[key] then
 		data.signals[key] = data.signals[key] or signal()
 		return data.signals[key]
 	end
@@ -286,7 +313,20 @@ function methods:ClearAllChildren()
 end
 function methods:IsA(class)
 	local own = raw[self].props.ClassName
-	return own == class or class == "BasePart" and PARTS[own] == true
+	return own == class or class == "BasePart" and PARTS[own] == true or class == "GuiObject" and GUI[own] == true
+end
+function methods:FindFirstChildWhichIsA(class, deep)
+	for _, kid in if deep then self:GetDescendants() else raw[self].kids do
+		if kid:IsA(class) then
+			return kid
+		end
+	end
+	return nil
+end
+function methods:GetPropertyChangedSignal(name)
+	local signals = raw[self].signals
+	signals[name] = signals[name] or signal()
+	return signals[name]
 end
 function methods:FindFirstChild(name)
 	for _, kid in raw[self].kids do
@@ -297,6 +337,24 @@ function methods:FindFirstChild(name)
 	return nil
 end
 methods.WaitForChild = methods.FindFirstChild
+function methods:FindFirstAncestorOfClass(class)
+	local at = raw[self].props.Parent
+	while at and at.ClassName ~= class do
+		at = raw[at].props.Parent
+	end
+	return at
+end
+-- Of `game`, which is no instance here, is everything whose topmost parent is a service.
+function methods:IsDescendantOf(other)
+	local at = raw[self].props.Parent
+	while at and at ~= other do
+		if raw[at].props.Parent == nil then
+			return at == Roblox.player.Parent or at == Roblox.workspace
+		end
+		at = raw[at].props.Parent
+	end
+	return at ~= nil
+end
 function methods:FindFirstChildOfClass(class)
 	for _, kid in raw[self].kids do
 		if kid.ClassName == class then
@@ -319,8 +377,20 @@ function methods:Clone()
 	return copy
 end
 function methods:GetAttribute(name) return raw[self].attributes[name] end
-function methods:SetAttribute(name, value) raw[self].attributes[name] = value end
-function methods:GetAttributeChangedSignal() return signal() end
+function methods:SetAttribute(name, value)
+	local data = raw[self]
+	local before = data.attributes[name]
+	data.attributes[name] = value
+	local listeners = data.signals[`attribute {name}`]
+	if before ~= value and listeners then
+		listeners:Fire()
+	end
+end
+function methods:GetAttributeChangedSignal(name)
+	local signals, key = raw[self].signals, `attribute {name}`
+	signals[key] = signals[key] or signal()
+	return signals[key]
+end
 function methods:PivotTo(cf) self.CFrame = cf end
 function methods:GetPivot() return self.CFrame end
 function methods:Emit() end
@@ -329,10 +399,42 @@ function methods:Stop() end
 function methods:GetPlayingAnimationTracks() return {} end
 function methods:GetPlayers() return self:GetChildren() end
 
+-- ---------------------------------------------------------------- where things are on screen
+-- The screen inside Roblox's safe area. Its corner is at 0, 0 here.
+Roblox.screen = flat(1920, 1022)
+local function udim2(value: any): any
+	return if type(value) == "table" and #value == 4 then value else { 0, 0, 0, 0 }
+end
+-- Scales, offsets, anchors, UIScale and square icons, as Roblox lays them out. Rotation is ignored.
+function Roblox.absolute(self): any
+	local props = raw[self].props
+	if props.ClassName == "ScreenGui" then
+		return { AbsoluteSize = Roblox.screen, AbsolutePosition = flat(0, 0), factor = 1 }
+	end
+	assert(GUI[props.ClassName] and props.Parent, `{props.ClassName} {props.Name} is not on the screen`)
+	local parent = Roblox.absolute(props.Parent)
+	local scale = self:FindFirstChildOfClass("UIScale")
+	local own = if scale then scale.Scale or 1 else 1
+	local factor = parent.factor * own
+	local s, p, a = udim2(props.Size), udim2(props.Position), props.AnchorPoint or flat(0, 0)
+	local size = flat(parent.AbsoluteSize.X * s[1] * own + s[2] * factor, parent.AbsoluteSize.Y * s[3] * own + s[4] * factor)
+	if self:FindFirstChildOfClass("UIAspectRatioConstraint") then
+		local side = math.min(size.X, size.Y)
+		size = flat(side, side)
+	end
+	local at = parent.AbsolutePosition
+		+ flat(parent.AbsoluteSize.X * p[1] + p[2] * parent.factor, parent.AbsoluteSize.Y * p[3] + p[4] * parent.factor)
+		- size * a
+	return { AbsoluteSize = size, AbsolutePosition = at, factor = factor }
+end
+
 -- ---------------------------------------------------------------- services
 local workspace = new("Workspace")
+-- the clock servers and clients share
+workspace.GetServerTimeNow = function() return 1_800_000_000 + now end
 local camera = new("Camera")
 camera.FieldOfView, camera.CameraType = 70, Enum.CameraType.Custom
+camera.ViewportSize = { X = 800, Y = 370 }
 workspace.CurrentCamera = camera
 function methods:BulkMoveTo(parts, cfs)
 	for i, p in parts do
@@ -411,11 +513,40 @@ Lighting.ExposureCompensation = 0.1
 Roblox.Lighting, Roblox.workspace = Lighting, workspace
 
 local ReplicatedStorage = new("ReplicatedStorage")
-Roblox.UserInputService = { TouchEnabled = false, MouseEnabled = true }
+-- A service whose properties tell when they change.
+local function watched(props: { [string]: any }): any
+	local signals: { [string]: any } = {}
+	local service = {}
+	function service:GetPropertyChangedSignal(name)
+		signals[name] = signals[name] or signal()
+		return signals[name]
+	end
+	return setmetatable(service, {
+		__index = props,
+		__newindex = function(_, key, value)
+			local before = props[key]
+			props[key] = value
+			if before ~= value and signals[key] then
+				signals[key]:Fire()
+			end
+		end,
+	})
+end
+Roblox.UserInputService = watched({ TouchEnabled = false, MouseEnabled = true })
+Roblox.UserInputService.GetStringForKeyCode = function(_, key) return key.Name end
+Roblox.GuiService = watched({})
+-- the actions bound now, by name, with their keys
+Roblox.actions = {}
+local ContextActionService = {}
+function ContextActionService:BindActionAtPriority(name, act, _, _, ...)
+	Roblox.actions[name] = { act = act, keys = { ... } }
+end
+function ContextActionService:UnbindAction(name) Roblox.actions[name] = nil end
 local services = {
 	Lighting = Lighting, Players = Players, TweenService = TweenService, AssetService = AssetService, StarterGui = StarterGui,
 	ReplicatedStorage = ReplicatedStorage, UserInputService = Roblox.UserInputService,
-	RunService = { RenderStepped = RenderStepped, PreSimulation = PreSimulation, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end },
+	GuiService = Roblox.GuiService, ContextActionService = ContextActionService,
+	RunService = { RenderStepped = RenderStepped, Heartbeat = RenderStepped, PreSimulation = PreSimulation, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end },
 	EncodingService = { Base64Decode = function() return buffer.create(6) end },
 	SoundService = new("SoundService"), Debris = { AddItem = function() end },
 }
@@ -428,12 +559,13 @@ local env = {
 	game = { GetService = function(_, name) return services[name] or new(name) end },
 	workspace = workspace, task = task, Enum = Enum, Vector3 = Vector3, CFrame = CFrame,
 	Color3 = { new = color, fromRGB = function(r, g, b) return color(r / 255, g / 255, b / 255) end },
-	Vector2 = { new = function(x, y) return { X = x or 0, Y = y or 0 } end }, UDim = holder("UDim"), ColorSequenceKeypoint = keys, ColorSequence = holder("ColorSequence"),
+	Vector2 = { new = flat, zero = flat(0, 0), one = flat(1, 1) }, UDim = holder("UDim"), ColorSequenceKeypoint = keys, ColorSequence = holder("ColorSequence"),
 	UDim2 = { new = function(...) return { ... } end, fromScale = function(x, y) return { x, 0, y, 0 } end, fromOffset = function(x, y) return { 0, x, 0, y } end },
 	TweenInfo = { new = function(seconds) return { seconds = seconds or 1 } end },
 	NumberRange = { new = function(a, b) return { Min = a, Max = b or a } end },
 	NumberSequenceKeypoint = { new = function(t, v) return { Time = t, Value = v } end },
 	NumberSequence = { new = function(list) return { Keypoints = if type(list) == "table" then list else {} } end },
+	Font = { new = function(name) return name end },
 	Content = { fromObject = function(o) return o end },
 	Instance = { new = new },
 	Random = { new = function()
@@ -501,5 +633,6 @@ end
 function Roblox.dead(instance: any): boolean
 	return raw[instance].dead == true
 end
+Roblox.Vector2 = env.Vector2
 Roblox.task, Roblox.Vector3, Roblox.CFrame, Roblox.Enum = task, Vector3, CFrame, Enum
 return Roblox

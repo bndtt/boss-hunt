@@ -158,7 +158,8 @@ function WorldBoss.strike(machine: Machine, now: number, attempt: Attempt): (boo
 	if machine.phase ~= "here" or attempt.key ~= machine.key or now > machine.endsAt + world.grace then
 		return false, "gone", nil
 	end
-	if not attempt.distance or attempt.distance > world.reach then
+	-- written this way round because a client can put its character at a position that is no number
+	if not attempt.distance or not (attempt.distance <= world.reach) then
 		return false, "far", nil
 	end
 	if attempt.pending then

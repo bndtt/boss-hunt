@@ -191,9 +191,12 @@ function Kit.blocker(parent: Instance)
 	}, parent)
 end
 
--- Takes Tone and Frame like Kit.panel; Tone "plain" is a flat button for the dev menu.
+-- Takes Tone and Frame like Kit.panel; Tone "plain" is a flat button for the dev menu. Reach = { side, top, bottom } lets
+-- a finger hit it that many design pixels outside its edges, for buttons that get small on a phone.
 function Kit.button(parent: Instance?, props: { [string]: any }, onActivate: () -> ()): TextButton
 	local defaults = { AutoButtonColor = false, BorderSizePixel = 0, Text = "", Tone = "night" }
+	local reach: { number }? = props.Reach
+	props.Reach = nil
 	local button: TextButton
 	if props.Tone == "plain" then
 		defaults.Tone = nil :: any
@@ -210,27 +213,42 @@ function Kit.button(parent: Instance?, props: { [string]: any }, onActivate: () 
 	local function isPointer(input: InputObject): boolean
 		return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 	end
-	button.InputBegan:Connect(function(input)
-		if isPointer(input) then
-			tween(scale, 0.9, 0.07)
-		end
-	end)
-	button.InputEnded:Connect(function(input)
-		if isPointer(input) then
-			tween(scale, 1, 0.18, Enum.EasingStyle.Back)
-		end
-	end)
+	local function pressable(target: TextButton)
+		target.InputBegan:Connect(function(input)
+			if isPointer(input) then
+				tween(scale, 0.9, 0.07)
+			end
+		end)
+		target.InputEnded:Connect(function(input)
+			if isPointer(input) then
+				tween(scale, 1, 0.18, Enum.EasingStyle.Back)
+			end
+		end)
+		target.Activated:Connect(function()
+			Sfx.play("click")
+			scale.Scale = 0.92
+			tween(scale, 1, 0.22, Enum.EasingStyle.Back)
+			onActivate()
+		end)
+	end
+	pressable(button)
+	if reach then
+		local side, top, bottom = reach[1], reach[2], reach[3]
+		pressable(Kit.new("TextButton", {
+			Name = "Reach",
+			Text = "",
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(-side, -top),
+			Size = UDim2.new(1, side * 2, 1, top + bottom),
+			Selectable = false,
+		}, button))
+	end
 	button.MouseEnter:Connect(function()
 		tween(scale, 1.04, 0.1)
 	end)
 	button.MouseLeave:Connect(function()
 		tween(scale, 1, 0.1)
-	end)
-	button.Activated:Connect(function()
-		Sfx.play("click")
-		scale.Scale = 0.92
-		tween(scale, 1, 0.22, Enum.EasingStyle.Back)
-		onActivate()
 	end)
 	return button
 end

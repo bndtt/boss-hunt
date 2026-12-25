@@ -238,6 +238,16 @@ local REAL: { [string]: (...string?) -> () } = {
 		local Shop = require(script.Parent.Parent.ui.Shop) :: any
 		if Shop.isOpen() then Shop.close() else Shop.open() end
 	end,
+	-- the attachments page (Config.attachments.on)     attach burst OniHorn: the picture when one works
+	attach = function(what, id)
+		local ui = script.Parent.Parent.ui :: any
+		if what == "burst" then
+			require(ui.Sparks).show(id or "PhoenixFeather")
+		else
+			require(ui.Attach).open(require(ui.Shop).open)
+			assert(require(ui.Attach).isOpen(), "switched off, or no region that sells any is open")
+		end
+	end,
 	neighbour = function(plot)
 		require(gameFolder.Neighbours).fake(tonumber(plot))
 	end,
@@ -287,6 +297,28 @@ local REAL: { [string]: (...string?) -> () } = {
 		else
 			Book.open(region)
 		end
+	end,
+	-- three of the daily tasks, also while they are switched off: daily 1 to daily 4 | off
+	daily = function(which)
+		local Daily = require(script.Parent.Parent.ui.Daily :: any)
+		if which == "off" then
+			Daily.close()
+			return
+		end
+		local tasks, first = {}, ((tonumber(which) or 1) - 1) * 3
+		for i = 1, 3 do
+			local entry = Config.daily.tasks[first + i]
+			local need = if entry.id == "gold" then 48000 else entry.need
+			tasks[i] = {
+				id = entry.id,
+				species = if entry.id == "species" then "Cobra" elseif entry.id == "boss" then "SandColossus" else nil,
+				need = need,
+				have = if i == 3 then math.floor(need / 3) else need,
+				reward = 9600,
+				claimed = i == 1,
+			}
+		end
+		Daily.preview(tasks)
 	end,
 	board = function(count)
 		local names = { "PopularLoner11224", "Mia", "xX_DragonSlayer_Xx", "Leo", "SunnyDay", "Kai", "Noah7", "Zoe" }

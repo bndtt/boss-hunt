@@ -39,7 +39,7 @@ end
 
 -- Requiring up front means the first press of the game never waits on a module.
 function Fx.preload()
-	for _, name in { "Creatures", "Weapons", "Strikes", "SoulOpening", "Picture", "Gates", "RareBeam", "WorldBoss" } do
+	for _, name in { "Creatures", "Weapons", "Strikes", "SoulOpening", "Picture", "Gates", "RareBeam", "WorldBoss", "Regions" } do
 		load(name)
 	end
 end
@@ -202,10 +202,16 @@ function Fx.rareBeam(position: Vector3, rarity: number): () -> ()
 	return function() end
 end
 
+local function call(creature: any, method: string, argument: any)
+	creature[method](creature, argument)
+end
+
 function Fx.creature(creature: any, method: string, argument: any)
-	quick(`Creature:{method}`, function()
-		return creature[method](creature, argument)
-	end)
+	-- called for every walking creature in every frame, so it makes nothing that has to be cleaned up again
+	local ok, problem = pcall(call, creature, method, argument)
+	if not ok then
+		warnOnce(`Creature:{method}`, problem)
+	end
 end
 
 function Fx.height(creature: any): number
@@ -222,6 +228,41 @@ function Fx.equip(character: Model, weapon: string)
 		-- may yield while waiting for limbs, so it must not hold up the caller
 		task.spawn(quick, "Weapons.equip", function()
 			module.equip(character, weapon)
+			local strikes = load("Strikes")
+			if strikes then
+				strikes.prepare(weapon)
+			end
+		end)
+	end
+end
+
+-- Starts loading a creature and its soul before they are needed.
+function Fx.prepare(species: string)
+	local module = load("Regions")
+	if module then
+		quick("Regions.prepare", function()
+			module.prepare(species)
+		end)
+	end
+end
+
+function Fx.regionReady(regionId: string): boolean
+	local module = load("Regions")
+	if not module then
+		return true
+	end
+	local ok, ready = quick("Regions.ready", function()
+		return module.ready(regionId)
+	end)
+	return not ok or ready
+end
+
+-- Yields until the region's gate and scenery stand, at most `limit` seconds.
+function Fx.regionVisit(regionId: string, limit: number)
+	local module = load("Regions")
+	if module then
+		quick("Regions.visit", function()
+			module.visit(regionId, limit)
 		end)
 	end
 end
@@ -367,6 +408,7 @@ local function finishes(label: string, limit: number, fn: () -> ...any): boolean
 end
 
 function Fx.worldWarn(id: string, seconds: number)
+	Fx.prepare(id)
 	local module = load("WorldBoss")
 	if module and module.warn then
 		task.spawn(quick, "WorldBoss.warn", function()
