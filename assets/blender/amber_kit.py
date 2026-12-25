@@ -1,7 +1,7 @@
 """What everything in the Amber Age is made of: ferns, bark, resin, bone, old stone, egg shell. Use after `from kit import *`."""
 from kit import *
 def _t(lo, hi, k=.42, z=.13): lo, hi = rgb(lo), rgb(hi); return lambda p, n: mix(lo, hi, .5 + k * n[1] - z * n[2])
-RESIN, RESIN2 = '#ff9a14', '#ffc23a'
+RESIN, RESIN2 = '#ee7408', '#ff9a1c'
 AMBER = lambda p, n: mix(rgb('#b0480c'), rgb('#ffc048'), .48 + .4 * n[1] - .16 * n[2] + .08 * math.sin(p[0] * 1.3 + p[1] * .9))
 FERN = _t('#17603a', '#7ad860'); FERN2 = _t('#1f7a5a', '#8ff0b4'); FERNY = _t('#7a8a1c', '#e4ec6a'); BARKA = lambda p, n: mix(rgb('#4a2c24'), rgb('#b07a58'), .46 + .36 * n[1] - .14 * n[2] + .1 * math.sin(p[1] * 1.7)); BONEA = _t('#b09a78', '#fff4d8'); BONED = _t('#7a6650', '#d8c4a0'); STONEA = _t('#5a5a58', '#b8b4a4'); CLAYA = _t('#8a4a32', '#e0966a'); MUD = _t('#5a3c30', '#a87c62'); MOSS = _t('#3a7a30', '#a8dc5c'); SHELLE = _t('#cdbb9c', '#fffaec'); INKA = _t('#1a1820', '#5a5668'); TEALA = _t('#147a80', '#7af0e0'); CORAL = _t('#c8402a', '#ff9a6a'); PLUM = _t('#5a2a78', '#c08ae8'); PINKA = _t('#d8407a', '#ffb0d0'); SKYA = _t('#3a6a98', '#a4d8f4'); CREAMA = _t('#d8c090', '#fff6d8'); SUNA = _t('#e08a14', '#ffe46a'); STEEL_ = _t('#6a7486', '#e0e8f0'); CANVAS = _t('#a88a5c', '#f4e4bc')
 V3 = (0, 0, 1)

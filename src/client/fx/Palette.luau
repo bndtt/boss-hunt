@@ -105,5 +105,11 @@ Palette.soul = {
 	CaneFlamingo = { asset = "SoulBonbon", scale = 0.8, sway = true },
 	CookieShogun = { asset = "SoulBonbon", scale = 0.8, sway = true },
 	BirthdayBehemoth = { asset = "SoulCupcake", scale = 0.72, sway = true },
+	EggRaptor = { asset = "SoulAmber", scale = 0.8, sway = true },
+	MossAnkylo = { asset = "SoulAmber", scale = 0.8, sway = true },
+	AmberPtero = { asset = "SoulAmber", scale = 0.8, sway = true },
+	BloomTops = { asset = "SoulAmber", scale = 0.8, sway = true },
+	Cloudneck = { asset = "SoulAmber", scale = 0.8, sway = true },
+	FossilTyrant = { asset = "SoulEgg", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
