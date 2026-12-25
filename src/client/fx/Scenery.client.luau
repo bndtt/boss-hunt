@@ -4,6 +4,7 @@ local ui = script.Parent.Parent:WaitForChild("ui")
 local Art, Format = require(ui:WaitForChild("Art")), require(ui:WaitForChild("Format"))
 local Layout = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Layout"))
 local Mesh = require(script.Parent:WaitForChild("Mesh"))
+local RegionExtras = require(script.Parent:WaitForChild("RegionExtras"))
 
 local V = Vector3.new
 local rnd = Random.new(11)
@@ -14,7 +15,7 @@ local placed = 0
 local signs: { [number]: { picture: ImageLabel, name: TextLabel, owner: Player? } } = {}
 
 local SMALL = { grass = true, flowerA = true, flowerB = true, fern = true, shroom = true, fence = true, ashgrass = true, fireflower = true, drygrass = true, bloom = true, cloud = true, peak1 = true, peak2 = true, palace = true }
-local function put(asset: string, seg: string, cf: CFrame, scale: number?)
+local function put(asset: string, seg: string, cf: CFrame, scale: number?, parent: Instance?)
 	local k = scale or 1
 	for _, piece in Mesh.get(asset).pieces do
 		if piece.seg == seg then
@@ -22,7 +23,7 @@ local function put(asset: string, seg: string, cf: CFrame, scale: number?)
 			p.Size = piece.size * k
 			p.CFrame = cf * CFrame.new(piece.center * k)
 			p.CastShadow = piece.mat ~= "g" and not SMALL[seg]
-			p.Parent = root
+			p.Parent = parent or root
 		end
 	end
 	placed += 1
@@ -177,7 +178,13 @@ local SET = {
 	Forest = { asset = "Scenery", steps = FOREST, cliffs = { "cliff1", "cliff2" }, ledge = "ledge", lamp = "lantern", far = { "pine1", "pine2" }, small = 46 },
 	Desert = { asset = "DesertScenery", steps = DESERT, cliffs = { "cliffD1", "cliffD2" }, ledge = "ledgeD", lamp = "brazier", far = { "palm1", "rockD2", "rockD2", "obelisk" }, small = 26 },
 	Lava = { asset = "LavaScenery", steps = LAVA, cliffs = { "cliffL1", "cliffL2" }, ledge = "ledgeL", lamp = "firepot", far = { "basalt1", "basalt1", "dead1" }, small = 24 },
-}
+	Heaven = require(script.Parent:WaitForChild("regions"):WaitForChild("Heaven")) :: any,
+} :: { [string]: any }
+for _, set in SET do
+	for _, seg in set.flat or {} do
+		SMALL[seg] = true
+	end
+end
 
 local function region(id: string)
 	local set = SET[id]
@@ -214,6 +221,11 @@ local function region(id: string)
 		end
 	end
 	local a, gate = Layout.arena(id), Layout.gate(id)
+	-- the ring round the arena stays open for whatever follows it: the next region, or the region's own palace
+	local closed = id == Layout.REGIONS[#Layout.REGIONS].id and not set.behind
+	RegionExtras.place(set, id, function(seg, cf, scale)
+		put("Scenery", seg, cf, scale)
+	end)
 	for _, s in { -1, 1 } do
 		for x = 31, w, 26 do
 			put("Scenery", set.ledge, CFrame.new(s * x, a.Y - Layout.RISE - 0.15, gate.Z + 4.6) * CFrame.Angles(0, math.pi, 0), 0.98)
@@ -226,25 +238,29 @@ local function region(id: string)
 		local t = i / 16 * math.pi * 2
 		local dir = V(math.cos(t), 0, math.sin(t))
 		-- open towards the gate, and towards the next region if there is one
-		if dir.Z < 0.86 and (dir.Z > -0.95 or id == Layout.REGIONS[#Layout.REGIONS].id) then
+		if dir.Z < 0.86 and (dir.Z > -0.95 or closed) then
 			local pos = a + dir * (Layout.ARENA_RADIUS + 20) - V(0, 1, 0)
 			put("Scenery", set.cliffs[i % 2 + 1], CFrame.lookAt(pos, V(a.X, pos.Y, a.Z)), 0.95)
 			deco(set.lamp, a + dir * (Layout.ARENA_RADIUS - 8), 1.2)
 			-- not where the next region begins
-			if dir.Z > -0.6 or id == Layout.REGIONS[#Layout.REGIONS].id then
+			if dir.Z > -0.6 or closed then
 				deco(pick(set.far), a + dir * (Layout.ARENA_RADIUS + rnd:NextNumber(46, 90)), rnd:NextNumber(1.5, 2.1))
 			end
 		end
 	end
 end
 
+local summit = Instance.new("Folder")
+summit.Name = "Summit"
+summit.Parent = root
+
 -- The road goes on: peaks around, and the palace glowing at the summit from the first minute.
 local function skyline()
 	-- the summit always stands beyond the last region, and grows with the distance so it looks the same from the plaza
 	local far = Layout.ROAD_END - 480
 	local grow = far / -1180
-	put("Landmarks", "palace", CFrame.new(0, 250 * grow, far) * CFrame.Angles(0, math.pi, 0), 1.9 * grow)
-	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow)
+	put("Landmarks", "palace", CFrame.new(0, 250 * grow, far) * CFrame.Angles(0, math.pi, 0), 1.9 * grow, summit)
+	put("Landmarks", "peak1", CFrame.new(0, -20, far - 50 * grow), 1.75 * grow, summit)
 	for i, q in { { -430, -930, 1.05 }, { 470, -1060, 1.3 }, { -520, -1330, 1.4 }, { 440, -1420, 1 } } do
 		put("DesertScenery", "pyramid", CFrame.new(q[1], 10, q[2]) * CFrame.Angles(0, i * 0.4, 0), q[3])
 	end
@@ -300,8 +316,13 @@ for _, job in jobs do
 	end
 end
 workspace:SetAttribute("SceneryReady", placed)
+local top = Layout.REGIONS[#Layout.REGIONS].id
 while true do
 	label()
+	local character = Players.LocalPlayer.Character
+	if character then
+		summit.Parent = if RegionExtras.hidesSummit(SET[top], top, character:GetPivot().Position.Z) then nil else root
+	end
 	local job = table.remove(missing, 1)
 	if job and not dress(job) then
 		table.insert(missing, job)

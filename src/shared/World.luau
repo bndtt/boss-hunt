@@ -109,7 +109,8 @@ local LOOK = {
 		patch = Color3.fromRGB(190, 110, 96), wild = Color3.fromRGB(70, 48, 66), stone = Color3.fromRGB(142, 116, 136), stone2 = Color3.fromRGB(86, 66, 92), path = Color3.fromRGB(150, 122, 132), path2 = Color3.fromRGB(96, 72, 92), seat = Color3.fromRGB(196, 62, 34),
 		pools = { MAGMA, MAGMA, MAGMA, MAGMA, MAGMA },
 	},
-}
+	Heaven = require(script.Parent:WaitForChild("regions"):WaitForChild("Heaven")),
+} :: { [string]: any }
 
 local function region(id: string, last: boolean)
 	local r, look = Layout.region(id), LOOK[id]
@@ -148,7 +149,7 @@ local function region(id: string, last: boolean)
 				local x, z = (if i % 2 == 0 then -1 else 1) * rnd:NextNumber(74, 88), at.Z - 26 + i * 10
 				local size = rnd:NextNumber(5, 9)
 				disc(size + 1, at.Y + 0.1, x, z, STONE2)
-				local p = disc(size, at.Y + 0.16, x, z, pool)
+				local p = disc(size, at.Y + 0.16, x, z, if typeof(pool) == "Color3" then pool else pool.color)
 				if pool == MAGMA then
 					p.Material = Enum.Material.Neon
 				else

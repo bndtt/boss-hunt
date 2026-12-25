@@ -7,14 +7,14 @@ S = Asset('HeavenScenery'); rnd = random.Random(15)
 # The lightest stone and cloud stop short of white: the sun would burn them out.
 stone, stone2, tile = two('#8f94c4', '#e6e8f4'), two('#7478b0', '#c2c8e6'), two('#1f58a8', '#6cc0f2'); violet = two('#5a4aa0', '#b9a4ee')
 GLOW, GLOW2, STAR = '#ffdc7a', '#ffc24a', '#9fe4ff'
-puffy = lambda lo='#a9b2e2', hi='#eef0f8': (lambda p, n: mix(rgb(lo), rgb(hi), .5 + .5 * n[1] - .12 * n[0]))
+puffy = lambda lo='#98a4dc', hi='#e0e7f6': (lambda p, n: mix(rgb(lo), rgb(hi), .5 + .5 * n[1] - .12 * n[0]))
 def seg(n): S.seg(n, (0, 0, 0)); return n
 def puffs(a, nm, spots, col=None, sub=2):
     for x, y, z, r in spots: a.add(nm, ball((x, y, z), (r, r * .72, r * .86), col or puffy(), sub=sub, hard=75))
 def star(r, k=.42, n=5, turn=0): return [(math.sin(i * math.pi / n + turn) * r * (1 if i % 2 == 0 else k), math.cos(i * math.pi / n + turn) * r * (1 if i % 2 == 0 else k)) for i in range(n * 2)][::-1]
 def curl(a, nm, x, y, z, k, q=1, col=gold, thick=.22):
     """A golden auspicious cloud: one line that rolls up at its end."""
-    a.add(nm, tube([(x - q * 2.2 * k, y - .5 * k, z), (x - q * .4 * k, y - .55 * k, z), (x + q * 1.0 * k, y + .1 * k, z), (x + q * .6 * k, y + 1.1 * k, z), (x - q * .3 * k, y + .9 * k, z), (x - q * .1 * k, y + .35 * k, z)], [thick * k * .5, thick * k, thick * k, thick * k, thick * k * .8, thick * k * .5], col, 5, 16, .8, (0, 0, 1)))
+    a.add(nm, tube([(x - q * 2.2 * k, y - .5 * k, z), (x - q * .4 * k, y - .55 * k, z), (x + q * 1.0 * k, y + .1 * k, z), (x + q * .6 * k, y + 1.1 * k, z), (x - q * .3 * k, y + .9 * k, z), (x - q * .1 * k, y + .35 * k, z)], [thick * k * .5, thick * k, thick * k, thick * k, thick * k * .8, thick * k * .5], col, 4, 11, .8, (0, 0, 1)))
 
 # ---- trees
 bark = lambda p, n: mix(rgb('#5a3a4e'), rgb('#b0806c'), .45 + .35 * n[1] + .2 * math.sin(p[1] * 2.1 + p[0] * 3))
@@ -34,14 +34,14 @@ for i in range(13): a = i * 2.4; d = 3.2 + (i % 4) * 1.35; L = 3.4 + (i % 3) * 1
 def column(a, nm, x, z, h, r, y=0, wind=True, col=None):
     a.add(nm, lathe([(r * 1.7, y - .4), (r * 1.7, y + .7), (r * 1.3, y + 1.1), (r * 1.25, y + 1.7), (r, y + 2.1), (r * .9, y + h - 2.2), (r * 1.0, y + h - 2.0), (r * 1.5, y + h - .6), (r * 1.5, y + h)], col or stone, 10, (x, 0, z), hard=28))
     for yy, k in ((y + 1.4, 1.4), (y + h - 2.2, 1.12)): a.add(nm, ring(r * k, r * .16, gold, (x, yy, z), None, 12, 4))
-    if wind: T_ = 2.5 * math.tau; n = 9; a.add(nm, tube([(x + math.cos(i / n * T_) * r * 1.03, y + 2.6 + (h - 6) * i / n, z + math.sin(i / n * T_) * r * 1.03) for i in range(n + 1)], [r * .06, r * .26, r * .26, r * .06], gold, 4, 34, .7))
+    if wind: T_ = 2.5 * math.tau; n = 18; a.add(nm, tube([(x + math.cos(i / n * T_) * r * 1.06, y + 2.6 + (h - 6) * i / n, z + math.sin(i / n * T_) * r * 1.06) for i in range(n + 1)], [r * .06, r * .26, r * .26, r * .06], gold, 4, 36, .7))
 seg('pillarH'); column(S, 'pillarH', 0, 0, 20, 1.7); S.add('pillarH', lathe([(1.2, 20), (.7, 20.6), (.9, 21.2)], gold, 8)); S.add('pillarH', ball((0, 22.4, 0), 1.5, GLOW, sub=2), 'g')
 seg('pillarS'); column(S, 'pillarS', 0, 0, 9, 1.4, wind=False); curl(S, 'pillarS', 0, 4.6, -1.45, .8); S.add('pillarS', spike((0, 9, 0), (0, 13, 0), 1.0, violet, (0, 0, 0), 1, 6, 4, (0, 0, 1), 20)); S.add('pillarS', spike((.9, 9, .3), (1.7, 11.4, .5), .55, violet, (0, 0, 0), 1, 5, 3, (0, 0, 1), 20)); S.add('pillarS', spike((-.8, 9, -.3), (-1.5, 11, -.5), .5, violet, (0, 0, 0), 1, 5, 3, (0, 0, 1), 20))
 seg('lampH'); S.add('lampH', lathe([(1.5, 0), (1.5, .6), (.8, 1.1), (.5, 1.6), (.45, 4.2), (1.0, 4.8), (1.3, 5.2)], stone, 8, hard=22)); S.add('lampH', ring(1.25, .16, gold, (0, 5.2, 0), None, 12, 4)); S.add('lampH', lathe([(.95, 5.3), (1.15, 6.2), (.95, 7.1)], GLOW, 8, hard=40), 'g'); S.add('lampH', lathe([(2.0, 7.0), (1.9, 7.3), (.8, 8.0), (.02, 8.4)], tile, 8, hard=20)); S.add('lampH', spike((0, 8.2, 0), (0, 9.6, 0), .28, gold, (0, 0, 0), 1, 5, 3, (0, 0, 1)))
 seg('skylamp')
 for x, y, z, k in ((0, 13, 0, 1.25), (3.8, 9, 1.4, .95), (-3.4, 10.6, -1, 1.05)):
     S.add('skylamp', lathe([(.7 * k, y - 1.5 * k), (1.35 * k, y - .7 * k), (1.45 * k, y + .3 * k), (1.0 * k, y + 1.2 * k)], GLOW2, 8, (x, 0, z), hard=50), 'g'); [S.add('skylamp', lathe([(r * k, y + a * k), (r * k, y + b * k)], tile, 8, (x, 0, z), hard=20)) for r, a, b in ((.8, -1.75, -1.45), (1.12, 1.15, 1.5))]; S.add('skylamp', tube([(x, y - 1.7 * k, z), (x + .15, y - 3.2 * k, z)], [.2 * k, .05 * k], gold, 4, 2, up=(0, 0, 1)))
-seg('banner'); S.add('banner', lathe([(1.2, 0), (1.1, .8), (.4, 1.2)], stone, 8, hard=20)); S.add('banner', tube([(0, .8, 0), (0, 15, 0)], [.32, .26], gold, 6, 1, up=(0, 0, 1))); S.add('banner', tube([(-2.4, 14, 0), (2.4, 14, 0)], [.2, .2], gold, 5, 1)); S.add('banner', plate([(-2.0, 13.8), (-2.1, 5.2), (0, 3.6), (2.1, 5.2), (2.0, 13.8)], .16, grad('#4a3a98', '#5a96dc', 4, 13), None, (0, 0, -.45), center=(0, 9))); S.add('banner', plate(star(1.4), .2, gold, None, (0, 10.2, -.6))); curl(S, 'banner', 0, 7, -.6, .55); S.add('banner', ball((0, 15.5, 0), .6, gold, sub=1))
+seg('banner'); S.add('banner', lathe([(1.2, 0), (1.1, .8), (.4, 1.2)], stone, 8, hard=20)); S.add('banner', tube([(0, .8, 0), (0, 15, 0)], [.32, .26], gold, 6, 1, up=(0, 0, 1))); S.add('banner', tube([(-2.4, 14, 0), (2.4, 14, 0)], [.2, .2], gold, 5, 1)); S.add('banner', plate([(-2.0, 13.8), (-2.1, 5.2), (0, 3.6), (2.1, 5.2), (2.0, 13.8)], .16, grad('#4a3a98', '#5a96dc', 4, 13), None, (0, 0, -.45), center=(0, 9))); S.add('banner', plate(star(1.4), .3, gold, None, (0, 10.2, -.6), .4, center=(0, 0))); curl(S, 'banner', 0, 7, -.6, .55); S.add('banner', ball((0, 15.5, 0), .6, gold, sub=1))
 seg('censer'); S.add('censer', lathe([(1.4, 1.9), (2.3, 2.6), (2.5, 3.7), (2.0, 4.6), (2.2, 5.0), (2.2, 5.3), (1.7, 5.3)], gold, 10, hard=30)); S.add('censer', lathe([(1.9, 5.3), (1.5, 6.2), (.4, 6.9), (.5, 7.4), (.02, 7.9)], tile, 10, hard=30)); S.add('censer', ring(2.3, .14, GLOW2, (0, 3.1, 0), None, 14, 4), 'g'); puffs(S, 'censer', [(.4, 9, 0, .9), (-.3, 10.4, .2, 1.2), (.5, 12, -.1, .8)], sub=1)
 for i in range(3): a = i / 3 * math.tau + .5; c, s_ = math.cos(a), math.sin(a); S.add('censer', tube([(c * 1.6, 2.6, s_ * 1.6), (c * 2.3, 1.3, s_ * 2.3), (c * 2.0, 0, s_ * 2.0)], [.55, .4, .45], gold, 6, 4))
 for q in (1, -1): S.add('censer', tube([(q * 2.2, 4.6, 0), (q * 3.4, 5.4, 0), (q * 3.1, 6.6, 0)], [.35, .3, .2], gold, 5, 5))
@@ -64,21 +64,21 @@ for nm, c1, c2, mid in (('starbloom', '#7a6ade', '#e4dcff', GLOW), ('peachbloom'
 # ---- edges: low banks of cloud instead of cliffs, so the sky stays open and the islands behind show
 for nm, sd in (('cliffH1', 1), ('cliffH2', 2)):
     seg(nm); r = random.Random(90 + sd)
-    puffs(S, nm, [(-21 + i * 8.4 + r.uniform(-1, 1), 2.5 + r.uniform(-1, 1.5), -3 + r.uniform(-1.5, 1.5), r.uniform(6.2, 7.6)) for i in range(6)]); puffs(S, nm, [(-18 + i * 12 + r.uniform(-1.5, 1.5), 10 + r.uniform(-2, 4), 4 + r.uniform(-1, 2), r.uniform(9, 11.5)) for i in range(4)], puffy('#959fd8', '#dfe3f4'))
+    puffs(S, nm, [(-21 + i * 8.4 + r.uniform(-1, 1), 2.5 + r.uniform(-1, 1.5), -3 + r.uniform(-1.5, 1.5), r.uniform(6.2, 7.6)) for i in range(6)]); puffs(S, nm, [(-18 + i * 12 + r.uniform(-1.5, 1.5), 10 + r.uniform(-2, 4), 4 + r.uniform(-1, 2), r.uniform(9, 11.5)) for i in range(4)], puffy('#8792d2', '#d3daf0'))
     if sd == 1:
         for x, h, w in ((-9, 33, 7), (-3.4, 25, 5.4), (12, 28, 6.4)): S.add(nm, rock((x, h / 2, 6), (w, h, w), lambda p, n: mix(mix(rgb('#6a68b0'), rgb('#c8c6ec'), .5 + .5 * n[1] - .2 * n[0]), rgb('#8fdcc4'), smooth(.5, .75, n[1])), 30 + int(h), 20))
-    else: puffs(S, nm, [(-6, 20, 6, 8), (7, 17, 6, 7)], puffy('#a49ade', '#e6e2f6'))
+    else: puffs(S, nm, [(-6, 20, 6, 8), (7, 17, 6, 7)], puffy('#988ed8', '#dcd8f2'))
 seg('ledgeH'); S.add('ledgeH', box((0, 2.9, 0), (26.6, 6.6, 1.6), stone2, None, .1)); S.add('ledgeH', box((0, 6.1, -.1), (26.6, .5, 2.2), gold, None, .1)); S.add('ledgeH', box((0, 8.0, 0), (26.6, .42, .6), stone, None, .06))
 for i in range(5): x = -13 + i * 6.5; S.add('ledgeH', box((x, 7.2, 0), (.8, 2.2, .8), stone, None, .08)); S.add('ledgeH', ball((x, 8.7, 0), .48, gold, sub=1))
 for i in range(4): curl(S, 'ledgeH', -9.75 + i * 6.5, 3.1, -.9, .95, 1 if i % 2 else -1)
-puffs(S, 'ledgeH', [(-11, -.2, -1.4, 2.2), (-7.6, -.3, -1.2, 1.7), (9.6, -.2, -1.4, 2.3), (6.4, -.3, -1.1, 1.6), (0, -.4, -1.1, 1.8)])
+puffs(S, 'ledgeH', [(-11, -.2, -1.4, 2.2), (-7.6, -.3, -1.2, 1.7), (9.6, -.2, -1.4, 2.3), (6.4, -.3, -1.1, 1.6), (0, -.4, -1.1, 1.8)], sub=1)
 
 # The stairs lie on the server's plain ramp (6 up over 16) and rise towards -z from its foot. The treads are kept low so feet do not sink in.
-seg('stairs'); bm = bmesh.new(); xs = [-16.4, -5.8, -5.0, 5.0, 5.8, 16.4]; n = 24; rows = []
+seg('stairs'); bm = bmesh.new(); xs = [-16.4, -5.85, -5.8, -5.05, -5.0, 5.0, 5.05, 5.8, 5.85, 16.4]; n = 24; rows = []
 for i in range(n): z = -16 / n * i; y = 6 / n * (i + 1) + .29; rows += [(y - 6 / n if i else -.2, z), (y, z)]
 rows.append((6.29, -16.6)); V_ = [[bm.verts.new(B((x, y, z))) for x in xs] for y, z in rows]
 for a, b in zip(V_, V_[1:]):
-    for j in range(5): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
+    for j in range(9): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 if sum(f.normal.z for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
 def carpet(p, n): x = abs(p[0]); lift = .5 + .5 * n[1]; return mix(rgb('#2c4a9c'), rgb('#5f9ce0'), lift) if x < 5.01 else mix(rgb('#a8702a'), rgb('#f2c860'), lift) if x < 5.81 else mix(rgb('#8a90c2'), rgb('#dcdff0'), lift)
@@ -101,7 +101,7 @@ for i in range(9): S.add(nm, box((0, 1 + i * 1.95, -46 + i * 2.6), (26, 2, 6), s
 y = 17.4
 for k, (w, h) in enumerate(((78, 17), (58, 14), (40, 12), (24, 10))):
     dz = w * .56; S.add(nm, box((0, y + h / 2, 8), (w * .8, h, dz), wall, None, .3)); S.add(nm, box((0, y + h * .46, 8), (w * .74, h * .5, dz + .8), GLOW2), 'g'); nc = 8 if k < 2 else 6
-    for i in range(nc): x = (i / (nc - 1) - .5) * w * .8; S.add(nm, tube([(x, y, 8 - dz / 2 - 1.6), (x, y + h, 8 - dz / 2 - 1.6)], [w * .017, w * .015], two('#c07a1c', '#ffdf86'), 7, 1, up=(0, 0, 1)))
+    for i in range(nc): x = (i / (nc - 1) - .5) * w * .8; S.add(nm, tube([(x, y, 8 - dz / 2 - 1.6), (x, y + h, 8 - dz / 2 - 1.6)], [w * .017, w * .015], two('#d89a30', '#ffe89a'), 7, 1, up=(0, 0, 1)))
     S.add(nm, box((0, y + h - 1.2, 8), (w * .92, 1.4, dz + 5), violet, None, .2)); S.add(nm, roof((0, y + h - .6, 8), w * 1.2, dz * 1.5, 8.6 - k * .8, lift=5 - k * .7, col=tile, ridge=.55)); S.add(nm, tube([(-w * .34, y + h + 9.6 - k, 8), (0, y + h + 8.4 - k * .8, 8), (w * .34, y + h + 9.6 - k, 8)], [.9, .7, .9], gold, 5, 6)); y += h + 5
 TOP = y; S.add(nm, lathe([(1.6, 0), (2.8, 3), (1, 7), (.1, 17)], gold, 8, (0, y - 1, 8)))
 S.add(nm, ring(30, .9, GLOW, (0, TOP - 10, 30), rot(90, 0, 0), 40, 5), 'g'); S.add(nm, ring(25.5, .4, GLOW2, (0, TOP - 10, 30), rot(90, 0, 0), 36, 4), 'g')
@@ -113,11 +113,11 @@ puffs(S, nm, [(math.cos(a) * 68, r_ * .1, 4 + math.sin(a) * 46, r_) for a, r_ in
 
 # ---- the Star Emperor's gate: a sky-blue triple roof on white pillars, with his star burning over it
 g = Asset('HeavenGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); night = lambda p, n: mix(rgb('#2a2470'), rgb('#5f7ce0'), smooth(-2, 32, p[1]) + .15 * n[1])
-g.add('frame', box((0, 35.2, 0), (37, 8.4, 5.6), night, None, .5)); g.add('frame', box((0, 40.0, 0), (41, 1.5, 7.4), gold, None, .3)); g.add('frame', box((0, 31.2, 0), (32, .9, 6.0), gold, None, .2)); g.add('frame', roof((0, 41.4, 0), 54, 19, 8.6, lift=5, col=tile, ridge=.55)); g.add('frame', tube([(-15.6, 51.4, 0), (-8, 50.2, 0), (0, 50, 0), (8, 50.2, 0), (15.6, 51.4, 0)], [1.0, .8, .8, .8, 1.0], gold, 6, 10))
+g.add('frame', box((0, 35.2, 0), (37, 8.4, 5.6), night, None, .5)); g.add('frame', box((0, 40.0, 0), (41, 1.5, 7.4), gold, None, .3)); g.add('frame', box((0, 30.95, 0), (32, 1.5, 6.0), gold, None, .2)); g.add('frame', roof((0, 41.4, 0), 54, 19, 8.6, lift=5, col=tile, ridge=.55)); g.add('frame', tube([(-15.6, 51.4, 0), (-8, 50.2, 0), (0, 50, 0), (8, 50.2, 0), (15.6, 51.4, 0)], [1.0, .8, .8, .8, 1.0], gold, 6, 10))
 for q in (1, -1):
     column(g, 'frame', 17 * q, -1.6, 40, 2.5); column(g, 'frame', 28.4 * q, -.6, 28.4, 1.9)
-    g.add('frame', box((22.8 * q, 13, .8), (9.4, 26, 2.4), stone2, None, .2)); g.add('frame', box((22.8 * q, 13.4, -.6), (6.6, 17, .7), night, None, .2)); g.add('frame', plate(star(2.2), .5, gold, None, (22.8 * q, 16.6, -1.1), .4)); curl(g, 'frame', 22.8 * q, 9.4, -1.1, 1.25, q); g.add('frame', box((23.6 * q, 28.6, -.2), (13.6, 1.5, 6), gold, None, .3)); g.add('frame', roof((25.6 * q, 29.2, 0), 19, 14, 6.4, lift=3.2, col=tile, ridge=.4))
-    for x, y in ((17.6, 53.4), (26.6, 47.6)): curl(g, 'frame', q * (x - 2.4), y, 0, 1.7, q, gold, .3)
+    g.add('frame', box((22.8 * q, 14.2, .8), (9.4, 28.4, 2.4), stone2, None, .2)); g.add('frame', box((22.8 * q, 13.4, -.6), (6.6, 17, .7), night, None, .2)); g.add('frame', plate(star(2.2), .5, gold, None, (22.8 * q, 16.6, -1.1), .4)); curl(g, 'frame', 22.8 * q, 9.4, -1.1, 1.25, q); g.add('frame', box((23.6 * q, 28.6, -.2), (13.6, 1.5, 6), gold, None, .3)); g.add('frame', roof((25.6 * q, 29.2, 0), 19, 14, 6.4, lift=3.2, col=tile, ridge=.4))
+    curl(g, 'frame', 18.6 * q, 52.4, 0, 1.6, q, gold, .5); g.add('frame', box((14.1 * q, 15.4, .6), (2.0, 31, 2.6), gold, None, .2))
     puffs(g, 'frame', [(33 * q, 1.6, -2, 4.6), (28 * q, .8, -5, 3.2), (20.6 * q, .6, -5.4, 2.6), (37 * q, .8, -.4, 3.2)]); curl(g, 'frame', 11.6 * q, 36, -3, 1.15, q); curl(g, 'frame', 5.4 * q, 36, -3, 1.0, -q)
 g.add('frame', plate(star(8.6, .36, 4), 2.6, gold, None, (0, 60.4, 0), .5)); g.add('frame', plate(star(5.6, .4, 4, math.pi / 4), 2.0, gold, None, (0, 60.4, 0), .5)); g.add('frame', plate(star(5.2, .4, 4), 3.4, STAR, None, (0, 60.4, 0), .5), 'g'); g.add('frame', ring(7.4, .5, GLOW, (0, 60.4, .5), rot(90, 0, 0), 28, 5), 'g')
 pts = [(2.2, 6.5), (6.2, 10), (4.4, 15), (9.6, 18.5), (7.4, 23)]

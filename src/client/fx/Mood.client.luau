@@ -13,6 +13,7 @@ local MOODS: { [string]: Mood } = {
 	Forest = { ambient = rgb(118, 104, 130), outdoor = rgb(146, 128, 152), air = rgb(255, 208, 206), decay = rgb(190, 120, 170), haze = 1.4, density = 0.24 },
 	Desert = { ambient = rgb(138, 112, 96), outdoor = rgb(164, 138, 118), air = rgb(255, 222, 168), decay = rgb(222, 140, 90), haze = 1.8, density = 0.27 },
 	Lava = { ambient = rgb(122, 76, 84), outdoor = rgb(132, 86, 98), air = rgb(255, 142, 96), decay = rgb(132, 36, 44), haze = 2.6, density = 0.34 },
+	Heaven = (require(script.Parent:WaitForChild("regions"):WaitForChild("Heaven")) :: any).mood,
 }
 
 local now: string? = nil
