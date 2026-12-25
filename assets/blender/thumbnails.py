@@ -21,9 +21,9 @@ def fox_village():
     for i in range(6): prop('fence', (-24 - i * 7.6, 0, -24 + i * 2), 8, .9, rim=rm)
     for i in range(16): prop(('grass', 'flowerA', 'flowerB', 'bush')[i % 4], (((i * 37) % 60) - 30 + (12 if i % 2 else -12), 0, -40 + (i * 23) % 50), i * 50, 1.1)
     W = place(hero(side=-.5, wind=.6), (4, 0, -33), rot(0, 184, 0), 1.35, pose={'armR': (-15, 0, 40), 'foreR': (-10, 0, 0), 'armL': (-8, 0, -24), 'legR': (12, 0, 8), 'legL': (-12, 0, -8), 'head': (14, 0, 0)}, rim=[('#ffc070', 1.6, (-.4, .6, .6), 1.7)], fog=False)
-    hold(W, 'foreR', 'DragonScythe', rot(0, 0, 70) @ rot(0, 90, 0), .85, slide=1.2, glow=4, rim=[('#a07cff', .8, None, 3)], fog=False)
-    sun((-.4, .8, -.8), 1.5, '#cfd0ff', 5); sun((.3, .6, .9), 2.6, '#86b4ff', 4); lamp((8, 9, -44), 1200, '#ffc890', 2); area((0, 26, 10), (4, 60, 70), 60000, '#ff9a60', 40)
-    f = shoot((3, 9, -74), (3, 30, 40), 24.5, SIZE); H, Wd = f.shape[:2]
+    hold(W, 'foreR', 'DragonScythe', rot(0, 0, 70) @ rot(0, 90, 0), .85, slide=2.2, glow=4, rim=[('#a07cff', .8, None, 3)], fog=False)
+    sun((-.4, .8, -.8), 1.5, '#cfd0ff', 5); sun((.3, .6, .9), 2.6, '#86b4ff', 4); lamp((8, 9, -44), 1200, '#ffc890', 2); area((0, 26, 10), (4, 60, 70), 42000, '#ffd8c0', 40)
+    f = shoot((3, 9.5, -77), (3, 27.5, 40), 23.5, SIZE); H, Wd = f.shape[:2]
     bg = sky(H, Wd, [(0, '#07082e'), (.45, '#241a86'), (.8, '#6a34c8'), (1, '#c070d8')]); stars(bg, 260, 4); disc(bg, .5, .36, .36, '#fff2d8', '#b8b0ff', .85); halo(bg, .5, .36, .6, '#6a80ff', .5)
     im = over(bg, f); sparks(im, 90, '#ffb05a', (0, .4, 1, 1), 3, col2='#ffd86a'); finish(im, STORE / 'thumb_fox.png', OUT, vignette=.35)
 
@@ -32,11 +32,11 @@ def strike():
     start('#5a2030', .6, fog=dict(col='#c03a1c', near=60, far=300, max=.7, top=90, k=.7)); rm = [('#ff8a3a', 1.2, (0, .5, .8), 2)]
     place('VolcanoDragon', (-27, -4, 18), rot(0, -36, 0), 1.3, pose={'neckA': (-6, 0, 0), 'neckB': (-8, 0, 0), 'head': (8, -8, 0), 'jaw': (-14, 0, 0), 'wingR': (0, 0, 14), 'wingL': (0, 0, -14), 'armR': (-30, 0, 20), 'armL': (-30, 0, -20)}, glow=2.6, sat=1.1, rim=[('#ffb050', 2.0, (0, .4, .9), 1.8)])
     ground('#3a1c2c', 900)
-    W = place(hero(side=.7, wind=.8), (24, 27, -14), rot(0, -84, 0) @ rot(-16, 0, 0), 2.1, pose={'armR': (-172, 0, 14), 'foreR': (-14, 0, 0), 'armL': (-150, 0, -14), 'foreL': (-20, 0, 0), 'legR': (64, 0, 0), 'shinR': (-95, 0, 0), 'legL': (-22, 0, 0), 'shinL': (-55, 0, 0), 'head': (8, 0, 0)}, rim=[('#ffd070', 1.6, (0, .5, .8), 1.7)], fog=False)
-    hold(W, 'foreR', 'DragonScythe', rot(0, 0, -30) @ rot(0, -90, 0), 1.3, glow=3.5, dark=1.1, rim=[('#ff9a70', .7, None, 3)], fog=False)
+    W = place(hero(side=.7, wind=.8), (23, 25, -16), rot(0, -98, 0) @ rot(-16, 0, 0), 2.6, pose={'armR': (-172, 0, 14), 'foreR': (-14, 0, 0), 'armL': (-150, 0, -14), 'foreL': (-20, 0, 0), 'legR': (64, 0, 0), 'shinR': (-95, 0, 0), 'legL': (-22, 0, 0), 'shinL': (-55, 0, 0), 'head': (8, 0, 0)}, rim=[('#ffd070', 1.6, (0, .5, .8), 1.7)], fog=False)
+    hold(W, 'foreR', 'DragonScythe', rot(0, 0, -30) @ rot(0, -90, 0), 1.45, glow=3.5, dark=1.1, rim=[('#ff9a70', .7, None, 3)], fog=False)
     for i, (n, x, z, k) in enumerate((('basalt2', 60, 20, 1.6), ('basalt1', 40, 4, 1.3), ('dead2', 74, 44, 1.3), ('vent', 34, 60, 1.6), ('crystal', 22, -8, 1.2), ('basalt2', -76, 30, 1.5), ('basalt1', -62, -4, 1.2), ('dead1', -86, 50, 1.3), ('skull', 47, -18, 1.2), ('firepot', 14, 12, 1.4), ('fireflower', 34, -22, 1.4), ('ashgrass', 8, -24, 1.4))): prop(n, (x, 0, z), i * 40, k, 'LavaScenery', glow=2.6, rim=rm)
     place('LavaScenery', (190, -30, 420), None, 1.0, only=['volcano'], glow=2)
-    sun((.6, .7, -.7), 2.4, '#ffe0c8', 4); sun((.2, .5, .9), 4, '#ff8a4a', 4); lamp((-10, 6, -10), 20000, '#ff7a2a', 5)
+    sun((.6, .7, -.7), 3.6, '#ffe0c8', 4); sun((.2, .5, .9), 4, '#ff8a4a', 4); lamp((-10, 6, -10), 20000, '#ff7a2a', 5)
     f = shoot((4, 12, -82), (1, 32, 0), 25, SIZE); H, Wd = f.shape[:2]
     bg = sky(H, Wd, [(0, '#1c0524'), (.45, '#7a1436'), (.8, '#ff5a24'), (1, '#ffb04a')]); n = np.clip((cloud(H, Wd, 7, 4) - .48) * 4, 0, 1); bg[..., :3] *= (1 - .65 * n[..., None]); sx, sy = CAM['screen']((8, 40, -4)); halo(bg, .42, .4, .5, '#ff9a3a', .8)
     im = over(bg, f); rays(im, sx, sy, '#ffd08a', .3, 90, 5, .5, 9); sparks(im, 170, '#ff8a2a', (0, 0, 1, 1), 6, (1.5, 6), 4, '#ffe07a', 1.5); finish(im, STORE / 'thumb_strike.png', OUT, vignette=.4, at=(.5, .45))
