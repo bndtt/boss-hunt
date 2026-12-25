@@ -409,7 +409,7 @@ local function decide()
 	local region = Data.Rules.currentRegion(Data.Config, state.seals)
 	local nextId = Data.Rules.nextGoal(Data.Config, region.id, state.seals)
 	if not heldHit and nextId and not Data.Rules.strikeRefusal(Data.Config, nextId, state) then
-		local hint = Data.Rules.hint(Data.Config, state.power, state.weapon, nextId)
+		local hint = Data.Rules.hint(Data.Config, state.power, state.weapon, nextId, state.attachments)
 		if hint == "good" or hint == "perfect" then
 			local timed = locate(nextId, from)
 			-- on the nearest creature only, which is sure to have a tag to ring

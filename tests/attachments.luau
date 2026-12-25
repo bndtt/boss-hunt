@@ -2,6 +2,7 @@
 local Config = require("../src/shared/Config")
 local Rules = require("../src/shared/Rules")
 local Attachments = require("../src/shared/Attachments")
+local DevSpecs = require("../src/shared/DevSpecs")
 local Session = require("../src/server/Session")
 local Save = require("../src/server/Save")
 
@@ -96,6 +97,18 @@ local PERFECT = (Config.timing.perfectMin + Config.timing.perfectMax) / 2
 
 test("it is switched off in the game", function()
 	equal(Config.attachments.on, false)
+end)
+
+test("the dev menu lists them only while they are on, and can change every number", function()
+	local on, off = context(true).cfg, context(false).cfg
+	off.attachments = nil
+	local without = DevSpecs.list(off)
+	same(DevSpecs.list(context(false).cfg), without, "specs")
+	local all = DevSpecs.list(on)
+	equal(#all - #without, #Config.attachments.list * 2 + 3 + 3)
+	for _, spec in all do
+		equal(DevSpecs.read(on, spec.path), spec.default, spec.path)
+	end
 end)
 
 test("the list is sound", function()
@@ -255,7 +268,8 @@ test("damage, boss and perfect add up, and the screen says what the server does"
 	end
 	local profile = rich(ctx)
 	buy(ctx, profile, "OniHorn", "DragonPearl")
-	equal(Rules.damage(cfg, 1000, "JadeSaber", "tap", profile.attachments, "JellySpirit"), 1300, "added, not multiplied")
+	local both = 1 + Attachments.find(cfg, "OniHorn").value + Attachments.find(cfg, "DragonPearl").value
+	equal(Rules.damage(cfg, 1000, "JadeSaber", "tap", profile.attachments, "JellySpirit"), math.floor(1000 * both + 1e-6), "added, not multiplied")
 end)
 
 test("the feather turns a near miss into a win, then has to charge", function()

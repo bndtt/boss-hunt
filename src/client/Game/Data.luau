@@ -9,6 +9,7 @@ local Data = {}
 Data.Config = require(shared:WaitForChild("Config")) :: any
 Data.Rules = require(shared:WaitForChild("Rules")) :: any
 Data.Layout = require(shared:WaitForChild("Layout")) :: any
+Data.Attachments = require(shared:WaitForChild("Attachments")) :: any
 
 -- Length of the timing bar: past this the bar stays full (and the hit counts as a tap).
 Data.BAR_SECONDS = 1

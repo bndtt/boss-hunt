@@ -140,6 +140,20 @@ function DevSpecs.list(cfg: any): { Spec }
 		amount(`slotPrices.{index}`, "Farm slots", `Slot {startSlots + index} price`, price, 0, 1000)
 	end
 
+	if cfg.attachments and cfg.attachments.on then
+		for _, entry in cfg.attachments.list do
+			local path = `attachments.list.{entry.id}`
+			local fine = entry.value < 1
+			add(`{path}.value`, "Attachments", `{entry.name} strength`, entry.value, 0, if fine then 2 else entry.value * 5, if fine then 0.05 else 1)
+			add(`{path}.charge`, "Attachments", `{entry.name} wins to charge`, entry.charge, 1, 20, 1)
+			amount(`{path}.price`, "Attachments", `{entry.name} price`, entry.price, 0, 1000)
+		end
+		local show = cfg.attachments.show
+		add("attachments.show.size", "Attachments", "Picture size when one works", show.size, 40, 260, 5)
+		add("attachments.show.seconds", "Attachments", "Picture stays for (s)", show.seconds, 0.4, 3, 0.1)
+		add("attachments.show.secondWait", "Attachments", "Pause before the second hit (s)", show.secondWait, 0, 2, 0.05)
+	end
+
 	local rare = cfg.rare or {}
 	local function seconds(key: string, name: string, min: number, room: number)
 		local value = rare[key]

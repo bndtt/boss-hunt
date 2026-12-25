@@ -134,6 +134,8 @@ return {
 	attachments = {
 		on = false,
 		sockets = 2,
+		-- the picture that bursts in when one works, and the pause before a second hit
+		show = { size = 120, seconds = 1.2, secondWait = 0.35 },
 		list = {
 			{ id = "OniHorn", name = "Oni Horn", kind = "damage", value = 0.1, price = 15000, region = "Desert" },
 			{ id = "GoldToad", name = "Gold Toad", kind = "overkill", value = 3, price = 10000, region = "Desert" },
