@@ -66,6 +66,9 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number? } } = {
 	VolcanoDragon = { stride = 14 },
 	NineTails = { leg = 17, swing = 13 },
 	SandColossus = { stride = 18 },
+	SharkGuard = { leg = 5.2, swing = 22 },
+	TideKraken = { leg = 6.6, swing = 17 },
+	SeaDragonKing = { stride = 20 },
 }
 Creatures.gait = GAIT
 
@@ -414,66 +417,67 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		p.handL, p.handR = T(0, sin(t * 1.2) * 0.6, 0) * A(8 + sin(t) * 8), T(0, sin(t * 1.2 + 1.6) * 0.6, 0) * A(8 + sin(t + 1.4) * 8)
 		return sin(t * 0.8) * 0.5 + 0.3 + w * 0.5 * math.abs(cos(g)), 0
 	end,
-	SharkGuard = function(t, w, p)
-		-- a guard's march: heavy steps, the shield held still, the tail swinging against the hips
-		local s = sin(t * 3.4)
-		p.hips = A(0, w * s * 7, w * s * 3)
-		p.torso = A(sin(t * 1.2) * 1.5 - w * 5, -w * s * 12, -w * s * 3)
-		p.head = A(sin(t * 1.2 + 1) * 3 + w * 4, w * s * 5 + sin(t * 0.5) * 24 * (1 - w), 0)
+	SharkGuard = function(t, w, p, g)
+		-- a guard's march: heavy steps, the shield held still, the tail swinging against the shoulders
+		local s, calm = sweep(g) * w, 1 - w
+		p.torso = A(sin(t * 1.2) * 1.5 - w * 5, s * 9, sin(g) * w * 3)
+		p.head = A(sin(t * 1.2 + 1) * 3 + w * 4, -s * 7 + sin(t * 0.5) * 24 * calm, -sin(g) * w * 3)
 		p.jaw = A(5 - 10 * math.max(0, sin(t * 0.8)) ^ 6)
-		p.tail = A(sin(t * 1.1) * 4, sin(t * 1.5) * 12 * (1 - w) - w * s * 16, 0)
-		p.tailB = A(0, sin(t * 1.5 - 0.8) * 16 * (1 - w) - w * sin(t * 3.4 - 0.8) * 22, 0)
-		p.armR, p.armL = A(w * s * 14 + sin(t * 1.2 + 0.5) * 2, 0, 4), A(-w * s * 8 + sin(t * 1.2) * 3, 0, -4)
-		-- the lance stays upright while the arm moves
-		p.foreR = A(-w * s * 12 - sin(t * 1.2 + 0.5) * 2, 0, -4)
-		p.foreL = A(w * 8 + sin(t * 1.2 + 0.4) * 3)
+		p.tail = A(sin(t * 1.1) * 4, sin(t * 1.5) * 12 * calm - sin(g) * w * 16, 0)
+		p.tailB = A(0, sin(t * 1.5 - 0.8) * 16 * calm - sin(g - 0.8) * w * 20, 0)
+		local bob = legs("SharkGuard", TWO, w, g, p)
+		-- the lance stays upright while the arm moves, and is carried just clear of the ground
+		p.armR = T(0, w * 0.4 - bob * 0.5, 0) * A(s * 10 + sin(t * 1.2 + 0.5) * 2, 0, 4)
+		p.foreR = T(0, w * 0.5 - bob * 0.5, 0) * A(-s * 10 - sin(t * 1.2 + 0.5) * 2 + w * 5, 0, -4)
+		p.armL, p.foreL = A(-s * 8 + sin(t * 1.2) * 3, 0, -4), A(w * 8 + sin(t * 1.2 + 0.4) * 3)
 		p.shield = A(sin(t * 1.2 + 0.8) * 3, 0, sin(t * 0.9) * 3)
-		p.legL, p.legR = A(w * s * 26), A(-w * s * 26)
-		p.shinL, p.shinR = A(-w * math.max(0, cos(t * 3.4)) * 32), A(-w * math.max(0, -cos(t * 3.4)) * 32)
-		return w * math.abs(s) * 0.4, 0
+		return bob, 0
 	end,
-	TideKraken = function(t, w, p)
-		-- three arms reach while the other three pull, and every tip follows its own arm a little late
-		for i, arm in { "AR", "BL", "CR", "AL", "BR", "CL" } do
-			local side = if arm:sub(2) == "R" then 1 else -1
-			local phase = t * 4 + (if i > 3 then math.pi else 0)
-			local up = math.max(0, cos(phase))
-			p["leg" .. arm] = A(0, side * w * sin(phase) * 17, side * (w * up * 14 + (1 - w) * sin(t * 1.3 + i * 1.7) * 2))
-			p["tip" .. arm] = A(0, side * (w * sin(phase - 0.9) * 15 + (1 - w) * sin(t * 1.1 + i * 2.1) * 9), side * (w * up * 8 + (1 - w) * (3 + sin(t * 1.3 + i * 1.7 - 0.8) * 3)))
+	TideKraken = function(t, w, p, g)
+		-- three arms reach while the other three pull
+		local calm = 1 - w
+		crawl("TideKraken", SIX, w, g, p)
+		for i, item in SIX do
+			local side = if item[1]:sub(-1) == "R" then 1 else -1
+			local late = g + item[2] - 0.6
+			p[item[1]] *= A(0, 0, side * calm * sin(t * 1.3 + i * 1.7) * 2)
+			p[(item[1]:gsub("leg", "tip"))] = A(0, side * (w * sin(late) * 5 + calm * sin(t * 1.1 + i * 2.1) * 9), side * (w * raised(late) * 12 + calm * (3 + sin(t * 1.3 + i * 1.7 - 0.8) * 3)))
 		end
-		p.body = A(w * 4 + sin(t * 1.2) * 1.5, sin(t * 0.6) * 5 * (1 - w), w * sin(t * 4) * 3)
-		p.mantle = A(sin(t * 1.2 - 0.6) * 5 + w * 6, sin(t * 0.8) * 5, sin(t * 0.9) * 4 - w * sin(t * 4 - 0.6) * 5)
+		p.body = A(sin(t * 1.2) * calm * 1.5, sin(t * 0.6) * 5 * calm, 0)
+		p.mantle = A(sin(t * 1.2 - 0.6) * 5 - w * 6, sin(t * 0.8) * 5, sin(t * 0.9) * 4 * calm - sin(g - 0.6) * w * 6)
 		p.finR, p.finL = A(0, sin(t * 2.2) * 12, sin(t * 2.2 + 0.6) * 14), A(0, -sin(t * 2.2) * 12, -sin(t * 2.2 + 0.6) * 14)
 		-- the carrying arms stay close to the ball: small turns only, or they would let go of it
 		p.liftR, p.liftL = A(sin(t * 1.1) * 2, 0, sin(t * 1.4) * 2.5), A(sin(t * 1.1 + 0.4) * 2, 0, -sin(t * 1.4) * 2.5)
 		p.liftBR, p.liftBL = A(0, 0, -sin(t * 1.4) * 3), A(0, 0, sin(t * 1.4) * 3)
 		p.liftCR, p.liftCL = A(sin(t * 1.7) * 3, 0, sin(t * 1.4 + 0.5) * 3), A(sin(t * 1.7 + 0.8) * 3, 0, -sin(t * 1.4 + 0.5) * 3)
-		p.orb = T(0, sin(t * 1.4) * 0.25, 0) * A(sin(t * 0.7) * 8, t * 30 % 360, 0)
+		p.orb = T(sin(g) * w * 0.3, sin(t * 1.4) * 0.25, 0) * A(sin(t * 0.7) * 8, t * 30 % 360, 0)
 		p.fish = A(0, t * 45 % 360, 0)
-		return w * math.abs(sin(t * 4)) * 0.3 + sin(t * 1.2) * 0.06, 0
+		return sin(t * 1.2) * 0.06 * calm, 0
 	end,
-	SeaDragonKing = function(t, w, p)
+	SeaDragonKing = function(t, w, p, g)
 		-- He rides his whirlpool. A turn runs up the coils, each a little later than the one below, so the body seems to
-		-- wind through them; walking makes the same wave stronger and faster.
-		local pace, reach = 0.9 + w * 1.5, 4 + w * 5
-		p.pool, p.waves = A(0, -t * (14 + w * 40) % 360, 0), A(0, -t * (22 + w * 50) % 360, 0) * T(0, sin(t * 1.6) * 0.35, 0)
+		-- wind through them; walking makes the same wave stronger and spins the pool up.
+		local calm, spin = 1 - w, math.deg(g)
+		local function wind(late: number): number
+			return sin(t * 0.9 - late) * 4 * calm + sin(g - late) * 9 * w
+		end
+		p.pool, p.waves = A(0, (-t * 14 - spin * 0.3) % 360, 0), T(0, sin(t * 1.6) * 0.35, 0) * A(0, (-t * 22 - spin * 0.4) % 360, 0)
 		p.pearl = T(0, sin(t * 1.1) * 0.35, 0) * A(0, t * 24 % 360, 0)
-		p.coilA = A(0, sin(t * pace) * reach, 0)
-		p.coilB = A(0, sin(t * pace - 0.9) * reach, 0)
-		p.coilC = A(0, sin(t * pace - 1.8) * reach, 0)
-		p.tail = A(sin(t * 1.3) * 5, 0, sin(t * 1.3 + 0.8) * (7 + w * 6))
+		p.coilA, p.coilB, p.coilC = A(0, wind(0), 0), A(0, wind(0.9), 0), A(0, wind(1.8), 0)
+		p.tail = A(sin(t * 1.3) * 5, 0, sin(t * 1.3 + 0.8) * 7 * calm + sin(g + 0.9) * w * 12)
 		-- the head keeps looking ahead whatever the coils do
-		local turned = (sin(t * pace) + sin(t * pace - 0.9) + sin(t * pace - 1.8)) * reach
-		p.chest = A(sin(t * 0.8) * 2 - w * 3, -turned * 0.4, sin(t * pace - 2.4) * (2 + w * 2))
-		p.neck = A(sin(t * 0.8 + 0.7) * 4, -turned * 0.3 + sin(t * 0.45) * 6 * (1 - w), sin(t * 0.6) * 3)
-		p.head = A(3 + sin(t * 0.8 + 1.4) * 5, -turned * 0.3 + sin(t * 0.45 + 0.6) * 9 * (1 - w), sin(t * 0.7) * 4)
+		local turned = wind(0) + wind(0.9) + wind(1.8)
+		p.chest = A(sin(t * 0.8) * 2 - w * 5, -turned * 0.4, sin(t * 0.9 - 2.4) * 2 * calm + sin(g - 2.4) * w * 4)
+		p.neck = A(sin(t * 0.8 + 0.7) * 4, -turned * 0.3 + sin(t * 0.45) * 6 * calm, sin(t * 0.6) * 3 - sin(g - 2.4) * w * 3)
+		p.head = A(3 + sin(t * 0.8 + 1.4) * 5 + w * 4, -turned * 0.3 + sin(t * 0.45 + 0.6) * 9 * calm, sin(t * 0.7) * 4)
 		-- modelled roaring, so at rest it is held half shut
 		p.jaw = A(7 + sin(t * 0.8) * 2 - 14 * math.max(0, sin(t * 0.55)) ^ 4)
 		p.mane = A(sin(t * 1.2) * 4 - w * 4, sin(t * 0.9) * 4, 0)
 		p.whiskR, p.whiskL = A(sin(t * 1.4) * 6, sin(t * 1.1) * 7, sin(t * 1.4) * 7), A(sin(t * 1.4 + 0.5) * 6, -sin(t * 1.1 + 0.5) * 7, -sin(t * 1.4 + 0.5) * 7)
 		local flick = math.max(0, sin(t * 1.5)) ^ 8
 		p.earR, p.earL = A(0, -6 - flick * 16, 0), A(0, 6 + flick * 16, 0)
-		p.armR, p.armL = A(sin(t * 0.9) * 6 + w * sin(t * pace) * 10, 0, 4 + sin(t * 0.8) * 5), A(sin(t * 0.9 + 1) * 6 - w * sin(t * pace) * 10, 0, -4 - sin(t * 0.8 + 1) * 5)
+		local pull = sin(g) * w * 14
+		p.armR, p.armL = A(sin(t * 0.9) * 6 + pull, 0, 4 + sin(t * 0.8) * 5), A(sin(t * 0.9 + 1) * 6 - pull, 0, -4 - sin(t * 0.8 + 1) * 5)
 		p.foreR, p.foreL = A(sin(t * 1.1) * 8, 0, sin(t * 0.9 + 0.5) * 6), A(sin(t * 1.1 + 1.6) * 8, 0, -sin(t * 0.9 + 1.5) * 6)
 		return 0, 0
 	end,

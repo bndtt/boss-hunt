@@ -123,7 +123,7 @@ for a in (-44, -15, 15, 44):
 out['SeaDragonKing'] = d
 
 # ------------------------------------------------------------------ Shark Guard: a hammerhead at the palace door, with a clam for a shield and a swordfish's bill for a lance
-g = Asset('SharkGuard').seg('hips', (0, 5.4, 0)).seg('torso', (0, 6.2, 0), 'hips').seg('head', (0, 11.6, -.4), 'torso').seg('jaw', (0, 12.6, -1.6), 'head').seg('tail', (0, 5.6, 1.6), 'hips').seg('tailB', (0, 4.6, 4.2), 'tail').seg2('arm', (3.2, 10.4, 0), 'torso').seg2('fore', (4.7, 7.9, 0), 'arm').seg('shield', (-4.9, 6.2, -2.9), 'foreL').seg2('leg', (1.5, 5.2, .2), 'hips').seg2('shin', (1.9, 2.7, .1), 'leg')
+g = Asset('SharkGuard').seg('hips', (0, 5.4, 0)).seg('torso', (0, 6.2, 0), 'hips').seg('head', (0, 11.6, -.4), 'torso').seg('jaw', (0, 12.6, -1.6), 'head').seg('tail', (0, 5.6, 1.6), 'hips').seg('tailB', (0, 4.6, 4.2), 'tail').seg2('arm', (3.2, 10.4, 0), 'torso').seg2('fore', (4.7, 7.9, 0), 'arm').seg('shield', (-4.9, 6.2, -2.9), 'foreL').seg2('leg', (1.5, 5.2, -.5), 'hips').seg2('shin', (1.9, 2.85, -.95), 'leg')
 hide = lambda p, n: mix(mix(rgb('#23598c'), rgb('#8fd0ea'), .5 + .5 * n[1] + .12 * n[0]), rgb('#f4fbff'), smooth(.25, .7, -n[2] - .25 * abs(n[0]) + .1) * smooth(2.4, 1.2, abs(p[0]))); back = lambda p, n: mix(rgb('#23598c'), rgb('#8fd0ea'), .5 + .5 * n[1] + .12 * n[0])
 gc = lambda p, n: mix(rgb('#b0244f'), rgb('#ff93a0'), .5 + .5 * n[1] + .2 * n[0]); jade = shade('#0c6a72', '#3fd6c0')
 g.add('torso', blob([ball((0, 7.0, .1), (2.4, 2.0, 2.0), hide), ball((0, 9.5, -.1), (3.0, 2.5, 2.2), hide), ball((2.5, 10.5, 0), (1.4, 1.3, 1.4), hide), ball((-2.5, 10.5, 0), (1.4, 1.3, 1.4), hide), ball((0, 11.3, .1), (1.7, 1.2, 1.6), hide)], .28, 1000))
@@ -154,7 +154,8 @@ g.add('tailB', tube([(0, 4.55, 4.2), (0, 4.4, 5.4), (0, 4.6, 6.2)], [.8, .55, .4
 # limbs
 g.add2('arm', tube([(3.1, 10.5, 0), (4.4, 9.2, .1), (4.7, 7.8, 0)], [1.2, 1.1, .85], back, 10, 8)); g.add2('fore', tube([(4.7, 8.0, .1), (5.0, 6.8, -1.1), (4.9, 6.2, -2.3)], [.9, .92, .7], back, 10, 7)); g.add2('fore', plate([(0, .4), (1.6, 1.8), (1.5, .3), (.4, -.8)], .3, back, rot(0, -70, 0), (5.3, 7.3, -.4), .4)); g.add2('fore', ring(.86, .22, GOLD, (4.92, 6.35, -1.95), rot(-68, 0, 0), 14, 5), 'c'); g.add2('fore', ball((4.9, 6.15, -2.75), (.82, .8, .85), back, sub=2))
 for i in range(3): g.add('foreR', tube([(5.5, 6.55 - i * .42, -2.8), (5.3, 6.55 - i * .42, -3.55), (4.6, 6.5 - i * .42, -3.5)], [.26, .26, .18], back, 6, 5))
-g.add2('leg', tube([(1.4, 5.5, .2), (1.85, 4.0, -.2), (1.9, 2.6, .1)], [1.3, 1.2, .88], back, 10, 7)); g.add2('shin', tube([(1.9, 2.8, .1), (1.95, 1.6, .3), (1.95, .6, 0)], [.88, .8, .75], back, 10, 6)); g.add2('shin', ball((1.95, .48, -.75), (1.0, .5, 1.4), back, sub=2)); g.add2('shin', plate([(-.7, 1.5), (0, 1.9), (.7, 1.5), (.62, -.6), (0, -1.1), (-.62, -.6)], .4, GOLD, rot(4, 0, 0), (1.95, 1.75, -.65), .5), 'c')
+# the leg turns well behind the toes and its knee is bent: a leg that gets quite straight snaps when it walks
+g.add2('leg', tube([(1.4, 5.6, .3), (1.8, 4.2, -.5), (1.9, 2.8, -.8)], [1.35, 1.25, .92], back, 10, 7)); g.add2('shin', tube([(1.9, 3.0, -.85), (1.95, 1.7, -.15), (1.95, .6, .1)], [.92, .8, .75], back, 10, 6)); g.add2('shin', ball((1.95, .48, -.75), (1.0, .5, 1.4), back, sub=2)); g.add2('shin', plate([(-.7, 1.5), (0, 1.9), (.7, 1.5), (.62, -.6), (0, -1.1), (-.62, -.6)], .4, GOLD, rot(26, 0, 0), (1.95, 2.0, -1.05), .5), 'c')
 for q in (-.55, 0, .55): g.add2('shin', spike((1.95 + q, .42, -1.8), (1.95 + q * 1.4, .15, -2.6), .22, TOOTH))
 # lance
 L_ = lambda y, x=0, z=0: (4.85 + x, 6.1 + y, -2.95 + z)
