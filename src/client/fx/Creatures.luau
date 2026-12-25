@@ -25,6 +25,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	ObsidianKnight = { height = 17.6, radius = 4.4, burst = Color3.fromRGB(150, 110, 255) },
 	VolcanoDragon = { height = 57, radius = 15, span = 37, burst = Color3.fromRGB(255, 130, 40) },
 	NineTails = { height = 62, radius = 11, span = 43, base = 1.2, burst = Color3.fromRGB(90, 200, 255) },
+	Phoenix = { height = 64, radius = 10, long = 34, span = 40, burst = Color3.fromRGB(255, 120, 40) },
 	SandColossus = { height = 50, radius = 12, burst = Color3.fromRGB(255, 214, 130) },
 }
 Creatures.info = INFO
@@ -248,6 +249,46 @@ local MOVES: { [string]: (number, number, Pose) -> (number, number) } = {
 		p.bell = A(sin(t * 1.9) * 6, 0, sin(t * 1.4) * 8)
 		p.shideR, p.shideL = A(sin(t * 1.6) * 7, 0, 4), A(sin(t * 1.6 + 1) * 7, 0, -4)
 		return 0, 0
+	end,
+	Phoenix = function(t, w, p)
+		local s, c = sin(t * 3.2), cos(t * 3.2)
+		-- slow beats, held high for a moment every now and then; walking, the wings hang lower and keep its balance
+		local beat = sin(t * 1.3) * (0.6 + 0.4 * sin(t * 0.31))
+		local low = w * 16
+		p.wingR, p.wingL = A(beat * 4, -beat * 5, beat * 10 - low + w * s * 6), A(beat * 4, beat * 5, -beat * 10 + low + w * s * 6)
+		local fold = sin(t * 1.3 - 0.8) * 9 - w * 8
+		p.wingBR, p.wingBL = A(0, 0, fold), A(0, 0, -fold)
+		for i = 1, 5 do
+			local spread = sin(t * 1.3 - 1.2) * (i - 3) * 2.4 + sin(t * 2.7 + i * 0.9) * 1.6
+			p["quill" .. i .. "R"], p["quill" .. i .. "L"] = A(sin(t * 2.1 + i) * 3, 0, -spread), A(sin(t * 2.1 + i) * 3, 0, spread)
+		end
+		-- the train follows as one wave, each half a little later
+		for i = 1, 7 do
+			local late = i * 0.5
+			p["tail" .. i .. "a"] = A(sin(t * 0.9 + late) * 3, sin(t * 0.6 + late) * 4 - w * c * 5, 0)
+			p["tail" .. i .. "b"] = A(sin(t * 0.9 + late - 0.9) * 7, sin(t * 0.6 + late - 0.8) * 5, 0)
+		end
+		-- a bird looks around in quick turns, not in a sway
+		local glance = math.clamp(sin(t * 0.7) * 5, -1, 1) * (1 - w)
+		p.body = A(sin(t * 1.3) * 1.5 + w * 2, 0, w * s * 2.5)
+		p.neckA = A(sin(t * 1.3 + 0.5) * 3 - w * c * 4, glance * 8, 0)
+		p.neckB = A(-sin(t * 1.3 + 0.9) * 4 + w * c * 6, glance * 10, 0)
+		p.head = A(3 + sin(t * 1.3 + 1.2) * 3 - w * c * 3, glance * 14, math.clamp(sin(t * 0.43) * 4, -1, 1) * 7)
+		p.jaw = A(-16 * math.max(0, sin(t * 0.5)) ^ 10)
+		p.crest = A(sin(t * 1.7) * 3 - 9 * math.max(0, sin(t * 0.5)) ^ 6, 0, 0)
+		p.gem = A(sin(t * 1.9) * 5, 0, sin(t * 1.4) * 6)
+		if w > 0 then
+			-- the lifted leg swings ahead with its claws hanging, the other one stays flat
+			for side, k in { R = 1, L = -1 } do
+				local swing, up = s * k * 22, math.max(0, c * k)
+				p["leg" .. side], p["shin" .. side], p["foot" .. side] = A(swing + up * 14), A(up * 26), A(-swing - up * 58)
+			end
+		else
+			-- the legs hang on the body: its breathing must not move the claws
+			local still = A(-sin(t * 1.3) * 1.5)
+			p.legR, p.legL = still, still
+		end
+		return w * math.abs(c) * 0.7, 0
 	end,
 	SandColossus = function(t, w, p)
 		p.storm, p.storm2 = A(0, -t * 46 % 360, 0), A(0, -t * 34 % 360, 0)

@@ -107,6 +107,12 @@ Tune.specs = {
 	spec("World boss", "worldBarDistance", "Health bar takes the goal's place within", 640, 0, 3000, 20),
 	spec("World boss", "worldHurry", "Seconds left that turn red", 15, 0, 60, 1),
 	spec("World boss", "worldSoulAhead", "Soul opens this far ahead, when you are not there", 12, 4, 40, 1),
+	spec("Phoenix", "phoenixEmbers", "Fire around it", 1, 0, 3, 0.1),
+	spec("Phoenix", "phoenixDive", "Seconds it dives from the sky", 1.3, 0.6, 3, 0.1),
+	spec("Phoenix", "phoenixAsh", "Seconds it lies in ash", 1.1, 0.3, 4, 0.1),
+	spec("Phoenix", "phoenixReborn", "Size when it rises again", 0.45, 0.1, 1, 0.05),
+	spec("Phoenix", "phoenixFlight", "Seconds of the flight away", 2, 1, 4, 0.1),
+	spec("Phoenix", "phoenixBlaze", "Soul: seconds the screen burns", 0.7, 0.2, 2, 0.1),
 } :: { Spec }
 
 local byId: { [string]: Spec } = {}
