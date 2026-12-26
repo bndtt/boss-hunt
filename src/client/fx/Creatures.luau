@@ -197,7 +197,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	WoollyJumper = { height = 14.8, radius = 3, long = 16, burst = Color3.fromRGB(250, 236, 204) },
 	ItsyPiper = { height = 20.3, radius = 5, long = 20, span = 9.7, burst = Color3.fromRGB(190, 132, 220) },
 	Moohair = { height = 20.6, radius = 5, long = 25, span = 11.4, burst = Color3.fromRGB(250, 160, 80) },
-	PlaidEagle = { height = 28.8, radius = 4, long = 14, span = 21, burst = Color3.fromRGB(240, 130, 80) },
+	PlaidEagle = { height = 28.8, radius = 4, long = 14, span = 21, base = 0.82, burst = Color3.fromRGB(240, 130, 80) },
 	LochMess = { height = 63.6, radius = 23, long = 65, span = 42, burst = Color3.fromRGB(110, 214, 190) },
 }
 Creatures.info = INFO

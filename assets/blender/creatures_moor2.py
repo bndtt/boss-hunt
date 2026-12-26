@@ -90,7 +90,7 @@ b.add('jaw', blob([ball((0, 50.0, -13), (3.5, 1.5, 4.0), t_(SKD)), ball((0, 49.6
 for q in (1, -1):
     for j in range(6): z = -21.8 + 1.9 * j; x = 1.5 + 1.75 * min(1, j / 2.2); b.add('head', lathe([(.62, .5), (.55, -.3), (.03, -1.7)], t_(CREAM), 6, (q * x, 51.9 + .06 * j, z), rot(-6, 0, -q * 8), 50))
     for j in range(4): z = -20.4 + 2.0 * j; x = 1.6 + 1.1 * min(1, j / 1.6); b.add('jaw', lathe([(.55, -.5), (.48, .3), (.03, 1.4)], t_(CREAM), 6, (q * x, 50.3, z), rot(0, 0, q * 6), 50))
-    p = Vector((q * 3.75, 56.4, -13.6)); m = rot(4, -q * 52, 0); b.add('head', ball(tuple(p), (1.35, 1.25, .8), '#f0a420', m, 2), 'g'); b.add('head', ball(tuple(p + m @ Vector((0, 0, -.62))), (.42, 1.0, .34), INKM, m, 2)); b.add('head', tube([(q * 2.0, 57.1, -16.4), (q * 4.0, 58.5, -14.4), (q * 5.2, 57.9, -11.6)], [.6, 1.15, .4], t_(SKD), 7, 6, .75)); b.add('head', ball((q * 1.3, 55.0, -22.0), (.5, .42, .4), INKM, None, 1))
+    p = Vector((q * 3.75, 56.4, -13.6)); m = rot(4, -q * 52, 0); b.add('head', ball(tuple(p), (1.35, 1.25, .8), lambda p, n: mix(rgb('#d07c08'), rgb('#ffd850'), .5 + .5 * n[1]), m, 2)); b.add('head', ball(tuple(p + m @ Vector((0, 0, -.62))), (.42, 1.0, .34), INKM, m, 2)); b.add('head', tube([(q * 2.0, 57.1, -16.4), (q * 4.0, 58.5, -14.4), (q * 5.2, 57.9, -11.6)], [.6, 1.15, .4], t_(SKD), 7, 6, .75)); b.add('head', ball((q * 1.3, 55.0, -22.0), (.5, .42, .4), INKM, None, 1))
     b.add('horns', tube([(q * 2.1, 58.4, -9.6), (q * 3.0, 60.8, -9.4), (q * 4.4, 62.6, -9.2)], [.95, .7, .6], t_(SK), 8, 5, 1, V3)); b.add('horns', pom((q * 4.8, 63.6, -9.2), 1.75, (MUST, CREAM), 5 + q, 3, .12))
 resize(b, ['head', 'jaw', 'horns'], 1.2, (0, 51.5, -8.5), (0, 46.8, -8.5))
 NC = [RUST, MUST, HEATH, LOCHL, CREAM]; NS = [SILVER, WOODM, SILVER, MUST]
