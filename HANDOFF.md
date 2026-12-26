@@ -1,6 +1,6 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-26, 13:46. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-26, end of the session. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
 **No new regions for now.** Artemis stopped them on 2026-12-26, when region 39 was finished. 34 regions (6 to 39) are built and locked, nothing is half done, and nobody is building any more. New ones start only when Artemis asks for them; everything a builder needs is then under "Ideas for later regions" and in `docs/new_region.md`.
@@ -8,14 +8,15 @@ Updated 2026-12-26, 13:46. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 What comes now stands under "Next steps, in order". First of all it is Artemis' turn: play, and say what is good and what isn't.
 
 ## Right now
-**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Thirty-four more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley, Gleamdeep, Foldaway Isles, The Last Stop, Drizzletop, The Velvet Circus, Simmerwater, The Mirror Flats, The Long Game, The Weather Works, The Night Post, Thistledown Moor, Sudsea, Off the Map, Saltlick Observatory, The Big Dig, After Hours, The Hedge Fund, Eavesdrop, The Marble Run** (204 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
+**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Thirty-four more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley, Gleamdeep, Foldaway Isles, The Last Stop, Drizzletop, The Velvet Circus, Simmerwater, The Mirror Flats, The Long Game, The Weather Works, The Night Post, Thistledown Moor, Sudsea, Off the Map, Saltlick Observatory, The Big Dig, After Hours, The Hedge Fund, Eavesdrop, The Marble Run** (204 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main` and pushed to GitHub on 2026-12-26 with all 39 regions, so ChatGPT can read about them in `GAME_STATE.md`. The next push needs a new OK from Artemis.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Until the playtest and the ChatGPT talk: no new mechanics** (Artemis, 2026-12-25), and since 2026-12-26 no new regions either. Weapons for the locked regions come later, after Artemis' feedback on the current ones.
 - **Merge in a separate folder.** Rojo sends every file in `src` to Studio at once, conflict markers included. Use a worktree under `.tmp/wt` (the last one is `worlds`, equal to `main`) and fast-forward `main` when the tests pass. The other worktrees in `.tmp/wt` belong to finished helpers and are all merged; they can go (`git worktree remove`), about 3.3 GB.
-- **Git:** private GitHub repository `bndtt/boss-hunt` (remote `origin`), first pushed 2026-12-25 at Artemis' request so ChatGPT can read `GAME_STATE.md`. Only `main` is pushed. Artemis says when to push, at the end of each session.
+- **Git:** private GitHub repository `bndtt/boss-hunt` (remote `origin`), first pushed 2026-12-25 at Artemis' request so ChatGPT can read `GAME_STATE.md`, last pushed 2026-12-26. Only `main` is pushed. The pictures make it large, over 2 GB, and GitHub takes at most 2 GB in one push: push often, or in parts. Artemis says when to push, at the end of each session.
 - **Mouse stuck on one side of Studio?** Close and reopen Studio (`tools/reopen.sh`, with Artemis' OK), then Artemis reconnects Rojo. That fixed it on 2026-12-25.
 - **Mouse and keyboard:** ask Artemis before using them.
+- **How Artemis likes big building jobs done** (2026-12-26, newer than the line in `CLAUDE.md` about making the 3D yourself): the main chat only orchestrates and stays small. A helper on the main model builds one whole piece from idea to notes; the main chat checks commit, tests and pictures, passes on what is weak, and starts a fresh helper when the context of the old one is used up. Two helpers at once are welcome, each in its own worktree and never both in Studio (`docs/new_region.md`, "Two builders at once"). Artemis then gets the pictures and one plain line per creature.
 
 ## Switches
 | What | Where | Now |
@@ -116,6 +117,9 @@ Only when Artemis asks for more. Not discussed with Artemis; change or drop them
 4. **Magma Turtle:** its health jump is bigger than the Volcano Dragon's. A tested fix is ready, not applied: `tools/proposal_magma.luau`. It can go in with the longer regions.
 5. **Controller:** Home, shrine and shop need the View button first and nothing says so. The D-pad's left, right and down are free.
 6. Selling a world-boss summon for Robux may count as a paid random item, because the soul's rarity is random.
+7. **Crane Fly (region 35)** carries a portable toilet on its hook: keep it, or swap it for something else? Asked on 2026-12-26, no answer yet.
+8. **Order of regions 37 and 38:** both end with a boss that spreads its wings. Change places with another region if it bothers Artemis.
+9. **Wild Boar and Sea Horse** (open regions) move slightly less since 2026-12-26, because the walk test caught them now and then. Ask whether they still look right.
 
 ## Checked in Studio, 2026-12-25 and 26
 - **The thirty-four locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
