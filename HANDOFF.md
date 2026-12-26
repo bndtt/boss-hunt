@@ -1,6 +1,6 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 19:35. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 19:42. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
 **Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
@@ -72,6 +72,7 @@ Updated 2026-12-25, 19:35. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
 
 ## Not checked yet
+- The two souls of region 17 (ball of wool, night light with nine eyes): only seen in Blender. In Studio: `sh tools/studio_open.sh 17`, `python3 tools/show.py .tmp/x.png "open UnderBed 6 1" 2 5.6 7.4`, then `sh tools/studio_open.sh 5`.
 - In the locked regions: walking through by hand, the other souls and bosses in a fight, a farm full of the new giants, frame rate. Counted: 160,000 to 258,000 triangles for a whole region, Heaven has 209,000. The darker stairs of regions 11 and 12, changed after their photos, were only seen in Blender.
 - The new world bosses being hit, falling, and living on a farm. The shared souls of the ten new creatures. The four new weapons in the hand while walking. Bubbles and light rays with a player standing in Underwater.
 - A full trident scene right after buying it: its water model loads late, and until then the short scene plays.
