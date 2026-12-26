@@ -27,9 +27,9 @@ for sg in (-1, 1): # brass bands where the spare point has been put on, and stap
 s.add('d1', ring(.62, .17, BRS, (0, 6.75, 0), rot(90, 0, 0), 12, 5), 'c'); s.add('d1', tube([(0, 7.2, 0), (.1, 8.2, .05), (-.05, 9.4, 0)], [.13] * 3, IVO, 5, 5, 1, V3)); 
 for q in (1, -1): s.add('d1', tube([(0, 7.35, 0), (q * .7, 7.8, -.1), (q * 1.1, 7.35, -.15), (q * .5, 7.2, -.1), (0, 7.35, 0)], [.12] * 4, IVO, 5, 9, 1, V3)); s.add('d1', tube([(0, 7.3, 0), (q * .5, 6.9, -.7), (q * .8, 6.1, -1.0)], [.12, .11, .09], IVO, 5, 5, 1, V3))
 for i in range(9): # nine small ones on threads, waiting for their turn
-    x = -5.6 + 1.4 * i; y = -4.4 - 1.5 * (.5 + .5 * math.cos(i * 2.2)) - .9 * (1 - abs(x) / 5.6); z = -.9 if i % 2 else .7; r = .66 if i % 2 else .82; nm = f'f{i + 1}'; s.seg(nm, (x, y, z)); [s.add(nm, v, 'g') for v in fstar((x, y, z), r, rot(0, (i - 4) * 9, (i % 3 - 1) * 14), .36, .48, W, W, None)]
+    x = -5.6 + 1.4 * i; y = -4.0 - 1.3 * (.5 + .5 * math.cos(i * 2.2)) - .9 * (1 - abs(x) / 5.6); z = -.9 if i % 2 else .7; r = .66 if i % 2 else .82; nm = f'f{i + 1}'; s.seg(nm, (x, y, z)); [s.add(nm, v, 'g') for v in fstar((x, y, z), r, rot(0, (i - 4) * 9, (i % 3 - 1) * 14), .36, .48, W, W, None)]
     top = min(-1.2, -1.9 + .1 * abs(x)) if abs(x) < 4 else .3 if abs(x) < 5 else 1.75; s.add('d2', rod((x, y + r * .9, z), (x, top, z * .6), .05, IVO, 3))
-resize(s, list(s.segs), .86, (0, 0, 0), (0, .3, 0))
+resize(s, list(s.segs), .8, (0, 0, 0), (0, 1.25, 0))
 
 # ---- The Great Telescopine: rolled up, but not asleep
 t = Asset('SoulTelescopine'); RB = 3.5
@@ -37,7 +37,7 @@ def coat(p, n, i): c = mix(rgb('#4c2440'), rgb('#c0849c'), .5 + .42 * n[1] - .16
 shatter(t, fine(ball((0, 0, 0), (RB, RB * .94, RB), W, None, 2)).bm, 16, 4, coat, '#ffe2d4', .98); t.seg('core', (0, 0, 0)); t.add('core', ball((0, 0, 0), 2.1, W, sub=2, hard=10), 'g'); t.seg('d1', (0, 0, 0)); t.seg('d2', (0, 0, 0))
 CO = [(PLUMD, IVO, PLUMD), (TEA, IVO, TEAD), (IVO, PLUMD, IVO), (PLUM, IVO, PLUM), (LEA, IVO, LEAD), (PLUM, IVO, PLUM), (IVO, PLUMD, IVO), (COR, IVO, CORD), (PLUMD, IVO, PLUMD)]
 for i in range(9): # nine telescopes, and they shine when they have found something
-    a = math.radians(-104 + 26 * i); d = Vector((math.sin(a), math.cos(a), -.36)).normalized(); L = (7.6, 7.0)[i % 2] + (1.3 if i == 4 else 0); r1 = (.86, .72)[i % 2] + (.24 if i == 4 else 0); p0, p1 = d * 3.1, d * L; put(t, 'd1', scope(p0, p1, r1 * .55, r1, CO[i], 10, BRS, False, None)); nm = f'f{i + 1}'; c = p1 + d * .06; t.seg(nm, tuple(c)); t.add(nm, lathe([(.02, 0), (r1 * .98, 0), (r1 * .8, .16), (.02, .3)], W, 12, tuple(c), turn_to(d), 60), 'g')
+    a = math.radians(-96 + 24 * i); d = Vector((math.sin(a), math.cos(a), -.1)).normalized(); o_ = Vector((0, .25, .9)); L = (7.6, 7.0)[i % 2] + (1.3 if i == 4 else 0); r1 = (.86, .72)[i % 2] + (.24 if i == 4 else 0); p0, p1 = o_ + d * 2.9, o_ + d * L; put(t, 'd1', scope(p0, p1, r1 * .55, r1, CO[i], 10, BRS, False, None)); nm = f'f{i + 1}'; c = p1 + d * .06; t.seg(nm, tuple(c)); t.add(nm, lathe([(.02, 0), (r1 * .98, 0), (r1 * .8, .16), (.02, .3)], W, 12, tuple(c), turn_to(d), 60), 'g')
 for i in range(12): # shorter ones behind, looking the other way
     a = math.radians(-120 + 240 * i / 11); d = Vector((math.sin(a) * .8, math.cos(a) * .8, .75 + .3 * (i % 2))).normalized(); put(t, 'd2', scope(d * 3.1, d * (5.6 + .7 * (i % 3)), .3, .55, CO[(i * 2) % 9], 7, BRS, False, None))
 for q_ in (1, -1):
