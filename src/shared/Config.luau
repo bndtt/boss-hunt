@@ -111,6 +111,12 @@ local Config = {
 		{ id = "QuiltHippo", name = "Quilt Hippo", hp = 1.63e35, absorb = 2.8e28, gold = 6e12 },
 		{ id = "TeddyKnight", name = "Teddy Knight", hp = 3.8e35, absorb = 1.19e29, gold = 7.8e12 },
 		{ id = "UnderBed", name = "The Thing Under the Bed", hp = 1.01e36, absorb = 2.9e29, gold = 1.17e13 },
+		{ id = "MaracaMeerkat", name = "Maraca Meerkat", hp = 1.41e36, absorb = 3e29, gold = 1.52e13 },
+		{ id = "SqueezeCroc", name = "Squeezebox Croc", hp = 3.8e36, absorb = 5e29, gold = 1.98e13 },
+		{ id = "HarpGazelle", name = "Harp Gazelle", hp = 8.4e36, absorb = 8e29, gold = 2.6e13 },
+		{ id = "TimpaniRhino", name = "Timpani Rhino", hp = 1.55e37, absorb = 1.29e30, gold = 3.3e13 },
+		{ id = "CelloGiraffe", name = "Cello Giraffe", hp = 3.6e37, absorb = 5.4e30, gold = 4.3e13 },
+		{ id = "GrandMaestro", name = "The Grand Maestro", hp = 9.6e37, absorb = 1.3e31, gold = 6.5e13 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -223,6 +229,12 @@ local Config = {
 			power = 3.3e28,
 			species = { "BunnySlippers", "OddSock", "SheetGhost", "QuiltHippo", "TeddyKnight" },
 			boss = "UnderBed",
+		},
+		{
+			id = "Savanna",
+			power = 1.42e30,
+			species = { "MaracaMeerkat", "SqueezeCroc", "HarpGazelle", "TimpaniRhino", "CelloGiraffe" },
+			boss = "GrandMaestro",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

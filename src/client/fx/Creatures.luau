@@ -115,6 +115,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	QuiltHippo = { height = 17.6, radius = 5, long = 22, burst = Color3.fromRGB(190, 170, 255) },
 	TeddyKnight = { height = 23.6, radius = 5.4, span = 10, burst = Color3.fromRGB(255, 200, 130) },
 	UnderBed = { height = 63, radius = 17, long = 58, span = 21, burst = Color3.fromRGB(120, 180, 255) },
+	MaracaMeerkat = { height = 9.4, radius = 2.6, span = 3.7, burst = Color3.fromRGB(255, 120, 110) },
+	SqueezeCroc = { height = 7, radius = 3.6, long = 29, span = 5.8, burst = Color3.fromRGB(120, 235, 150) },
+	HarpGazelle = { height = 20.6, radius = 2.8, long = 13, burst = Color3.fromRGB(255, 224, 150) },
+	TimpaniRhino = { height = 15.4, radius = 4.9, long = 24, burst = Color3.fromRGB(255, 160, 100) },
+	CelloGiraffe = { height = 30.6, radius = 4.6, long = 20, burst = Color3.fromRGB(255, 170, 80) },
+	GrandMaestro = { height = 61, radius = 16, long = 53, span = 20, burst = Color3.fromRGB(255, 206, 90) },
 }
 Creatures.info = INFO
 
@@ -241,6 +247,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	QuiltHippo = { leg = 6.2, swing = 15 },
 	TeddyKnight = { leg = 6.8, swing = 19 },
 	UnderBed = { leg = 18.5, swing = 13 },
+	MaracaMeerkat = { leg = 2.5, swing = 27 },
+	SqueezeCroc = { leg = 4.2, swing = 21 },
+	HarpGazelle = { leg = 7, swing = 25 },
+	TimpaniRhino = { leg = 5.6, swing = 16 },
+	CelloGiraffe = { leg = 9.4, swing = 18 },
+	GrandMaestro = { leg = 18.8, swing = 14 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },

@@ -591,5 +591,123 @@ return function(kit: any): { [string]: Move }
 			p.toys = T(0, sin(t * 0.5) * 1.6, 0) * A(0, t * 9 % 360, 0)
 			return bob, 0
 		end,
+		MaracaMeerkat = function(t, w, p, g)
+			-- keeps watch, sees something, sounds the alarm. It was nothing
+			local calm = 1 - w
+			local alarm = math.max(0, sin(t * 0.62)) ^ 4 * calm
+			local look = sin(t * 0.8) * calm * (1 - alarm)
+			p.body = A(sin(t * 1.2) * 1.5 - w * 6 + alarm * 4, w * sweep(g) * 8 + look * 6, w * sin(g) * 6)
+			p.head = A(sin(t * 1.2 + 0.5) * 2 + w * 5 + alarm * 8, look * 34, sin(t * 0.9) * 4 * calm)
+			p.jaw = A(-alarm * 24 * (0.6 + 0.4 * sin(t * 9)))
+			p.earR, p.earL = A(0, -alarm * 12, sin(t * 1.6) * 5), A(0, alarm * 12, -sin(t * 1.6) * 5)
+			p.collar = A(sin(t * 2.2) * 3, sin(t * 1.4) * 8, w * sin(g - 0.6) * 5 + alarm * sin(t * 12) * 4)
+			p.armR, p.armL = A(w * sin(g) * 22 + alarm * 30 + sin(t * 1.4) * 4, 0, 3 + sin(t * 1.1) * 3), A(-w * sin(g) * 22 + alarm * 26 + sin(t * 1.4 + 1) * 4, 0, -3 - sin(t * 1.1 + 1) * 3)
+			local rattle = 0.18 + alarm * 0.82
+			p.maracaR, p.maracaL = A(sin(t * 12) * 17 * rattle + w * sin(g * 2) * 12, 0, sin(t * 12) * 9 * rattle), A(-sin(t * 12) * 17 * rattle - w * sin(g * 2) * 12, 0, sin(t * 12) * 9 * rattle)
+			p.tailA, p.tailB = A(sin(t * 1.0) * 5, sin(t * 1.3) * 14 - w * sin(g) * 8, 0), A(sin(t * 1.0 - 0.7) * 7, sin(t * 1.3 - 0.7) * 18 - w * sin(g - 0.7) * 10, 0)
+			p.beat = T(0, sin(t * 2.4) * 0.35 + alarm * 0.8, 0) * A(0, sin(t * 0.8) * 16, 0)
+			return legs("MaracaMeerkat", TWO, w, g, p), 0
+		end,
+		SqueezeCroc = function(t, w, p, g)
+			-- breathes in: the bellows open. Breathes out: a chord
+			local calm = 1 - w
+			local air = calm * sin(t * 0.95) + w * sin(g * 2) * 0.7
+			local bend = w * sin(g) * 5 + sin(t * 0.5) * 3 * calm
+			p.front, p.back = T(0, 0, -air * 0.55) * A(0, bend, 0), T(0, 0, air * 0.55) * A(0, -bend, 0)
+			p.foldA, p.foldB, p.foldC = T(-bend * 0.03, 0, -air * 0.34) * A(0, bend * 0.6, 0), T(-bend * 0.05, 0, 0), T(-bend * 0.03, 0, air * 0.34) * A(0, -bend * 0.6, 0)
+			crawl("SqueezeCroc", PAIRS, w, g, p)
+			local grin = math.max(0, sin(t * 0.7)) ^ 3 * calm
+			p.head = A(sin(t * 0.95 + 0.4) * 3 + grin * 9, bend * 0.8 + sin(t * 0.5 - 0.5) * 11 * calm, sin(t * 0.8) * 3)
+			p.jaw = A(-3 - grin * 20 - math.max(0, -air) * 7)
+			p.lids = T(0, math.max(0, sin(t * 0.6)) ^ 8 * -0.32, 0)
+			p.tailA, p.tailB = A(sin(t * 0.8) * 2, sin(t * 0.9) * 9 * calm - w * sin(g - 0.5) * 13, 0), A(sin(t * 0.8 - 0.7) * 3, sin(t * 0.9 - 0.8) * 14 * calm - w * sin(g - 1.2) * 19, 0)
+			p.tune = T(0, air * 0.6 + sin(t * 1.3) * 0.3, 0) * A(0, sin(t * 0.5) * 14, sin(t * 1.1) * 4)
+			return 0, 0
+		end,
+		HarpGazelle = function(t, w, p, g)
+			local calm = 1 - w
+			local bob = legs("HarpGazelle", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 1.6, 0, sin(t * 0.9) * 0.6 * calm)
+			-- tilts its head until the wind finds the strings, then stands quite still
+			local listen = math.max(0, sin(t * 0.48)) ^ 4 * calm
+			p.neck = A(sin(t * 0.8) * 2.5 + w * (sin(g * 2) * 4 - 6) + listen * 5, sin(t * 0.42) * 11 * calm * (1 - listen), 0)
+			p.head = A(sin(t * 0.8 + 0.6) * 3 - w * sin(g * 2) * 3 + w * 4, sin(t * 0.42 + 0.4) * 18 * calm * (1 - listen), listen * 15 + sin(t * 0.6) * 2)
+			local flick = math.max(0, sin(t * 1.9)) ^ 10
+			p.earR, p.earL = A(0, -flick * 26, sin(t * 1.0) * 6 + listen * 14), A(0, flick * 26, -sin(t * 1.0) * 6 - listen * 14)
+			p.harp = CFrame.identity
+			local hum = 0.025 + 0.06 * math.max(listen, w * raised(g * 2))
+			p.strings = T(sin(t * 41) * hum, 0, sin(t * 33) * hum)
+			p.tail = A(sin(t * 2.2) * 8, sin(t * 5) * 18 * (0.4 + 0.6 * flick), 0)
+			p.song = T(0, sin(t * 1.1) * 0.5 + listen * 0.9, 0) * A(0, sin(t * 0.6) * 20, 0)
+			return bob, 0
+		end,
+		TimpaniRhino = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("TimpaniRhino", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 1.4 + sin(t * 0.7) * 0.6 * calm, 0, s * 3)
+			-- one solemn stroke of the mallet, then he waits a few bars
+			local round = t * 0.16 % 1
+			local lift = if round < 0.3 then sin(round / 0.3 * math.pi) ^ 2 * calm else 0
+			local hit = if round > 0.24 and round < 0.5 then sin((round - 0.24) / 0.26 * math.pi) ^ 2 * calm else 0
+			p.neck = A(sin(t * 0.7) * 1.5 + lift * 10 - hit * 9 + w * sin(g * 2) * 2.5 - w * 3, sin(t * 0.4) * 7 * calm * (1 - lift), 0)
+			p.head = A(sin(t * 0.7 + 0.6) * 2 + lift * 13 - hit * 15 + w * sin(g * 2 - 0.5) * 3, sin(t * 0.4 + 0.4) * 9 * calm * (1 - lift), sin(t * 0.5) * 3)
+			p.jaw = A(-1 - math.abs(sin(t * 1.1)) * 6)
+			local flick = math.max(0, sin(t * 1.4)) ^ 10
+			p.earR, p.earL = A(flick * 14, 0, sin(t * 0.9) * 6 - flick * 16), A(0, 0, -sin(t * 0.9 + 1) * 6)
+			p.tail = A(sin(t * 1.3) * 6, 0, sin(t * 2.2) * 24)
+			p.drums = A(0, 0, -s * 1.4)
+			-- the birds hop in turn, in time with his feet when he walks
+			local a, b = calm * math.abs(sin(t * 2.7)) + w * math.abs(sin(g)), calm * math.abs(cos(t * 2.7)) + w * math.abs(cos(g))
+			p.birdA = T(0, a * 0.75, 0) * A(-8 + a * 20, sin(t * 0.7) * 25, 0)
+			p.birdB = T(0, b * 0.75, 0) * A(-8 + b * 20, sin(t * 0.7 + 2) * 25, 0)
+			p.boom = T(0, 0.1 + 0.18 * math.max(1 - a, 1 - b), 0)
+			return bob, 0
+		end,
+		CelloGiraffe = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("CelloGiraffe", PAIRS, w, g, p)
+			-- one long note, down bow, up bow
+			local bow = sin(t * 0.85)
+			p.body = A(w * sin(g * 2) * 1.2 + sin(t * 0.6) * 0.5 * calm, 0, s * 2.2 + bow * 0.7 * calm)
+			-- the strings run from his chest to his chin: the neck hardly bends, the head does the feeling
+			p.neck = A(sin(t * 0.5) * 1 + w * sin(g * 2 - 0.4) * 1.4, 0, -s * 1.4 + bow * 0.8 * calm)
+			p.head = A(sin(t * 0.85 + 0.6) * 5 - 2 + w * sin(g * 2 - 0.9) * 3, sin(t * 0.38) * 19 * calm, bow * 8 * calm + sin(t * 0.6) * 2)
+			p.jaw = A(-1 - math.max(0, sin(t * 0.85 + 0.9)) * 7, sin(t * 1.7) * 3, 0)
+			local flick = math.max(0, sin(t * 1.5)) ^ 10
+			p.earR, p.earL = A(0, -flick * 22, sin(t * 1.0) * 6), A(0, flick * 22, -sin(t * 1.0 + 0.7) * 6)
+			local hum = 0.02 + 0.045 * math.abs(cos(t * 0.85)) * (0.4 + 0.6 * calm)
+			p.strings = T(sin(t * 37) * hum, 0, 0)
+			p.tail = A(sin(t * 0.85 + 0.4) * 5 + w * 5, bow * 14 - s * 5, 0)
+			p.bow = A(0, bow * 9, cos(t * 0.85) * 12 + s * 6)
+			p.song = T(0, sin(t * 0.85) * 0.7, 0) * A(0, sin(t * 0.45) * 17, 0)
+			return bob, 0
+		end,
+		GrandMaestro = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("GrandMaestro", PAIRS, w, g, p)
+			-- silence, a breath, and then all of it at once
+			local round = t * 0.065 % 1
+			local breath = if round > 0.3 and round < 0.52 then sin((round - 0.3) / 0.22 * math.pi) ^ 2 * calm else 0
+			local sing = if round > 0.46 and round < 0.86 then math.min(1, sin((round - 0.46) / 0.4 * math.pi) * 1.5) * calm else 0
+			sing = sing * sing * (3 - 2 * sing)
+			local shake = sing * sin(t * 13)
+			p.body = T(0, breath * 0.5, 0) * A(w * sin(g * 2) * 1.2 + sin(t * 0.7) * 0.5 * calm + breath * 1.5, 0, s * 2.2)
+			p.coat = T(0, breath * 0.25, 0) * A(0, 0, -s * 0.8)
+			p.tailsR, p.tailsL = A(-3 - w * 9 + sin(t * 0.9) * 3 + s * 5, sin(t * 0.7) * 3, 0), A(-3 - w * 9 + sin(t * 0.9 + 0.8) * 3 - s * 5, sin(t * 0.7 + 0.8) * 3, 0)
+			p.organ = A(w * sin(g * 2 - 0.5) * 0.9 + shake * 0.35, 0, -s * 1 + shake * 0.3)
+			p.steam = T(0, sin(t * 1.3) * 0.5 + sing * 3.2, 0) * A(0, sin(t * 0.6) * 5, 0)
+			p.head = A(sin(t * 0.7) * 2.5 - breath * 7 + sing * 13 + w * sin(g * 2 - 0.5) * 2, sin(t * 0.38) * 13 * calm * (1 - sing), sin(t * 0.5) * 3 + shake * 0.6)
+			p.mane = A(sin(t * 0.9) * 1.2, 0, sin(t * 0.8) * 1.6 + shake * 0.7)
+			p.brows = T(0, breath * 0.9 + sing * 0.7 + math.max(0, sin(t * 0.9)) ^ 6 * 0.5, 0)
+			p.jaw = A(-sing * (17 + sin(t * 9) * 3))
+			p.bowtie = A(0, 0, sin(t * 1.1) * 4 + s * 3)
+			-- the tail beats four in a bar and is the only thing here that nobody argues with
+			local beat = t * 1.4
+			p.tailA = A(sin(beat * 2) * 4 + sin(t * 0.6) * 2, sin(beat) * 8 - s * 4, 0)
+			p.tailB = A(sin(beat * 2 - 0.5) * 9 - 3, sin(beat - 0.5) * 11, sin(beat - 0.5) * 9)
+			p.baton = A(sin(beat * 2 - 0.9) * 14 - 4, 0, sin(beat - 0.9) * 20)
+			p.score = T(0, sin(t * 0.8) * 1.4 + sing * 2, 0) * A(0, t * 11 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end

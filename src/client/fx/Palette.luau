@@ -123,5 +123,11 @@ Palette.soul = {
 	QuiltHippo = { asset = "SoulWool", scale = 0.8, sway = true },
 	TeddyKnight = { asset = "SoulWool", scale = 0.8, sway = true },
 	UnderBed = { asset = "SoulNightlight", scale = 0.72, sway = true },
+	MaracaMeerkat = { asset = "SoulGourd", scale = 0.8, sway = true },
+	SqueezeCroc = { asset = "SoulGourd", scale = 0.8, sway = true },
+	HarpGazelle = { asset = "SoulGourd", scale = 0.8, sway = true },
+	TimpaniRhino = { asset = "SoulGourd", scale = 0.8, sway = true },
+	CelloGiraffe = { asset = "SoulGourd", scale = 0.8, sway = true },
+	GrandMaestro = { asset = "SoulMetronome", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

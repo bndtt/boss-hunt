@@ -1,0 +1,70 @@
+"""The Safari Symphony's first three.   blender -b --factory-startup --python-exit-code 1 -P assets/blender/creatures_savanna1.py [-- look back MaracaMeerkat]"""
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from sculpt import *
+from savanna_kit import *
+from savanna_kit import _t
+out = {}
+def adds(a, sg, shapes, mt='m'): [a.add(sg, s, mt) for s in shapes]
+def eye(a, sg, c, r, look=(0, 0), white='#fffaf2', iris='#241428', lid=None, m=None):
+    c = Vector(c); m = m or Matrix.Identity(3); a.add(sg, ball(tuple(c), (r, r * 1.08, r * .6), white, m, 2)); a.add(sg, ball(tuple(c + m @ Vector((look[0] * r * .3, look[1] * r * .3, -.46 * r))), (r * .56, r * .68, r * .26), iris, m, 1)); a.add(sg, ball(tuple(c + m @ Vector((look[0] * r * .3 + .2 * r, look[1] * r * .3 + .28 * r, -.7 * r))), r * .17, '#ffffff', sub=1), 'g')
+    if lid: a.add(sg, ball(tuple(c + m @ Vector((0, .34 * r, .02 * r))), (r * 1.12, r * .84, r * .64), lid, m, 2))
+
+# ------------------------------------------------------------------ Maraca Meerkat: sounds the alarm. Nobody has ever found out what about
+s = Asset('MaracaMeerkat').seg('body', (0, 2.4, 0)).seg('head', (0, 6.9, -.1), 'body').seg('jaw', (0, 7.0, -1.2), 'head').seg2('ear', (1.1, 8.6, .1), 'head').seg('collar', (0, 6.4, -.1), 'body').seg2('arm', (1.15, 5.5, -.2), 'body').seg2('maraca', (2.3, 5.2, -1.9), 'arm').seg('tailA', (0, 1.8, 1.2), 'body').seg('tailB', (0, 1.0, 3.4), 'tailA').seg('beat', (0, 9, 0)).seg2('leg', (.85, 2.2, .1))
+bk = FUR; [s.add('body', tube([(-w * .8, y - .1, z - .5), (0, y + .08, z + .06), (w * .8, y - .1, z - .5)], [.04, .17, .04], '#5a3018', 4, 6, .5, V3)) for y, z, w in ((2.6, 1.42, 1.2), (3.5, 1.44, 1.3), (4.4, 1.2, 1.1), (5.2, .98, .9))]; s.add('body', blob([ball((0, 3.0, .15), (1.6, 1.7, 1.45), bk), ball((0, 5.0, 0), (1.2, 1.7, 1.05), bk), ball((0, 6.6, -.05), (.85, .9, .8), bk)], .17, 620, 3)); s.add('body', ball((0, 3.7, -.55), (1.05, 2.0, 1.0), FURL, sub=2))
+s.add('head', blob([ball((0, 7.95, -.2), (1.3, 1.15, 1.2), FUR), ball((0, 7.55, -1.35), (.62, .5, .75), FURL)], .13, 460, 2)); s.add('head', ball((0, 7.75, -2.05), (.26, .2, .2), INKN, sub=1)); s.add('jaw', ball((0, 7.12, -1.35), (.42, .2, .5), FURL, sub=1)); s.add('jaw', ball((0, 7.24, -1.4), (.32, .12, .4), CRIM, sub=1))
+for q in (1, -1): m = rot(-6, -q * 26, q * 12); s.add('head', ball((q * .66, 8.2, -.98), (.58, .66, .3), _t('#3c2016', '#7a4a30'), m, 2)); eye(s, 'head', (q * .68, 8.24, -1.16), .4, (0, .3), m=m); s.add('ear' + 'LR'[q > 0], ball((q * 1.24, 8.5, .1), (.24, .44, .4), _t('#4c2a1a', '#8a5a3a'), None, 1)); s.add('head', tube([(q * .3, 8.98, -1.02), (q * .7, 9.14, -.96), (q * 1.08, 8.9, -.7)], [.05, .12, .04], '#4a2616', 5, 4))
+# a tambourine for a collar
+s.add('collar', lathe([(1.05, 6.15), (1.5, 6.1), (1.55, 6.75), (1.1, 6.8), (1.05, 6.15)], CRIM, 20, (0, 0, -.05), rot(8, 0, 0), 30))
+for i in range(8): a = i / 8 * math.tau + .39; c = rot(8, 0, 0) @ Vector((math.cos(a) * 1.56, 6.45, math.sin(a) * 1.56)) + Vector((0, 0, -.05)); [s.add('collar', cymbal(tuple(c + Vector((0, dy, 0))), .34, rot(8, 0, 0) @ rot(rx, 0, 0), None, 8)) for dy, rx in ((-.02, 0), (.14, 180))]
+for q, sg in ((1, 'R'), (-1, 'L')):
+    s.add('arm' + sg, tube([(q * 1.0, 5.7, -.1), (q * 2.0, 4.7, -.8), (q * 2.3, 5.2, -1.9)], [.46, .36, .32], FUR, 8, 6)); s.add('arm' + sg, ball((q * 2.3, 5.25, -1.95), (.4, .38, .4), FURL, sub=1)); a0, a1 = Vector((q * 2.15, 3.9, -1.75)), Vector((q * 2.6, 6.6, -2.2)); d = (a1 - a0).normalized(); m = along(d); ca, cb = ((CRIM, BRASS), (TEALP, IVORY))[q < 0]
+    s.add('maraca' + sg, tube([a0, a1], [.17, .2], MAPLE, 7, 1)); s.add('maraca' + sg, ball(tuple(a0), .26, ca, sub=1)); c0 = a1 + d * .95; s.add('maraca' + sg, lathe([(.22, -1.15), (.62, -.95), (1.02, -.4), (1.1, .1), (.92, .7), (.5, 1.1), (.02, 1.2)], ca, 18, tuple(c0), m, 60)); [s.add('maraca' + sg, ring(r, .09, cb, tuple(c0 + d * y), m, 16, 4)) for r, y in ((.86, -.62), (1.06, .42))]; [s.add('maraca' + sg, ball(tuple(c0 + d * -.1 + m @ Vector((math.cos(a) * 1.05, 0, math.sin(a) * 1.05))), .17, cb, sub=1)) for a in [i / 8 * math.tau for i in range(8)]]
+    s.add('leg' + sg, ball((q * .95, 1.9, .15), (.78, 1.0, .95), FUR, sub=2)); s.add('leg' + sg, tube([(q * .95, 1.9, .3), (q * 1.0, .9, .35), (q * 1.0, .35, 0)], [.55, .36, .34], FUR, 8, 4, 1, V3)); s.add('leg' + sg, ball((q * 1.02, .3, -.55), (.42, .3, .95), FURL, sub=1)); [s.add('leg' + sg, ball((q * 1.02 + dx, .22, -1.35), (.13, .13, .22), INKN, sub=1)) for dx in (-.24, 0, .24)]
+s.add('tailA', tube([(0, 2.0, 1.1), (0, 1.0, 2.3), (0, .9, 3.5)], [.5, .36, .3], FUR, 8, 6, 1, (1, 0, 0))); s.add('tailB', tube([(0, .95, 3.3), (0, 1.6, 4.5), (0, 3.0, 5.0)], [.3, .26, .22], FUR, 7, 6, 1, (1, 0, 0))); s.add('tailB', ball((0, 3.2, 5.0), (.28, .56, .3), '#3c2016', sub=1))
+adds(s, 'beat', note((3.4, 8.8, -1.2), 1.3, rot(0, 0, -10), CRIM) + note((-3.6, 7.8, -.6), 1.1, rot(0, 0, 12), TEALP, both=True))
+out['MaracaMeerkat'] = s
+
+# ------------------------------------------------------------------ Squeezebox Croc: can only breathe in tune
+k = Asset('SqueezeCroc').seg('front', (0, 3.6, -4.6)).seg('back', (0, 3.6, 4.6)).seg('foldA', (0, 3.6, -2.2)).seg('foldB', (0, 3.6, -.1)).seg('foldC', (0, 3.6, 2.0)).seg('head', (0, 4.2, -6.6), 'front').seg('jaw', (0, 3.4, -7.0), 'head').seg('lids', (0, 6.2, -8.0), 'head').seg('tailA', (0, 3.6, 6.4), 'back').seg('tailB', (0, 3.0, 10.6), 'tailA').seg('tune', (0, 8, 0)).seg2('legF', (.7, 3.0, -4.4)).seg2('legB', (.7, 3.0, 4.8))
+CR = lambda p, n: mix(rgb('#1f6048'), rgb('#9ee86a'), .5 + .4 * n[1] - .12 * n[2] + .06 * math.sin(p[0] * 3.1) * math.sin(p[2] * 2.7)); CRL = _t('#a8b060', '#fbf6b4')
+PEARL = lambda p, n: mix(mix(rgb('#0f5a68'), rgb('#4fd8d0'), .5 + .4 * n[1] - .1 * n[2]), rgb('#c8fff0'), .5 * smooth(.35, .9, math.sin(p[0] * 1.7 + p[1] * 2.3) * math.sin(p[2] * 2.1 + p[1])))
+[k.add(sg, bellow(z0, z0 + 2.8, 5.2, 4.4, (0, 3.7), 3)) for sg, z0 in (('foldA', -3.65), ('foldB', -1.4), ('foldC', .85))]
+for sg, z, d in (('front', -4.7, 2.7), ('back', 4.7, 3.1)):
+    k.add(sg, box((0, 3.7, z), (5.8, 4.9, d), PEARL, None, .5)); [k.add(sg, box((0, 3.7, z + q * (d / 2 - .16)), (6.0, 5.1, .3), BRASS, None, .12)) for q in (1, -1)]; [k.add(sg, ball((qx * 2.75, 3.7 + qy * 2.3, z + qz * (d / 2 - .1)), .36, BRASS, sub=1)) for qx in (1, -1) for qy in (1, -1) for qz in (1, -1)]
+adds(k, 'front', keys((0, 6.44, -4.7), 7, .74, 2.0, rot(0, 0, 0), .34)); [k.add('back', lathe([(.24, 0), (.24, .2), (.14, .28), (.02, .3)], IVORY if (i + j) % 3 else CRIM, 8, (-1.8 + .72 * i, 6.12, 3.9 + .76 * j), None, 30)) for i in range(6) for j in range(3)]
+k.add('front', tube([(3.0, 5.4, -5.4), (3.5, 5.7, -4.7), (3.0, 5.4, -4.0)], [.12, .2, .12], EBON, 5, 5)); [k.add('back', plate([(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)], .1, BRASS, rot(0, 90 * q, 0), (q * 2.92, 3.7, 4.7))) for q in (1, -1)]; [k.add('back', box((q * 2.98, 3.7 + .42 * i, 4.7), (.1, .2, 1.5), EBON)) for q in (1, -1) for i in (-1.5, -.5, .5, 1.5)]
+# the head: all grin
+k.add('head', blob([ball((0, 4.7, -7.4), (2.0, 1.5, 1.7), CR), tube([(0, 4.6, -7.6), (0, 4.3, -10.4), (0, 4.4, -13.0)], [1.75, 1.35, 1.2], CR, 12, 8, .62), ball((0, 4.7, -13.3), (1.35, .8, .9), CR), ball((1.05, 5.9, -7.7), (.72, .8, .8), CR), ball((-1.05, 5.9, -7.7), (.72, .8, .8), CR)], .22, 1000, 3)); k.add('jaw', blob([tube([(0, 3.4, -6.8), (0, 3.0, -10.4), (0, 3.2, -13.2)], [1.7, 1.25, 1.1], CRL, 12, 8, .42), ball((0, 3.2, -7.0), (1.7, .9, 1.2), CRL)], .2, 420, 2)); k.add('jaw', ball((0, 3.42, -10.2), (.95, .22, 3.0), CRIM, sub=2))
+for q in (1, -1):
+    for i in range(6): z = -8.4 - .92 * i; w = 1.52 - .07 * i; k.add('head', lathe([(.2, 0), (.02, -.62)], '#fffdf0', 5, (q * w, 3.98, z), rot(0, 0, q * 8), 60)); i < 5 and k.add('jaw', lathe([(.17, 0), (.02, .55)], '#fffdf0', 5, (q * (w - .12), 3.42, z - .46), rot(0, 0, -q * 8), 60))
+    eye(k, 'head', (q * 1.14, 6.12, -8.24), .56, (q * -.2, .1), '#fff3a8', m=rot(4, -q * 18, 0)); k.add('lids', ball((q * 1.12, 6.36, -8.16), (.68, .46, .52), _t('#184c3a', '#6cc060'), rot(4, -q * 18, -q * 8), 2)); k.add('head', ball((q * .5, 5.36, -13.5), (.36, .3, .4), CR, sub=1)); k.add('head', ball((q * .5, 5.5, -13.75), .16, INKN, sub=1))
+[k.add('head', plate([(-.5, 0), (.5, 0), (0, .8)], .3, _t('#164634', '#4ea458'), rot(0, 90, 0), (x, 6.0 - .1 * abs(z + 7), z))) for x, z in ((0, -6.6), (0, -5.9))]
+[k.add('tail' + 'AB'[i > 3], plate([(-.75, 0), (.75, 0), (.2, 1.25 - .06 * i)], .3, CRIM, rot(0, 90, 0), (0, 5.0 - .36 * i if i < 4 else 3.7 - .3 * (i - 4) + .16 * (i - 4) ** 2 * .5, 6.9 + 1.12 * i))) for i in range(8)]
+k.add('tailA', tube([(0, 3.7, 5.9), (0, 3.2, 8.4), (0, 2.5, 11.0)], [2.0, 1.5, 1.05], CR, 12, 7, .86, (1, 0, 0))); k.add('tailB', tube([(0, 2.55, 10.6), (0, 2.0, 13.2), (0, 2.6, 16.0)], [1.08, .66, .06], CR, 10, 8, 1, (1, 0, 0)))
+for F, z in (('F', -4.4), ('B', 4.8)):
+    for q, sg in ((1, 'R'), (-1, 'L')): k.add('leg' + F + sg, tube([(q * 2.4, 3.0, z), (q * 4.0, 2.9, z + .2), (q * 4.7, 1.4, z - .1), (q * 4.8, .5, z - .4)], [1.0, .86, .7, .6], CR, 9, 7)); k.add('leg' + F + sg, ball((q * 4.9, .36, z - .8), (.95, .36, 1.05), CR, sub=2)); [k.add('leg' + F + sg, lathe([(.2, 0), (.02, .55)], '#fffdf0', 5, (q * 4.9 + dx, .24, z - 1.6), rot(-90, 0, 0), 60)) for dx in (-.55, 0, .55)]
+adds(k, 'tune', note((-3.4, 9.0, -2), 1.7, rot(0, 0, 8), CRIM, both=True) + note((3.2, 10.4, 1.4), 1.6, rot(0, 0, -12), BRASS) + note((-1.0, 11.6, 3.4), 1.3, rot(0, 0, 4), TEALP))
+out['SqueezeCroc'] = k
+
+# ------------------------------------------------------------------ Harp Gazelle: when the wind stands still, it runs, to hear itself
+g = Asset('HarpGazelle').seg('body', (0, 7.6, .3)).seg('neck', (0, 8.8, -2.5), 'body').seg('head', (0, 12.2, -4.0), 'neck').seg2('ear', (.8, 13.0, -3.4), 'head').seg('harp', (0, 13.4, -3.8), 'head').seg('strings', (0, 15.4, -3.6), 'harp').seg('tail', (0, 8.8, 3.9), 'body').seg('song', (0, 17, -3))
+g.seg2('legF', (1.1, 7.0, -2.0)).seg2('shinF', (1.15, 3.7, -1.9), 'legFR').seg2('legB', (1.15, 7.2, 3.0)).seg2('shinB', (1.2, 3.9, 4.0), 'legBR')
+for n_ in ('shinF', 'shinB'): g.segs[n_ + 'L']['parent'] = n_.replace('shin', 'leg') + 'L'
+def GZ(p, n):
+    q = p[1] - (7.55 + .1 * math.sin(p[2] * 1.4)); c = FUR(p, n); c = mix(c, rgb('#7a3416'), .92 * smooth(.42, .3, abs(q - .1))); return mix(FURL(p, n), c, smooth(-.42, -.3, q))
+g.add('body', blob([ball((0, 7.9, -1.8), (1.5, 1.8, 1.8), GZ), ball((0, 7.8, .6), (1.35, 1.45, 2.4), GZ), ball((0, 8.1, 2.8), (1.45, 1.6, 1.6), GZ)], .16, 1500, 4)); g.add('neck', tube([(0, 8.4, -2.4), (0, 10.4, -3.1), (0, 12.2, -3.8)], [1.2, .78, .66], lambda p, n: mix(FUR(p, n), FURL(p, n), smooth(.1, .7, -n[2])), 12, 8, 1, V3))
+g.add('head', blob([ball((0, 12.6, -4.0), (.86, .88, .95), FUR), tube([(0, 12.5, -4.4), (0, 12.0, -5.7), (0, 11.7, -6.5)], [.72, .5, .42], FURL, 10, 6)], .11, 480, 2)); g.add('head', ball((0, 11.85, -6.85), (.3, .22, .18), INKN, sub=1)); g.add('head', tube([(0, 13.3, -4.6), (0, 12.75, -5.4), (0, 12.3, -6.2)], [.26, .24, .16], _t('#7a3416', '#c06a34'), 6, 4))
+for q in (1, -1): m = rot(-4, -q * 58, 0); eye(g, 'head', (q * .68, 12.72, -4.72), .36, (0, .2), m=m); g.add('head', tube([(q * .64, 12.4, -5.0), (q * .5, 12.0, -5.7), (q * .4, 11.7, -6.3)], [.05, .1, .04], INKN, 4, 4)); g.add('head', tube([(q * .86, 13.06, -4.3), (q * .82, 13.16, -4.8), (q * .62, 13.06, -5.1)], [.04, .09, .03], INKN, 4, 4)); g.add('ear' + 'LR'[q > 0], tube([(q * .62, 13.1, -3.5), (q * 1.6, 13.5, -3.1), (q * 2.5, 13.5, -2.9)], [.26, .44, .04], FUR, 7, 5, .5)); g.add('ear' + 'LR'[q > 0], tube([(q * .9, 13.2, -3.6), (q * 1.6, 13.52, -3.34), (q * 2.2, 13.52, -3.1)], [.12, .26, .02], '#f0a8a0', 5, 4, .3))
+HP = [Vector(v) for v in ((.5, 13.2, -3.7), (1.35, 14.4, -3.5), (2.5, 15.9, -3.4), (2.55, 17.5, -3.6), (1.9, 18.9, -3.9), (2.3, 20.1, -4.3), (3.0, 20.6, -4.5))]; 
+for q in (1, -1):
+    P = [Vector((v.x * q, v.y, v.z)) for v in HP]; g.add('harp', tube(P, [.38, .4, .4, .36, .3, .22, .1], VARN, 9, 20, 1, V3)); PH = catmull(P, 40); [g.add('harp', ring(.4 - .006 * i, .07, BRASS, tuple(PH[i]), along(PH[i + 1] - PH[i]), 9, 3)) for i in (3, 6, 9, 12, 15)]; g.add('harp', ball(tuple(P[-1]), .3, BRASS, sub=1))
+g.add('harp', tube([(-2.3, 18.4, -3.8), (-1.0, 18.0, -3.75), (1.0, 18.6, -3.75), (2.15, 18.2, -3.8)], [.2, .3, .3, .2], BRASS, 7, 12, 1, V3)); g.add('harp', ball((0, 13.55, -3.8), (.8, .3, .4), BRASS, sub=1))
+for i in range(7): x = -1.62 + .54 * i; y1 = 18.2 + .3 * math.sin(x * 1.5); y0 = 13.7 + (.0 if abs(x) < .8 else (abs(x) - .8) * 1.4); g.add('strings', tube([(x * .82 if abs(x) < .8 else x * .95, y0, -3.7), (x, y1, -3.75)], [.055, .055], STR, 4, 1, 1, V3), 'g'); g.add('harp', ball((x, y1 + .28, -3.75), .13, CRIM, sub=1))
+g.add('tail', tube([(0, 8.9, 3.9), (0, 9.2, 4.8), (0, 8.2, 5.5)], [.34, .4, .05], INKN, 7, 5, 1, (1, 0, 0))); g.add('body', ball((0, 8.2, 3.9), (1.05, 1.2, .7), FURL, sub=2))
+for f_, x, ys, zs in (('F', 1.1, (7.4, 5.4, 3.7), (-2.0, -2.1, -1.9)), ('B', 1.15, (7.4, 5.6, 3.9), (2.9, 2.8, 4.0))):
+    g.add2('leg' + f_, ball((x - .1, ys[0] + .2, zs[0]), ((.72, 1.2, 1.0) if f_ == 'F' else (.86, 1.5, 1.3)), FUR, sub=2)); g.add2('leg' + f_, tube([(x - .05, ys[0], zs[0]), (x, ys[1], zs[1]), (x + .05, ys[2], zs[2])], [.68 if f_ == 'F' else .9, .46, .32], FUR, 9, 6, 1, V3)); z2 = zs[2]; z3 = z2 - (.3 if f_ == 'F' else .8)
+    g.add2('shin' + f_, tube([(x + .05, ys[2] + .25, z2), (x + .05, 2.2, (z2 + z3) / 2), (x + .05, .8, z3)], [.33, .23, .26], FURL, 8, 5, 1, V3)); g.add2('shin' + f_, lathe([(.44, 0), (.4, .4), (.25, .9)], INKN, 8, (x + .05, 0, z3 - .05))); g.add2('shin' + f_, ring(.34, .1, BRASS, (x + .05, 1.3, z3 + .04), None, 10, 4)); [g.add2('shin' + f_, ball((x + .05 + math.cos(a) * .42, 1.22, z3 + .04 + math.sin(a) * .42), .14, BRASS, sub=1)) for a in (.4, 1.9, 3.5, 5.0)]
+adds(g, 'song', note((3.6, 17.8, -3.0), 1.4, rot(0, 0, -8), BRASS) + note((-4.2, 16.6, -2.4), 1.5, rot(0, 0, 10), CRIM, both=True) + note((-2.6, 21.4, -3.0), 1.1, rot(0, 0, 6), TEALP))
+out['HarpGazelle'] = g
+finish(out, dict(MaracaMeerkat=11, SqueezeCroc=15, HarpGazelle=20), sys.argv, (.42, .62, .78))
