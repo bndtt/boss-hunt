@@ -197,7 +197,7 @@ local info: Rows = {
 	ScreechCowl = { height = 12.2, radius = 2.9, long = 9.6, base = 0.86, burst = Color3.fromRGB(255, 150, 90) },
 	CleanSweep = { height = 16.6, radius = 3.6, long = 18.4, span = 4.6, base = 0.84, burst = Color3.fromRGB(214, 190, 220) },
 	Catwalk = { height = 21.6, radius = 4.6, long = 16.4, span = 5.2, base = 0.86, burst = Color3.fromRGB(110, 190, 255) },
-	FlyingButtress = { height = 22, radius = 4.6, long = 14, span = 13, base = 0.96, burst = Color3.fromRGB(255, 214, 140) },
+	FlyingButtress = { height = 22, radius = 4.6, long = 14, span = 13, base = 0.88, burst = Color3.fromRGB(255, 214, 140) },
 	WaterStrider = { height = 26.6, radius = 6.4, long = 21.4, span = 13.6, base = 0.95, burst = Color3.fromRGB(120, 220, 230) },
 	Rookery = { height = 64, radius = 16, long = 54, span = 45, burst = Color3.fromRGB(255, 176, 80) },
 }
