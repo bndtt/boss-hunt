@@ -1,13 +1,13 @@
 """What everything in The Long Game is made of: ivory, ebony, brass, lacquer, leather, mahogany, card and baize. Use after `from kit import *`."""
 from kit import *
 from broth_kit import grid, sheet, facing, turn_to, beam, pole, grain, _t, V3, UP
-IVORY, IVORY2, IVORY3 = _t('#d8c49c', '#fff8e4', .34), _t('#bc9c6c', '#f0dcb0', .38), _t('#a88858', '#dcc090', .38)
+IVORY, IVORY2, IVORY3 = _t('#ccb084', '#fbeac6', .34), _t('#bc9c6c', '#f0dcb0', .38), _t('#a88858', '#dcc090', .38)
 EBONY, EBONY2, EBONY3 = _t('#1c1722', '#5e5468'), _t('#2c2432', '#84768a'), _t('#120e18', '#3c3446')
 BRASS, BRASS2, COPPER, COPPER2 = _t('#9a6010', '#ffda6c'), _t('#6e4410', '#d09a3c'), _t('#8a3818', '#ffb078'), _t('#5c2414', '#c86c40')
 REDL, WINE, OXBL, OXBL2 = _t('#920e1e', '#f43c38'), _t('#480e20', '#a03048'), _t('#6a1418', '#c84a3c'), _t('#4a0e14', '#96342c')
 MAHOG, MAHOG2, WALNUT = grain('#5a2416', '#b8643a', .9), grain('#3e1810', '#8c4a2a', .9), grain('#2c1814', '#6e4834', .9)
 FELTG, FELTD, FELTL, GLASSG = _t('#0e4c32', '#34985e'), _t('#0a3424', '#1f6c46'), _t('#2c7c4c', '#74cc88'), _t('#0a5a3c', '#40c488')
-CARDW, BLUEB, BLUED, STITCH = _t('#e0d0ae', '#fffcf0', .28), _t('#16287c', '#4a70e8'), _t('#0e1a54', '#2c48ac'), _t('#d8b878', '#ffeec0')
+CARDW, BLUEB, BLUED, STITCH = _t('#dac69c', '#fdf3da', .28), _t('#16287c', '#4a70e8'), _t('#0e1a54', '#2c48ac'), _t('#d8b878', '#ffeec0')
 VELV, VELV2, INKC, LAMPG = _t('#16141e', '#4c4658'), _t('#0e0c14', '#302a3a'), '#17121c', '#e8901c'
 def adds(a, sg, shapes, mt='m'): [a.add(sg, s, mt) for s in shapes]
 def P_(at, m): at, m = Vector(at), m or Matrix.Identity(3); return lambda x, y, z=0: at + m @ Vector((x, y, z))
