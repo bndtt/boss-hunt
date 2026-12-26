@@ -24,5 +24,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "greatroof", back = 214, up = -1, scale = 1.3 },
 	gate = { asset = "EavesGate", lit = rgb(255, 196, 110) },
-	mood = { sky = "paper", ambient = rgb(178, 158, 176), outdoor = rgb(174, 156, 176), air = rgb(200, 119, 172), decay = rgb(80, 90, 255), haze = 2.2, density = 0.29, clock = 18.34, brightness = 1.6 },
+	mood = { sky = "paper", ambient = rgb(174, 158, 172), outdoor = rgb(170, 154, 170), air = rgb(138, 92, 160), decay = rgb(255, 155, 115), haze = 2.25, density = 0.285, clock = 17.57, brightness = 1.65 },
 }

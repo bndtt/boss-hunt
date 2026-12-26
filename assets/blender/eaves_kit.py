@@ -20,7 +20,7 @@ WDE, WDED, WDEL = grain('#6c3c28', '#c88c5c'), grain('#40242c', '#885444'), grai
 THAT, THATD, LEAF, LEAFD = _t('#8c5c24', '#ecc068'), _t('#5c3820', '#a87838'), _t('#2c6c3c', '#8ccc64'), _t('#1c4838', '#4c9450')
 SMOK, SMOKD, IRN, INKD = _t('#84709c', '#e8ccd4'), _t('#5c4c84', '#a890b8'), _t('#20203c', '#5c5c84'), '#17142a'
 CRM, CRMD, ROSE_ = _t('#b89474', '#fff0d4'), _t('#8c6c60', '#d8b898'), _t('#a83454', '#f87c88')
-WIN, WINL, WINR = '#b8580a', '#c86c10', '#b0401c' # lit windows: the usual one, a brighter one, one with a red curtain. Anything paler burns to yellow with a pink halo
+WIN, WINL, WINR = '#c0640a', '#cc7810', '#b4461a' # lit windows: the usual one, a brighter one, one with a red curtain. Anything paler burns to yellow with a pink halo
 SLATES, CLAYS, BRICKS, COPPERS = [SLATE, SLATEV, SLATEB, SLATED], [TERRA, TERRAL, TERRAD, TERRA], [BRK, BRKL, BRKD], [VERD, VERDL, VERDD, VERD]
 
 def tiles(P, nu, nv, cols, out, seed=1, lip=.16, kind='flat', wrap=False, lips=True, shift=.5, skip=None, drop=.3):

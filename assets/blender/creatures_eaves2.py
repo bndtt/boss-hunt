@@ -9,7 +9,7 @@ BG = (.42, .30, .50)
 
 # ------------------------------------------------------------------ Flying Buttress: a goat that was put up in 1311 to hold a wall. It felt it could do more
 g = Asset('FlyingButtress').seg('body', (0, 10.4, 0)).seg('head', (0, 12.6, -3.0), 'body').seg('jaw', (0, 14.0, -5.2), 'head').seg('tail', (0, 12.2, 3.8), 'body').seg2('wing', (1.6, 12.2, -.4), 'body').seg2('wingB', (7.2, 11.6, -.1), 'wing').seg2('limbF', (1.15, 9.6, -2.2), 'body').seg2('hockF', (1.3, 6.9, -3.6), 'limbF').seg2('limbB', (1.2, 9.8, 2.6), 'body').seg2('hockB', (1.45, 6.6, 3.0), 'limbB')
-STN, STND, STNL, MOSS = _t('#8c684c', '#fbdca0'), _t('#64484c', '#c49c78'), _t('#ac8c68', '#fff0c8'), _t('#3c6c4c', '#9cc87c')
+STN, STND, STNL, MOSS = _t('#ac907c', '#fff0d6'), _t('#786070', '#ccb0a4'), _t('#c4aa94', '#fff8ea'), _t('#3c6c4c', '#9cc87c')
 g.add('body', blob([ball((0, 10.6, -1.6), (2.0, 2.3, 2.3), STN), ball((0, 10.4, 1.6), (1.85, 2.0, 2.5), STN), ball((0, 11.4, -2.6), (1.4, 1.9, 1.4), STN), ball((0, 10.0, -3.0), (1.55, 1.7, 1.2), STN), ball((1.2, 9.9, 2.6), (.9, 1.5, 1.3), STN), ball((-1.2, 9.9, 2.6), (.9, 1.5, 1.3), STN)], .19, 1000, 2))
 # the nave runs along its back: a steep little roof, and lancet windows with somebody still up
 for q in (1, -1): adds(g, 'body', tiles(lambda u, v, q=q: (q * (.08 + 1.55 * v), 14.6 - 2.5 * v, -2.3 + 6.0 * u), 9, 5, COPPERS, (0, 11, .6), 3 + q, .14, 'round', False, True))
