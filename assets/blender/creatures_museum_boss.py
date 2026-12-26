@@ -2,9 +2,9 @@
 b = Asset('StillAlive').seg('frame', (0, 6, 5)).seg('thing', (0, 14, 0), 'frame').seg('fruit', (-15, 12, -3), 'frame').seg('cup', (19, 13, -2), 'frame').seg('flame', (-20.5, 31, -1), 'frame').seg('body', (0, 20, 3), 'frame').seg('head', (0, 36, -12), 'body').seg('mouth', (0, 35, -18), 'head').seg('tail', (0, 18, 9), 'frame').seg('fan', (0, 13, 19), 'tail')
 b.seg2('eye', (3.6, 43.0, -17), 'head').seg2('ant', (2.6, 42.5, -19), 'head').seg2('antB', (20, 57, -20), 'ant').seg2('arm', (8.5, 28, -8), 'body').seg2('claw', (24, 25, -17), 'arm').seg2('snip', (29.5, 41, -18.5), 'claw')
 for i, (kx, ky, kz) in enumerate(((13, 21, -15), (17, 20, -9), (18, 19, -3))): b.seg2(f'leg{"ABC"[i]}', (6.5, 19 - i, -5 + 3.2 * i)).seg2(f'shin{"ABC"[i]}', (kx, ky, kz), f'leg{"ABC"[i]}')
-LOB, LOBD, LOBL, BEL = _t('#7c0c14', '#f0402c', .46), _t('#4c0c1c', '#a82430', .44), _t('#b83018', '#ff8c50', .4), _t('#a84c30', '#ffc088', .4)
+LOB, LOBD, LOBL, BEL = _t('#6c0810', '#d82414', .46), _t('#3c0818', '#8c1824', .44), _t('#a42410', '#f07434', .4), _t('#a04424', '#f8b070', .4)
 def lob(p, n, c0=None): # varnished red, freckled, going to orange underneath
-    v = Vector(p); f = noise.noise(v * .42); c = mix(rgb('#74101c'), rgb('#f03c24'), .5 + .44 * n[1] - .12 * n[2]); c = mix(c, rgb('#ff9450'), .55 * smooth(-.25, -.85, n[1])); return mix(c, rgb('#ffb468'), .5 * smooth(.30, .42, f)) if f > .3 else mix(c, rgb('#4c0c28'), .4 * smooth(-.3, -.45, f))
+    v = Vector(p); f = noise.noise(v * .42); c = mix(rgb('#640a14'), rgb('#dc2410'), .5 + .44 * n[1] - .12 * n[2]); c = mix(c, rgb('#e8703c'), .5 * smooth(-.25, -.85, n[1])); return mix(c, rgb('#f08c3c'), .42 * smooth(.30, .42, f)) if f > .3 else mix(c, rgb('#4c0c28'), .4 * smooth(-.3, -.45, f))
 FW, FH, FK = 45.0, 37.0, 6.4; FC = Vector((0, 26.8, 5.0)); FP = lambda x, y, z=0: FC + Vector((x, y, z))
 
 # the picture: dark, as they all were, with a lamp somewhere on the left

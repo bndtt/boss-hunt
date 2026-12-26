@@ -14,7 +14,7 @@ return {
 	cliffs = { "cliffV", "cliffO" },
 	ledge = "ledgeM",
 	lamp = "lampM",
-	far = { "farcol", "farglas", "farpear", "farcol", "farbild" },
+	far = { "farcol", "farglas", "farbild", "farcol", "farpear", "farglas" },
 	small = 22,
 	flat = {
 		"bushL", "flowL", "potsL", "petaL", "moonL", "pebbL", "snipL", "jugsL", "fruiL", "shardL", "gresL", "poppL", "curlL", "sheaL", "puffL", "oopsL", "sodaL", "bombL",
