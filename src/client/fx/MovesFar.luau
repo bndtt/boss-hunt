@@ -466,5 +466,130 @@ return function(kit: any): { [string]: Move }
 			p.bits = T(0, sin(t * 0.6) * 1.8, 0) * A(0, t * 13 % 360, 0)
 			return bob, 0
 		end,
+		BunnySlippers = function(t, w, p, g)
+			-- a foot each: one stands and is carried back by the ground, the other hops past it
+			local calm, stride = 1 - w, gait.BunnySlippers.stride
+			local function foot(off: number): (number, number, number)
+				local at = (g / (2 * math.pi) + off) % 1
+				if at < 0.5 then
+					return stride * (at - 0.25), 0, 0
+				end
+				local up = (at - 0.5) * 2
+				return stride * (0.25 - up * 0.5), sin(up * math.pi), cos(up * math.pi)
+			end
+			-- standing still the left one creeps forward for a look; the right one shakes
+			local dare = math.max(0, sin(t * 0.6)) ^ 3 * calm
+			local zl, upl, tiltl = foot(0)
+			local zr, upr, tiltr = foot(0.5)
+			p.slipL = T(0, upl * 1.7 * w, zl * w - dare * 1.8) * A(tiltl * upl * 14 * w + dare * 5, sin(t * 0.7) * 8 * calm, 0)
+			p.slipR = T(sin(t * 19) * 0.05 * dare, upr * 1.7 * w, zr * w + dare * 0.5) * A(tiltr * upr * 14 * w, -6 * dare + sin(t * 0.5) * 6 * calm, 0)
+			p.faceL = A(sin(t * 1.3) * 4 + dare * 7, sin(t * 0.9) * 13 * calm, sin(t * 1.1) * 5)
+			p.faceR = A(sin(t * 1.1 + 1) * 4 - dare * 9, sin(t * 0.8 + 2) * 15 * calm + dare * 10, sin(t * 1.4) * 4)
+			local flopL, flopR = upl * w * 18, upr * w * 18
+			p.earAL, p.earBL = A(sin(t * 1.7) * 4 - flopL + dare * 6, 0, sin(t * 1.2) * 5), A(sin(t * 1.7 + 0.8) * 4 - flopL + dare * 6, 0, -sin(t * 1.2 + 0.8) * 5)
+			p.earAR, p.earBR = A(sin(t * 1.5) * 4 - flopR - dare * 24, 0, sin(t * 1.3) * 5), A(sin(t * 1.5 + 0.8) * 4 - flopR - dare * 20, 0, -sin(t * 1.3 + 0.8) * 5)
+			p.tailL, p.tailR = A(0, sin(t * 5) * 14 * (0.3 + dare), 0), A(0, sin(t * 3) * 6, 0)
+			return 0, 0
+		end,
+		OddSock = function(t, w, p, g)
+			-- looks left, looks right, looks into its own end. Not there either
+			local calm = 1 - w
+			local round = t * 0.09 % 1
+			local back = math.clamp(sin((round - 0.55) * 2 * math.pi) * 2.2 - 0.6, 0, 1) * calm
+			back = back * back * (3 - 2 * back)
+			local seek = sin(t * 0.75) * calm * (1 - back)
+			p.coil = T(sin(g) * w * 0.7, 0, 0) * A(0, w * cos(g) * 18 + sin(t * 0.5) * 5, 0)
+			p.tip = A(back * 12, sin(t * 0.8) * 9 - w * cos(g - 0.8) * 14, 0)
+			p.neckA = A(sin(t * 0.9) * 3 - w * 5, seek * 15 - w * cos(g - 0.5) * 13 - back * 26, w * sin(g - 0.9) * 8)
+			p.neckB = A(sin(t * 0.9 - 0.7) * 5 - back * 8, seek * 17 - w * cos(g - 1) * 10 - back * 28, w * sin(g - 1.4) * 7)
+			p.head = A(sin(t * 0.9 - 1.4) * 5 - back * 20 + w * 5, seek * 17 - back * 24, math.max(0, sin(t * 0.43)) ^ 6 * 16 * calm)
+			p.jaw = A(-2 - math.max(0, sin(t * 1.3)) ^ 3 * 14)
+			p.tongue = T(0, 0, 0.7 - math.max(0, sin(t * 2.6)) ^ 2 * 0.9) * A(sin(t * 9) * 6, 0, 0)
+			p.tag = A(0, sin(t * 1.4) * 14, sin(t * 1.1) * 8 - w * 7)
+			p.moths = T(0, sin(t * 1.5) * 0.7, 0) * A(0, t * 38 % 360, 0)
+			return 0, 0
+		end,
+		SheetGhost = function(t, w, p, g)
+			-- floats, and moves its shoes so that nobody notices
+			local calm = 1 - w
+			p.top = A(-w * 8 + sin(t * 0.9) * 3 * calm, sin(t * 0.5) * 10 * calm, sin(t * 0.8) * 4 + w * sin(g) * 4)
+			p.skirt = A(w * 7 + sin(t * 0.9 - 0.7) * 4, sin(t * 0.6) * 7, sin(t * 0.8 - 0.7) * 4 - w * sin(g - 0.6) * 4)
+			p.hem = A(w * 8 + sin(t * 0.9 - 1.4) * 5, sin(t * 0.6 - 0.7) * 9, sin(t * 0.8 - 1.4) * 5)
+			local blink = if t * 0.27 % 1 > 0.96 then -0.18 else 0
+			p.eyes = T(sin(t * 0.8) * 0.16, sin(t * 1.1) * 0.1 + blink, 0)
+			-- "wooooh". The torch goes up under the chin
+			local boo = math.max(0, sin(t * 0.55)) ^ 4 * calm
+			p.armR = A(sin(t * 1.1) * 5 + boo * 26, 0, 4 + sin(t * 0.9) * 4 + boo * 7)
+			p.armL = A(sin(t * 1.1 + 1) * 5 + boo * 24, 0, -4 - sin(t * 0.9 + 1) * 4 - boo * 9)
+			p.torch = A(boo * 26 + sin(t * 1.3) * 5, 0, 0)
+			p.bear = A(sin(t * 1.2 - 0.6) * 9 - w * 14, sin(t * 0.9) * 10, sin(t * 1.4) * 9)
+			p.shoeR, p.shoeL = A(sin(t * 1.6) * 8 * calm + w * sin(g) * 26, 0, 0), A(sin(t * 1.6 + 1.7) * 8 * calm - w * sin(g) * 26, 0, 0)
+			p.crown = A(sin(t * 0.9 + 0.6) * 3, 0, sin(t * 0.8 + 0.6) * 5)
+			return 0.9 + sin(t * 1.2) * 0.5, 0
+		end,
+		QuiltHippo = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("QuiltHippo", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 1.4 + sin(t * 0.7) * 0.8 * calm, 0, s * 3.4)
+			-- the yawn: slow, enormous, catching
+			local round = t * 0.085 % 1
+			local yawn = if round > 0.3 and round < 0.75 then sin((round - 0.3) / 0.45 * math.pi) ^ 2 * calm else 0
+			p.neck = A(sin(t * 0.6) * 3 + yawn * 12 - w * 3, sin(t * 0.35) * 8 * calm * (1 - yawn), 0)
+			p.head = A(sin(t * 0.6 + 0.7) * 3 + yawn * 17, sin(t * 0.35 + 0.4) * 9 * calm * (1 - yawn), sin(t * 0.5) * 3)
+			p.jaw = A(-2 - yawn * 38 - math.abs(sin(t * 0.8)) * 3)
+			local flick = math.max(0, sin(t * 1.2)) ^ 10
+			p.earR, p.earL = A(0, 0, -flick * 26 - yawn * 16), A(0, 0, math.max(0, sin(t * 1.1 + 1)) ^ 10 * 26 + yawn * 16)
+			p.cap = A(-yawn * 7 + sin(t * 0.8) * 2, 0, sin(t * 0.9) * 3 + s * 3)
+			p.bob = A(sin(t * 1.4) * 9 - w * 7, 0, sin(t * 1.1) * 12 + s * 8)
+			p.tail = A(sin(t * 1.3) * 8, sin(t * 2.6) * 22, 0)
+			p.load = A(w * sin(g * 2 - 0.7) * 2, 0, -s * 3 + sin(t * 0.7) * 1)
+			p.zzz = T(sin(t * 0.8) * 0.5, t * 0.8 % 2 - 1 + yawn * 1.5, 0) * A(0, sin(t * 0.7) * 9, sin(t * 0.9) * 7)
+			return bob, 0
+		end,
+		TeddyKnight = function(t, w, p, g)
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("TeddyKnight", TWO, w, g, p)
+			-- nine years without sleep: he nods, he starts, he stands to attention
+			local round = t * 0.075 % 1
+			local nod = math.clamp((round - 0.35) * 3.2, 0, 1) - math.clamp((round - 0.8) * 14, 0, 1)
+			nod = math.max(0, nod) * calm
+			p.hips = A(0, w * s * 5, w * sin(g) * 3)
+			p.torso = A(sin(t * 0.8) * 1.5 - w * 4 - nod * 7, w * s * 3, w * sin(g) * 3 + nod * 4)
+			p.head = A(sin(t * 0.8 + 0.6) * 2 - nod * 20 + w * 3, sin(t * 0.45) * 16 * calm * (1 - nod), nod * 11 + sin(t * 0.6) * 2)
+			p.helm = T(0, w * math.abs(sin(g)) * 0.2, 0) * A(-nod * 7, sin(t * 0.7) * 4, sin(t * 0.9) * 2)
+			p.jaw = T(0, sin(t * 0.9) * 0.05, 0)
+			p.armR, p.foreR = A(sin(t * 0.7) * 2 + w * s * 11, 0, 2 + sin(t * 0.6) * 1.5), A(-w * s * 4, 0, 0)
+			p.lance = A(-w * s * 7 - sin(t * 0.7) * 2 + nod * 6, 0, -2 - sin(t * 0.6) * 1.5 - nod * 6)
+			p.armL, p.foreL = A(-w * s * 15 + sin(t * 0.8 + 1) * 3 - nod * 5, 0, -3 - sin(t * 0.7 + 1) * 2), A(sin(t * 0.8) * 4 - nod * 8, 0, 0)
+			p.shield = A(sin(t * 0.9) * 3, 0, sin(t * 0.7) * 5)
+			p.cape = A(-w * 13 - sin(t * 0.9) * 3 - 2, sin(t * 0.7) * 3, w * sin(g - 0.8) * 4)
+			p.fluff = T(0, sin(t * 0.7) * 0.8, 0) * A(0, t * 16 % 360, 0)
+			return bob, 0
+		end,
+		UnderBed = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("UnderBed", PAIRS, w, g, p)
+			-- was that a child? He ducks, peers out, breathes again
+			local round = t * 0.07 % 1
+			local duck = math.clamp(sin((round - 0.2) * 2 * math.pi) * 2.4 - 0.7, 0, 1) * calm
+			duck = duck * duck * (3 - 2 * duck)
+			p.body = T(0, -duck * 1.6 + sin(t * 0.8) * 0.3 * calm, 0) * A(w * sin(g * 2) * 1.2 + sin(t * 0.8) * 0.5 * calm, 0, s * 2.4)
+			p.belly = T(0, sin(t * 0.8 + 0.5) * 0.3, 0)
+			p.head = T(0, -duck * 1.4, duck * 2.2) * A(sin(t * 0.7) * 3 - duck * 9 + w * sin(g * 2 - 0.5) * 2, sin(t * 0.4) * 12 * calm * (1 - duck), sin(t * 0.5) * 4)
+			p.jaw = A(-1 - math.max(0, sin(t * 0.9)) ^ 3 * 9 * (1 - duck) - duck * (2 + math.abs(sin(t * 11)) * 3))
+			-- the big eyes look one way, the small ones the other
+			p.eyesA = T(sin(t * 0.6) * 0.35, sin(t * 0.9) * 0.2 + duck * 0.5, 0)
+			p.eyesB = T(-sin(t * 0.8 + 1) * 0.3, sin(t * 1.1) * 0.25 + duck * 0.3, 0)
+			p.bed = A(w * sin(g * 2 - 0.6) * 1.2 + sin(t * 0.8 - 0.4) * 0.5 * calm, 0, -s * 1.4 + sin(t * 0.6) * 0.5 * calm)
+			p.duvet = T(0, sin(t * 0.7) * 0.18, 0)
+			p.drape = A(sin(t * 1.1) * 3 + w * 4 - duck * 6, 0, sin(t * 0.8) * 1)
+			-- still asleep, whatever happens
+			p.sleeper = T(0, sin(t * 0.9) * 0.22, 0) * A(0, 0, sin(t * 0.45) * 5)
+			p.mobile = A(0, t * 15 % 360, 0)
+			p.tailA, p.tailB = A(sin(t * 0.7) * 5 - duck * 9, sin(t * 0.8) * 10 * calm - s * 6, 0), A(sin(t * 0.7 - 0.7) * 8 - duck * 12, sin(t * 0.8 - 0.7) * 15 * calm - w * sin(g - 0.7) * 9, 0)
+			p.lampy = CFrame.identity
+			p.toys = T(0, sin(t * 0.5) * 1.6, 0) * A(0, t * 9 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end

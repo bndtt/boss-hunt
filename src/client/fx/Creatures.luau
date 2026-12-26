@@ -109,6 +109,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	BassGorilla = { height = 19, radius = 6, long = 14, span = 7.8, burst = Color3.fromRGB(150, 120, 255) },
 	VendingGolem = { height = 27, radius = 5.4, span = 8.7, base = 0.9, burst = Color3.fromRGB(150, 255, 110) },
 	FinalBoss = { height = 60, radius = 16, long = 50, span = 25, burst = Color3.fromRGB(255, 90, 150) },
+	BunnySlippers = { height = 8.4, radius = 3.4, long = 11, span = 4.6, burst = Color3.fromRGB(255, 176, 210) },
+	OddSock = { height = 12.4, radius = 3.8, long = 13, burst = Color3.fromRGB(130, 240, 210) },
+	SheetGhost = { height = 15, radius = 4.2, burst = Color3.fromRGB(225, 232, 255) },
+	QuiltHippo = { height = 17.6, radius = 5, long = 22, burst = Color3.fromRGB(190, 170, 255) },
+	TeddyKnight = { height = 23.6, radius = 5.4, span = 10, burst = Color3.fromRGB(255, 200, 130) },
+	UnderBed = { height = 63, radius = 17, long = 58, span = 21, burst = Color3.fromRGB(120, 180, 255) },
 }
 Creatures.info = INFO
 
@@ -229,6 +235,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	BassGorilla = { leg = 6.8, swing = 17 },
 	VendingGolem = { leg = 7.4, swing = 18 },
 	FinalBoss = { leg = 18.5, swing = 14 },
+	BunnySlippers = { stride = 9 },
+	OddSock = { stride = 9 },
+	SheetGhost = { stride = 11 },
+	QuiltHippo = { leg = 6.2, swing = 15 },
+	TeddyKnight = { leg = 6.8, swing = 19 },
+	UnderBed = { leg = 18.5, swing = 13 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
