@@ -182,6 +182,12 @@ local info: Rows = {
 	Bulldozer = { height = 17.5, radius = 6, long = 25, span = 9.3, burst = Color3.fromRGB(255, 140, 60) },
 	CraneFly = { height = 28.7, radius = 7, long = 32, span = 16.8, base = 0.9, burst = Color3.fromRGB(255, 96, 80) },
 	HydraulicHydra = { height = 63, radius = 18, long = 61, span = 42, burst = Color3.fromRGB(255, 206, 60) },
+	PointTaken = { height = 10.6, radius = 3.2, long = 20.6, burst = Color3.fromRGB(255, 140, 90) },
+	Shortcuttle = { height = 17.5, radius = 4.4, span = 10.7, burst = Color3.fromRGB(90, 120, 255) },
+	Pollygon = { height = 23, radius = 4.6, span = 13.8, base = 0.88, burst = Color3.fromRGB(255, 80, 70) },
+	PrimateCollection = { height = 19.8, radius = 6, long = 14, span = 9.8, burst = Color3.fromRGB(255, 160, 50) },
+	PopEasel = { height = 24, radius = 5.6, long = 22.5, span = 7, burst = Color3.fromRGB(255, 214, 40) },
+	StillAlive = { height = 62, radius = 20, long = 50, span = 40.6, burst = Color3.fromRGB(255, 84, 60) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -374,5 +380,11 @@ local gait: Rows = {
 	Bulldozer = { stride = 14 },
 	CraneFly = { stride = 20 },
 	HydraulicHydra = { leg = 16, swing = 21 },
+	PointTaken = { leg = 5.2, swing = 24 },
+	Shortcuttle = { stride = 15 },
+	Pollygon = { stride = 21 },
+	PrimateCollection = { leg = 6.8, swing = 17 },
+	PopEasel = { stride = 13 },
+	StillAlive = { leg = 23, swing = 10 },
 }
 return { info = info, gait = gait }

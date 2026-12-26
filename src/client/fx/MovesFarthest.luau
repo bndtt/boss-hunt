@@ -4,6 +4,8 @@ local sin, cos = math.sin, math.cos
 type Pose = { [string]: CFrame }
 type Move = (number, number, Pose, number) -> (number, number)
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
+local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
+local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
 
 -- 0 outside from..to, a soft hill between them.
 local function wave(x: number, from: number, to: number): number
@@ -16,7 +18,7 @@ local function hold(x: number, from: number, to: number, k: number): number
 end
 
 return function(kit: any): { [string]: Move }
-	local A, T, legs, raised, sweep = kit.A, kit.T, kit.legs, kit.raised, kit.sweep
+	local A, T, legs, crawl, raised, sweep = kit.A, kit.T, kit.legs, kit.crawl, kit.raised, kit.sweep
 	local gait, HOP, strideOf = kit.gait, kit.HOP, kit.stride
 	-- caterpillar tracks from tracks() in dig_kit: the straight runs slide by one plate and start again, the end wheels turn
 	local function roll(p: Pose, name: string, way: number, pitch: number, radius: number, up: number)
@@ -213,6 +215,146 @@ return function(kit: any): { [string]: Move }
 			p.ball = A(0, sin(t * 0.35) * 40, sin(t * 0.9 - 0.5) * 3)
 			p.tail = A(sin(t * 0.8) * 4 - roar * 9 - w * 3, sin(t * 0.6) * 7, 0)
 			return bob, 0
+		end,
+		PointTaken = function(t, w, p, g)
+			-- sniffs, wags, and then it has seen something: one paw up, nose and tail in one line, and not a dot moves
+			local calm = 1 - w
+			local bob = legs("PointTaken", PAIRS, w, g, p)
+			local round = t * 0.09 % 1
+			local point = hold(round, 0.42, 0.96, 8)
+			local still = point * calm
+			local loose = 1 - still
+			local sniff = hold(round, 0.06, 0.34, 8) * calm
+			p.body = A(w * sin(g * 2) * 2 - still * 1.5, 0, w * sin(g) * 1.6)
+			p.head = A(w * (sin(g * 2 + 0.6) * 4 - 3) - sniff * (22 + sin(t * 9) * 2) - still * 3, (sin(t * 0.8) * 16 * (1 - point) + sin(t * 2.3) * 6 * sniff) * calm, sin(t * 0.9) * 5 * loose)
+			p.earR, p.earL = A(w * sin(g * 2) * 9, 0, (2 + sin(t * 2.1) * 3) * loose + w * (6 + sin(g * 2) * 6)), A(w * sin(g * 2) * 9, 0, -(2 + sin(t * 2.1 + 1) * 3) * loose - w * (6 + sin(g * 2) * 6))
+			local wag = sin(t * 7.5) * 15 * loose
+			p.tail = A(7 * loose - still * 6, wag, 0)
+			p.dotB = A(0, sin(t * 7.5 - 0.9) * 13 * loose, 0)
+			-- the dots that never settled anywhere drift about it, and stay behind a little when it runs
+			p.dotA = T(0, 0.25 + sin(t * 1.3) * 0.25 * loose, w * (0.9 + sin(g * 2) * 0.3)) * A(sin(t * 0.9) * 5 * loose, sin(t * 0.7) * 14 * loose, sin(t * 1.1) * 7 * loose)
+			p.legFR *= A(still * 30, 0, 0)
+			p.shinFR = (if w > 0 then p.shinFR else CFrame.identity) * A(still * -52, 0, 0)
+			return bob, 0
+		end,
+		Shortcuttle = function(t, w, p, g)
+			-- hangs in the air like something on a wall. A wave runs up its hem, and that is all the effort it makes
+			local calm = 1 - w
+			local breath, turn = sin(t * 1.1), sin(t * 0.5)
+			local push = 0.5 + 0.5 * sin(g * 2)
+			p.body = T(sin(t * 0.6) * 0.5 * calm, breath * 0.4 + w * push * 0.5, 0) * A(-w * (9 + push * 6) + sin(t * 1.1 - 0.8) * 2.5, turn * 20 * calm + w * sin(g) * 7, sin(t * 0.7) * 3 + w * sin(g) * 3)
+			p.head = A(w * (6 + push * 4) - breath * 2, turn * -7 * calm, sin(t * 0.7 - 0.6) * -2)
+			for i = 0, 2 do
+				local a = t * 2.8 - i * 0.95
+				local fast = g * 2 - i * 0.95
+				local v = calm * sin(a) + w * sin(fast)
+				local late = calm * sin(a - 0.6) + w * sin(fast - 0.6)
+				p[`fin{i}R`], p[`fin{i}L`] = A(0, v * 17, late * 5), A(0, -v * 17, -late * 5)
+			end
+			p.fin3 = A(sin(t * 2.8 - 2.9) * 13, 0, sin(t * 1.4) * 3)
+			local drift = w * -(10 + push * 14)
+			p.armR, p.armL = A(drift + sin(t * 1.7) * 8, 0, 3 + sin(t * 1.2) * 5), A(drift + sin(t * 1.7 + 0.8) * 8, 0, -3 - sin(t * 1.2 + 0.8) * 5)
+			p.armBR, p.armBL = A(drift * 1.2 + sin(t * 1.7 + 1.7) * 9, 0, sin(t * 1.2 + 1.5) * 5), A(drift * 1.2 + sin(t * 1.7 + 2.5) * 9, 0, -sin(t * 1.2 + 2.3) * 5)
+			-- two hands that wave everything away
+			local lift = sin(t * 0.95)
+			p.tenR, p.tenL = A(0, w * -24 + sin(t * 0.8) * 6, lift * 11 - w * 8), A(0, w * 24 - sin(t * 0.8 + 1) * 6, -sin(t * 0.95 + 0.9) * 11 + w * 8)
+			p.padR, p.padL = A(0, sin(t * 0.8 - 0.9) * 12, sin(t * 0.95 - 1) * 17), A(0, -sin(t * 0.8 + 0.1) * 12, -sin(t * 0.95 - 0.1) * 17)
+			return 1.4, 0
+		end,
+		Pollygon = function(t, w, p, g)
+			-- flies, talks, and lets the frame swing. If it bumps into something, that was not her
+			local calm = 1 - w
+			local beat, late = sin(t * 5.2), sin(t * 5.2 - 0.8)
+			local round = t * 0.12 % 1
+			local look, other, chat = hold(round, 0.1, 0.34, 12), hold(round, 0.42, 0.7, 12), hold(round, 0.68, 0.98, 9)
+			p.body = T(sin(t * 0.7) * 0.5 * calm, -late * 0.45, 0) * A(-w * 12 + sin(t * 1.3) * 2, sin(t * 0.6) * 9 * calm, sin(t * 0.7 - 0.5) * 3 + w * sin(g) * 3)
+			p.wingR, p.wingL = A(beat * -5, beat * 6 - w * 7, beat * 19 + 3), A(beat * -5, -beat * 6 + w * 7, -beat * 19 - 3)
+			p.tipR, p.tipL = A(0, late * 5, late * 16 + 2), A(0, -late * 5, -late * 16 - 2)
+			p.head = A(w * 10 + late * 2 - look * 4, (look * 26 - other * 30) * calm + sin(t * 0.8) * 5, (look * -14 + other * 16) * calm + chat * sin(t * 4) * 5)
+			p.jaw = A(-3 - chat * (7 + sin(t * 9) * 7), 0, 0)
+			p.crest = A(4 - chat * 17 - look * 9 + sin(t * 2) * 2, 0, 0)
+			p.tail = A(sin(t * 2.6) * 6 - w * 9, sin(t * 0.9) * 7, 0)
+			p.frame = A(sin(t * 1.35) * 5 * calm + w * (-10 + sin(g * 2) * 4), sin(t * 0.55) * 11 * calm, sin(t * 0.95 - 0.7) * 6 + w * sin(g - 0.6) * 5)
+			return 1.8, 0
+		end,
+		PrimateCollection = function(t, w, p, g)
+			-- walks on his knuckles, and now and then he has to stop and look at one of them again
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("PrimateCollection", PAIRS, w, g, p)
+			local round = t * 0.07 % 1
+			local admire, show = hold(round, 0.12, 0.44, 7) * calm, hold(round, 0.6, 0.9, 7) * calm
+			p.body = A(w * sin(g * 2) * 1.5 + sin(t * 0.9) * 1 - show * 2, s * 3, s * 3 + sin(t * 0.6) * 1.2 * calm)
+			p.head = A(sin(t * 0.9 + 0.6) * 2 - admire * 17 + show * 9 - w * 3, sin(t * 0.5) * 17 * (1 - admire) * calm - s * 4, sin(t * 0.7) * 4 + admire * sin(t * 1.4) * 5)
+			p.jaw = A(-1 - math.abs(sin(t * 1.3)) * 3 * admire - show * (8 + sin(t * 5) * 4), 0, 0)
+			-- the best one goes up so that everybody can see it
+			p.pic = T(0, show * 0.5 + admire * 0.4, -show * 0.5) * A(admire * 15 + show * 6 + sin(t * 1.5) * 1.5 + w * sin(g * 2) * 5, 0, sin(t * 1.1) * 3 + s * 6)
+			p.picR, p.picL = A(w * sin(g + 1) * 9, 0, sin(t * 1.6) * 4 + show * sin(t * 6) * 5), A(w * sin(g + 4) * 9, 0, sin(t * 1.6 + 1.4) * 4 + show * sin(t * 6 + 1) * 5)
+			local wave_ = show * (24 + sin(t * 4) * 6)
+			p.legFR *= A(wave_, 0, show * 7)
+			p.shinFR = (if w > 0 then p.shinFR else CFrame.identity) * A(show * (16 + sin(t * 4 - 0.8) * 7), 0, 0)
+			return bob, 0
+		end,
+		PopEasel = function(t, w, p, g)
+			-- three legs, so it hops. The weasel ducks into the picture, comes out with a bang, and goes on painting the air
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local slide = (1 - HOP) / 2 * (gait.PopEasel.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local rise = air * 3.4
+			local round = t * 0.1 % 1
+			local duck = hold(round, 0.08, 0.3, 7) * calm
+			local pop = hold(round, 0.27, 0.42, 14) * calm
+			local paint = hold(round, 0.46, 0.92, 8) * calm
+			local bump = sin(t * 14) * pop
+			local low = (w - air) * -0.3 * w
+			p.body = T(0, low, slide) * A(push * 5, 0, sin(t * 0.9) * 0.8 * calm + bump * 1)
+			local splay = (w - air) * 3 * w
+			p.legR, p.legL, p.legB = T(0, 0, slide) * A(0, 0, splay - air * 5), T(0, 0, slide) * A(0, 0, -splay + air * 5), T(0, 0, slide) * A(-splay + air * 6, 0, 0)
+			p.canvas = A(bump * 1.2 + air * 3, 0, 0)
+			p.burst = T(0, 0, -pop * 0.5 + sin(t * 2.2) * 0.05) * A(0, 0, bump * 5 + sin(t * 1.1) * 3)
+			p.neckA = T(0, -duck * 0.6 + pop * 0.3, duck * 2.6 - pop * 0.9) * A(-duck * 8 + pop * 4 + sin(t * 1.4) * 1.5 - push * 4, sin(t * 0.7) * 6 * calm, 0)
+			p.neckB = A(-duck * 21 + pop * 7 + sin(t * 1.4 - 0.7) * 3 - push * 9 + air * 6, sin(t * 0.7 - 0.5) * 11 * calm, sin(t * 0.9) * 5 * calm)
+			p.head = A(duck * 15 - pop * 5 + paint * sin(t * 2.4) * 4 + push * 6 + sin(t * 1.4 - 1.2) * 3, (sin(t * 1.0) * 19 * (1 - paint) + paint * (14 + sin(t * 2.4) * 8)) * calm, sin(t * 1.2) * 6 * calm + bump * 3)
+			p.jaw = A(-3 - pop * 15 - math.abs(sin(t * 2.4)) * 4 * paint - air * 10, 0, 0)
+			p.earR, p.earL = A(0, 0, sin(t * 2.6) * 4 - duck * 13 + air * 9), A(0, 0, -sin(t * 2.6 + 1) * 4 + duck * 13 - air * 9)
+			p.pawR = A(paint * sin(t * 3.1) * 15 - duck * 9 + air * 14, paint * cos(t * 3.1) * 13, sin(t * 1.5) * 4 + pop * 12)
+			p.pawL = A(sin(t * 1.5 + 1) * 4 - duck * 9 + air * 12, 0, -sin(t * 1.3) * 4 - pop * 12)
+			p.back = T(0, 0, duck * 1.3 - pop * 0.6) * A(sin(t * 1.4 + 1) * 3 - air * 8, sin(t * 0.8) * 5, 0)
+			p.tail = A(sin(t * 1.9) * 7 + pop * 12 - air * 12, sin(t * 2.7) * 19, 0)
+			return rise, 0
+		end,
+		StillAlive = function(t, w, p, g)
+			-- the claws have an argument, the feelers listen, the fruit jumps whenever a foot comes down. He would like it noted that he is well
+			local calm, s = 1 - w, w * sin(g)
+			crawl("StillAlive", SIX, w, g, p)
+			local round = t * 0.05 % 1
+			local rage, bow = hold(round, 0.5, 0.78, 8) * calm, hold(round, 0.1, 0.32, 6) * calm
+			local breath = sin(t * 0.9)
+			local thud = w * math.abs(cos(g)) ^ 3
+			p.frame = T(0, breath * 0.12 + w * math.abs(sin(g)) * 0.7, 0) * A(rage * 1.6 - bow * 1.2 + w * sin(g * 2) * 0.8, s * 2.4, s * 1.7 + sin(t * 0.5) * 0.5 * calm)
+			p.body = A(breath * 0.9 + rage * 4 - bow * 5, sin(t * 0.4) * 4 * calm - s * 3, sin(t * 0.55) * 1.2 - s * 1.5)
+			p.head = A(sin(t * 0.9 - 0.7) * 1.5 - bow * 8 + rage * 5, sin(t * 0.4 - 0.5) * 9 * calm, sin(t * 0.62) * 3 + rage * sin(t * 7) * 1.5)
+			p.mouth = A(sin(t * 3.1) * 4 - rage * (5 + sin(t * 9) * 4), 0, sin(t * 2.2) * 2)
+			p.eyeR, p.eyeL = A(sin(t * 0.8) * 6 - bow * 7, sin(t * 0.6) * 12, 0), A(sin(t * 0.8 + 1.4) * 6 - bow * 7, sin(t * 0.6 + 0.7) * 12, 0)
+			p.antR, p.antL = A(sin(t * 0.7) * 5 - rage * 5 + w * sin(g * 2) * 2, sin(t * 0.5) * 6, sin(t * 0.8) * 4 - rage * 4), A(sin(t * 0.7 + 1.1) * 5 - rage * 5 + w * sin(g * 2 + 1) * 2, sin(t * 0.5 + 2) * 6, -sin(t * 0.8 + 0.9) * 4 + rage * 4)
+			p.antBR, p.antBL = A(sin(t * 0.7 - 0.9) * 8, sin(t * 0.5 - 0.8) * 7, sin(t * 0.8 - 0.9) * 6), A(sin(t * 0.7 + 0.2) * 8, sin(t * 0.5 + 1.2) * 7, -sin(t * 0.8) * 6)
+			-- the heavy one threatens, the slim one makes its point
+			p.armR, p.armL = A(sin(t * 0.7) * 3 + rage * 9 - bow * 6, rage * -5, sin(t * 0.7 - 0.4) * 3 + rage * 6 - bow * 5 + s * 3), A(sin(t * 0.7 + 1.6) * 3 + rage * 9 - bow * 6, rage * 5, -sin(t * 0.7 + 1.2) * 3 - rage * 6 + bow * 5 + s * 3)
+			p.clawR, p.clawL = A(sin(t * 0.7 - 0.8) * 4 + rage * sin(t * 3.4) * 5, sin(t * 0.45) * 7, sin(t * 0.6) * 4 - rage * 5), A(sin(t * 0.7 + 0.8) * 4 + rage * sin(t * 3.4 + 1.6) * 5, sin(t * 0.45 + 1) * 7, -sin(t * 0.6 + 1) * 4 + rage * 5)
+			local snapR, snapL = math.max(0, sin(t * 0.95)) ^ 2 * (1 - rage), math.max(0, sin(t * 1.3 + 2)) ^ 2 * (1 - rage)
+			p.snipR, p.snipL = A(0, 0, -7 + snapR * 18 + rage * (9 + sin(t * 5.2) * 9)), A(0, 0, 7 - snapL * 18 - rage * (9 + sin(t * 5.2 + 1.5) * 9))
+			for i, name in { "A", "B", "C" } do
+				p["leg" .. name .. "R"] = (p["leg" .. name .. "R"] or CFrame.identity) * A(0, 0, math.max(0, sin(t * 0.8 + i * 2.1)) ^ 6 * 5 * calm)
+				p["leg" .. name .. "L"] = (p["leg" .. name .. "L"] or CFrame.identity) * A(0, 0, -math.max(0, sin(t * 0.8 + i * 2.1 + 1)) ^ 6 * 5 * calm)
+			end
+			p.fruit = T(0, thud * 0.8 + rage * math.abs(sin(t * 6)) * 0.5, 0) * A(0, 0, w * sin(g * 2 + 0.6) * 2 + rage * sin(t * 6) * 1.2)
+			p.cup = T(0, thud * 0.6 + rage * math.abs(sin(t * 6 + 1)) * 0.4, 0) * A(0, 0, w * sin(g * 2) * -2.4 + rage * sin(t * 6 + 1) * 1.5)
+			p.flame = T(0, sin(t * 11) * 0.15, 0) * A(w * -9 + sin(t * 5.3) * 5, 0, sin(t * 4.1) * 6 - s * 6)
+			p.tail = A(sin(t * 0.8) * 5 + rage * 6, sin(t * 0.6) * 9 + s * 6, 0)
+			p.fan = A(sin(t * 0.8 - 0.9) * 9 + rage * sin(t * 5) * 6, sin(t * 0.6 - 0.8) * 7, 0)
+			return 0, 0
 		end,
 	}
 end
