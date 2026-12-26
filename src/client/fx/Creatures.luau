@@ -151,6 +151,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	LevelCroc = { height = 18, radius = 5.4, long = 39, span = 8, burst = Color3.fromRGB(80, 220, 150) },
 	RushHour = { height = 24, radius = 6.2, span = 8.8, burst = Color3.fromRGB(255, 220, 150) },
 	IronHorse = { height = 60, radius = 16, long = 74, burst = Color3.fromRGB(255, 226, 170) },
+	Tarsier = { height = 9.4, radius = 3, long = 9, burst = Color3.fromRGB(255, 200, 60) },
+	Toucant = { height = 12, radius = 3.2, long = 19.6, burst = Color3.fromRGB(255, 140, 50) },
+	Seedcopter = { height = 16, radius = 3.4, span = 9.6, burst = Color3.fromRGB(255, 120, 130) },
+	TouchUp = { height = 18.6, radius = 5, long = 24.4, span = 5.9, burst = Color3.fromRGB(150, 240, 80) },
+	Rosette = { height = 15, radius = 4.4, long = 38, burst = Color3.fromRGB(255, 110, 190) },
+	LongNap = { height = 63, radius = 18, long = 39, span = 25, burst = Color3.fromRGB(170, 240, 110) },
 }
 Creatures.info = INFO
 
@@ -315,6 +321,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	LevelCroc = { leg = 4.2, swing = 20 },
 	RushHour = { leg = 11.4, swing = 15, bend = -1 },
 	IronHorse = { leg = 26, swing = 10 },
+	Tarsier = { stride = 8 },
+	Toucant = { leg = 2.6, swing = 27 },
+	Seedcopter = { stride = 15 },
+	TouchUp = { leg = 3.9, swing = 22 },
+	Rosette = { leg = 9, swing = 19 },
+	LongNap = { leg = 12, swing = 12 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
