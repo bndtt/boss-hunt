@@ -3,7 +3,6 @@ import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from sculpt import *
 from origami_kit import *
 from origami_kit import _t, _shape
-from world_kit import Limb
 out = {}
 RPEN = Paper('#a01428', '#ff4a50'); HOLE = '#2a1810'
 def corr(a, sg, p, q, n, th, dark=HOLE): # the wavy inside of cardboard, along an edge that looks towards n x (q - p)
@@ -43,40 +42,41 @@ for i, (x, y, z) in enumerate(((5.6, 15.4, -3), (-6.4, 13.8, 2), (2.4, 17.2, 4),
 out['Boxadillo'] = b
 
 # ------------------------------------------------------------------ Flockephant: a thousand cranes who agreed on an elephant. One of them had voted for a giraffe
-e = Asset('Flockephant').seg('body', (0, 14.5, 1.5)).seg('head', (0, 19.0, -7.4), 'body').seg('trunkA', (0, 16.6, -13.0), 'head').seg('trunkB', (0, 10.6, -15.6), 'trunkA').seg('trunkC', (0, 5.8, -16.6), 'trunkB').seg2('ear', (3.9, 20.4, -8.6), 'head').seg('tail', (0, 16.0, 10.4), 'body').seg('coat', (0, 14.5, 1.5), 'body').seg('loose', (0, 18, 0)).seg('giraffe', (0, 25.4, -9.0), 'head')
+e = Asset('Flockephant').seg('body', (0, 14.5, 1.5)).seg('head', (0, 19.0, -7.4), 'body').seg('trunkA', (0, 16.6, -13.0), 'head').seg('trunkB', (0, 10.6, -15.6), 'trunkA').seg('trunkC', (0, 5.8, -16.6), 'trunkB').seg2('ear', (3.9, 20.4, -8.6), 'head').seg('tail', (0, 16.0, 10.4), 'body').seg('coat', (0, 14.5, 1.5), 'body').seg('loose', (0, 30, 2)).seg('giraffe', (0, 26.0, -9.4), 'head')
 for F_, z in (('F', -4.0), ('B', 7.0)): e.seg2('leg' + F_, (3.5, 11.0, z))
-SKYP = [Paper(a_, b_) for a_, b_ in (('#1c3488', '#4a7ae0'), ('#2450a8', '#5c9cf4'), ('#2c74c0', '#78c0fa'), ('#4c94c8', '#a4dcf8'), ('#88a8c4', '#e0eef6'))]; UND = Paper('#b08c78', '#ffe4cc'); _lo, _hi = [[rgb(getattr(P_, 'a')[j]) for P_ in SKYP] for j in (0, 1)]
-def INNER(p, n): x = max(0, min(3.99, (p[1] - 2) / 5.4 - .45)); i = int(x); return mix(mix(_lo[i], _lo[i + 1], x - i), mix(_hi[i], _hi[i + 1], x - i), .3 + .4 * n[1] - .12 * n[2] + .12 * math.sin(n[0] * 6 + n[2] * 4))
-q_ = random.Random(5); COR = Paper('#b8323c', '#ff8a72')
-def flock(sg, p, n, fwd, k, hue, wings=24):
-    n = Vector(n).normalized(); f_ = Vector(fwd); f_ = (f_ - n * f_.dot(n)); f_ = f_.normalized() if f_.length > .15 else (Vector((0, 1, .01)) - n * n.y).normalized(); x = f_.cross(n).normalized(); m = Matrix((x, n, -f_)).transposed() @ rot(q_.uniform(4, 14), q_.uniform(-9, 9), q_.uniform(-7, 7)); pap = COR if hue == 'c' else SKYP[max(0, min(4, int(round(hue + .75 + q_.uniform(-.55, .55)))))]
-    body, W_ = crane(k * q_.uniform(.94, 1.06), wings + q_.uniform(-8, 8), .8, .56); body = body[5:]; at = Vector(p) + n * k * .3; [e.add(sg, s, mt) for ps, bk in ((body, None), (W_, UND)) for s, mt in fold(moved(ps, at, m), pap, bk, 0, .03 * k)]
-def over(sg, c, r, n, k, skip=lambda p: False, fwd=(0, .12, -1), hue=lambda p: (p.y - 2) / 5.4):
-    c = Vector(c); e.add(sg, ball(tuple(c), tuple(x * .93 for x in r), INNER, None, 2, 1))
-    for i in range(n):
-        y = 1 - 2 * (i + .5) / n; a = i * 2.39996; s = math.sqrt(1 - y * y); d = Vector((math.cos(a) * s, y, math.sin(a) * s)); p = c + Vector([d[j] * r[j] for j in range(3)])
-        if not skip(p): flock(sg, p, Vector([d[j] / r[j] for j in range(3)]), fwd, k, hue(p))
-def round_(sg, L, us, per, k, fwd, hue, seg=8, back=360, off=0, taper=0):
-    n = 6; e.add(sg, tube([tuple(L.pos(u / n)) for u in range(n + 1)], [L.r(u / n) * .92 for u in range(n + 1)], INNER, seg, n, 1, tuple(L.up), 1))
-    for i, u in enumerate(us):
-        t, side, o = L.frame(u)
-        for j in range(per): a = math.radians(off + back * (j + .5 * (i % 2)) / per); nn = side * math.cos(a) + o * math.sin(a); p = L.pos(u) + nn * L.r(u); flock(sg, p, nn, fwd or -t, k * (1 - taper * u), hue(p))
-over('coat', (0, 14.8, 2.4), (6.0, 6.3, 8.6), 80, 2.15, lambda p: (p - Vector((0, 18.6, -9.6))).length < 4.0)
-over('head', (0, 19.0, -10.0), (4.2, 4.8, 4.2), 52, 1.6, lambda p: p.z > -7.6 or (abs(abs(p.x) - 2.6) < .9 and abs(p.y - 19.6) < 1.0 and p.z < -11) or ((p - Vector((0, 16.4, -13.4))).length < 1.8))
+SKYP = [Paper(a_, b_) for a_, b_ in (('#1c3488', '#4a7ae0'), ('#2450a8', '#5c9cf4'), ('#2c74c0', '#78c0fa'), ('#4c94c8', '#a4dcf8'), ('#88a8c4', '#e0eef6'))]; UND = Paper('#b08c78', '#ffe4cc'); COR, CORB = Paper('#b8323c', '#ff8a72'), Paper('#8a2438', '#e86a62'); IVORY = Paper('#d8c096', '#fff6e0')
+def row(z, top, bot, wt, wm, wb): return half((0, top, z), (wt, top - (top - bot) * .1, z), (wm, top - (top - bot) * .42, z), (wb, bot + (top - bot) * .12, z), (0, bot, z))
+def tinted(sg, polys, edge=.24): # large plain sheets, lighter towards the top
+    G = {}
+    for p in polys: y = sum(Vector(q).y for q in p) / len(p); G.setdefault(1 if y < 13.6 else 2 if y < 18.6 else 3, []).append(p)
+    [F(e, sg, ps, SKYP[i], edge=edge) for i, ps in G.items()]
+BODY = sections([row(-7.0, 20.0, 13.0, 2.4, 3.6, 2.2), row(-3.6, 21.4, 9.6, 3.4, 5.8, 3.6), row(2.0, 22.2, 8.4, 3.6, 6.6, 4.0), row(7.4, 20.8, 9.2, 3.2, 6.0, 3.6), row(11.2, 17.4, 12.0, 1.6, 3.2, 1.8)])
+HEAD = sections([row(-6.4, 22.4, 15.2, 2.2, 3.4, 2.4), row(-9.2, 24.8, 14.4, 2.6, 4.5, 3.0), row(-12.2, 23.2, 14.8, 2.0, 3.8, 2.6), row(-14.2, 19.8, 15.4, 1.2, 2.3, 1.7)])
+tinted('body', BODY); tinted('head', HEAD, .2)
+# printed on the sheet, one to a fold: everybody who signed
+from origami_kit import _normal, _flat
+def signed(p): # a crane lying flat in the largest circle of a fold, flying forwards
+    n = _normal(p); f_ = Vector((0, .3, -1)); f_ = (f_ - n * f_.dot(n)).normalized(); u_ = f_.cross(n) if n.x > 0 else n.cross(f_); L = [(b_ - a_).length for a_, b_ in zip(p, p[1:] + p[:1])]
+    if len(p) == 3: c = (p[0] * L[1] + p[1] * L[2] + p[2] * L[0]) / sum(L)
+    else: c = sum(p, Vector()) / len(p)
+    k = min(((c - a_) - (b_ - a_) * ((c - a_).dot(b_ - a_) / (b_ - a_).length_squared)).length for a_, b_ in zip(p, p[1:] + p[:1])) * .92
+    if k < .95: return []
+    o = [[c + n * .07 + (f_ * a_ + u_ * b_) * k for a_, b_ in t] for t in ([(-.42, .1), (.3, .08), (-.1, .98)], [(-.42, -.02), (-.1, -.9), (.3, -.02)], [(.2, -.1), (.92, .4), (.24, .14)], [(.76, .46), (.94, .42), (1.0, .06)], [(-.3, -.1), (-.32, .14), (-.98, .22)])]; return [t if (t[1] - t[0]).cross(t[2] - t[0]).dot(n) > 0 else t[::-1] for t in o]
+SIGN = [t for p in BODY if abs(_normal([Vector(q) for q in p]).z) < .8 and sum(Vector(q).y for q in p) / len(p) > 11 for f3 in _flat([Vector(q) for q in p]) for t in signed(f3)]
+F(e, 'body', SIGN, SKYP[4], edge=0)
 for F_, z in (('F', -4.0), ('B', 7.0)):
-    for q, sg in ((1, 'R'), (-1, 'L')): L = Limb([(q * 3.5, 12.6, z), (q * 3.7, 6.4, z - .3), (q * 3.7, 1.0, z)], [2.7, 2.1, 2.2], V3); round_('leg' + F_ + sg, L, (.2, .42, .64, .86), 6, 1.6, (0, .9, -.5), lambda p: (p.y - 2) / 5.4, off=20); F(e, 'leg' + F_ + sg, tubep([(q * 3.7, 0, z), (q * 3.7, 1.7, z)], [2.65, 2.3], 8, 22.5), SKYP[0], edge=.14); [F(e, 'leg' + F_ + sg, [[(q * 3.7 + dx - .5, .1, z - 2.45), (q * 3.7 + dx + .5, .1, z - 2.45), (q * 3.7 + dx * .9, 1.1, z - 2.3)][::-1]], UND, UND, 0, .3) for dx in (-1.1, 0, 1.1)]
-TRK = Limb([(0, 17.4, -12.6), (0, 14.0, -15.4), (0, 9.0, -16.2), (0, 4.6, -16.8), (0, 3.0, -19.0), (0, 4.4, -21.0)], [2.3, 1.95, 1.6, 1.3, 1.05, .75], (1, 0, 0))
-for sg, a_, b_, per in (('trunkA', .0, .38, 6), ('trunkB', .36, .66, 5), ('trunkC', .64, 1.0, 5)): U = [a_ + (b_ - a_) * i / 6 for i in range(7)]; L = Limb([tuple(TRK.pos(u)) for u in U], [TRK.r(u) for u in U], (1, 0, 0)); round_(sg, L, (.15, .5, .85) if sg != 'trunkC' else (.15, .45, .75), per, 1.4 if sg == 'trunkA' else 1.2 if sg == 'trunkB' else .95, None, lambda p: 3.4 - (17 - p.y) * .1, 7)
+    for q, sg in ((1, 'R'), (-1, 'L')): sg2 = 'leg' + F_ + sg; F(e, sg2, tubep([(q * 3.6, 12.8, z), (q * 3.7, 6.6, z - .3), (q * 3.7, 1.8, z)], [3.0, 2.35, 2.45], 7, 12), SKYP[1], edge=.22); F(e, sg2, tubep([(q * 3.7, 0, z), (q * 3.7, 2.0, z)], [2.9, 2.6], 7, 12), SKYP[0], edge=.16); [F(e, sg2, [[(q * 3.7 + dx - .55, .1, z - 2.75), (q * 3.7 + dx + .55, .1, z - 2.75), (q * 3.7 + dx * .9, 1.3, z - 2.55)][::-1]], IVORY, IVORY, 0, .3) for dx in (-1.25, 0, 1.25)]
+for sg, P_, r_, c_ in (('trunkA', [(0, 18.0, -12.8), (0, 14.6, -15.2), (0, 10.4, -15.8)], [2.3, 1.95, 1.65], 2), ('trunkB', [(0, 10.8, -15.8), (0, 8.2, -16.0), (0, 5.6, -16.8)], [1.7, 1.5, 1.3], 1), ('trunkC', [(0, 6.0, -16.7), (0, 4.0, -18.4), (0, 4.0, -20.6), (0, 5.2, -22.2)], [1.34, 1.15, .98, .84], 1)): F(e, sg, tubep(P_, r_, 6, 0, (1, 0, 0)), SKYP[c_], edge=.17)
+F(e, 'trunkC', tubep([(0, 5.2, -22.2), (0, 5.5, -22.6)], [.86, .7], 6, 0, (1, 0, 0)), COR, edge=0)
 for q, sg in ((1, 'R'), (-1, 'L')):
-    m = rot(4, -q * 34, 0); eyep(e, 'head', (q * 2.6, 19.7, -13.1), 1.12, m, (-q * .15, -.1), lid=SKYP[1]); F(e, 'head', tubep([(q * 2.3, 16.4, -12.4), (q * 3.2, 13.6, -15.6), (q * 3.1, 13.4, -18.6), (q * 2.7, 14.6, -20.8)], [.8, .66, .44, 0], 5, 0, (0, 1, 0)), SUN, edge=.08)
+    eyep(e, 'head', (q * 3.35, 19.9, -12.9), 1.16, rot(4, -q * 42, 0), (-q * .15, -.1), lid=SKYP[1]); F(e, 'head', tubep([(q * 2.2, 16.6, -12.6), (q * 3.7, 13.6, -15.8), (q * 3.7, 13.2, -19.2), (q * 3.1, 15.0, -22.0)], [1.0, .84, .58, 0], 5, 0, (0, 1, 0)), IVORY, edge=.1)
     # each ear is a wing that has got used to it
-    E0 = Vector((q * 3.8, 20.6, -8.6)); rib = [E0 + Vector((q * math.cos(math.radians(a)) * L, math.sin(math.radians(a)) * L, .5 + .11 * L + (.7 if i % 2 else -.5))) for i, (a, L) in enumerate(((66, 5.4), (38, 8.4), (10, 9.8), (-16, 10.2), (-42, 9.8), (-66, 7.6)))]; P_ = [[E0, a_, b_2] for a_, b_2 in zip(rib, rib[1:])]; P_ = [p if _n(p).z < 0 else p[::-1] for _n in (lambda p: (Vector(p[1]) - Vector(p[0])).cross(Vector(p[2]) - Vector(p[0])),) for p in P_]
-    F(e, 'ear' + sg, P_, COR, SKYP[1], .2, .2)
-    for i in range(5):
-        for u, k in ((.98, 1.35), (.66, 1.2)) if i in (1, 2, 3) else ((.95, 1.2),): c_ = (rib[i] + rib[i + 1]) / 2; p = E0.lerp(c_, u); d = (c_ - E0).normalized(); flock('ear' + sg, p + Vector((0, 0, .5)), (0, .1, 1), d, k, 1.4 + .5 * i); u > .9 and flock('ear' + sg, p + Vector((0, 0, -.35)), (0, .1, -1), d, k * .9, 'c')
-round_('tail', Limb([(0, 17.0, 10.2), (0, 13.6, 13.0), (0, 9.4, 13.6)], [.7, .4, .3], (1, 0, 0)), (.3, .55, .8), 2, .9, (0, 1, .4), lambda p: 2, 5, 360); [flock('tail', (dx, 8.4 - abs(dx), 13.8), (dx, .2, 1), (0, -1, 0), 1.0, 'c') for dx in (-.7, .7)]
-for i in range(9): a = i / 9 * math.tau + .3; add_crane(e, 'loose', (math.cos(a) * (10.5 + 1.6 * (i % 3)), 17 + 6 * math.sin(i * 2.3), math.sin(a) * (12 + 1.4 * (i % 2))), 1.1, (SKYP[3], COR, SKYP[2])[i % 3], rot(0, -math.degrees(a) + 180, 12), 30, UND)
-add_crane(e, 'giraffe', (0, 25.6, -9.4), 1.9, SUN.but('dot', ('#a05a18', '#d88a34'), .7), rot(-16, 24, 0), 44, SUN, .1)
+    E0 = Vector((q * 3.8, 20.8, -8.4)); rib = [E0 + Vector((q * math.cos(math.radians(a)) * L, math.sin(math.radians(a)) * L, .5 + .11 * L + (.8 if i % 2 else -.5))) for i, (a, L) in enumerate(((66, 6.0), (38, 9.2), (10, 11.0), (-16, 11.4), (-42, 11.0), (-66, 8.6)))]; F(e, 'ear' + sg, [p if (Vector(p[1]) - Vector(p[0])).cross(Vector(p[2]) - Vector(p[0])).z < 0 else p[::-1] for p in ([E0, a_, b_2] for a_, b_2 in zip(rib, rib[1:]))], COR, CORB, .3, .24)
+F(e, 'tail', tubep([(0, 17.0, 10.8), (0, 13.6, 13.0), (0, 10.0, 13.6)], [.62, .42, .3], 4, 45, (1, 0, 0)), SKYP[1], edge=.08); [add_crane(e, 'tail', (dx, 9.4 - abs(dx), 13.8), .9, COR, rot(-90, 0, 40 * dx), 24, UND) for dx in (-.6, .6)]
+# the back is where they come and go
+for i, (x, y, z, k) in enumerate(((0, 23.4, 1.0, 1.5), (1.7, 23.6, 4.6, 1.35), (-1.8, 23.3, 5.6, 1.35), (.2, 24.6, 8.0, 1.25), (-1.0, 26.0, 11.0, 1.1))): add_crane(e, 'coat', (x, y, z), k, (SKYP[4], SKYP[3], COR)[i % 3], rot(-12, 14 * (-1) ** i, 0), 30, UND)
+for i in range(4): a = i / 4 * math.tau + .5; add_crane(e, 'loose', (math.cos(a) * 5.6, 30.0 + 1.2 * (i % 2), 2 + math.sin(a) * 5.6), 1.2, (SKYP[3], COR)[i % 2], rot(0, -math.degrees(a) + 180, 12), 30, UND)
+add_crane(e, 'giraffe', (0, 26.2, -9.6), 2.1, SUN.but('dot', ('#a05a18', '#d88a34'), .7), rot(-16, 24, 0), 44, SUN, .1)
 out['Flockephant'] = e
 
 # ------------------------------------------------------------------ Once Upon a Dragon (boss): it has only ever been opened at the page where the knight wins
