@@ -1224,5 +1224,134 @@ return function(kit: any): { [string]: Move }
 			p.dust = T(0, sin(t * 0.6) * 1.5 + roar * 2, 0) * A(0, t * 12 % 360, 0)
 			return bob, 0
 		end,
+		Baggage = function(t, w, p, g)
+			-- it is fine. It is fine. It is not fine
+			local calm = 1 - w
+			local bob = legs("Baggage", TWO, w, g, p)
+			local round = t * 0.09 % 1
+			local sob = if round > 0.45 and round < 0.9 then sin((round - 0.45) / 0.45 * math.pi) ^ 2 else 0
+			local heave = sob * math.abs(sin(t * 5.2))
+			p.body = T(0, -heave * 0.18 * calm + sin(t * 1.4) * 0.05, 0) * A(sin(t * 1.4) * 2 * calm - w * 5 + sob * 5, w * sweep(g) * 8, w * sin(g) * 9)
+			p.lid = A(-11 + sin(t * 1.4) * 4 + heave * 21 + w * sin(g * 2) * 9, 0, sin(t * 0.9) * 2)
+			p.grip = A(sin(t * 1.4 - 0.5) * 7 + w * sin(g * 2 - 0.6) * 14, 0, 0)
+			p.browR, p.browL = T(0, sob * 0.25, 0) * A(0, 0, -sob * 9), T(0, sob * 0.25, 0) * A(0, 0, sob * 9)
+			p.sock = A(sin(t * 1.9) * 7 - heave * 9 + w * sin(g * 2) * 13, 0, sin(t * 1.5) * 8 + w * sin(g) * 14)
+			p.tag = A(sin(t * 2.1) * 9 + w * sin(g * 2) * 18, 0, sin(t * 1.7) * 6)
+			-- a tear runs down, and waits behind the lock for the next one
+			local fall = t * 0.42 % 1
+			p.tear = if fall < 0.7 then T(0, 0.4 - (fall / 0.7) ^ 2 * 5.4, -fall * 0.5) else T(0, 0.9, 1.4)
+			return bob, 0
+		end,
+		Punchpecker = function(t, w, p, g)
+			-- hovers, bows, click-click-click
+			local calm = 1 - w
+			local beat, late = sin(t * 6), sin(t * 6 - 0.9)
+			local round = t * 0.16 % 1
+			local busy = if round > 0.5 and round < 0.92 then sin((round - 0.5) / 0.42 * math.pi) ^ 2 else 0
+			local click = busy * math.max(0, sin(t * 11)) ^ 2
+			p.body = A(-w * 12 - busy * 13 + sin(t * 1.1) * 3 * calm, sin(t * 0.6) * 10 * calm * (1 - busy), sin(t * 0.8) * 4 + w * sin(g) * 5)
+			p.head = A(sin(t * 1.2) * 4 + w * 9 - busy * 7, sin(t * 0.7) * 22 * calm * (1 - busy), sin(t * 0.9) * 7)
+			p.beakU, p.beakD = A(12 - click * 15 + sin(t * 1.3) * 2, 0, 0), A(-9 + click * 12, 0, 0)
+			p.crest = T(0, click * 0.16, 0) * A(sin(t * 1.2 - 0.6) * 4, 0, sin(t * 0.9 - 0.6) * 5)
+			p.wingAR, p.wingAL = A(0, 5 + beat * 7, beat * 21 + 4), A(0, -5 - beat * 7, -beat * 21 - 4)
+			p.wingBR, p.wingBL = A(0, late * 7, late * 25), A(0, -late * 7, -late * 25)
+			p.tail = A(-beat * 5 + sin(t * 1.4) * 7 + w * 9, sin(t * 0.9) * 9, 0)
+			p.roll = A(sin(t * 1.8) * 7 + w * 13, 0, sin(t * 1.5) * 9)
+			p.feet = A(sin(t * 1.6) * 8 + w * 16, 0, 0)
+			p.holes = T(0, sin(t * 0.9) * 0.5 - click * 0.3, 0) * A(0, t * 26 % 360, 0)
+			return -beat * 0.35 + sin(t * 0.9) * 0.4, 0
+		end,
+		PorterCamel = function(t, w, p, g)
+			-- a camel moves both legs of one side together, and everything on top of it regrets the trip
+			local calm = 1 - w
+			local bob = legs("PorterCamel", { { "legFR", 0.4 }, { "legBR", 0 }, { "legFL", math.pi + 0.4 }, { "legBL", math.pi } }, w, g, p)
+			local round = t * 0.07 % 1
+			local wait = if round > 0.5 and round < 0.85 then sin((round - 0.5) / 0.35 * math.pi) ^ 2 * calm else 0
+			p.body = A(sin(t * 1.0) * 1 * calm + w * sin(g * 2) * 2.4, w * sin(g) * 2, w * sin(g) * 5)
+			p.neckA = A(sin(t * 0.9) * 2 - wait * 9 + w * sin(g * 2 - 0.4) * 5, sin(t * 0.5) * 8 * calm, 0)
+			p.neckB = A(sin(t * 0.9 - 0.6) * 3 + wait * 6 - w * sin(g * 2 - 0.7) * 7, sin(t * 0.5 - 0.5) * 12 * calm + wait * 15, -w * sin(g - 0.4) * 3)
+			p.head = A(sin(t * 0.9 - 1) * 3 + wait * 8 + w * sin(g * 2 - 1) * 4, sin(t * 0.5 - 0.9) * 14 * calm * (1 - wait) + wait * 9, sin(t * 0.7) * 3)
+			p.jaw = A(-2 - math.max(0, sin(t * 2.2)) ^ 2 * 6, sin(t * 2.2) * 5, sin(t * 2.2) * 5)
+			p.cap = A(sin(t * 0.9 - 1.3) * 3, 0, sin(t * 0.7 - 0.6) * 4 - w * sin(g - 0.8) * 4)
+			p.front = T(0, w * raised(g * 2 - 0.3) * 0.16, 0) * A(sin(t * 1.0 - 0.5) * 1.5, 0, sin(t * 0.8) * 1.5 - w * sin(g - 0.5) * 5)
+			p.rear = T(0, w * raised(g * 2) * 0.14, 0) * A(-sin(t * 1.0 - 0.5) * 1.2, 0, -sin(t * 0.8) * 1.2 - w * sin(g - 0.7) * 6)
+			p.top = T(0, w * raised(g * 2 - 0.4) * 0.2, 0) * A(sin(t * 1.0 - 1) * 2, sin(t * 0.6) * 3, -sin(t * 0.8 - 0.6) * 2.5 - w * sin(g - 1.1) * 8)
+			p.tail = A(sin(t * 1.6) * 7 - w * 5, 0, sin(t * 2.0) * 15 + w * sin(g) * 9)
+			p.bell = A(sin(t * 1.7) * 7 + w * sin(g * 2 - 0.8) * 15, 0, sin(t * 1.3) * 6)
+			return bob, 0
+		end,
+		LevelCroc = function(t, w, p, g)
+			-- the lights, the bell, the barrier; and then it lets you through, unless you were on it
+			local calm = 1 - w
+			crawl("LevelCroc", PAIRS, w, g, p)
+			local round = t * 0.075 % 1
+			local function ramp(from: number, to: number, speed: number): number
+				local x = math.clamp((round - from) * speed, 0, 1) - math.clamp((round - to) * speed, 0, 1)
+				return x * x * (3 - 2 * x)
+			end
+			local ring, down = ramp(0.36, 0.82, 14), ramp(0.48, 0.74, 7)
+			local bend = w * sin(g) * 7 + sin(t * 0.6) * 3 * calm
+			p.body = T(0, sin(t * 1.1) * 0.1 * calm + w * raised(g * 2) * 0.12, 0) * A(0, bend * 0.5, w * sin(g) * 2)
+			p.head = A(sin(t * 1.1) * 1.4 - down * 2, -bend * 0.7 + sin(t * 0.5) * 9 * calm * (1 - ring), 0)
+			p.gate = A(-down * 43 + (1 - down) * (sin(t * 1.3) * 2.5 + w * sin(g * 2) * 3), 0, 0)
+			local turn = sin(t * 6.5) * ring
+			p.lightR, p.lightL = T(0, math.max(0, turn) * 0.5, 0) * A(0, 0, -turn * 3), T(0, math.max(0, -turn) * 0.5, 0) * A(0, 0, -turn * 3)
+			p.plates = T(0, w * raised(g * 2 - 0.6) * 0.08, 0)
+			p.tailA, p.tailB = A(sin(t * 0.8) * 2, sin(t * 0.9) * 10 * calm - w * sin(g - 0.6) * 14, 0), A(sin(t * 0.8 - 0.7) * 3 + ring * 7, sin(t * 0.9 - 0.8) * 15 * calm - w * sin(g - 1.3) * 19, 0)
+			p.bell = A(sin(t * 1.6) * 6 * (1 - ring), 0, sin(t * 7) * 21 * ring + sin(t * 1.3) * 7 * (1 - ring))
+			return 0, 0
+		end,
+		RushHour = function(t, w, p, g)
+			-- late on both hands
+			local calm = 1 - w
+			local bob = legs("RushHour", TWO, w, g, p)
+			local tick = sin(t * 3.1)
+			p.body = T(0, sin(t * 1.5) * 0.18 * calm - 0.1, 0) * A(sin(t * 0.9) * 2 * calm - w * 5, w * sweep(g) * 9 + sin(t * 0.6) * 9 * calm, w * sin(g) * 6 + tick * 1.6)
+			local round = t * 0.06 % 1
+			local x = math.clamp((round - 0.6) * 6, 0, 1)
+			local spin = x * x * (3 - 2 * x) * 360
+			p.hourH = A(0, 0, -spin + sin(t * 1.4) * 4)
+			p.minH = A(0, 0, -spin - sin(t * 1.4 + 0.5) * 6)
+			local blink = math.max(0, sin(t * 0.8)) ^ 30
+			p.eyes = T(math.sin(t * 0.7) * 0.16, sin(t * 1.1) * 0.05, blink * 0.45)
+			p.kneeR, p.kneeL = A(sin(t * 2.6) * 13 + w * sin(g) * 14, 0, 4 + sin(t * 1.9) * 7), A(-sin(t * 2.6) * 13 - w * sin(g) * 14, 0, -4 - sin(t * 1.9 + 1) * 7)
+			p.shoeR, p.shoeL = A(sin(t * 2.6 - 0.8) * 17, 0, sin(t * 2.0) * 7), A(-sin(t * 2.6 - 0.8) * 17, 0, sin(t * 2.0 + 1) * 7)
+			p.chain = A(sin(t * 1.7) * 6 - w * 7, 0, sin(t * 2.2) * 12 - w * sin(g - 0.5) * 8)
+			p.ticks = T(0, sin(t * 0.8) * 0.7, 0) * A(0, t * 24 % 360, 0)
+			return bob, 0
+		end,
+		IronHorse = function(t, w, p, g)
+			-- its wheels turn with its steps; standing, it scrapes a hoof and looks down the line it has eaten
+			local calm = 1 - w
+			local bob = legs("IronHorse", PAIRS, w, g, p)
+			local round = t * 0.055 % 1
+			local function wave(from: number, to: number): number
+				return if round > from and round < to then sin((round - from) / (to - from) * math.pi) ^ 2 * calm else 0
+			end
+			local paw, call = wave(0.1, 0.42), wave(0.55, 0.9)
+			local scrape = paw * (0.55 + 0.45 * sin(t * 3))
+			p.legFR = (p.legFR or CFrame.identity) * A(scrape * 17, 0, 0)
+			p.shinFR = (p.shinFR or CFrame.identity) * A(-scrape * 38, 0, 0)
+			p.body = A(sin(t * 0.7) * 0.6 * calm + w * sin(g * 2) * 1 + call * 1.5, w * sin(g) * 1.6, w * sin(g) * 1.6)
+			local roll = -math.deg(g) * 0.46 % 360
+			p.driveFR, p.driveFL, p.driveBR, p.driveBL = A(roll, 0, 0), A(roll, 0, 0), A(roll, 0, 0), A(roll, 0, 0)
+			p.cab = T(0, w * raised(g * 2 - 0.4) * 0.3, 0) * A(sin(t * 0.8) * 0.6, 0, sin(t * 0.7) * 0.8 - w * sin(g - 0.5) * 2)
+			p.neckA = A(sin(t * 0.7 - 0.4) * 2 - paw * 8 + call * 7 + w * sin(g * 2 - 0.4) * 3, sin(t * 0.4) * 6 * calm * (1 - paw), 0)
+			p.neckB = A(sin(t * 0.7 - 0.9) * 2.5 - paw * 9 + call * 9 - w * sin(g * 2 - 0.7) * 3, sin(t * 0.4 - 0.5) * 8 * calm * (1 - paw), 0)
+			p.head = A(sin(t * 0.7 - 1.3) * 3 - paw * 7 + call * 11 + w * sin(g * 2 - 1) * 2, sin(t * 0.4 - 0.9) * 9 * calm, sin(t * 0.6) * 3)
+			local chew = 0.5 + 0.5 * sin(t * 2.6)
+			p.jaw = A(-chew * 4 - call * 13, chew * 3, 0)
+			p.stalk = A(sin(t * 2.6 - 0.6) * 4 - call * 8, sin(t * 1.3) * 6, sin(t * 2.6 - 0.4) * 5)
+			local flick = math.max(0, sin(t * 1.4)) ^ 10
+			p.earR, p.earL = A(-call * 12 + sin(t * 1.1) * 4, 0, -flick * 12), A(-call * 12 + sin(t * 1.1 + 0.8) * 4, 0, math.max(0, sin(t * 1.2 + 2)) ^ 10 * 12)
+			p.maneA = T(0, sin(t * 1.0) * 0.25 + call * 0.8, 0.3 + w * 0.8) * A(sin(t * 0.9) * 3 + w * 4, sin(t * 0.7) * 3, sin(t * 0.8) * 3)
+			p.maneB = T(0, sin(t * 1.0 - 0.7) * 0.35 + call * 1.2, 0.3 + w * 1.2) * A(sin(t * 0.9 - 0.7) * 4 + w * 6, sin(t * 0.7 - 0.6) * 4, sin(t * 0.8 - 0.6) * 4)
+			p.puff = T(0, sin(t * 1.3) * 0.5 + call * 3 + w * raised(g * 2) * 1, w * 1.4) * A(sin(t * 0.8) * 3 + w * 6, sin(t * 0.5) * 6, 0)
+			p.tailA = A(sin(t * 0.6) * 1.5, sin(t * 0.7) * 6 * calm - w * sin(g) * 5, 0)
+			p.tailB = A(sin(t * 0.6 - 0.6) * 2, sin(t * 0.7 - 0.8) * 7 * calm - w * sin(g - 0.7) * 6, 0)
+			p.chest = T(0, 0, sin(t * 0.8) * 0.12)
+			p.sparks = T(0, sin(t * 0.6) * 1.4, 0) * A(0, t * 13 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end

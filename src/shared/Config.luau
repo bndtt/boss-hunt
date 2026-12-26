@@ -141,6 +141,12 @@ local Config = {
 		{ id = "Boxadillo", name = "Boxadillo", hp = 1.29e45, absorb = 5.1e36, gold = 3.2e16 },
 		{ id = "Flockephant", name = "Flockephant", hp = 3e45, absorb = 2.2e37, gold = 4.1e16 },
 		{ id = "OnceDragon", name = "Once Upon a Dragon", hp = 8e45, absorb = 5.2e37, gold = 6.2e16 },
+		{ id = "Baggage", name = "Emotional Baggage", hp = 1.12e46, absorb = 5.5e37, gold = 8.1e16 },
+		{ id = "Punchpecker", name = "Punchpecker", hp = 3e46, absorb = 9e37, gold = 1.05e17 },
+		{ id = "PorterCamel", name = "Porter Camel", hp = 6.7e46, absorb = 1.44e38, gold = 1.36e17 },
+		{ id = "LevelCroc", name = "Level Croc", hp = 1.23e47, absorb = 2.3e38, gold = 1.77e17 },
+		{ id = "RushHour", name = "Rush Hour", hp = 2.8e47, absorb = 9.7e38, gold = 2.3e17 },
+		{ id = "IronHorse", name = "The Iron Horse", hp = 7.6e47, absorb = 2.3e39, gold = 3.5e17 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -283,6 +289,12 @@ local Config = {
 			power = 4.8e36,
 			species = { "Chatterfrog", "Chainipede", "HomeworkHawk", "Boxadillo", "Flockephant" },
 			boss = "OnceDragon",
+		},
+		{
+			id = "Rail",
+			power = 2.1e38,
+			species = { "Baggage", "Punchpecker", "PorterCamel", "LevelCroc", "RushHour" },
+			boss = "IronHorse",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

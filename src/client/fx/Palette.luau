@@ -153,5 +153,11 @@ Palette.soul = {
 	Boxadillo = { asset = "SoulLuckyStar", scale = 0.8, sway = true },
 	Flockephant = { asset = "SoulLuckyStar", scale = 0.8, sway = true },
 	OnceDragon = { asset = "SoulStorybook", scale = 0.72, sway = true },
+	Baggage = { asset = "SoulWhistle", scale = 0.8, sway = true },
+	Punchpecker = { asset = "SoulWhistle", scale = 0.8, sway = true },
+	PorterCamel = { asset = "SoulWhistle", scale = 0.8, sway = true },
+	LevelCroc = { asset = "SoulWhistle", scale = 0.8, sway = true },
+	RushHour = { asset = "SoulWhistle", scale = 0.8, sway = true },
+	IronHorse = { asset = "SoulBoiler", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

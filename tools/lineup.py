@@ -5,5 +5,5 @@ for part in '12':
     f = D / f'creatures_{theme}{part}.py'; s = f.read_text(); s = s[:s.rindex('\nfinish(')]; env = {'__file__': str(f), '__name__': 'x'}; exec(compile(s, f.name, 'exec'), env); np = env['np']
     for name, a in env['out'].items():
         # what floats round a creature must not make it small in its own picture
-        a.bake(); P = np.concatenate([m['V'] for m in a.meshes if len(m['V']) > 30]); lo, hi = np.percentile(P, 1.5, 0), np.percentile(P, 98.5, 0); c = (lo + hi) / 2; w, h, d = hi - lo; k = max(h * 1.18, (w * .92 + d * .4) / 1.12); up = .8 if w > h * 1.7 else .3; env['fresh'](); a.to_scene()
-        env['render'](f'{tmp}/{i}.png', (c[0] + k * .62, c[1] + k * up, c[2] - d * .3 - k * 1.42), (c[0], c[1], c[2]), lens=46, size=(900, 800), bg=bg); i += 1
+        a.bake(); P = np.concatenate([m['V'] for m in a.meshes if len(m['V']) > 30]); lo, hi = np.percentile(P, 1.5, 0), np.percentile(P, 98.5, 0); c = (lo + hi) / 2; w, h, d = hi - lo; k = max(h * 1.18, (w * .92 + d * .4) / 1.12); up = .8 if w > h * 1.7 else .3; side = 1.06 if i == 5 and d > w * 1.3 else .62; env['fresh'](); a.to_scene()
+        env['render'](f'{tmp}/{i}.png', (c[0] + k * side, c[1] + k * up, c[2] - d * .3 - k * (2.04 - side)), (c[0], c[1], c[2]), lens=46, size=(900, 800), bg=bg); i += 1

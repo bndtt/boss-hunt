@@ -145,6 +145,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	Boxadillo = { height = 14.6, radius = 5.4, long = 28, span = 7, burst = Color3.fromRGB(240, 190, 120) },
 	Flockephant = { height = 25, radius = 6.4, long = 34, span = 13.6, burst = Color3.fromRGB(130, 200, 255) },
 	OnceDragon = { height = 61, radius = 20, long = 44, span = 38, burst = Color3.fromRGB(255, 120, 100) },
+	Baggage = { height = 9.6, radius = 3.8, burst = Color3.fromRGB(255, 190, 110) },
+	Punchpecker = { height = 13.4, radius = 2.8, span = 9.5, burst = Color3.fromRGB(255, 215, 90) },
+	PorterCamel = { height = 19, radius = 3.4, long = 19, burst = Color3.fromRGB(255, 90, 110) },
+	LevelCroc = { height = 18, radius = 5.4, long = 39, span = 8, burst = Color3.fromRGB(80, 220, 150) },
+	RushHour = { height = 24, radius = 6.2, span = 8.8, burst = Color3.fromRGB(255, 220, 150) },
+	IronHorse = { height = 60, radius = 16, long = 74, burst = Color3.fromRGB(255, 226, 170) },
 }
 Creatures.info = INFO
 
@@ -303,6 +309,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	Boxadillo = { leg = 4.4, swing = 21 },
 	Flockephant = { leg = 11, swing = 14 },
 	OnceDragon = { leg = 25, swing = 8, bend = -1 },
+	Baggage = { leg = 3.5, swing = 24 },
+	Punchpecker = { stride = 12 },
+	PorterCamel = { leg = 8.8, swing = 17 },
+	LevelCroc = { leg = 4.2, swing = 20 },
+	RushHour = { leg = 11.4, swing = 15, bend = -1 },
+	IronHorse = { leg = 26, swing = 10 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
