@@ -194,7 +194,7 @@ local info: Rows = {
 	LawnMoa = { height = 18, radius = 6.4, long = 25.6, burst = Color3.fromRGB(255, 215, 110) },
 	Yewnicorn = { height = 24.3, radius = 4, long = 22.6, burst = Color3.fromRGB(255, 150, 140) },
 	DeadEnd = { height = 60, radius = 17, long = 58, span = 44.7, burst = Color3.fromRGB(130, 220, 90) },
-	ScreechCowl = { height = 12.2, radius = 2.9, long = 9.6, base = 0.86, burst = Color3.fromRGB(255, 150, 90) },
+	ScreechCowl = { height = 12.2, radius = 2.9, long = 9.6, base = 0.92, burst = Color3.fromRGB(255, 150, 90) },
 	CleanSweep = { height = 16.6, radius = 3.6, long = 18.4, span = 4.6, base = 0.84, burst = Color3.fromRGB(214, 190, 220) },
 	Catwalk = { height = 21.6, radius = 4.6, long = 16.4, span = 5.2, base = 0.86, burst = Color3.fromRGB(110, 190, 255) },
 	FlyingButtress = { height = 22, radius = 4.6, long = 14, span = 13, base = 0.88, burst = Color3.fromRGB(255, 214, 140) },

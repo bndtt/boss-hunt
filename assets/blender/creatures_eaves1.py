@@ -8,9 +8,10 @@ BG = (.42, .30, .50)
 
 # ------------------------------------------------------------------ Screech Cowl: turns its head right round with the wind, and has not been oiled since
 c = Asset('ScreechCowl').seg('body', (0, .6, 0)).seg('head', (0, 6.5, 0), 'body').seg('puff', (0, 10.6, 0), 'body').seg2('wing', (1.9, 5.6, 0), 'body')
-adds(c, 'body', bricked((0, 3.3, 0), (3.7, 4.6, 3.3), None, BRICKS, .58, 1.2, 4)); c.add('body', box((0, 5.75, 0), (4.3, .5, 3.9), BRKD, None, .06)); c.add('body', box((0, 6.2, 0), (4.8, .5, 4.4), PLASO, None, .1))
-for y, xs in ((5.05, (-1.2, 0, 1.2)), (4.35, (-.62, .62)), (3.65, (-1.2, 0, 1.2)), (2.95, (-.62, .62)), (2.25, (0,))): # the light bricks on its breast
-    for x in xs: c.add('body', plate([(-.5, .32), (.5, .32), (.5, -.08), (0, -.46), (-.5, -.08)], .3, PLASO, None, (x, y, -1.74), .3))
+STK = [_t('#a8743c', '#fcd890'), _t('#b88850', '#ffe8b8'), _t('#8c5c34', '#dca868')] # yellow brick, or nobody would find it among the red ones
+adds(c, 'body', bricked((0, 3.3, 0), (3.7, 4.6, 3.3), None, STK, .58, 1.2, 4)); c.add('body', box((0, 5.75, 0), (4.3, .5, 3.9), BRKD, None, .06)); c.add('body', box((0, 6.2, 0), (4.8, .5, 4.4), CRM, None, .1))
+for y, xs in ((5.05, (-1.2, 0, 1.2)), (4.35, (-.62, .62)), (3.65, (-1.2, 0, 1.2)), (2.95, (-.62, .62)), (2.25, (0,))): # the red bricks on its breast
+    for x in xs: c.add('body', plate([(-.5, .32), (.5, .32), (.5, -.08), (0, -.46), (-.5, -.08)], .3, TERRA, None, (x, y, -1.74), .3))
 for q in (1, -1):
     c.add('body', lathe([(.95, .5), (.8, .95), (.62, 1.3)], BRKD, 8, (q * 1.0, .2, -.2), None, 40)); s = 'R' if q > 0 else 'L'
     for a in (-34, 0, 34): d = rot(0, a, 0) @ Vector((0, 0, -1)); p = Vector((q * 1.0, .62, -.35)); c.add('body', tube([p, p + d * .95 + Vector((0, .05, 0)), p + d * 1.75 + Vector((0, -.34, 0))], [.34, .33, .12], ZINC, 6, 5))
