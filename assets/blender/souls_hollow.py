@@ -1,0 +1,24 @@
+"""The souls of Pumpkin Hollow. Segment names as in souls.py and souls_world.py (f1..f9 light up with the rarity).
+blender -b --factory-startup --python-exit-code 1 -P assets/blender/souls_hollow.py [-- look]"""
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
+_src = (pathlib.Path(__file__).parent / 'souls.py').read_text(); exec(compile(_src[:_src.index('# ---- Moon Wolf')], 'souls.py', 'exec'))
+from hollow_kit import *
+from hollow_kit import _t
+def adds(a, sg, shapes, mt='m'): [a.add(sg, s, mt) for s in shapes]
+
+# ---- the five creatures: a small pumpkin that somebody hollowed out and forgot to give a face. Nine candles ask it which
+s = Asset('SoulPumpkin'); sk = gourd((0, 0, 0), 2.6, W, None, .82, 9, 4, False, 14)[0]
+shatter(s, sk.bm, 16, 14, lambda p, n, i: mix(mix(rgb('#8a2a04'), rgb('#ffac48'), .5 + .42 * n[1]), rgb('#5a1a08'), .5 * smooth(.62, .98, abs(math.sin(math.atan2(p[2], p[0]) * 4.5)))), '#ffd68a', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, 0, 0), (1.7, 1.4, 1.7), W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
+s.add('d1', tube([(0, 1.8, 0), (.1, 2.7, .05), (.7, 3.4, .1), (1.3, 3.3, .1)], [.5, .34, .3, .36], STEMG, 7, 7)); [s.add('d1', tube([(0, 2.1, 0), (math.cos(a) * 1.4, 2.7, math.sin(a) * 1.4), (math.cos(a + .4) * 2.7, 2.0, math.sin(a + .4) * 2.7), (math.cos(a + .6) * 2.5, 2.7, math.sin(a + .6) * 2.5), (math.cos(a + .75) * 2.9, 2.5, math.sin(a + .75) * 2.9)], [.12, .1, .08, .06, .02], STEMG, 4, 12)) for a in (.6, 2.8, 4.9)]; [s.add('d1', plate([(0, -.8), (.55, -.4), (.9, .16), (.3, .24), (0, .8), (-.3, .24), (-.9, .16), (-.55, -.4)], .1, STEMG, rot(-58, 50 * i, 8), (math.cos(a) * 1.7, 2.6, math.sin(a) * 1.7), .3)) for i, a in enumerate((1.4, 3.6, 5.6))]
+for i in range(9):
+    a = math.radians(-120 + 30 * i); d = Vector((math.sin(a), math.cos(a), 0)); nm = f'f{i + 1}'; c = d * 4.6 + Vector((0, .1, .3)); h = .9 + .2 * (i % 3); s.seg(nm, tuple(c)); s.add(nm, tube([c - Vector((0, .5, 0)), c + Vector((.16, .1, 0)), c + Vector((-.06, .55 + .1 * h, 0)), c + Vector((.1, .9 * h + .3, 0))], [.2, .4, .24, .01], W, 7, 6, 1, V3), 'g'); s.add('d1', lathe([(.02, -1.6), (.34, -1.6), (.36, -.62), (.2, -.5), (.02, -.56)], GHOSTP, 8, tuple(c), None, 40)); s.add('d1', ball(tuple(c + Vector((.3, -.9, -.12))), (.1, .24, .1), GHOSTP, sub=1))
+for i in range(8): a = i / 8 * math.tau; adds(s, 'd2', [plate([(0, -.36), (.26, -.1), (.2, .16), (0, .4), (-.2, .16), (-.26, -.1)], .06, (FALL, FALLR)[i % 2], rot(40 * i, 30 * i, 0), (math.cos(a) * 3.7, 1.5 * math.sin(i * 2.1) - .5, math.sin(a) * 3.7), .3)])
+
+# ---- the Crooked Manor: the crystal ball from its attic. It has seen you coming, but not when
+f = Asset('SoulCrystal'); shatter(f, ball((0, .3, 0), 2.35, W, sub=3).bm, 17, 5, lambda p, n, i: mix(mix(rgb('#3a1c78'), rgb('#c8a0ff'), .5 + .42 * n[1]), mix(rgb('#1c6a3a'), rgb('#b8ffb0'), .5 + .42 * n[1]), smooth(-.1, .5, math.sin(p[0] * 1.5 + p[1] * 2.0 + math.sin(p[2] * 1.7)))), '#e8d0ff', .97); f.seg('core', (0, 0, 0)); f.add('core', ball((0, .3, 0), 1.6, W, sub=2, hard=10), 'g'); f.seg('d1', (0, 0, 0)); f.seg('d2', (0, 0, 0))
+adds(f, 'd1', [lathe([(.02, -3.5), (2.0, -3.5), (2.1, -3.2), (1.3, -2.8), (1.0, -2.4), (1.5, -2.0)], GOLDH, 18, hard=40)]); [adds(f, 'd1', [tube([(math.cos(a) * 1.1, -2.5, math.sin(a) * 1.1), (math.cos(a) * 2.4, -1.9, math.sin(a) * 2.4), (math.cos(a) * 2.75, -.7, math.sin(a) * 2.75), (math.cos(a) * 2.5, .1, math.sin(a) * 2.5)], [.3, .34, .24, .06], GOLDH, 7, 8), tube([(math.cos(a) * 1.7, -3.3, math.sin(a) * 1.7), (math.cos(a) * 2.6, -3.3, math.sin(a) * 2.6), (math.cos(a) * 3.0, -3.7, math.sin(a) * 3.0)], [.36, .3, .06], GOLDH, 6, 5)]) for a in [i / 5 * math.tau + .95 for i in range(5)]]; adds(f, 'd1', witchhat((.5, 2.55, 0), 1.9, 3.4, rot(-4, 0, -14), PURP, PUMP, .8, 16))
+for i in range(9): # nine bats, asleep until it is worth waking up
+    a = math.radians(-132 + 33 * i); d = Vector((math.sin(a), math.cos(a), 0)); nm = f'f{i + 1}'; c = d * (5.0 if abs(a) > .5 else 5.9) + Vector((0, .2, .3)); k_ = 1.0 + .18 * (i % 3); f.seg(nm, tuple(c)); adds(f, nm, bat(tuple(c), k_, W, rot(0, 0, 14 * math.sin(i * 2)), .6), 'g')
+for i in range(7): a = i / 7 * math.tau; f.add('d2', star4((math.cos(a) * 3.9, 1.7 * math.sin(i * 1.9), math.sin(a) * 3.9), .36, GOLDH, rot(0, 50 * i, 0), 4, .34, .4) if 'star4' in globals() else plate([(0, .4), (.1, .1), (.4, 0), (.1, -.1), (0, -.4), (-.1, -.1), (-.4, 0), (-.1, .1)], .1, GOLDH, rot(0, 50 * i, 0), (math.cos(a) * 3.9, 1.7 * math.sin(i * 1.9), math.sin(a) * 3.9)))
+for a in (s, f): a.bake(); print(a.name, a.tris()); 'look' in sys.argv or a.export()
+s.to_scene((6.5, 5, 0)); f.to_scene((-5.5, 5, 0)); render(ROOT / 'assets/preview/souls_hollow.png', (0, 8, -40), (0, 5, 0), lens=48, size=(1300, 760), ground=False)

@@ -121,6 +121,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	TimpaniRhino = { height = 15.4, radius = 4.9, long = 24, burst = Color3.fromRGB(255, 160, 100) },
 	CelloGiraffe = { height = 30.6, radius = 4.6, long = 20, burst = Color3.fromRGB(255, 170, 80) },
 	GrandMaestro = { height = 61, radius = 16, long = 53, span = 20, burst = Color3.fromRGB(255, 206, 90) },
+	TrickBucket = { height = 11, radius = 3.2, burst = Color3.fromRGB(255, 160, 60) },
+	BroomBandit = { height = 14.6, radius = 3, long = 17, burst = Color3.fromRGB(170, 120, 255) },
+	TwoPlyMummy = { height = 18.4, radius = 3.8, long = 11, burst = Color3.fromRGB(240, 236, 255) },
+	RunawayCoach = { height = 18.6, radius = 5.6, long = 18, burst = Color3.fromRGB(255, 150, 60) },
+	WillowWitch = { height = 27.6, radius = 5.4, span = 8.4, burst = Color3.fromRGB(170, 255, 90) },
+	CrookedManor = { height = 63, radius = 17, long = 40, span = 20, burst = Color3.fromRGB(190, 120, 255) },
 }
 Creatures.info = INFO
 
@@ -253,6 +259,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	TimpaniRhino = { leg = 5.6, swing = 16 },
 	CelloGiraffe = { leg = 9.4, swing = 18 },
 	GrandMaestro = { leg = 18.8, swing = 14 },
+	TrickBucket = { leg = 2.3, swing = 27 },
+	BroomBandit = { stride = 14 },
+	TwoPlyMummy = { leg = 6, swing = 15 },
+	-- once round its back wheels, 4.4 high in the middle; the front ones are half as large
+	RunawayCoach = { stride = 27.6 },
+	WillowWitch = { leg = 6.2, swing = 19 },
+	CrookedManor = { leg = 20, swing = 12 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },

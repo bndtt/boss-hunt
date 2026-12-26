@@ -709,5 +709,132 @@ return function(kit: any): { [string]: Move }
 			p.score = T(0, sin(t * 0.8) * 1.4 + sing * 2, 0) * A(0, t * 11 % 360, 0)
 			return bob, 0
 		end,
+		TrickBucket = function(t, w, p, g)
+			-- two quick bites at nothing, to stay in practice
+			local calm = 1 - w
+			local bite = math.max(0, sin(t * 0.55)) ^ 3 * calm
+			local snap = bite * (0.5 - 0.5 * cos(t * 7))
+			p.base = A(sin(t * 1.2) * 2 * calm - w * 4 + bite * 6, w * sweep(g) * 9 + sin(t * 0.7) * 8 * calm, w * sin(g) * 11)
+			p.lid = A(-3 + sin(t * 1.6) * 3 - snap * 17 - w * math.abs(sin(g)) * 9)
+			p.handle = A(sin(t * 1.4) * 5 - w * 16 + snap * 14, 0, 0)
+			p.tongue = A(sin(t * 1.8) * 4 + snap * 9, sin(t * 1.3) * 15 * (1 - snap) + w * sin(g - 0.7) * 14, 0)
+			p.sweets = T(0, w * math.abs(sin(g)) * 0.35 + snap * 0.3, 0) * A(0, sin(t * 0.8) * 6, 0)
+			p.spill = T(0, sin(t * 1.5) * 0.45 + snap * 0.8, 0) * A(0, t * 20 % 360, 0)
+			local bob = legs("TrickBucket", TWO, w, g, p)
+			return bob, 0
+		end,
+		BroomBandit = function(t, w, p, g)
+			-- steers with its hips. Now and then a look back: still nobody
+			local calm = 1 - w
+			local round = t * 0.1 % 1
+			local back = math.clamp(sin((round - 0.55) * 2 * math.pi) * 2 - 0.5, 0, 1) * calm
+			back = back * back * (3 - 2 * back)
+			p.broom = A(-w * 7 + sin(t * 1.1) * 3 * calm + sin(t * 9) * 0.6 * w, sin(t * 0.6) * 9 * calm, sin(t * 0.9) * 5 + w * sin(g) * 9)
+			p.straw = A(sin(t * 6) * 3 * (0.4 + w), sin(t * 4.3) * 5 * (0.4 + w), 0)
+			p.body = A(w * 6 - sin(t * 1.1) * 2 * calm, 0, -sin(t * 0.9) * 4 - w * sin(g) * 7)
+			p.head = A(sin(t * 1.0) * 3 - w * 2, back * 48 + sin(t * 0.7) * 12 * calm * (1 - back), sin(t * 0.8) * 4 - back * 6)
+			local flick = math.max(0, sin(t * 1.6)) ^ 10
+			p.earR, p.earL = A(0, 0, -flick * 18), A(0, 0, math.max(0, sin(t * 1.3 + 2)) ^ 10 * 18)
+			p.hat = A(sin(t * 1.0 - 0.6) * 3 + w * 5, 0, sin(t * 0.8 - 0.6) * 4)
+			p.scarf = A(sin(t * 5) * 6 * (0.4 + 0.6 * w), sin(t * 3.7) * 9, 0)
+			p.tailA, p.tailB = A(sin(t * 1.4) * 6 + w * 8, sin(t * 1.1) * 14, 0), A(sin(t * 1.4 - 0.7) * 9, sin(t * 1.1 - 0.7) * 16, 0)
+			p.lantern = A(sin(t * 2.3) * 12 + w * 14, 0, sin(t * 1.9) * 12)
+			local frame = math.floor(t * 8)
+			p.dust = T(sin(frame * 12.9) * 0.25, sin(frame * 37.7) * 0.25, sin(frame * 78.2) * 0.4 + w * 0.6)
+			return sin(t * 1.3) * 0.7, 0
+		end,
+		TwoPlyMummy = function(t, w, p, g)
+			-- the walk of the ancient dead, until he steps on himself
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("TwoPlyMummy", TWO, w, g, p)
+			local sway = sin(t * 0.7)
+			p.hips = A(0, w * s * 6, w * sin(g) * 6 + sway * 2 * calm)
+			p.torso = A(sin(t * 0.9) * 2 * calm - w * 5, -w * s * 5, -w * sin(g) * 4 + sway * 2 * calm)
+			-- his head sinks to one side; he notices, and puts it back
+			local round = t * 0.09 % 1
+			local drop = (math.clamp(round * 1.7, 0, 1) - math.clamp((round - 0.7) * 9, 0, 1)) * calm
+			drop = math.max(0, drop) ^ 2
+			p.head = A(sin(t * 0.8) * 3 - drop * 6, sin(t * 0.45) * 12 * calm, drop * 24 + w * sin(g + 0.4) * 6)
+			p.eyes = T(sin(t * 0.8) * 0.1, sin(t * 1.3) * 0.06, 0)
+			p.roll = A(sin(t * 0.8 - 0.5) * 3, sin(t * 0.6) * 16, -drop * 5)
+			p.flag = A(sin(t * 1.5) * 9 + w * 14, sin(t * 1.1) * 12, 0)
+			p.armR, p.armL = A(sin(t * 1.0) * 6 + w * sin(g) * 9, sin(t * 0.7) * 6, sin(t * 0.9) * 3), A(sin(t * 1.0 + 1.6) * 6 - w * sin(g) * 9, sin(t * 0.7 + 1) * 6, sin(t * 0.9 + 1) * 3)
+			p.dripR, p.dripL = A(sin(t * 1.6) * 9 - w * sin(g) * 8, 0, sin(t * 1.2) * 8), A(sin(t * 1.6 + 1) * 9 + w * sin(g) * 8, 0, sin(t * 1.2 + 1) * 8)
+			p.trail = A(-w * 5 + sin(t * 1.1) * 2, sin(t * 0.8) * 5 - w * sin(g - 0.6) * 11, 0)
+			p.bits = T(0, sin(t * 0.7) * 0.9, 0) * A(0, t * 17 % 360, 0)
+			return bob, 0
+		end,
+		RunawayCoach = function(t, w, p, g)
+			local calm = 1 - w
+			local roll = -math.deg(g) % 360
+			p.wheelBR, p.wheelBL = A(roll), A(roll)
+			p.wheelFR, p.wheelFL = A(roll * 2 % 360), A(roll * 2 % 360)
+			-- it cannot stand still: rocks on its springs and looks for the next hill
+			local rock = sin(t * 1.5) * calm
+			local bump = w * math.abs(sin(g * 3)) * 0.28
+			p.body = T(0, bump, rock * 0.35) * A(rock * 2.6 + w * sin(g * 3) * 1.8, 0, sin(t * 1.1) * 1.6 * calm + w * sin(g * 2 + 1) * 2.4)
+			local laugh = math.max(0, sin(t * 0.6)) ^ 4 * calm
+			p.jaw = A(-2 - math.abs(sin(t * 2.1)) * 5 - laugh * (9 + 5 * sin(t * 10)) - w * math.abs(sin(g * 3 - 0.5)) * 8)
+			p.lampR, p.lampL = A(-rock * 7 + w * sin(g * 3 - 0.7) * 9, 0, sin(t * 1.7) * 6), A(-rock * 7 + w * sin(g * 3 - 0.9) * 9, 0, -sin(t * 1.7 + 0.8) * 6)
+			-- sleeps through all of it
+			p.driver = T(0, bump * 0.7 + sin(t * 1.0) * 0.08, 0) * A(-5 + sin(t * 1.0) * 4 + w * sin(g * 3 - 0.8) * 4, 0, sin(t * 0.6) * 7)
+			p.whip = A(sin(t * 1.0 - 0.6) * 6, 0, sin(t * 1.3) * 5)
+			p.trunk = T(0, bump * 0.6, 0) * A(-w * math.abs(sin(g * 3 - 0.4)) * 5, 0, 0)
+			p.vines = A(sin(t * 1.2) * 2, sin(t * 0.7) * 5, 0)
+			p.reins = A(sin(t * 1.8) * 4 + w * (9 + sin(g * 3) * 5), sin(t * 1.3) * 5, 0)
+			return 0, 0
+		end,
+		WillowWitch = function(t, w, p, g)
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("WillowWitch", TWO, w, g, p)
+			-- a chuckle that starts in the roots
+			local laugh = math.max(0, sin(t * 0.5)) ^ 4 * calm
+			local shake = laugh * sin(t * 11)
+			p.trunk = A(sin(t * 0.7) * 1.6 * calm - w * 5 + laugh * 5, w * s * 5, w * sin(g) * 4 + sin(t * 0.5) * 1.5 * calm)
+			p.head = A(sin(t * 0.7 + 0.6) * 2.5 + laugh * 9 + shake * 1.4 + w * 4, sin(t * 0.42) * 17 * calm * (1 - laugh), sin(t * 0.55) * 5)
+			p.jaw = A(-2 - laugh * 15 + shake * 3.5)
+			p.brows = T(0, laugh * 0.35 + math.max(0, sin(t * 0.9 + 1)) ^ 8 * 0.3, 0)
+			p.hat = A(sin(t * 0.7 - 0.2) * 2, 0, sin(t * 0.55 - 0.7) * 3 + shake * 0.8)
+			local peck = math.max(0, sin(t * 1.1)) ^ 8
+			p.crow = T(0, math.max(0, sin(t * 0.8 + 2)) ^ 12 * 0.5, 0) * A(-peck * 22, sin(t * 0.6) * 34, 0)
+			local drag = w * sin(g - 0.8) * 5
+			p.hairR, p.hairL = A(sin(t * 1.0) * 3 - w * 6, 0, sin(t * 0.8) * 3 + drag), A(sin(t * 1.0 + 0.9) * 3 - w * 6, 0, sin(t * 0.8 + 0.7) * 3 + drag)
+			p.back = A(sin(t * 0.9 + 1.6) * 3 - w * 7, 0, sin(t * 0.7) * 3 + drag)
+			p.armR, p.armL = A(sin(t * 0.8) * 5 + w * s * 13, 0, sin(t * 0.7) * 4), A(sin(t * 0.8 + 1.3) * 5 - w * s * 13, 0, sin(t * 0.7 + 1) * 4)
+			p.foreR, p.foreL = A(sin(t * 0.8 - 0.6) * 6 + laugh * 9, 0, 0), A(sin(t * 0.8 + 0.7) * 6 + laugh * 9, 0, 0)
+			p.lamp = A(sin(t * 1.7) * 10 - w * s * 8, sin(t * 0.8) * 18, sin(t * 1.4) * 9)
+			p.brew = A(sin(t * 1.5 + 1) * 6 + w * s * 7, 0, sin(t * 1.2) * 6)
+			p.wisps = T(0, sin(t * 0.8) * 0.9, 0) * A(0, t * 19 % 360, 0)
+			return bob, 0
+		end,
+		CrookedManor = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("CrookedManor", PAIRS, w, g, p)
+			-- nobody home? Then the whole house laughs, and everything in it falls off its shelf
+			local round = t * 0.06 % 1
+			local laugh = if round > 0.4 and round < 0.8 then sin((round - 0.4) / 0.4 * math.pi) ^ 2 * calm else 0
+			local shake = laugh * sin(t * 12)
+			p.house = T(0, shake * 0.16, 0) * A(w * sin(g * 2) * 1.2 + sin(t * 0.6) * 0.7 * calm + laugh * 3, sin(t * 0.33) * 3 * calm, s * 3 + sin(t * 0.5) * 1.2 * calm)
+			p.jaw = A(-2 - math.max(0, sin(t * 0.9)) ^ 3 * 5 - laugh * 15 + shake * 2.4)
+			p.tongue = T(0, 0, laugh * 0.8) * A(sin(t * 1.2) * 4 + laugh * 9 + w * sin(g * 2 - 0.6) * 5, sin(t * 0.8) * 7 - s * 6, 0)
+			-- one window looks at you, the other at whoever is behind you
+			p.eyes = T(sin(t * 0.55) * 0.95 * (1 - laugh), sin(t * 0.8) * 0.35 + laugh * 0.5, 0)
+			local blink = math.max(0, sin(t * 0.83)) ^ 24
+			p.lidR, p.lidL = T(0, -blink * 2.6 + laugh * 0.7 + sin(t * 0.7) * 0.2, -blink * 0.3), T(0, -blink * 2.6 + laugh * 0.4 + math.max(0, sin(t * 0.6)) ^ 6 * 1.1, -blink * 0.3)
+			p.shutR, p.shutL = A(0, sin(t * 1.1) * 6 - 5 + shake * 6 - w * 5, 0), A(0, -sin(t * 1.1 + 0.9) * 6 + 5 + shake * 6 + w * 5, 0)
+			p.roof = T(0, laugh * 0.45 + shake * 0.18, 0) * A(w * sin(g * 2 - 0.6) * 0.8, 0, -s * 1.3 + sin(t * 0.5 - 0.6) * 0.6 * calm)
+			p.tower = A(sin(t * 0.7) * 1, 0, sin(t * 0.6) * 1.6 - s * 1.6 + shake * 0.8)
+			p.cap = A(sin(t * 0.7 - 0.8) * 2, 0, sin(t * 0.6 - 0.8) * 3 - s * 2)
+			p.turret = A(sin(t * 0.8 + 1) * 1.2, 0, sin(t * 0.55 + 1) * 1.6 + s * 1.4)
+			p.smoke = T(sin(t * 0.7) * 0.5, sin(t * 0.9) * 0.6 + laugh * 1.6, 0) * A(0, sin(t * 0.5) * 14, 0)
+			-- the two who live here take turns at the window
+			local outA, outB = math.clamp(sin(t * 0.5) * 2, 0, 1), math.clamp(-sin(t * 0.5) * 2, 0, 1)
+			p.ghostA = T(0, -3.6 + outA * 4 + sin(t * 1.6) * 0.2, 1.8 - outA * 2) * A(0, sin(t * 0.9) * 16, sin(t * 1.2) * 8)
+			p.ghostB = T(0, -4.4 + outB * 4.8 + sin(t * 1.4) * 0.2, 0) * A(0, sin(t * 0.8) * 16, sin(t * 1.1) * 8)
+			p.sign = A(sin(t * 1.3) * 7 + w * sin(g * 2) * 6 + shake * 5, 0, 0)
+			p.bats = T(0, sin(t * 0.8) * 1.8, 0) * A(0, -t * 17 % 360, 0)
+			p.tail = A(sin(t * 0.9) * 4 + w * sin(g * 2 - 0.8) * 4, sin(t * 0.7) * 7 - s * 6, 0)
+			return bob, 0
+		end,
 	} :: any
 end
