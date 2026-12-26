@@ -15,7 +15,7 @@ SKYB, SKYBD, LEAFG, LEAFD = _t('#1c5cb8', '#64acfc'), _t('#143c84', '#3c78d0'), 
 MINT, PINKW, LILAW, ORAN = _t('#4ca48c', '#a8e8d0'), _t('#cc5c80', '#ffb0c0'), _t('#6c4cb4', '#b89cf0'), _t('#c8500c', '#ff9c44')
 PPINK, PLILA, PSUN, PSKY, PMINT = _t('#cc7488', '#ffc4d0'), _t('#8870c8', '#ccbaf8'), _t('#cc9428', '#ffe48c'), _t('#5490d0', '#b0d8ff'), _t('#64b49c', '#c0f0dc') # the same paint, as it looks from far away
 CREAMW, INKM, LEATH = _t('#c0a880', '#f8ead0'), _t('#1c1830', '#54486c'), _t('#70381c', '#b87444')
-BELLB = _t('#985808', '#ffe07c', .5)
+BELLB = _t('#8a4a08', '#ecb23c', .5) # brass; paler than this it is cream in the sun
 # glass: body, swirl, second swirl, the thread of light in it
 GLASS = {'blue': ('#1448b0', '#e8f4ff', '#3ca0f0', '#7cd8ff'), 'sea': ('#0c7480', '#e4fff0', '#34c89c', '#7cf0d0'), 'red': ('#b01c20', '#fff0d8', '#f87c2c', '#ffb060'), 'sun': ('#dc9008', '#fff8e0', '#f04c28', '#ffe078'),
          'violet': ('#5428a4', '#f4e8ff', '#e05ca8', '#d8a0ff'), 'green': ('#1c7c2c', '#f4ffdc', '#a8d828', '#c0f070'), 'rose': ('#c43868', '#fff0f0', '#7c4ccc', '#ffb0cc'), 'ink': ('#1c2050', '#f0ecff', '#f0a828', '#ffd070')}

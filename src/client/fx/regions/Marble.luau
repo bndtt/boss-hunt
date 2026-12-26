@@ -21,7 +21,7 @@ return {
 		"funL", "shavL", "farzig", "fartower", "farglobe", "toptower", "cliffS", "cliffT",
 	},
 	stairs = "stairs",
-	behind = { seg = "toptower", back = 210, up = -1, scale = 1.45 },
+	behind = { seg = "toptower", back = 215, up = -1, scale = 1.7 },
 	gate = { asset = "MarbleGate", lit = rgb(255, 224, 120) },
-	mood = { sky = "paper", ambient = rgb(162, 156, 148), outdoor = rgb(160, 156, 150), air = rgb(150, 194, 224), decay = rgb(255, 224, 176), haze = 2.4, density = 0.26, clock = 10.2, brightness = 1.2 },
+	mood = { sky = "paper", ambient = rgb(156, 150, 142), outdoor = rgb(154, 150, 144), air = rgb(112, 176, 236), decay = rgb(255, 226, 180), haze = 2.35, density = 0.25, clock = 10.2, brightness = 1 },
 }
