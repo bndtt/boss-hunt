@@ -53,13 +53,13 @@ e.add('head', blob([ball((0, 4.2, -8.2), (1.95, 1.15, 1.9), SK), tube([(0, 4.0, 
 for q, sg in ((1, 'R'), (-1, 'L')):
     ME = rot(0, -q * 50, 0); put(e, 'head', eye((q * 1.72, 5.05, -9.2), .82, ME, (0, 0), '#e8981c', INKM)); e.segs['lid' + sg]['pivot'] = (q * 1.62, 5.05, -9.12); LC = Vector((q * 1.72, 5.05, -9.2)); LF = lambda u, v: LC + ME @ Vector((math.sin(u) * math.cos(v) * .93, math.sin(v) * .97, -math.cos(u) * math.cos(v) * .78)); e.add('lid' + sg, surf(outward([[LF(u, v), LF(u + .35, v), LF(u + .35, v + .32), LF(u, v + .32)] for u in [-1.75 + .35 * j for j in range(10)] for v in (.05, .37, .69, 1.01)], LC), _t('#34388c', '#7c88dc'), 60)); e.add('head', ball((q * .4, 4.2, -11.9), (.14, .1, .14), INKM, None, 1))
     for F_, z, fz in (('F', -3.6, -5.2), ('B', 4.2, 5.0)): e.add('leg' + F_ + sg, blob([tube([(q * 2.7, 2.8, z), (q * 4.8, 2.9, (z + fz) / 2), (q * 5.8, .8, fz)], [1.25, .95, .7], SK, 9, 7), ball((q * 5.9, .5, fz - .4), (.95, .5, 1.1), SK)] + [ball((q * (5.9 + d), .34, fz - 1.4 + abs(d) * .3), (.3, .3, .6), DUSK) for d in (-.7, 0, .7)], .17, 440, 2))
-TL = Limb([(0, 2.8, 5.4), (0, 2.6, 8.4), (0, 2.0, 11.6), (0, 1.8, 14.4), (0, 2.8, 17.0)], [2.1, 1.35, .95, .6, .12], (1, 0, 0)); e.segs['tailB']['pivot'] = tuple(TL.pos(.36)); e.segs['tailC']['pivot'] = tuple(TL.pos(.68))
+TL = Limb([(0, 2.8, 5.2), (0, 2.6, 7.6), (0, 2.0, 10.0), (0, 1.8, 12.0), (0, 2.7, 14.0)], [2.1, 1.35, .95, .6, .12], (1, 0, 0)); e.segs['tailB']['pivot'] = tuple(TL.pos(.36)); e.segs['tailC']['pivot'] = tuple(TL.pos(.68))
 for sg, u0, u1 in (('tailA', 0, .38), ('tailB', .34, .7), ('tailC', .66, 1)):
     e.add(sg, tube([tuple(TL.pos(u0 + (u1 - u0) * j / 5)) for j in range(6)], [TL.r(u0 + (u1 - u0) * j / 5) for j in range(6)], SK, 10, 7, .9, (1, 0, 0)))
     for j in range(3): u = u0 + (u1 - u0) * (.2 + .3 * j); c = TL.pos(u); r = TL.r(u); h = r * 1.0 + .35; e.add(sg, surf(outward([[c + Vector((x * r * .5, r * .55, -r * .9)), c + Vector((0, r * .6 + h, .1)), c + Vector((x * r * .5, r * .55, r * .9))] for x in (1, -1)] + [[c + Vector((-r * .5, r * .55, s_ * r * .9)), c + Vector((0, r * .6 + h, .1)), c + Vector((r * .5, r * .55, s_ * r * .9))] for s_ in (1, -1)], c + Vector((0, r * .7, 0))), _t('#34307c', '#a08cd4'), 20))
 ST = []; q_ = random.Random(8); TB = BVHTree.FromBMesh(e.segs['body']['mats']['m'][0].bm)
 for i in range(20): a = i * 2.4; h = TB.ray_cast(B((math.cos(a) * 9, 2.4 + 1.1 * math.sin(i * 1.3), .4 + math.sin(a) * 7)), B((-math.cos(a), 0, -math.sin(a) * .7)).normalized()); ST += [R(h[0])] if h[0] else []
-adds(e, 'body', stars(ST, .2), 'g'); adds(e, 'tailA', stars([(q * 1.5, 2.9, z) for q in (1, -1) for z in (7.0, 8.6)], .17), 'g'); adds(e, 'neck', stars([(q * 1.55, 3.4, z) for q in (1, -1) for z in (-5.6, -6.9)], .17), 'g')
+adds(e, 'body', stars(ST, .2), 'g'); adds(e, 'tailA', stars([(q * 1.5, 2.9, z) for q in (1, -1) for z in (6.6, 8.0)], .17), 'g'); adds(e, 'neck', stars([(q * 1.55, 3.4, z) for q in (1, -1) for z in (-5.6, -6.9)], .17), 'g')
 out['EarlyRiser'] = e
 
 # ------------------------------------------------------------------ Swan Another: every now and then the lake turns over, and the other one is the real one

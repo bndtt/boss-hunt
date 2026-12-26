@@ -6,6 +6,7 @@ type Move = (number, number, Pose, number) -> (number, number)
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
+local SPRAWL = { { "legFR", 0 }, { "legBL", 0 }, { "legFL", math.pi }, { "legBR", math.pi } }
 
 -- 0 outside from..to, a soft hill between them.
 local function wave(x: number, from: number, to: number): number
@@ -18,6 +19,10 @@ return function(kit: any): { [string]: Move }
 	-- lifts a piece that points away from the middle at this angle (0 = forward, clockwise from above)
 	local function outward(angle: number, lift: number): CFrame
 		return A(0, -angle, 0) * A(lift, 0, 0) * A(0, angle, 0)
+	end
+	-- turns a lid round an eye that looks to the side: yaw as in the model, x opens and shuts it
+	local function turned(yaw: number, x: number, z: number): CFrame
+		return A(0, yaw, 0) * A(x, 0, z) * A(0, -yaw, 0)
 	end
 	return {
 		Potsnapper = function(t, w, p, g)
@@ -167,6 +172,150 @@ return function(kit: any): { [string]: Move }
 			p.sticks = T(0, pull * 0.3, 0) * A(0, sin(t * 0.7) * 2, sin(t * 0.7 + 0.5) * 2)
 			p.steam = T(0, sin(t * 0.6) * 0.8 + crow * 1.5, w * 1.5) * A(w * 7, sin(t * 0.45) * 14, sin(t * 0.8) * 3)
 			p.drops = T(0, sin(t * 1.4) * 0.8 + crow * (4 + sin(t * 2.4) * 2.5), 0) * A(0, t * 9 % 360, 0)
+			return bob, 0
+		end,
+		Skipstone = function(t, w, p, g)
+			-- three hops and a rest, as a flat stone does. The rings stay where it touched the water
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local stride = gait.Skipstone.stride or 0
+			local slide = (1 - HOP) / 2 * stride * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local low = w - air
+			local rise = air * 3.3
+			local round = t * 0.11 % 1
+			local look = wave(round, 0.42, 0.85) * calm
+			p.body = T(0, sin(t * 1.7) * 0.08 * calm - low * 0.35, slide) * A(push * 15 * air - low * 4 + sin(t * 1.7) * 1.5 * calm + look * 9, look * sin(t * 1.3) * 20, 0)
+			for i, sg in { "R", "L" } do
+				local side = if i == 1 then 1 else -1
+				local twitch = math.max(0, sin(t * (1.9 + i * 0.3) + i)) ^ 10 * calm
+				p["leg" .. sg] = T(0, 0, slide) * A(-(push + 0.2) * 24 * air, 0, 0)
+				p["shin" .. sg] = A(air * (20 + push * 15), 0, 0)
+				p["foot" .. sg] = A(-air * (25 + push * 21), 0, 0)
+				p["ear" .. sg] = A(-push * 17 * air - w * 8 + sin(t * 1.4 + i) * 4 * calm, 0, side * (twitch * 15 - air * 5))
+				p["arm" .. sg] = A(sin(t * 3.1 + i * 2) * 8 * calm * (1 - look) + air * 16, 0, 0)
+			end
+			p.tailA = A(push * 14 * air + sin(t * 1.1) * 4 * calm, sin(t * 0.8) * 9 * calm, 0)
+			p.tailB = A(push * 11 * air + low * 5 + sin(t * 1.1 - 0.7) * 5 * calm, sin(t * 0.8 - 0.7) * 8 * calm, 0)
+			p.tailC = A(push * 9 * air + low * 8 + sin(t * 1.1 - 1.4) * 7 * calm, sin(t * 0.8 - 1.4) * 9 * calm, 0)
+			local landed = (step - HOP) % 1
+			local drop = t * 0.19 % 1
+			for i, name in { "ripA", "ripB", "ripC" } do
+				local from = (i - 1) * 0.13
+				local up = wave(landed, from - 0.02, from + 0.3) * w + wave(drop, from, from + 0.34) * calm
+				p[name] = T(0, (math.min(1, up * 1.6) - 1) * 0.36 - rise, landed * stride * w)
+			end
+			return rise, 0
+		end,
+		EarlyRiser = function(t, w, p, g)
+			-- a slow animal with a very punctual sun
+			crawl("EarlyRiser", SPRAWL, w, g, p)
+			local calm = 1 - w
+			local day = 0.5 - 0.5 * cos(t * 0.42)
+			p.body = T(0, sin(t * 0.9) * 0.12 * calm, 0) * A(sin(t * 0.9) * 0.7 * calm, w * sweep(g) * 5, w * sin(g) * 2.5)
+			p.sun = T(0, -2.1 + day * 4.7, 0) * A(0, t * 7 % 360, 0)
+			p.glow = T(0, sin(t * 1.3) * 0.05, 0)
+			-- it looks up when the light touches its neck
+			p.neck = A(2 + day * 7 * calm + sin(t * 0.8) * 2, -w * sweep(g) * 7 + sin(t * 0.4) * 8 * calm, 0)
+			p.head = A(day * 9 * calm - 2 + w * sin(g * 2) * 2, -w * sweep(g) * 5 + sin(t * 0.4 - 0.5) * 13 * calm, sin(t * 0.5) * 4)
+			p.jaw = A(-1 - wave(t * 0.067 % 1, 0.55, 0.78) * 19 * calm, 0, 0)
+			local blink = math.max(0, sin(t * 0.8)) ^ 26
+			p.lidR, p.lidL = turned(-50, 22 + day * 24 - blink * 60, 0), turned(50, 22 + day * 24 - blink * 60, 0)
+			p.tailA = A(sin(t * 0.7) * 2, w * sin(g - 0.7) * 11 + sin(t * 0.6) * 7 * calm, 0)
+			p.tailB = A(sin(t * 0.7 - 0.8) * 3, w * sin(g - 1.5) * 14 + sin(t * 0.6 - 0.8) * 9 * calm, 0)
+			p.tailC = A(3 + sin(t * 0.7 - 1.6) * 4, w * sin(g - 2.3) * 17 + sin(t * 0.6 - 1.6) * 12 * calm, 0)
+			return 0, 0
+		end,
+		SwanAnother = function(t, w, p, g)
+			-- glides, and every nine seconds the lake turns over
+			local calm = 1 - w
+			local x = t * 0.105
+			local over = math.clamp((x % 1 - 0.56) / 0.42, 0, 1)
+			local turn = math.floor(x) * 180 + 180 * (over * over * (3 - 2 * over))
+			local open = sin(over * math.pi)
+			p.pane = T(0, open * 0.8, 0) * A(0, sin(t * 0.36) * 24 * calm + w * sin(g) * 7, 0) * A(turn % 360, 0, 0) * A(0, 0, sin(t * 0.7) * 2 * (1 - open))
+			for i, sg in { "A", "B" } do
+				-- the two of them never do the same thing at the same time
+				local s, u = if i == 1 then 1 else -1, t * 0.62 + i * 2.1
+				local bow = math.max(0, sin(u)) ^ 3 * (1 - open)
+				p["body" .. sg] = A(sin(t * 0.9 + i) * 1.6, s * sin(t * 0.5 + i) * 5, 0)
+				p["neckA" .. sg] = A(-bow * 17 + open * 9 + sin(t * 0.8 + i) * 2 + w * (sin(g * 2 + i * 1.5) * 8 - 3), s * sin(u * 0.7) * 11 * (1 - open), 0)
+				p["neckB" .. sg] = A(-bow * 25 + open * 7 + sin(t * 0.8 + i - 0.6) * 3 - w * (sin(g * 2 + i * 1.5 - 0.5) * 9 + 4), s * sin(u * 0.7 - 0.5) * 12 * (1 - open), 0)
+				p["head" .. sg] = A(bow * 27 - open * 8 + sin(t * 0.8 + i - 1.2) * 4 + w * 5, s * sin(u * 0.7 - 1) * 17 * (1 - open), 0)
+				local lift = sin(t * 1.0 + i * 1.7) * 4 - open * 24 + bow * 6 + w * sin(g * 2 + i * 1.5 - 1) * 8
+				p["wingR" .. sg], p["wingL" .. sg] = A(open * -9, 0, s * lift), A(open * -9, 0, -s * lift)
+			end
+			return 0.3 + sin(t * 0.8) * 0.35, 0
+		end,
+		NobodysReflection = function(t, w, p, g)
+			-- hangs on its own feet and walks; the boots above do as they are told. While it stands and looks, they get bored
+			local calm = 1 - w
+			local round = t * 0.068 % 1
+			local seek, greet = wave(round, 0.12, 0.5) * calm, wave(round, 0.6, 0.86) * calm
+			local tap = wave(round, 0.05, 0.58) * calm
+			p.pane = T(0, sin(t * 0.8) * 0.2, 0) * A(sin(t * 0.6) * 1.2 + w * 2, sin(t * 0.33) * 10 * calm, sin(t * 0.7) * 1.4)
+			for i, sg in { "R", "L" } do
+				local at = g + (i - 1) * math.pi
+				local far, lift = sweep(at) * 2.3 * w, raised(at) * w
+				p["leg" .. sg] = T(0, -lift * 0.5, 0) * A(math.deg(math.asin(far / 8.6)) - lift * 13, 0, 0)
+				p["shin" .. sg] = A(lift * 27, 0, 0)
+				local beat = if i == 2 then tap * math.max(0, sin(t * 4.2)) else 0
+				p["boot" .. sg] = T(0, lift * 0.9, far) * A(-lift * 11 + beat * 17, 0, 0)
+			end
+			p.torso = A(sin(t * 0.8) * 1.5 * calm + w * 4 + greet * 11, -seek * sin(t * 0.9) * 12 + w * sweep(g) * 6, sin(t * 0.6) * 1.5)
+			p.coat = A(sin(t * 0.9 - 0.5) * 2 + w * (5 + sin(g * 2) * 3), 0, sin(t * 0.7) * 2 + w * sin(g) * 3)
+			p.head = A(sin(t * 0.8 - 0.5) * 2 + greet * 13, -seek * sin(t * 0.9 - 0.4) * 27, sin(t * 0.5) * 4)
+			p.hat = T(0, -greet * 0.7, 0) * A(greet * 9, 0, sin(t * 0.8 - 0.9) * 2)
+			p.armR = A(-seek * 15 + sin(t * 0.7) * 3 + w * sin(g + math.pi) * 5, seek * 8, seek * 6)
+			p.lamp = A(sin(t * 1.5) * 9 + w * sin(g * 2) * 10 + seek * 8, 0, sin(t * 1.2) * 8)
+			p.armL = A(sin(t * 0.8) * 4 - w * sweep(g) * 15 + greet * 38, 0, -sin(t * 0.7) * 3 - 3)
+			p.scarfA = A(sin(t * 1.3) * 7, sin(t * 0.9) * 11, sin(t * 1.0) * 4)
+			p.scarfB = A(sin(t * 1.3 - 0.9) * 11, sin(t * 0.9 - 0.8) * 14, 0)
+			p.scarfC = A(sin(t * 1.3 - 1.8) * 14, sin(t * 0.9 - 1.6) * 17, 0)
+			return 0, 0
+		end,
+		MolaMola = function(t, w, p, g)
+			-- it swims half sideways, so that one eye can watch you. Both fins lean the same way, by day and by night
+			local calm = 1 - w
+			local function stroke(late: number): number
+				return calm * sin(t * 1.05 - late) + w * sin(g * 2 - late)
+			end
+			local roll = stroke(0.9) * 4 + sin(t * 0.5) * 2
+			p.body = A(sin(t * 0.6) * 2, 40 + sin(t * 0.42) * 13 * calm + stroke(0.4) * 3, roll)
+			p.water = T(0, sin(t * 0.8) * 0.1, 0) * A(0, 0, -roll * 0.75 + sin(t * 1.1) * 0.8)
+			local lean = stroke(0)
+			p.finA, p.finB = A(0, lean * 12, lean * 17), A(0, lean * 12, -lean * 17)
+			p.clavA, p.clavB = A(0, stroke(1.1) * 13, 0), A(0, stroke(1.1) * 13, 0)
+			p.sideRA, p.sideRB = A(0, 12 + sin(t * 2.3) * 13, 0), A(0, 12 + sin(t * 2.3 + 0.9) * 13, 0)
+			p.sideLA, p.sideLB = A(0, -12 - sin(t * 2.3 + 0.4) * 13, 0), A(0, -12 - sin(t * 2.3 + 1.3) * 13, 0)
+			local blink = wave(t * 0.13 % 1, 0.4, 0.62)
+			local lid = 13 + sin(t * 0.5) * 9 - blink * 58
+			p.lidR, p.lidL = turned(-76, lid, 0), turned(76, lid, 0)
+			return sin(t * 0.7) * 0.45 + 0.4, 0
+		end,
+		FataMorgana = function(t, w, p, g)
+			-- very high, very slow, and never in a hurry. The mountain breathes; so does the one below it
+			local calm = 1 - w
+			local bob = legs("FataMorgana", PAIRS, w, g, p)
+			local round = t * 0.05 % 1
+			local bow, call = wave(round, 0.18, 0.5) * calm, wave(round, 0.62, 0.86) * calm
+			local pitch, roll = sin(t * 0.6) * 0.7 * calm + w * sin(g * 2) * 1.1, sin(t * 0.45) * 0.7 * calm + w * sin(g) * 1.7
+			p.body = T(0, sin(t * 0.7) * 0.3 * calm - bow * 0.9, 0) * A(pitch - bow * 2.5, w * sweep(g) * 2, roll)
+			local air = sin(t * 0.7) * 0.6 - 0.6
+			p.peaks, p.city = T(0, air + call * 0.6, 0) * A(-pitch * 0.4, 0, -roll * 0.4), T(0, -air - call * 0.6, 0) * A(pitch * 0.9 + sin(t * 0.7 - 1) * 1.2, 0, roll * 0.9 + sin(t * 0.55) * 1.3)
+			p.water = A(-pitch * 0.6 + sin(t * 0.9) * 0.4, 0, -roll * 0.6)
+			p.neck = A(sin(t * 0.6 - 0.4) * 2 * calm - bow * 21 + call * 8 + w * sin(g * 2 - 0.6) * 3, sin(t * 0.33) * 9 * calm * (1 - bow), 0)
+			p.head = A(sin(t * 0.6 - 0.9) * 2 + bow * 8 + call * 11 - w * sin(g * 2 - 1.1) * 3, sin(t * 0.33 - 0.5) * 13 * calm * (1 - bow), sin(t * 0.4) * 3)
+			p.jaw = A(-1 - call * 15 - math.max(0, sin(t * 0.9)) ^ 8 * 5, 0, 0)
+			p.beard = A(sin(t * 0.9) * 6 - pitch * 3 + bow * 12, 0, sin(t * 0.7) * 7 - roll * 2)
+			local flick = math.max(0, sin(t * 0.8)) ^ 14
+			p.earR, p.earL = A(0, sin(t * 0.7) * 8 + call * 12, -flick * 17 - 3), A(0, -sin(t * 0.7 + 0.5) * 8 - call * 12, math.max(0, sin(t * 0.66 + 2)) ^ 14 * 17 + 3)
+			local blink = math.max(0, sin(t * 0.7)) ^ 30
+			p.lidR, p.lidL = turned(-44, 19 - blink * 58 - bow * 14, 0), turned(44, 19 - blink * 58 - bow * 14, 0)
+			p.clouds = T(0, sin(t * 0.4) * 0.9, 0) * A(0, t * 6 % 360, 0)
+			p.moon = A(sin(t * 0.8) * 6 - pitch * 2, t * 11 % 360, sin(t * 0.63) * 6 - roll * 2)
 			return bob, 0
 		end,
 	} :: any

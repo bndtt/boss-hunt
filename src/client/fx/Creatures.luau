@@ -169,6 +169,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	DimSumo = { height = 21, radius = 5.6, span = 8.9, burst = Color3.fromRGB(255, 236, 206) },
 	Yakitori = { height = 25, radius = 6, long = 30, span = 13.5, burst = Color3.fromRGB(255, 150, 60) },
 	NoodleDoo = { height = 63, radius = 19, long = 71, span = 37, burst = Color3.fromRGB(255, 220, 120) },
+	Skipstone = { height = 11.4, radius = 2.7, long = 12.6, burst = Color3.fromRGB(150, 214, 240) },
+	EarlyRiser = { height = 12, radius = 5.4, long = 26, burst = Color3.fromRGB(255, 176, 84) },
+	SwanAnother = { height = 20.6, radius = 4.6, span = 6.6, burst = Color3.fromRGB(214, 200, 255) },
+	NobodysReflection = { height = 23.8, radius = 4, span = 6, burst = Color3.fromRGB(255, 176, 170) },
+	MolaMola = { height = 25.6, radius = 4.6, long = 19.4, burst = Color3.fromRGB(255, 196, 150) },
+	FataMorgana = { height = 61.5, radius = 22, long = 56, span = 25, burst = Color3.fromRGB(255, 214, 140) },
 }
 Creatures.info = INFO
 
@@ -352,6 +358,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	DimSumo = { leg = 5.8, swing = 18 },
 	Yakitori = { leg = 8.4, swing = 17 },
 	NoodleDoo = { leg = 22.5, swing = 12, bend = -1 },
+	-- one skip of the stone
+	Skipstone = { stride = 11 },
+	EarlyRiser = { leg = 3.4, swing = 20 },
+	SwanAnother = { stride = 22 },
+	NobodysReflection = { stride = 11.5 },
+	MolaMola = { stride = 24 },
+	FataMorgana = { leg = 33, swing = 11 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
