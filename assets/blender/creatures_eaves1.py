@@ -34,42 +34,33 @@ c.add('head', plate([(2.2, 7.4), (5.0, 7.0), (5.8, 8.4), (5.0, 9.9), (2.2, 9.0)]
 c.add('puff', smoke((0, 10.7, 0), 4.6, 1.0, (.7, 0, .7), 3, 420))
 out['ScreechCowl'] = c
 
-# ------------------------------------------------------------------ Clean Sweep: one end for finding soot, the other for getting rid of it
-a = Asset('CleanSweep').seg('body', (0, 5.4, 0)).seg('head', (0, 6.3, -3.4), 'body').seg('tongue', (0, 1.75, -9.0), 'head').seg('tail', (0, 6.0, 3.8), 'body').seg('tail2', (0, 9.2, 5.6), 'tail').seg('brush', (0, 12.0, 4.6), 'tail2').seg2('legF', (1.45, 5.0, -2.0)).seg2('legB', (1.5, 4.8, 2.7))
-SOOT, SOOTL, BLK, ASH = _t('#38303c', '#94828c'), _t('#584c58', '#b4a0a4'), _t('#171424', '#443c54'), _t('#a8948c', '#fff0dc')
-coat = lambda p, n: mix(SOOT(p, n), SOOTL(p, n), smooth(6.4, 8.2, p[1]))
-BODY = blob([ball((0, 5.9, -1.4), (2.0, 2.2, 2.6), coat), ball((0, 6.0, 1.9), (2.1, 2.3, 2.6), coat), ball((0, 6.6, -3.1), (1.35, 1.5, 1.6), coat), tube([(0, 7.6, -3.4), (0, 8.35, -1), (0, 8.4, 1.6), (0, 7.4, 4.2)], [.4, .75, .75, .4], coat, 8, 8, 1, (1, 0, 0))], .2, 1300, 2, .05); a.add('body', BODY); T_ = tree_of(BODY)
-for q in (1, -1): # the stripe every one of them wears, from the throat to the back
-    L_ = Look((0, 5.6, -1.6), q * 82, 0); X = lambda P: [(q * x, y) for x, y in P]
-    for P, c_, li in ((((1.9, -2.3), (3.0, -.9), (2.5, .3), (.3, 1.9), (-2.2, 2.75), (-2.1, 2.3), (.1, .7), (1.5, -.7)), ASH, .05), (((1.95, -1.85), (2.75, -.8), (2.3, .1), (.2, 1.5), (-1.9, 2.55), (.2, .98), (1.7, -.5)), BLK, .1)): a.add('body', paint(X(P), L_, T_, c_, li, .7))
+# ------------------------------------------------------------------ Clean Sweep: a skunk that sweeps every chimney in the city for nothing. It stands on its hands to do it, and nobody complains
+a = Asset('CleanSweep').seg('body', (0, 3.9, -1.9)).seg('head', (0, 5.3, -3.0), 'body').seg('jaw', (0, 4.7, -4.9), 'head').seg('tail', (0, 5.6, 3.4), 'body').seg('tail2', (0, 9.0, 5.2), 'tail').seg('brush', (0, 12.2, 4.4), 'tail2').seg2('legF', (1.3, 3.6, -1.9)).seg2('legB', (1.5, 3.9, 2.3))
+SOOT, SOOTL, BLK, ASH = _t('#1c1a28', '#565064'), _t('#2c2838', '#706a7c'), _t('#0e0d18', '#343044'), _t('#b89c90', '#fff6e8')
+BODY = blob([ball((0, 4.7, -1.5), (1.9, 1.95, 2.2), SOOT), ball((0, 5.1, 1.5), (2.35, 2.45, 2.5), SOOT), ball((0, 5.4, -3.0), (1.3, 1.35, 1.3), SOOT), ball((0, 5.7, 3.2), (1.1, 1.1, 1.0), SOOT)], .19, 1100, 2, .05); a.add('body', BODY)
+HEAD = blob([ball((0, 5.9, -4.3), (1.62, 1.45, 1.5), SOOT), tube([(0, 5.7, -4.8), (0, 5.3, -6.0), (0, 5.05, -6.9)], [1.05, .68, .42], SOOT, 11, 6, 1, (1, 0, 0)), ball((.95, 5.3, -4.5), (.85, .8, .95), SOOT), ball((-.95, 5.3, -4.5), (.85, .8, .95), SOOT)], .14, 800, 2); a.add('head', HEAD)
+def stripe(sg, sh, rows, li=.17): # white fur from above: rows = [(z, x from, x to)...]
+    T = tree_of(sh); at = lambda x, z: Vector(R(T.ray_cast(B((x, 30, z)), B((0, -1, 0)))[0])) + Vector((0, li, 0)); G = [[at(x0 + (x1 - x0) * k / 4, z) - Vector((0, li * 1.3 if k in (0, 4) else 0, 0)) for k in range(5)] for z, x0, x1 in rows]; a.add(sg, grid(G, ASH, 60, to=(0, 1, 0)))
+stripe('head', HEAD, [(-6.3 + .3 * i, -w_, w_) for i, w_ in enumerate((.04, .16, .26, .36, .5, .66, .82, .95, 1.02, 1.05, 1.0))])
+for q in (1, -1): stripe('body', BODY, [(z, *sorted((q * x0, q * x1))) for z, x0, x1 in ((-3.6, .0, .75), (-2.9, .12, .95), (-2.1, .3, 1.15), (-1.2, .45, 1.35), (-.2, .52, 1.5), (.8, .55, 1.6), (1.8, .5, 1.55), (2.6, .36, 1.3), (3.3, .15, .9), (3.8, .0, .55))])
 q_ = random.Random(4)
-for q in (1, -1): # the skirt
-    for r_, (y0, y1, w, o_) in enumerate(((5.6, 2.5, .62, 2.05), (6.3, 3.9, .6, 2.12))):
-        for i in range(10): z = -2.6 + i * .66 + .3 * r_; e = 1 - ((z - .6) / 5.6) ** 2 * .55; d = q_.uniform(-.3, .3); a.add('body', plate([(-w * .8, .2), (w * .8, .2), (w, -(y0 - y1) * .4), (w * .4 + .2, -(y0 - y1) * .8), (.55, -(y0 - y1) + d), (-w * .2, -(y0 - y1) * .72), (-w, -(y0 - y1) * .36)], .3, (SOOT, BLK, SOOTL)[(i + r_) % 3] if r_ else (BLK, SOOT)[i % 2], rot(0, -q * 90, 0) @ rot(9 + 7 * r_, 0, 0) @ Matrix.Diagonal((q * -1.0, 1, 1)), (q * (o_ * e - .42), y0, z), .3, 30, (0, -.6)))
-SN = Limb([(0, 6.7, -4.2), (0, 6.2, -5.8), (0, 4.6, -7.4), (0, 2.6, -8.6), (0, 1.7, -9.1)], [1.35, 1.2, .8, .52, .42], (1, 0, 0), 1, 12)
-a.add('head', blob([ball((0, 6.75, -4.0), (1.35, 1.35, 1.4), SOOT), tube([SN.pos(i / 8) for i in range(9)], [SN.r(i / 8) for i in range(9)], lambda p, n: (BLK if p[1] < 2.3 else ASH if n[1] < -.1 and p[1] > 3.4 else SOOTL)(p, n), 12, 14, 1, (1, 0, 0))], .15, 760, 2, .1))
+for q in (1, -1): # long fur along its sides
+    for r_, (y0, y1, w, o_) in enumerate(((4.6, 1.8, .66, 2.15),)):
+        for i in range(8): z = -1.9 + i * .72 + .3 * r_; e = 1 - ((z - .9) / 5.2) ** 2 * .6; d = q_.uniform(-.25, .25); a.add('body', plate([(-w * .8, .2), (w * .8, .2), (w, -(y0 - y1) * .4), (w * .4 + .2, -(y0 - y1) * .8), (.55, -(y0 - y1) + d), (-w * .2, -(y0 - y1) * .72), (-w, -(y0 - y1) * .36)], .3, (SOOTL, SOOT, BLK)[(i + r_) % 3], rot(0, -q * 90, 0) @ rot(9 + 7 * r_, 0, 0) @ Matrix.Diagonal((q * -1.0, 1, 1)), (q * (o_ * e - .36), y0, z), .3, 30, (0, -.6)))
 for q in (1, -1):
-    a.add('head', ball((q * 1.08, 6.75, -5.0), (.2, .27, .26), INKD, None, 2), 'c'); a.add('head', ball((q * 1.2, 6.88, -5.14), .08, '#ffffff', None, 1), 'g'); a.add('head', tube([(q * .85, 7.18, -5.3), (q * 1.22, 7.22, -4.95), (q * 1.3, 7.0, -4.5)], [.06, .13, .05], BLK, 5, 4))
-    a.add('head', ball((q * 1.35, 8.0, -3.3), (.62, .66, .24), SOOT, rot(0, -q * 28, -q * 18), 2)); a.add('head', ball((q * 1.38, 7.98, -3.48), (.4, .44, .18), ROSE_, rot(0, -q * 28, -q * 18), 2))
-    a.add('head', ball((q * .22, 1.62, -9.32), .1, INKD, None, 1))
-a.add('tongue', tube([(0, 1.7, -9.0), (0, .95, -9.9), (0, .62, -11.0), (0, 1.0, -11.9)], [.15, .15, .14, .12], ROSE_, 6, 9, 1, (1, 0, 0)))
-for i in range(3): a.add('tongue', plate([(math.cos(j / 18 * math.tau) * (.72 if j % 2 else .3), math.sin(j / 18 * math.tau) * (.72 if j % 2 else .3)) for j in range(18)], .12, (CRM, CRMD, CRM)[i], rot(-20, 0, 0) @ rot(0, 0, i * 10), (0, .82 + .12 * i, -11.45 - .3 * i))) # for the narrow ones
-# neckerchief, and spare rods over the shoulder
-a.add('head', tube([(1.35, 6.4, -3.6), (.95, 5.4, -4.5), (0, 5.1, -4.8), (-.95, 5.4, -4.5), (-1.35, 6.4, -3.6), (-.9, 7.7, -2.9), (0, 8.1, -2.8), (.9, 7.7, -2.9), (1.35, 6.4, -3.6)], [.32] * 9, ROSE_, 7, 24, 1, (0, 1, .3)))
-for q in (1, -1): a.add('head', plate([(0, 0), (.75, -1.25), (.1, -1.6), (-.35, -1.0)], .2, ROSE_, rot(14, 0, q * 22), (q * .1, 5.1, -5.0)))
-for i in range(3): a.add('body', ring(2.55 + .1 * i, .19, (WDEL, WDE, WDEL)[i], (.15 * i, 6.1, .6 + .36 * i), rot(90, 0, 0) @ rot(0, 0, -8), 26, 5))
-for t in (20, 140, 250): a.add('body', ball((math.cos(math.radians(t)) * 2.7, 6.1 + math.sin(math.radians(t)) * 2.7, .95), (.34, .34, .62), BRS, None, 2), 'c')
-for f, z, zz in (('legF', -2.0, -2.4), ('legB', 2.7, 2.5)):
-    b = f == 'legB'; paint_ = (lambda p, n: mix(ASH(p, n), SOOT(p, n), smooth(3.3, 3.9, p[1]))) if not b else (lambda p, n: (BLK if p[1] < 1.3 else SOOT)(p, n))
-    a.add2(f, blob([ball((1.45, 4.7, z), (.95, 1.4, 1.15), SOOT), tube([(1.5, 4.6, z), (1.62, 2.6, z + (.1 if b else -.15)), (1.6, .75, zz)], [.9, .72, .62], paint_, 10, 8), ball((1.6, .55, zz - .2), (.78, .55, .9), paint_)], .15, 520, 2, .06))
-    if not b: a.add2(f, tube([(1.61, 2.15, z - .2), (1.61, 1.5, z - .26)], [.8, .78], BLK, 12, 1, 1, V3))
-    for x in (-.4, 0, .4): a.add2(f, tube([(1.6 + x, .6, zz - .8), (1.6 + x * 1.2, .5, zz - 1.45), (1.6 + x * .9, .1, zz - (1.3 if not b else 1.8))], [.2, .19, .03], CRM, 5, 5))
-CANE = [(0, 5.9, 3.6), (0, 6.8, 5.2), (0, 9.2, 5.6), (0, 11.4, 5.0), (0, 12.0, 4.5)]
-a.add('tail', tube([(0, 6.0, 3.2), (0, 6.6, 5.0), (0, 8.0, 5.6)], [1.1, .62, .34], SOOT, 10, 7, 1, (1, 0, 0))); a.add('tail', tube([(0, 7.4, 5.4), (0, 8.4, 5.65), (0, 9.3, 5.62)], [.26] * 3, WDEL, 8, 4, 1, (1, 0, 0))); a.add('tail2', tube([(0, 9.1, 5.62), (0, 10.6, 5.35), (0, 12.0, 4.7)], [.26] * 3, WDEL, 8, 6, 1, (1, 0, 0))); a.add('tail2', lathe([(.36, -.5), (.4, -.3), (.4, .3), (.36, .5)], BRS, 9, (0, 9.2, 5.6), rot(-2, 0, 0), 30), 'c')
-BM = rot(-14, 0, 0); BC = Vector((0, 12.2, 4.4))
-for r0, L, n, col, dz, w in ((.5, 4.5, 34, BLK, .12, .3), (.5, 3.5, 28, SOOT, -.14, .3), (.4, 2.4, 22, SOOTL, -.4, .27)): # three crowns of bristles
-    for i in range(n): t = (i + .5 * (dz < 0)) / n * math.tau; L_ = L * q_.uniform(.93, 1.05); d = Vector((math.cos(t), math.sin(t), 0)); a.add('brush', tube([tuple(BC + BM @ (d * r0 + Vector((0, 0, dz)))), tuple(BC + BM @ (d * L_ * .65 + Vector((0, 0, dz)))), tuple(BC + BM @ (d * L_ + Vector((0, 0, dz - .25))))], [w * .5, w, .04], col, 4, 2, .7, tuple(BM @ Vector((0, 0, 1)))))
-a.add('brush', lathe([(.02, -.75), (.5, -.7), (.78, -.35), (.78, .35), (.5, .6), (.02, .65)], BRS, 12, tuple(BC), BM @ rot(90, 0, 0), 40), 'c')
+    a.add('head', ball((q * .98, 6.05, -5.42), (.25, .32, .2), INKD, rot(0, -q * 28, 0), 2), 'c'); a.add('head', ball((q * 1.02, 6.2, -5.6), .1, '#ffffff', None, 1), 'g'); a.add('head', tube([(q * .62, 6.5, -5.5), (q * 1.05, 6.62, -5.3), (q * 1.45, 6.4, -4.95)], [.07, .15, .05], SOOTL, 5, 4))
+    a.add('head', ball((q * 1.4, 7.0, -3.8), (.6, .62, .26), SOOT, rot(0, -q * 28, -q * 24), 2)); a.add('head', ball((q * 1.42, 6.98, -3.98), (.38, .4, .18), ROSE_, rot(0, -q * 28, -q * 24), 2))
+    a.add('head', plate([(0, 0), (.75, -1.15), (.1, -1.5), (-.35, -.95)], .2, ROSE_, rot(14, 0, q * 22), (q * .1, 4.3, -4.1)))
+a.add('head', ball((0, 5.2, -7.15), (.34, .28, .28), ROSE_, None, 2), 'c'); a.add('jaw', ball((0, 4.72, -5.7), (.5, .26, .85), SOOTL, None, 2))
+a.add('head', tube([(1.35, 5.4, -3.2), (1.0, 4.5, -3.8), (0, 4.25, -4.0), (-1.0, 4.5, -3.8), (-1.35, 5.4, -3.2), (-.95, 6.5, -2.7), (0, 6.85, -2.6), (.95, 6.5, -2.7), (1.35, 5.4, -3.2)], [.3] * 9, ROSE_, 7, 22, 1, (0, 1, .3)))
+for f, x, z, zz in (('legF', 1.3, -1.9, -2.2), ('legB', 1.5, 2.3, 2.0)):
+    a.add2(f, blob([ball((x, 3.5, z), (.92, 1.25, 1.1), SOOT), tube([(x + .05, 3.4, z), (x + .15, 1.9, z + .1), (x + .12, .7, zz)], [.85, .66, .58], SOOT, 10, 6), ball((x + .12, .5, zz - .2), (.72, .5, .85), BLK)], .15, 420, 2, .06))
+    for k_ in (-.38, 0, .38): a.add2(f, tube([(x + .12 + k_, .52, zz - .75), (x + .12 + k_ * 1.2, .46, zz - 1.35), (x + .12 + k_ * .9, .1, zz - 1.65)], [.19, .17, .03], CRM, 5, 5))
+a.add('tail', tube([(0, 5.6, 2.9), (0, 6.3, 4.4), (0, 7.6, 5.1)], [1.05, .62, .34], SOOT, 10, 7, 1, (1, 0, 0))); a.add('tail', tube([(0, 7.2, 4.95), (0, 8.2, 5.22), (0, 9.1, 5.22)], [.26] * 3, WDEL, 8, 4, 1, (1, 0, 0))); a.add('tail2', tube([(0, 8.9, 5.22), (0, 10.6, 5.05), (0, 12.2, 4.5)], [.26] * 3, WDEL, 8, 6, 1, (1, 0, 0))); a.add('tail2', lathe([(.36, -.5), (.4, -.3), (.4, .3), (.36, .5)], BRS, 9, (0, 9.0, 5.2), rot(-2, 0, 0), 30), 'c')
+BM = rot(-14, 0, 0); BC = Vector((0, 12.2, 4.2))
+for r0, L, n, col, dz, w in ((.5, 4.6, 34, SOOT, .12, .3), (.5, 3.7, 28, SOOTL, -.14, .3), (.4, 2.5, 22, SOOT, -.4, .27)): # three crowns of bristles; the white stripe goes on through all of them
+    for i in range(n): t = (i + .5 * (dz < 0)) / n * math.tau; L_ = L * q_.uniform(.93, 1.05); d = Vector((math.cos(t), math.sin(t), 0)); a.add('brush', tube([tuple(BC + BM @ (d * r0 + Vector((0, 0, dz)))), tuple(BC + BM @ (d * L_ * .65 + Vector((0, 0, dz)))), tuple(BC + BM @ (d * L_ + Vector((0, 0, dz - .25))))], [w * .5, w, .04], ASH if d.y > .8 else col, 4, 2, .7, tuple(BM @ Vector((0, 0, 1)))))
+a.add('brush', lathe([(.02, -.75), (.5, -.7), (.78, -.35), (.78, .35), (.5, .6), (.02, .65)], WDE, 12, tuple(BC), BM @ rot(90, 0, 0), 40), 'c')
 out['CleanSweep'] = a
 
 # ------------------------------------------------------------------ Catwalk: a front half, a back half, and the way from one to the other

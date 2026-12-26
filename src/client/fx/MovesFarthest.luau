@@ -504,18 +504,25 @@ return function(kit: any): { [string]: Move }
 			return air * 3.2, 0
 		end,
 		CleanSweep = function(t, w, p, g)
-			-- the front end finds something, the back end does something about it. The two are not in contact
+			-- stands on its hands to sweep something high up, and walks on them too if it must. Then it looks round for applause: nobody near
 			local calm, s = 1 - w, w * sin(g)
 			local bob = legs("CleanSweep", PAIRS, w, g, p)
-			local round = t * 0.09 % 1
-			local scrub, sniff = hold(round, 0.45, 0.9, 7) * calm, hold(round, 0.02, 0.42, 7) * calm
-			p.body = A(w * sin(g * 2) * 1.5 + sin(t * 1.2) * 0.8, s * 3, s * 3)
-			p.head = A(sin(t * 1.2 - 0.5) * 2 - sniff * (3 + sin(t * 5.2) * 2) + w * (4 + sin(g * 2) * 3), sin(t * 0.7) * 17 * calm - s * 5, sin(t * 0.9) * 3)
-			p.tongue = T(0, 0, sin(t * 3.7) * 0.3 - sniff * 0.3) * A(sin(t * 3.7) * 6 + 4, sin(t * 2.6) * 13, 0)
-			local swish = sin(t * 2.3)
-			p.tail = A(-scrub * 7 + sin(t * 1.1) * 3 - w * 4, sin(t * 0.8) * 5 * calm, sin(t * 0.8) * 7 * (1 - scrub) + scrub * swish * 15 - s * 5)
-			p.tail2 = A(sin(t * 1.1 - 0.7) * 4 + w * sin(g * 2 - 0.8) * 4, 0, scrub * sin(t * 2.3 - 0.7) * 13 + sin(t * 0.8 - 0.7) * 6 - s * 5)
-			p.brush = A(sin(t * 1.4) * 4, 0, t * 34 % 360)
+			local round = t * 0.075 % 1
+			local up, look = hold(round, 0.34, 0.8, 5), hold(round, 0.84, 1, 12) * calm
+			local lean = up * 54
+			local raise = T(0, up * 0.6, up * 0.5) * A(-lean, up * sin(t * 1.1) * 4, up * sin(t * 1.7) * 3)
+			p.body = raise * A(w * sin(g * 2) * 1.5 + sin(t * 1.2) * 0.8, s * 3, s * 3)
+			-- the hind legs have no parent, or they would slide when it walks: here they go up with the body all the same
+			for side, name in { [1] = "legBR", [-1] = "legBL" } do
+				local from = Vector3.new(side * 1.5, 0, 4.2)
+				p[name] = CFrame.new(raise * from - from) * raise.Rotation * p[name] * A(up * (sin(t * 2.3 + side) * 8 - 8), 0, 0)
+			end
+			p.head = A(lean * 0.72 + sin(t * 1.2 - 0.5) * 2 + w * (sin(g * 2) * 3 - 2), (sin(t * 0.7) * 17 * (1 - up) + look * sin(t * 2.1) * 14) * calm - s * 5, sin(t * 0.9) * 3 + up * sin(t * 1.7) * -5)
+			p.jaw = A(-look * (4 + sin(t * 6) * 3) - math.max(0, sin(t * 0.9)) * 2, 0, 0)
+			local swish = sin(t * 2.4)
+			p.tail = A(up * 18 + sin(t * 1.1) * 3 - w * 4, sin(t * 0.8) * 5 * calm, sin(t * 0.8) * 7 * (1 - up) + up * swish * 14 - s * 5)
+			p.tail2 = A(up * 12 + sin(t * 1.1 - 0.7) * 4 + w * sin(g * 2 - 0.8) * 4, 0, up * sin(t * 2.4 - 0.7) * 12 + sin(t * 0.8 - 0.7) * 6 - s * 5)
+			p.brush = A(sin(t * 1.4) * 4, 0, sin(t * 0.9) * 16 + up * sin(t * 2.4 - 1.2) * 18)
 			return bob, 0
 		end,
 		Catwalk = function(t, w, p, g)
