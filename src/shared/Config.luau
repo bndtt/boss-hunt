@@ -105,6 +105,12 @@ local Config = {
 		{ id = "BassGorilla", name = "Bass Gorilla", hp = 1.71e33, absorb = 6.3e26, gold = 1.09e12 },
 		{ id = "VendingGolem", name = "Vending Golem", hp = 3.9e33, absorb = 2.7e27, gold = 1.41e12 },
 		{ id = "FinalBoss", name = "Final Boss", hp = 1.06e34, absorb = 6.4e27, gold = 2.1e12 },
+		{ id = "BunnySlippers", name = "Bunny Slippers", hp = 1.48e34, absorb = 6.7e27, gold = 2.7e12 },
+		{ id = "OddSock", name = "Odd Sock", hp = 4e34, absorb = 1.11e28, gold = 3.5e12 },
+		{ id = "SheetGhost", name = "Sheet Ghost", hp = 8.8e34, absorb = 1.77e28, gold = 4.6e12 },
+		{ id = "QuiltHippo", name = "Quilt Hippo", hp = 1.63e35, absorb = 2.8e28, gold = 6e12 },
+		{ id = "TeddyKnight", name = "Teddy Knight", hp = 3.8e35, absorb = 1.19e29, gold = 7.8e12 },
+		{ id = "UnderBed", name = "The Thing Under the Bed", hp = 1.01e36, absorb = 2.9e29, gold = 1.17e13 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -211,6 +217,12 @@ local Config = {
 			power = 7.6e26,
 			species = { "LuckyToken", "BitHound", "PrizeCrane", "BassGorilla", "VendingGolem" },
 			boss = "FinalBoss",
+		},
+		{
+			id = "Pillow",
+			power = 3.3e28,
+			species = { "BunnySlippers", "OddSock", "SheetGhost", "QuiltHippo", "TeddyKnight" },
+			boss = "UnderBed",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

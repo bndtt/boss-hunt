@@ -117,5 +117,11 @@ Palette.soul = {
 	BassGorilla = { asset = "SoulCartridge", scale = 0.8, sway = true },
 	VendingGolem = { asset = "SoulCartridge", scale = 0.8, sway = true },
 	FinalBoss = { asset = "SoulJoystick", scale = 0.72, sway = true },
+	BunnySlippers = { asset = "SoulWool", scale = 0.8, sway = true },
+	OddSock = { asset = "SoulWool", scale = 0.8, sway = true },
+	SheetGhost = { asset = "SoulWool", scale = 0.8, sway = true },
+	QuiltHippo = { asset = "SoulWool", scale = 0.8, sway = true },
+	TeddyKnight = { asset = "SoulWool", scale = 0.8, sway = true },
+	UnderBed = { asset = "SoulNightlight", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

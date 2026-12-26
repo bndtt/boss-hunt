@@ -36,6 +36,7 @@ Storm: `BottleImp`, `CaptainGull`, `ThunderRay`, `HollowDiver`, `LighthouseCrab`
 Sugar: `DangoTrio`, `BurntTaiyaki`, `BobaTortoise`, `CaneFlamingo`, `CookieShogun`, boss `BirthdayBehemoth`.
 Amber: `EggRaptor`, `MossAnkylo`, `AmberPtero`, `BloomTops`, `Cloudneck`, boss `FossilTyrant`.
 Arcade: `LuckyToken`, `BitHound`, `PrizeCrane`, `BassGorilla`, `VendingGolem`, boss `FinalBoss`.
+Pillow: `BunnySlippers`, `OddSock`, `SheetGhost`, `QuiltHippo`, `TeddyKnight`, boss `UnderBed`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.

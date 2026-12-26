@@ -1,6 +1,6 @@
 # Building a new region
 
-How regions 6 to 12 were made on 2026-12-25, one after the other by one agent. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best example to copy: the Giant's Garden (`*garden*`), the newest. New creature files start with `from sculpt import *`, which brings every shared helper.
+How regions 6 to 17 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: the Pillow Kingdom (`*pillow*`), the newest, and the Midnight Arcade (`*arcade*`) for a night with neon. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
@@ -31,10 +31,14 @@ Steps from one creature to the next, starting at the boss before. Not simulated;
 | absorb x | 1.05 | 1.65 | 1.6 | 1.6 | 4.2 | 2.4 |
 | gold x | 1.3 | 1.3 | 1.3 | 1.3 | 1.3 | 1.5 |
 
-Power lock: x43 the region before. Number names go up to Dc (`ui/Format.luau`), which lasts until about region 20.
+Power lock: x43 the region before. Number names go up to Qid (`ui/Format.luau`), which lasts until about region 25.
 
 ## Traps
 - **Haze does nothing without a Sky object** (Roblox ignores the whole Atmosphere). So `air`, `decay`, `haze` and `density` only work in a region whose mood has `sky = "paper"` (plain white) or `"day"` (the usual blue). Every other region was made to look right with perfectly clear air: in the Forest haze would even hide the palace on the summit. **Real fog = `"paper"` with a mid-grey `air` (166, 176, 182), haze 4, density 0.42** (Storm Isles); with `"day"` the same fog turns blue and looks like Underwater.
+- **The sky takes the colour of the haze** with `sky = "paper"`: pink (Sugar), gold (Amber), grey fog (Storm). Try it live with `tools/region_mood.py`; brightness 1.1 to 2, or whites burn out.
+- **Material `t` is only 22% see-through:** toys behind a pane can't be seen (leave the pane out), and a beam of light becomes a solid cone (leave it out too).
+- A colour function made in a loop uses the loop's last value: bind it, `lambda p, n, q=q: ...`.
+- Nearly straight limbs snap: give them a real elbow or knee.
 - **Repeated pieces decide the weight:** cliffs 1,200 to 1,450 triangles, ledge 550 to 700, far pieces 400 to 1,000. `ball(sub=1)` is 20 to 80 triangles, `sub=2` 80 to 320.
 - Ground, path and stairs come out much brighter than written: the path below 190, stairs' light colour below 190.
 - Far pieces stand close behind the cliffs and are turned at random: anything reaching more than about 27 to the side sticks into the play area.
