@@ -140,7 +140,7 @@ def rail(x, tilt):
 region_kit.stairs(S, ('#1c4c78', '#3c78a8'), ('#a8741c', '#d8a440'), ('#6a4634', '#a0765a'), rail)
 
 # ---- far off: rice mountains, and towers nobody has ever seen the lid of
-RCE = lambda p, n: mix(_t('#c09880', '#f0d8bc', .3)(p, n), rgb('#d89880'), .35 * smooth(20, -6, p[1]))
+RCE = lambda p, n: mix(_t('#d0a88c', '#fceed8', .3)(p, n), rgb('#d89880'), .35 * smooth(20, -6, p[1]))
 def peak(nm, x, H, w, d, z=0, turn=0):
     """A rice ball as large as a mountain: a rounded triangle, a strip of seaweed at its foot."""
     O = [(-1, .1), (-1.0, .2), (-.62, .66), (-.3, .95), (0, 1.0), (.3, .95), (.62, .66), (1.0, .2), (1, .1), (.86, 0), (-.86, 0), (-1, .1)]; m = rot(0, turn, 0); P = lambda px, py, k, t: Vector((x, -8, z)) + m @ Vector((px * w * k, (H + 8) * (.45 + (py - .45) * k), d * t))
