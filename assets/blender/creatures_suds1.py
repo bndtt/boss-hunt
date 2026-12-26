@@ -37,6 +37,8 @@ adds(h, 'gust', [curl((0, HY + .5, -6.3), (0, .12, -1), 3.6, .95, (0, 1, 0), .34
 out['HareDryer'] = h
 
 # ------------------------------------------------------------------ Tap Dancer: hot on the left, cold on the right, and both feet in time. Has never once been turned off
+_CH = CHROME
+def CHROME(p, n): return tuple(x ** 1.25 * .84 for x in _CH(p, n)) # darker than other chrome: it dances on a pale floor
 d = Asset('TapDancer').seg('body', (0, 6.6, 0)).seg('neck', (0, 10.6, 0), 'body').seg('head', (0, 15.0, -2.3), 'neck').seg('drip', (0, 12.2, -4.6), 'head').seg2('arm', (1.3, 9.6, 0), 'body').seg2('hand', (4.0, 8.4, -.4), 'arm').seg2('leg', (.85, 6.0, 0)).seg2('shin', (.95, 3.45, -1.25), 'leg')
 d.add('body', lathe([(.02, 5.4), (.9, 5.4), (1.25, 5.8), (1.15, 6.3), (.95, 6.7), (1.05, 7.2), (1.55, 8.4), (1.75, 9.3), (1.6, 10.0), (1.2, 10.35), (.02, 10.4)], CHROME, 22, (0, 0, 0), None, 60), 'c')
 for i in range(3): d.add('body', ring(1.12 + .1 * i, .26, RASP, (0, 6.55 + .42 * i, 0), None, 20, 6)) # a cummerbund
@@ -53,7 +55,7 @@ for q, sg, col, dot in ((1, 'R', SKYB, IVOR), (-1, 'L', CORAL, IVOR)):
     E_, H_ = Vector((q * 4.0, 8.0, -.2)), Vector((q * 5.6, 10.4, -1.2)); d.segs['hand' + sg]['pivot'] = tuple(E_); d.add('hand' + sg, ball(tuple(E_), .62, CHROME, None, 2), 'c'); d.add('hand' + sg, tube([tuple(E_), tuple(E_.lerp(H_, .5) + Vector((q * .2, -.15, 0))), tuple(H_)], [.46, .4, .44], CHROME, 12, 5, 1, V3), 'c'); put(d, 'hand' + sg, knob(tuple(H_ + (H_ - E_).normalized() * .35), 1.5, col, turn_to((H_ - E_) + Vector((0, .6, -1.6))), dot))
     d.add('leg' + sg, tube([(q * .8, 6.0, 0), (q * .95, 4.8, -.8), (q * .95, 3.45, -1.25)], [.6, .46, .42], PATENT, 12, 6, 1, V3), 'c'); d.add('shin' + sg, ball((q * .95, 3.45, -1.25), .5, CHROME, None, 2), 'c'); d.add('shin' + sg, tube([(q * .95, 3.45, -1.25), (q * 1.0, 2.1, -.45), (q * 1.0, .9, .1)], [.42, .4, .5], PATENT, 12, 6, 1, V3), 'c')
     d.add('shin' + sg, blob([ball((q * 1.0, .72, .25), (.62, .6, .8), IVOR), tube([(q * 1.0, .75, .2), (q * 1.1, .5, -1.0), (q * 1.2, .42, -2.2)], [.6, .56, .5], PATENT, 9, 6, .8)], .1, 420, 1), 'c'); d.add('shin' + sg, plate([(-.42, .8), (-.6, -.2), (-.62, -2.0), (-.3, -2.8), (.3, -2.8), (.62, -2.0), (.6, -.2), (.42, .8)], .16, CHROME, rot(90, 0, 0), (q * 1.1, .08, 0), 0), 'c')
-out['TapDancer'] = d
+out['TapDancer'] = d; CHROME = _CH
 
 # ------------------------------------------------------------------ Comb Jelly: wears a shower cap, because her hair is never quite finished
 j = Asset('CombJelly'); Y = 13.2; j.seg('cap', (0, Y, 0)).seg('frill', (0, Y - .5, 0), 'cap').seg('bow', (0, Y + 4.4, -2.2), 'cap')

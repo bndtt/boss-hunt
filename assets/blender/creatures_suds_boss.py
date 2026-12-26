@@ -1,11 +1,5 @@
-"""The Rubber Duchess: rules Sudsea, has never been wet.   blender -b --factory-startup --python-exit-code 1 -P assets/blender/creatures_suds_boss.py [-- look back]"""
-import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from sculpt import *
-from suds_kit import *
-from suds_kit import _t
+"""The Rubber Duchess: rules Sudsea, has never been wet. Run from creatures_suds2.py."""
 from world_kit import tree_of, Look, paint, stroke
-out = {}
-BG = (.36, .68, .68)
 b = Asset('RubberDuchess'); b.seg('skirt', (0, 2, 0)).seg('body', (0, 6, 2)).seg('head', (0, 25, -5), 'body').seg('jaw', (0, 32.2, -18.5), 'head').seg('wig', (0, 41.5, -6), 'head').seg('ship', (0, 56.5, -3.5), 'wig').seg('pearls', (0, 25, -5), 'body').seg2('lid', (5.6, 37.6, -16.6), 'head').seg2('curl', (11.6, 41, -6.4), 'head').seg2('wing', (18.6, 21, -3), 'body').seg('fan', (27.6, 23.6, -14.6), 'wingR').seg('tail', (0, 20, 19), 'body')
 for n_, p in (('A', (-20, 5, -21)), ('B', (3, 4.6, -29)), ('C', (24, 5, -16))): b.seg('duck' + n_, p)
 for n_, p in (('A', (-30, 20, -8)), ('B', (29, 33, 4)), ('C', (-24, 38, 8)), ('D', (22, 12, -22))): b.seg('bub' + n_, p)
@@ -83,4 +77,3 @@ adds(b, 'skirt', fizz(SP, 4))
 for n_, k, y, tr in (('A', 2.5, 3.0, 24), ('B', 2.1, 2.2, -8), ('C', 2.3, 3.0, -34)): p = b.segs['duck' + n_]['pivot']; put(b, 'duck' + n_, duck((p[0], y + 2.6, p[2]), k, rot(0, tr, 0), DUCK, .9))
 for n_, r in (('A', 3.4), ('B', 2.6), ('C', 2.0), ('D', 1.7)): put(b, 'bub' + n_, bubble(b.segs['bub' + n_]['pivot'], r, 3 if r > 2.2 else 2))
 resize(b, list(b.order), .95, (0, 0, 0), (0, 0, 0)); out['RubberDuchess'] = b
-finish(out, dict(RubberDuchess=66), sys.argv, BG)

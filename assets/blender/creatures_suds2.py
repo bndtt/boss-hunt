@@ -1,4 +1,4 @@
-"""Sudsea's two strongest.   blender -b --factory-startup --python-exit-code 1 -P assets/blender/creatures_suds2.py [-- look back MolarBear]"""
+"""Sudsea's two strongest, and its boss out of creatures_suds_boss.py.   blender -b --factory-startup --python-exit-code 1 -P assets/blender/creatures_suds2.py [-- look back MolarBear]"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from sculpt import *
 from suds_kit import *
@@ -79,4 +79,5 @@ for off, col, r in ((-1.0, CORAL, .98), (0, IVOR, 1.12), (1.0, MINT, .98)):
 put(b, 'brush', brush((.6, 13.75, -14.9), 19, CORAL, rot(-20, 0, 3), [IVOR, TURQ, IVOR], 1.5))
 br = Vector((8.6, 16.6, -15.7)); adds(b, 'brush', [suds([(7.4, 16.4, -15.6, .9), (8.6, 16.8, -15.8, 1.15), (9.7, 16.3, -15.6, .8)], .22, 260)] + fizz([(6.6, 17.3, -15.4, .4), (9.4, 17.9, -15.9, .5), (10.4, 17.2, -15.3, .32), (8.0, 18.3, -15.3, .3)], 3))
 out['MolarBear'] = b
-finish(out, dict(TerryDactyl=22, MolarBear=24), sys.argv, BG)
+exec(compile((pathlib.Path(__file__).parent / 'creatures_suds_boss.py').read_text(), 'creatures_suds_boss.py', 'exec'))
+finish(out, dict(TerryDactyl=22, MolarBear=24, RubberDuchess=66), sys.argv, BG)
