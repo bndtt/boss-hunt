@@ -33,7 +33,7 @@ def bolt(p0, p1, w, col=BOLTC, k=2, side=(1, 0, 0), th=None, slant=.62):
     bm.faces.new(G[0]); bm.faces.new(G[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bm.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
     return Shape(bm, col, 15)
-def curl(p0, d, L, r, u, w, col=CLOUDW, turns=1.15, bend=.12, seg=6, n=22, flat=.42, start=.35):
+def curl(p0, d, L, r, u, w, col=CLOUDW, turns=1.15, bend=.12, seg=6, n=22, flat=.2, start=.35):
     """A gust as it is drawn: a band that runs from p0 along d and rolls up towards u at its end."""
     p0, d, u = Vector(p0), Vector(d).normalized(), Vector(u); u = (u - d * u.dot(d)).normalized(); P = [p0, p0 + d * L * .35 - u * L * bend, p0 + d * L * .72 - u * L * bend * .5]; c = p0 + d * L + u * r; m = 9
     for i in range(m + 1): a = i / m * turns * math.tau; k = r * (1 - .66 * i / m); P.append(c + d * math.sin(a) * k - u * math.cos(a) * k)
