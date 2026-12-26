@@ -154,8 +154,8 @@ def quill(p0, p1, w, bend=(0, 0, 0), side=(1, 0, 0), col=PAPER, tip=INKB, n=10, 
     for q in (1, -1):
         for i in range(int(n * .2), n):
             u, v = i / n, (i + 1) / n; f = lambda x: w * (math.sin(min(1, max(0, (x - .16) / .84)) ** .62 * math.pi) ** .7 if .16 < x < 1 else 0); a, b = C[i], C[i + 1]; notch = .72 if (i + (q > 0)) % cut == 0 else 1; ea, eb = a + s * q * f(u) * notch + T(i) * f(u) * .35, b + s * q * f(v) + T(i + 1) * f(v) * .35
-            for sg in (1, -1): F_.append(facing([a, b, eb, ea], s.cross(T(i)) * sg))
-    lo = (p0 - p1).normalized(); return out + [sheet([f for f in F_ if (f[1] - f[0]).cross(f[2] - f[0]).length > 1e-6], lambda p, nn, o=p0, d=(p1 - p0) / L: mix(col(p, nn), tip(p, nn), smooth(.56, .8, (Vector(p) - o).dot(d) / L)), 60)] + ([lathe([(.02, 0), (L * .022, L * .05), (L * .018, L * .1), (.02, L * .11)], BRASS, 6, tuple(p0 + lo * L * .06), turn_to(-lo))] if nib else [])
+            o = s.cross(T(i)).normalized(); F_.append([facing([x + o * sg * L * .002 for x in (a, b, eb, ea)], o * sg) for sg in (1, -1)])
+    lo = (p0 - p1).normalized(); return out + [sheet([f[j] for f in F_ if (f[j][1] - f[j][0]).cross(f[j][2] - f[j][0]).length > 1e-6], lambda p, nn, o=p0, d=(p1 - p0) / L: mix(col(p, nn), tip(p, nn), smooth(.56, .8, (Vector(p) - o).dot(d) / L)), 60) for j in (0, 1)] + ([lathe([(.02, 0), (L * .022, L * .05), (L * .018, L * .1), (.02, L * .11)], BRASS, 6, tuple(p0 + lo * L * .06), turn_to(-lo))] if nib else [])
 def lantern(at, r, h, glow=GLOW2, metal=BRASS2, seg=6, m=None, hook=True):
     """A lantern hanging from `at`. Returns (matte shapes, glowing shapes)."""
     m = m or Matrix.Identity(3); P = P_(at, m); y0 = -h; L = lambda pr, c, hd=30: lathe([(a * r, y0 + b * h) for a, b in pr], c, seg, at, m, hd); M = [L([(.02, 0), (.86, 0), (1.0, .05), (.92, .12), (.02, .12)], metal), L([(.02, .74), (1.04, .74), (1.1, .78), (.62, .93), (.3, .97), (.02, 1.0)], metal)] + [pole(tuple(P(math.cos(a) * r * .86, y0 + .1 * h, math.sin(a) * r * .86)), tuple(P(math.cos(a) * r * .86, y0 + .76 * h, math.sin(a) * r * .86)), r * .07, metal, 4) for a in [i / seg * math.tau for i in range(seg)]]

@@ -6,9 +6,9 @@ from post_kit import _t, _open
 out = {}
 
 # ------------------------------------------------------------------ Overdue Bill: a pelican with a mail bag for a beak. It means to deliver all of this tonight. It meant to last night, too
-b = Asset('OverdueBill').seg('body', (0, 12.0, .4)).seg('neck', (0, 14.0, -1.4), 'body').seg('head', (0, 18.0, -3.0), 'neck').seg('bag', (0, 16.9, -3.6), 'head').seg2('wing', (2.2, 14.6, .2), 'body').seg2('tip', (9.2, 17.4, -.4), 'wing*').seg('tail', (0, 9.4, 2.8), 'body').seg2('foot', (1.3, 9.4, -.2), 'body')
+b = Asset('OverdueBill').seg('body', (0, 12.0, .4)).seg('neck', (0, 14.0, -1.4), 'body').seg('head', (0, 18.0, -3.0), 'neck').seg('bag', (0, 16.9, -3.6), 'head').seg2('wing', (2.2, 14.6, .2), 'body').seg2('tip', (8.2, 17.8, -.5), 'wing*').seg('tail', (0, 9.4, 2.8), 'body').seg2('foot', (1.3, 9.4, -.2), 'body')
 for q in 'RL': b.segs['tip' + q]['parent'] = 'wing' + q
-for i in range(3): b.seg('mail' + 'ABC'[i], (0, 14.6 - .6 * i, -6.4 - 1.6 * i), 'bag')
+for i in range(3): b.seg('mail' + 'ABC'[i], ((0, 10.4, -9.4), (0, 11.6, -7.6), (0, 13.0, -6.0))[i], 'bag')
 FEA, FEA2, BILL, BILL2, FOOTC = _t('#b89a78', '#fff2d6', .34), _t('#a08468', '#ecd2a8', .36), _t('#c8720c', '#ffc648'), _t('#a8241c', '#ff6a44'), _t('#c4560c', '#ff9c3c')
 b.add('body', blob([tube([(0, 8.8, 3.0), (0, 10.6, 1.4), (0, 13.0, -.6), (0, 14.6, -1.2)], [1.3, 2.9, 2.9, 1.7], FEA, 16, 10, 1, (1, 0, 0)), ball((0, 11.4, -.4), (2.7, 2.8, 2.4), FEA)], .26, 760, 4))
 b.add('neck', blob([tube([(0, 13.2, -1.2), (0, 15.0, -2.2), (0, 16.6, -1.8), (0, 18.0, -2.8)], [1.9, 1.35, 1.15, 1.3], FEA, 12, 10, 1, (1, 0, 0))], .2, 380, 3)); b.add('head', blob([ball((0, 18.4, -3.5), (1.65, 1.6, 1.9), FEA), ball((0, 18.0, -4.8), (1.15, 1.0, 1.0), FEA)], .16, 420, 3)); [b.add('head', tube([(x, 19.6, -3.0), (x * 1.6, 20.6, -2.2), (x * 2.4, 20.9, -1.0)], [.26, .2, .03], FEA2, 5, 5)) for x in (-.4, 0, .4)]
@@ -20,22 +20,24 @@ for q in (1, -1):
     b.add('head', ball((q * 1.38, 18.7, -4.1), (.3, .66, .62), BILL, rot(0, q * -22, 0), 2)); b.add('head', ball((q * 1.6, 18.7, -4.3), (.2, .38, .36), INKC, rot(0, q * -22, 0), 2)); b.add('head', ball((q * 1.72, 18.92, -4.54), .11, '#ffffff', None, 1)); b.add('head', tube([(q * 1.0, 19.36, -4.9), (q * 1.62, 19.42, -4.2), (q * 1.7, 19.1, -3.4)], [.08, .24, .08], FEA2, 5, 5))
 # the bag: leather, hanging in the lower beak, open on top. The mouth no longer shuts
 BM = rot(-13, 0, 0); BP = Vector((0, 16.9, -3.6)); bg = lambda u, x, y: BP + BM @ (bill(u, x, y) - BP)
-def sack(u, a): d = 4.5 * math.sin(min(1, .14 + u * .92) * math.pi) ** .75; w = 1.3 * (1 - .3 * u) + 1.35 * math.sin(min(1, .1 + u) * math.pi); s = max(0, math.sin(a)); return bg(u * L_ * .98, math.cos(a) * (w * (.62 + .38 * s) if s else w * .62), -.5 - d * s ** .8)
+def sack(u, a): d = 4.9 * math.sin(min(1, .14 + u * .9) * math.pi) ** .7; w = (1.2 + 1.35 * math.sin(min(1, .1 + u) * math.pi)) * (1 - .8 * max(0, u - .8) / .2); s = max(0, math.sin(a)); return bg(u * L_ * .98, math.cos(a) * w * (1 + .22 * s), -.5 - d * s ** .8)
 b.add('bag', loft([[sack(u, a) for a in [math.pi * i / 10 for i in range(11)]] for u in [i / 10 for i in range(11)]], LEATH, 60)); RT = [sack(i / 8, 0) for i in range(9)]; [b.add('bag', tube([(p.x * q, p.y, p.z) for p in RT], [.3] * 9, BILL, 6, 12)) for q in (1, -1)]
 for u in (.3, .66): # two straps with brass buckles
-    b.add('bag', tube([sack(u, math.pi * i / 10) * 1.0 + (sack(u, math.pi * i / 10) - bg(u * L_, 0, -1)).normalized() * .1 for i in range(11)], [.42] * 11, LEATH2, 6, 14, .4, BD)); p = sack(u, math.pi / 2); adds(b, 'bag', [ball(tuple(sack(u, math.pi / 2 + q * .62) + (sack(u, math.pi / 2 + q * .62) - bg(u * L_, 0, -1)).normalized() * .24), (.42, .42, .42), BRASS, None, 1) for q in (1, -1)])
+    b.add('bag', tube([sack(u, math.pi * i / 10) * 1.0 + (sack(u, math.pi * i / 10) - bg(u * L_, 0, -1)).normalized() * .02 for i in range(11)], [.34] * 11, LEATH2, 6, 14, 1, BD)); p = sack(u, math.pi / 2); adds(b, 'bag', [ball(tuple(sack(u, math.pi / 2 + q * .62) + (sack(u, math.pi / 2 + q * .62) - bg(u * L_, 0, -1)).normalized() * .24), (.42, .42, .42), BRASS, None, 1) for q in (1, -1)])
 for q in (1, -1): N = (sack(.48, math.pi / 2 - q * 1.02) - bg(.48 * L_, 0, -1.2)).normalized(); adds(b, 'bag', wax(tuple(sack(.48, math.pi / 2 - q * 1.02) + N * .02), 1.0, face(N, -BD), 'h', WAX, 12, q))
-for i, (u, x, y, rz, k) in enumerate(((2.6, -.5, 1.0, 16, 1.0), (5.2, .5, 1.1, -14, 1.05), (7.8, -.2, .9, 6, .9))): m = BM @ rot(-38, 0, rz) @ rot(0, (24, -30, 10)[i], 0); adds(b, 'mail' + 'ABC'[i], letter(tuple(bg(u, x, y - .3)), 3.4 * k, 2.6 * k, .24, m, (PAPER, INKL, PAPER)[i], (PAPER2, INKB, PAPER2)[i], None, .1, False, None, i != 1)); adds(b, 'mail' + 'ABC'[i], wax(tuple(P_(bg(u, x, y - .3), m)(0, .1, -.2)), .42, m, None, WAX, 9))
+BD2, BU2 = BM @ BD, BM @ BU
+for i, (u, x, y, rz, k, c, f) in enumerate(((9.0, .1, -.1, 5, .74, PAPER, PAPER2), (7.6, -.3, .3, -9, .94, INKL, INKB), (6.2, .3, .2, 8, 1.06, PAPER, PAPER2), (4.8, -.2, .1, -5, 1.1, KRAFT, KRAFT2), (3.4, .2, -.1, 6, 1.0, PAPER, PAPER2))): # filed, more or less
+    m = face((BD2 * .9 + BU2 * .3).normalized(), BU2) @ rot(0, 0, rz); sg = 'mail' + 'AABBC'[i]; b.add(sg, box(tuple(bg(u, x, y)), (4.9 * k, 3.4 * k, .22), c, m)); P = P_(bg(u, x, y), m); b.add(sg, mark([(-2.4 * k, 1.66 * k), (2.4 * k, 1.66 * k), (0, -.2 * k)], tuple(P(0, 0, -.14)), m, 1, f)); adds(b, sg, wax(tuple(P(0, 0, -.12)), .5, m, None, WAX, 9))
 # wings held up against the night, and their feathers are the rim of a letter: red, cream, blue
-def wingbone(u): C = [(2.0, 14.0, .2), (5.2, 16.4, -.3), (9.2, 17.6, -.5), (13.0, 17.2, .1), (16.2, 15.2, 1.0)]; return catmull(C, 40)[int(max(0, min(1, u)) * 40)]
+def wingbone(u): C = [(2.0, 14.0, .2), (4.9, 16.5, -.3), (8.2, 17.8, -.5), (11.4, 17.4, .1), (13.9, 15.6, 1.0)]; return catmull(C, 40)[int(max(0, min(1, u)) * 40)]
 def feather(root, ang, L, w, col, lift, back=.42): # hangs from the bone, turned outwards by ang
     d = Vector((math.sin(math.radians(ang)), -math.cos(math.radians(ang)) * math.cos(back), math.cos(math.radians(ang)) * math.sin(back))).normalized(); N = Vector((0, -math.sin(back), -math.cos(back))); N = (N - d * N.dot(d)).normalized(); m = face(N, -d); return plate([(x * w, -y * L) for x, y in ((-.34, -.02), (-.5, .4), (-.5, .82), (-.3, .96), (0, 1.0), (.3, .96), (.5, .82), (.5, .4), (.34, -.02))], .16, col, m, tuple(root + N * lift))
 AIR = (INKB, FEA, WAX, FEA)
 for i in range(16):
-    u = (i + .3) / 15.5; sg = 'wingR' if u < .5 else 'tipR'; L = 5.2 + 2.2 * math.sin(min(1, u * 1.1) * math.pi / 2) - 1.6 * max(0, u - .85) * 6; f = feather(wingbone(u), 4 + 62 * max(0, u - .25) ** 1.25 * 1.2, L, 1.42, AIR[i % 4], .02 * (i % 2)); b.add(sg, f); b.add(sg[:-1] + 'L', mirror(f))
+    u = (i + .3) / 15.5; sg = 'wingR' if u < .5 else 'tipR'; L = 5.2 + 2.2 * math.sin(min(1, u * 1.1) * math.pi / 2) - 1.6 * max(0, u - .85) * 6; f = feather(wingbone(u), 4 + 54 * max(0, u - .25) ** 1.25 * 1.2, L, 1.3, AIR[i % 4], .02 * (i % 2)); b.add(sg, f); b.add(sg[:-1] + 'L', mirror(f))
 for i in range(11):
     u = (i + .3) / 10.6; sg = 'wingR' if u < .5 else 'tipR'
-    for lift in (.3, -.3): f = feather(wingbone(u), 4 + 58 * max(0, u - .25) ** 1.25 * 1.2, 2.9 - .5 * u, 1.7, FEA if i % 2 else FEA2, lift); b.add(sg, f); b.add(sg[:-1] + 'L', mirror(f))
+    for lift in (.3, -.3): f = feather(wingbone(u), 4 + 50 * max(0, u - .25) ** 1.25 * 1.2, 2.9 - .5 * u, 1.5, FEA if i % 2 else FEA2, lift); b.add(sg, f); b.add(sg[:-1] + 'L', mirror(f))
 for sg, u0, u1 in (('wing', 0, .52), ('tip', .48, 1)): t = tube([tuple(wingbone(u0 + (u1 - u0) * i / 5)) for i in range(6)], [1.15 - .7 * (u0 + (u1 - u0) * i / 5) for i in range(6)], FEA, 9, 8); b.add2(sg, t)
 for i in range(5): f = feather(Vector((0, 9.9, 2.4)), (i - 2) * 20, 3.6, 1.3, AIR[(i + 2) % 4], .03 * (i % 2), 1.0); b.add('tail', f)
 for q, sg in ((1, 'R'), (-1, 'L')):
