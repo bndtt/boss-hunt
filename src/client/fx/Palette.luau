@@ -237,5 +237,11 @@ Palette.soul = {
 	PrimateCollection = { asset = "SoulPalette", scale = 0.8, sway = true },
 	PopEasel = { asset = "SoulPalette", scale = 0.8, sway = true },
 	StillAlive = { asset = "SoulLobster", scale = 0.72, sway = true },
+	GrassHopper = { asset = "SoulOrangery", scale = 0.8, sway = true },
+	BoxJellyfish = { asset = "SoulOrangery", scale = 0.8, sway = true },
+	PrivetDetective = { asset = "SoulOrangery", scale = 0.8, sway = true },
+	LawnMoa = { asset = "SoulOrangery", scale = 0.8, sway = true },
+	Yewnicorn = { asset = "SoulOrangery", scale = 0.8, sway = true },
+	DeadEnd = { asset = "SoulMaze", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

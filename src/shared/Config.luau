@@ -225,6 +225,12 @@ local Config = {
 		{ id = "PrimateCollection", name = "Primate Collection", hp = 6.9e72, absorb = 6.7e59, gold = 8.9e26 },
 		{ id = "PopEasel", name = "Pop Goes the Easel", hp = 1.59e73, absorb = 2.8e60, gold = 1.15e27 },
 		{ id = "StillAlive", name = "Still Alive", hp = 4.3e73, absorb = 6.8e60, gold = 1.73e27 },
+		{ id = "GrassHopper", name = "Grass Hopper", hp = 6e73, absorb = 7.1e60, gold = 2.2e27 },
+		{ id = "BoxJellyfish", name = "Box Jellyfish", hp = 1.63e74, absorb = 1.18e61, gold = 2.9e27 },
+		{ id = "PrivetDetective", name = "Privet Detective", hp = 3.6e74, absorb = 1.88e61, gold = 3.8e27 },
+		{ id = "LawnMoa", name = "Lawn Moa", hp = 6.6e74, absorb = 3e61, gold = 4.9e27 },
+		{ id = "Yewnicorn", name = "Yewnicorn", hp = 1.52e75, absorb = 1.27e62, gold = 6.4e27 },
+		{ id = "DeadEnd", name = "The Dead End", hp = 4.1e75, absorb = 3e62, gold = 9.6e27 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -451,6 +457,12 @@ local Config = {
 			power = 3.7e59,
 			species = { "PointTaken", "Shortcuttle", "Pollygon", "PrimateCollection", "PopEasel" },
 			boss = "StillAlive",
+		},
+		{
+			id = "Hedge",
+			power = 1.59e61,
+			species = { "GrassHopper", "BoxJellyfish", "PrivetDetective", "LawnMoa", "Yewnicorn" },
+			boss = "DeadEnd",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
