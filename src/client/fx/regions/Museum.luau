@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "museum", back = 214, up = -1, scale = 1.5 },
 	gate = { asset = "MuseumGate", lit = rgb(255, 206, 110) },
-	mood = { sky = "paper", ambient = rgb(158, 152, 160), outdoor = rgb(152, 150, 164), air = rgb(20, 58, 146), decay = rgb(90, 120, 220), haze = 3, density = 0.31, clock = 13.4, brightness = 1.35 },
+	mood = { sky = "paper", ambient = rgb(158, 152, 160), outdoor = rgb(152, 150, 164), air = rgb(15, 43, 118), decay = rgb(90, 120, 220), haze = 3, density = 0.31, clock = 13.4, brightness = 1.35 },
 }
