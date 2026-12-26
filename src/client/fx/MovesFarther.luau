@@ -643,5 +643,146 @@ return function(kit: any): { [string]: Move }
 			end
 			return 0.5 + sin(swim * 2) * 0.5, 0
 		end,
+		SnailMail = function(t, w, p, g)
+			-- first the head goes, then the rest of it follows, then one more stamp comes off the roll
+			local calm = 1 - w
+			local reach = w * sin(g)
+			p.foot = T(0, 0, -w * sin(g - 0.7) * 0.4) * A(sin(t * 0.8) * 0.6 * calm + w * sin(g - 0.9) * 1.6, w * sin(g * 0.5) * 3, 0)
+			local round = t * 0.07 % 1
+			local shy = wave(round, 0.34, 0.5) * calm
+			p.neck = A(-reach * 9 + sin(t * 0.8) * 3 * calm + shy * 9, sin(t * 0.45) * 11 * calm + w * sin(g * 0.5) * 6, 0)
+			p.head = A(reach * 8 - sin(t * 0.8 - 0.6) * 3 * calm - shy * 5, sin(t * 0.45 - 0.5) * 12 * calm, sin(t * 0.6) * 4)
+			p.stalkR = T(-shy * 0.5, -shy * 2.2, shy * 0.5) * A(sin(t * 1.1) * 7 + reach * 6, 0, sin(t * 0.7) * 7 - 2)
+			p.stalkL = T(shy * 0.5, -shy * 2.2, shy * 0.5) * A(sin(t * 0.9 + 1.4) * 7 + reach * 6, 0, sin(t * 0.8 + 2) * 7 + 2)
+			p.roll = T(0, math.abs(sin(g)) * w * 0.12, 0) * A(w * sin(g - 0.5) * 3 + sin(t * 0.7) * 0.8 * calm, 0, w * sin(g * 0.5) * 2)
+			p.trailA = A(0, sin(t * 0.5) * 3 * calm - w * sin(g * 0.5 - 0.8) * 8, 0)
+			p.trailB = A(1 + sin(t * 0.9) * 2, sin(t * 0.5 - 0.8) * 5 * calm - w * sin(g * 0.5 - 1.7) * 13, 0)
+			return 0, 0
+		end,
+		PostScript = function(t, w, p, g)
+			-- the big one takes one step, the small one takes two. Now and then the lantern goes up: is this the street?
+			local calm = 1 - w
+			local bob = legs("PostScript", TWO, w, g, p)
+			local round = t * 0.075 % 1
+			local search, happy = wave(round, 0.12, 0.42) * calm, wave(round, 0.55, 0.85) * calm
+			p.dear = T(0, sin(t * 1.1) * 0.06 * calm, 0) * A(w * sin(g * 2) * 1.6 - search * 2, w * sin(g) * 6 + search * 7 - happy * 5, w * sin(g) * 4 + sin(t * 0.8) * 1.2 * calm - happy * 3)
+			p.eyes = T(-search * 0.4 + happy * 0.42 + sin(t * 0.5) * 0.12 * calm, search * 0.12 - happy * 0.3, 0)
+			p.armR = A(w * sin(g * 2) * 3, 0, w * sin(g) * -3 + happy * 4)
+			local up = search * 24 + w * 4
+			p.armL = A(w * sin(g) * 7, 0, -up)
+			p.lamp = A(sin(t * 1.3) * 4 * calm - w * sin(g - 0.7) * 13, sin(t * 0.7) * 8, up + sin(t * 0.9) * 4 * calm + w * sin(g * 2 - 0.8) * 8)
+			local double = g * 2
+			local jump = math.abs(sin(t * 3.2)) * happy
+			p.toeR = T(0, raised(double) * 0.55 * w + jump * 0.9, 0) * A(sweep(double) * 26 * w, 0, 0)
+			p.toeL = T(0, raised(double + math.pi) * 0.55 * w + jump * 0.9, 0) * A(sweep(double + math.pi) * 26 * w, 0, 0)
+			p.tiny = T(0, jump * 1.2 + math.abs(sin(double)) * w * 0.3, 0) * A(-happy * 5, w * sin(double) * 5 - search * 8, sin(t * 1.0 + 1) * 2 * calm + w * sin(double) * 6)
+			p.look = T(-happy * 0.26 - search * 0.1, happy * 0.16, 0)
+			p.hand = A(0, 0, -jump * 8 - w * sin(double) * 4)
+			p.wave = A(w * sin(double) * 20, 0, happy * (72 + sin(t * 4.4) * 16) + sin(t * 1.1) * 4)
+			return bob, 0
+		end,
+		SealApproval = function(t, w, p, g)
+			-- the letter is a sledge: reach, pull, slide. Standing it throws the hand stamp up, catches it, nods. Approved
+			local calm = 1 - w
+			local pull = sweep(g)
+			local reach = raised(g)
+			local surge = -w * sin(g - 0.6) * 0.9
+			local round = t * 0.085 % 1
+			local toss = wave(round, 0.2, 0.4) * calm
+			local nod = (wave(round, 0.5, 0.6) + wave(round, 0.61, 0.71)) * calm
+			p.pool = T(0, 0.05 + w * 0.12, surge) * A(w * sin(g) * 0.8, w * sin(g * 0.5) * 4, 0)
+			p.body = T(0, w * reach * 0.12, surge) * A(w * sin(g) * 2, w * sin(g * 0.5) * 4, 0)
+			local lean = w * sin(g - 0.4) * 8 + sin(t * 0.9) * 2 * calm - toss * 5
+			p.chest = A(lean, sin(t * 0.5) * 9 * calm, sin(t * 0.7) * 2.5 * calm + w * sin(g * 0.5) * 5)
+			p.head = A(-lean * 0.8 - nod * 15 + toss * 11, sin(t * 0.5 - 0.5) * 12 * calm * (1 - toss), sin(t * 1.1) * 5 * calm - w * sin(g * 0.5) * 5)
+			p.sig = T(0, toss * 6.4, 0) * A(nod * 7 + sin(t * 1.4) * 4 - w * sin(g - 0.9) * 5, toss * 40, sin(t * 1.1 - 0.7) * -8 * calm + toss * 26 + w * sin(g * 0.5 - 0.7) * 7)
+			local brow = math.max(0, sin(t * 0.8)) ^ 3
+			p.browR, p.browL = T(0, brow * 0.25 + nod * 0.2, 0) * A(0, 0, brow * 7), T(0, nod * 0.3, 0) * A(0, 0, -nod * 8)
+			-- the tips point forward, so on the way back they would go through the letter
+			local lift = (reach * 1.1 + math.max(0, -pull)) * w
+			p.flipR = T(0, lift, surge) * A(pull * 21 * w - sin(t * 0.9) * 1.5 * calm, w * reach * 9, w * reach * 6)
+			p.flipL = T(0, lift, surge) * A(pull * 21 * w - sin(t * 0.9) * 1.5 * calm, -w * reach * 9, -w * reach * 6)
+			p.tailA = A(-w * reach * 5 + sin(t * 0.8) * 2 * calm, sin(t * 0.7) * 7 * calm + w * sin(g * 0.5 - 0.9) * 9, 0)
+			p.tailB = A(6 + sin(t * 0.8 - 0.7) * 4 - w * reach * 8, sin(t * 0.7 - 0.7) * 10 * calm + w * sin(g * 0.5 - 1.6) * 12, 0)
+			local clap = (toss + nod) * sin(t * 4) * 16
+			p.finR, p.finL = A(0, clap + 6 + sin(t * 1.2) * 6, 0), A(0, -clap - 6 - sin(t * 1.2) * 6, 0)
+			return 0, 0
+		end,
+		OverdueBill = function(t, w, p, g)
+			-- too much mail for one bird: every beat of the wings lifts it, and the bag follows a moment later
+			local calm = 1 - w
+			local function beat(late: number): number
+				return calm * sin(t * 2.4 - late) + w * sin(g * 2 - late)
+			end
+			local stroke, tip = beat(0), beat(0.9)
+			local round = t * 0.08 % 1
+			local gulp = (wave(round, 0.3, 0.4) + wave(round, 0.41, 0.51)) * calm
+			local turn = sin(t * 0.36) * 33 * calm
+			p.body = A(-w * 9 + beat(1.6) * 2, turn, sin(t * 0.36 - 0.6) * 6 * calm)
+			p.neck = A(beat(2.0) * 4 + w * 7 - gulp * 9, -turn * 0.25, 0)
+			p.head = A(-beat(2.4) * 3 + gulp * 15 + sin(t * 0.6) * 3, -turn * 0.2 + sin(t * 0.5) * 6 * calm, sin(t * 0.7) * 5 * calm)
+			p.bag = A(beat(2.9) * 4 + 1 + gulp * 7, 0, beat(3.2) * 2)
+			p.mailA = T(0, gulp * 0.7, 0) * A(beat(3.3) * 4, 0, sin(t * 1.9) * 4)
+			p.mailB = T(0, gulp * 0.5, 0) * A(beat(3.6) * 4, 0, sin(t * 1.6 + 1) * 4)
+			p.mailC = T(0, gulp * 0.4, 0) * A(beat(3.9) * 4, 0, sin(t * 1.7 + 2) * 4)
+			p.wingR, p.wingL = A(stroke * 7, stroke * -8, 2 + stroke * 21), A(stroke * 7, stroke * 8, -2 - stroke * 21)
+			p.tipR, p.tipL = A(tip * 5, tip * -8, tip * 23 - 2), A(tip * 5, tip * 8, 2 - tip * 23)
+			p.tail = A(beat(1.2) * 8, 0, sin(t * 0.8) * 5)
+			p.footR, p.footL = A(beat(2.2) * 8 + w * 16, 0, 0), A(beat(2.7) * 8 + w * 16, 0, 0)
+			return -beat(0.9) * 0.9 + 0.3, 0
+		end,
+		GuessWho = function(t, w, p, g)
+			-- stands perfectly still, as a parcel does. Then it has to chew after all
+			local calm = 1 - w
+			local bob = legs("GuessWho", PAIRS, w, g, p)
+			local round = t * 0.06 % 1
+			-- how much it forgets to be a parcel
+			local slip = math.clamp(math.min(round - 0.3, 0.94 - round) * 9, 0, 1) * calm
+			local peek = math.tanh(sin(t * 0.7) * 3) * slip
+			p.body = T(0, sin(t * 0.8) * 0.07 * calm, 0) * A(w * sin(g * 2) * 1.1, w * sin(g) * 1.6, w * sin(g) * 2)
+			p.neck = A(w * (sin(g * 2 - 0.5) * 3 - 3) + sin(t * 0.8) * 0.8 * calm, peek * 13, 0)
+			p.head = A(w * sin(g * 2 - 1.1) * 4 - slip * 4 + sin(t * 0.8 - 0.5), peek * 15 + w * sin(g) * 3, peek * 4 - w * sin(g - 0.5) * 2)
+			local chew = t * 3.4
+			local munch = math.max(slip, w * 0.6)
+			p.lip = T(cos(chew) * 0.2 * munch, 0, 0) * A(-(1 + sin(chew)) * 7 * munch, cos(chew) * 5 * munch, 0)
+			local flick = math.max(0, sin(t * 1.9)) ^ 10
+			p.earR, p.earL = A(0, 0, flick * 18 * math.max(slip, w)), A(0, 0, -(math.max(0, sin(t * 1.5 + 2)) ^ 10) * 18 * math.max(slip, w))
+			p.antR, p.antL = A(0, 0, w * sin(g * 2 - 1.4) * 1.5), A(0, 0, -w * sin(g * 2 - 1.4) * 1.5)
+			p.label = A(sin(t * 1.2) * 5 - w * sin(g * 2 - 1.8) * 12, sin(t * 0.8) * 14, -peek * 6 + sin(t * 0.9) * 4)
+			p.bow = A(w * sin(g * 2 - 0.8) * 8 + sin(t * 0.9) * 1.5, 0, w * sin(g - 0.6) * 5)
+			p.tail = A(0, sin(t * 5) * 20 * slip * math.max(0, sin(t * 0.9)) + w * sin(g * 2) * 12, 0)
+			return bob, 0
+		end,
+		ReturnSender = function(t, w, p, g)
+			-- hangs in the air like something written on it. Now and then it folds both wings round you, as one folds a letter
+			local calm = 1 - w
+			local function beat(late: number): number
+				return calm * sin(t * 1.25 - late) + w * sin(g * 2 - late)
+			end
+			local round = t * 0.045 % 1
+			local close = math.clamp(math.min(round - 0.3, 0.58 - round) * 9, 0, 1) * calm
+			close = close * close * (3 - 2 * close)
+			local seek = wave(round, 0.66, 0.92) * calm
+			p.thorax = T(0, 0, w * -1.5) * A(-w * 9 + sin(t * 0.6) * 1.6 - close * 4 + seek * 3, sin(t * 0.3) * 8 * calm * (1 - close), sin(t * 0.45) * 2.2 * calm + w * sin(g) * 3)
+			local fore, hind = beat(0) * 11 * (1 - close * 0.6) + close * 25 + 2, beat(0.7) * 9 * (1 - close * 0.6) + close * 20 + 1
+			p.foreR, p.foreL = A(beat(0.4) * 2, fore, beat(0.2) * 3 + close * 3), A(beat(0.4) * 2, -fore, -beat(0.2) * 3 - close * 3)
+			p.hindR, p.hindL = A(0, hind, beat(1.0) * 3 - close * 3), A(0, -hind, -beat(1.0) * 3 + close * 3)
+			for i, name in { "trainA", "trainB" } do
+				local late = 0.9 + i * 0.8
+				p[name .. "R"] = A(beat(late) * 6 + w * 13, sin(t * 0.7 - i) * 8, sin(t * 0.9 - late) * 6)
+				p[name .. "L"] = A(beat(late + 0.3) * 6 + w * 13, sin(t * 0.7 - i + 2) * 8, sin(t * 0.9 - late + 1.4) * 6)
+			end
+			p.head = A(sin(t * 0.6 - 0.5) * 3 - close * 9 + seek * 6 + w * 6, sin(t * 0.37) * 13 * calm * (1 - close), sin(t * 0.5) * 5 * calm + seek * 6)
+			p.quillR = A(sin(t * 1.1) * 4 - close * 7 + beat(1.4) * 3 + w * 8, 0, sin(t * 0.8) * 4 + close * 4)
+			p.quillL = A(sin(t * 1.0 + 1) * 4 - close * 7 + beat(1.7) * 3 + w * 8, 0, -sin(t * 0.7 + 1) * 4 - close * 4)
+			p.abdA = A(sin(t * 0.7) * 3 + beat(0.6) * 2 + w * 6, sin(t * 0.5) * 3, 0)
+			p.abdB = A(sin(t * 0.7 - 0.7) * 4 + beat(1.1) * 3 + w * 7, sin(t * 0.5 - 0.6) * 4, 0)
+			p.abdC = A(sin(t * 0.7 - 1.4) * 5 + beat(1.6) * 4 + w * 6, sin(t * 0.5 - 1.2) * 5, 0)
+			-- the light goes first
+			p.lamp = T(0, seek * 1.6, -seek * 1.4) * A(sin(t * 0.8) * 4 - beat(1.8) * 3 + w * 9, sin(t * 0.4) * 14, sin(t * 0.65) * 5 * calm - w * sin(g - 0.8) * 5)
+			p.gripAR, p.gripAL = A(sin(t * 0.8) * 1.5 + seek * 4, 0, 0), A(sin(t * 0.8) * 1.5 + seek * 4, 0, 0)
+			p.gripBR, p.gripBL = A(sin(t * 0.8 - 0.4) * 2 + seek * 4, sin(t * 0.65) * 3, 0), A(sin(t * 0.8 - 0.4) * 2 + seek * 4, sin(t * 0.65) * 3, 0)
+			return -beat(0.8) * 1.3 + sin(t * 0.5) * 0.6 + 1.2, 0
+		end,
 	} :: any
 end

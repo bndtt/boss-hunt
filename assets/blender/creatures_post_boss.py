@@ -1,7 +1,7 @@
 # The Night Post's boss; creatures_post2.py runs this file with everything it has imported.
 # ------------------------------------------------------------------ Return to Sender: the moth that circled the last lit window until the light went out. Now it carries the light itself,
 # and every letter that never arrived is sewn into its wings
-b = Asset('ReturnSender').seg('thorax', (0, 38, 1)).seg('head', (0, 44.6, -3.4), 'thorax').seg2('quill', (1.9, 48.4, -4.4), 'head').seg('abdA', (0, 33.4, 2.4), 'thorax').seg('abdB', (0, 25.4, 4.2), 'abdA').seg('abdC', (0, 18.4, 5.0), 'abdB').seg2('fore', (3.4, 39.6, 1.6), 'thorax').seg2('hind', (3.0, 36.0, 2.4), 'thorax').seg2('trainA', (15.8, 16.8, 1.6)).seg2('trainB', (17.4, 8.6, .8)).seg('lamp', (0, 31.2, -11.0), 'thorax').seg2('legA', (2.4, 37.4, -4.4), 'thorax').seg2('legB', (2.6, 34.4, -3.6), 'thorax').seg2('eye', (2.3, 45.4, -5.6), 'head')
+b = Asset('ReturnSender').seg('thorax', (0, 38, 1)).seg('head', (0, 44.6, -3.4), 'thorax').seg2('quill', (1.9, 48.4, -4.4), 'head').seg('abdA', (0, 33.4, 2.4), 'thorax').seg('abdB', (0, 25.4, 4.2), 'abdA').seg('abdC', (0, 18.4, 5.0), 'abdB').seg2('fore', (3.4, 39.6, 1.6), 'thorax').seg2('hind', (3.0, 36.0, 2.4), 'thorax').seg2('trainA', (15.8, 16.8, 1.6)).seg2('trainB', (17.4, 8.6, .8)).seg('lamp', (0, 31.2, -11.0), 'thorax').seg2('gripA', (2.4, 37.4, -4.4), 'thorax').seg2('gripB', (2.6, 34.4, -3.6), 'thorax').seg2('eye', (2.3, 45.4, -5.6), 'head')
 for q in 'RL': b.segs['trainA' + q]['parent'], b.segs['trainB' + q]['parent'] = 'hind' + q, 'trainA' + q
 VLV, VLV2, FUZ, FUZ2 = _t('#1a2050', '#5064b4'), _t('#0e1236', '#303e88'), _t('#b48c60', '#fff0d0', .34), _t('#8a5c3c', '#e0b080', .36)
 O_ = Vector((3.4, 38.6, 1.8))
@@ -89,7 +89,7 @@ b.add('head', tube([(0, 43.6, -6.0), (0, 42.6, -7.0), (0, 41.4, -7.0), (0, 40.9,
 LM, LG = lantern((0, 30.6, -11.0), 5.0, 13.4, '#ffb84a', BRASS2, 8); adds(b, 'lamp', LM); adds(b, 'lamp', LG, 'g'); adds(b, 'lamp', [ring(1.9, .5, BRASS, (0, 31.2, -11.0), rot(90, 0, 0), 14, 5), lathe([(5.5, 0), (5.7, .4), (5.5, .8)], BRASS, 16, (0, 17.4, -11.0)), ball((0, 16.6, -11), 1.1, BRASS, None, 1)])
 for a in [i / 8 * math.tau + math.tau / 16 for i in range(8)]: b.add('lamp', plate(DIAM, .16, WAX, rot(0, math.degrees(-a) , 0) @ Matrix.Diagonal((.9, 1.2, 1)), (math.sin(a) * 4.9, 27.5, -11 - math.cos(a) * 4.9)))
 for q, sg in ((1, 'R'), (-1, 'L')):
-    b.add('legA' + sg, tube([(q * 2.6, 37.4, -3.4), (q * 4.9, 36.4, -8.0), (q * 3.6, 33.4, -10.6), (q * 1.6, 31.6, -11.1)], [.9, .6, .45, .42], VLV2, 7, 9)); b.add('legB' + sg, tube([(q * 2.6, 34.0, -3.0), (q * 6.9, 31.8, -6.6), (q * 6.9, 27.6, -9.8), (q * 5.2, 24.8, -11.2)], [.9, .6, .45, .34], VLV2, 7, 9)); [b.add(s, ball(p, .62, BRASS, None, 1)) for s, p in (('legA' + sg, (q * 4.9, 36.3, -8.2)), ('legB' + sg, (q * 7.0, 31.4, -7.0)))]
+    b.add('gripA' + sg, tube([(q * 2.6, 37.4, -3.4), (q * 4.9, 36.4, -8.0), (q * 3.6, 33.4, -10.6), (q * 1.6, 31.6, -11.1)], [.9, .6, .45, .42], VLV2, 7, 9)); b.add('gripB' + sg, tube([(q * 2.6, 34.0, -3.0), (q * 6.9, 31.8, -6.6), (q * 6.9, 27.6, -9.8), (q * 5.2, 24.8, -11.2)], [.9, .6, .45, .34], VLV2, 7, 9)); [b.add(s, ball(p, .62, BRASS, None, 1)) for s, p in (('gripA' + sg, (q * 4.9, 36.3, -8.2)), ('gripB' + sg, (q * 7.0, 31.4, -7.0)))]
 for sg in ('head', 'eyeR', 'eyeL'): shift(b, sg, (0, 42.6, -2.0), 1.36)
 for q, sg in ((1, 'quillR'), (-1, 'quillL')): shift(b, sg, (q * 2.1, 48.4, -4.5), 1.0, (q * .9, 2.3, -.8))
 out['ReturnSender'] = b

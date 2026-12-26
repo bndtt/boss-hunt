@@ -187,6 +187,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	RainbowsEnd = { height = 19.3, radius = 5, span = 9.8, burst = Color3.fromRGB(255, 206, 90) },
 	ColdDraft = { height = 27, radius = 5.4, long = 34, burst = Color3.fromRGB(196, 232, 255) },
 	Thunderhead = { height = 62.4, radius = 23, long = 66, span = 39, burst = Color3.fromRGB(255, 226, 90) },
+	SnailMail = { height = 11.9, radius = 4, long = 27.2, burst = Color3.fromRGB(130, 236, 200) },
+	PostScript = { height = 12.4, radius = 5, span = 12, burst = Color3.fromRGB(255, 226, 170) },
+	SealApproval = { height = 17.1, radius = 6, long = 22.4, span = 6.8, burst = Color3.fromRGB(255, 84, 84) },
+	OverdueBill = { height = 21, radius = 4.4, long = 19.6, span = 17.6, burst = Color3.fromRGB(255, 196, 90) },
+	GuessWho = { height = 26.4, radius = 5.4, long = 26.6, span = 11.4, burst = Color3.fromRGB(236, 184, 120) },
+	ReturnSender = { height = 65, radius = 14, long = 25, span = 45, burst = Color3.fromRGB(255, 200, 110) },
 }
 Creatures.info = INFO
 
@@ -389,6 +395,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	RainbowsEnd = { leg = 3.6, swing = 20 },
 	ColdDraft = { leg = 12.4, swing = 15 },
 	Thunderhead = { stride = 46 },
+	SnailMail = { stride = 7 },
+	PostScript = { leg = 5, swing = 23 },
+	SealApproval = { stride = 15 },
+	OverdueBill = { stride = 20 },
+	GuessWho = { leg = 10.4, swing = 17 },
+	ReturnSender = { stride = 34 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
