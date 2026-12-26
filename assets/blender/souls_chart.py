@@ -18,8 +18,8 @@ bm.faces.new(V[0]); bm.faces.new(V[-1]); bmesh.ops.triangulate(bm, faces=[f for 
 def col(p, nn, i=0):
     y = p[1] - (.02 if nn[1] > .5 else -.02 if nn[1] < -.5 else 0); k = max([j for j, l in enumerate(LV[:-1]) if l[0] <= y] or [0]); return t_(LV[k][2])(p, nn)
 shatter(s, bm, 17, 5, col, '#fff0c0', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, -.4, 0), 1.9, W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
-adds(s, 'd1', sea_ring((0, -2.5, 0), 5.5, 5.2, 2.5, 9, TEAL, PARCHL, 0, .22, .09, .16, .14, 26, 4)) # the sea it lies in
-adds(s, 'd2', rose((0, .9, -4.6), 2.7, rot(8, 0, 0), ((GOLD, OXD), (AQUA, TEALD)), (PARCHL, UMBER), .16, .22)); s.add('d2', ring(1.0, .16, t_(GOLD), (0, .9, -5.1), rot(98, 0, 0), 14, 4))
+adds(s, 'd2', sea_ring((0, -2.5, 0), 5.5, 5.2, 2.5, 9, TEAL, PARCHL, 0, .22, .09, .16, .14, 26, 4)) # the sea it lies in
+adds(s, 'd1', rose((0, 1.0, -4.7), 2.7, rot(8, 0, 0), ((GOLD, OXD), (AQUA, TEALD)), (PARCHL, UMBER), .16, .22)); s.add('d1', ring(1.0, .16, t_(GOLD), (0, 1.0, -5.2), rot(98, 0, 0), 14, 4))
 adds(s, 'd1', [plate([(0, 0), (0, 1.3), (1.8, .7)], .12, t_(OX), None, (.05, 5.5, 0)), tube([(0, 4.0, 0), (0, 6.9, 0)], [.1, .08], t_(GOLD), 5, 1, 1, V3)] + tree((-1.9, 1.9, -1.0), 2.4, .85, MOSS, 2, UMBER, 7, 3) + tree((2.3, 1.4, -.6), 2.1, .75, MOSS, 3, UMBER, 7, 3) + tree((-2.7, 1.2, .3), 1.9, .7, MOSSD, 5, UMBER, 7, 3))
 for i in range(9): # nine stars to steer by
     a = math.radians(-100 + 25 * i); c = Vector((math.sin(a) * 6.5, .7 + math.cos(a) * 6.4, .3)); nm = f'f{i + 1}'; s.seg(nm, tuple(c)); s.add(nm, star_(tuple(c), .95 if i % 2 == 0 else .68, rot(0, 0, 0)), 'g')
@@ -28,7 +28,7 @@ resize(s, list(s.segs), .9, (0, 0, 0), (0, -.4, 0))
 # ---- the Anonymoose: a blank, well guarded
 t = Asset('SoulAnonymoose'); EG = on_lathe([(.7, -3.0), (2.3, -2.3), (3.05, -.7), (2.95, 1.0), (2.1, 2.7), (.7, 3.7)], (0, .9, 0)); EP = [(.02, -3.1), (1.4, -2.85), (2.3, -2.3), (3.0, -.9), (2.98, .6), (2.5, 2.0), (1.5, 3.2), (.02, 3.75)]
 shatter(t, lathe(EP, INK, 16, (0, .9, 0)).bm, 16, 8, lambda p, n, i: t_(PARCHL)(p, n), '#fff0c0', .98); t.seg('core', (0, 0, 0)); t.add('core', ball((0, .9, 0), 1.85, W, sub=2, hard=10), 'g'); t.seg('d1', (0, 0, 0)); t.seg('d2', (0, 0, 0)); adds(t, 'd2', [ring(r, .07, t_(GOLD), (0, .9 + y, 0), None, 24, 3) for y, r in ((-1.7, 2.95), (-.4, 3.42), (.9, 3.3), (2.2, 2.7))] + [tube([(math.sin(a) * (r + .3), .9 + y, -math.cos(a) * (r + .3)) for r, y in EP[1:-1]], [.07] * 3, t_(GOLD), 3, 9, 1, (math.cos(a), 0, math.sin(a)), 80) for a in [math.radians(k * 45 + 22) for k in range(8)]])
-for i, (d, r, cs) in enumerate((((.45, -.42, -1), .95, [MOSS, OCHRE]), ((-.5, -.12, -1), .7, [AQUA, TEAL]))): [t.add('d2', x) for x in country(lambda x, y, M=on_ball((0, .9, 0), 3.42, d, i): (M(x, y)[0], M(x, y)[1]), coast(i + 60, r, 14, .34), cs, .1, .12, INKP, 2, .5)]
+for i, (d, r, cs) in enumerate((((.45, -.42, -1), .95, [MOSS, OCHRE]), ((-.5, -.12, -1), .7, [AQUA, TEAL]))): [t.add('d1', x) for x in country(lambda x, y, M=on_ball((0, .9, 0), 3.42, d, i): (M(x, y)[0], M(x, y)[1]), coast(i + 60, r, 14, .34), cs, .1, .12, INKP, 2, .5)]
 FACE, MUZ, BONEA = ('#4c1420', '#a8404a'), ('#9c6c44', '#ecc898'), ('#94703c', '#e8cc94')
 t.add('d1', blob([ball((0, -3.5, -.6), (2.1, 1.7, 2.2), t_(FACE)), ball((0, -4.2, -2.6), (1.7, 1.4, 1.9), t_(FACE)), ball((0, -5.0, -4.1), (1.75, 1.35, 1.5), t_(MUZ))], .2, 640, 3))
 AO = [(0, -2.2), (5, -3.6), (11, -4.6), (18, -4.2), (25, -1.6), (30.5, 2.4), (37.4, 5.6), (31.6, 7.0), (31.6, 9.4), (38.0, 14.8), (30.6, 13.2), (29.6, 15.0), (33.4, 22.6), (26.0, 17.2), (24.0, 18.2), (25.2, 26.6), (19.6, 19.0), (17.2, 19.0), (16.0, 26.0), (12.4, 17.4), (10.6, 15.8), (7.4, 21.0), (6.0, 11.6), (3.0, 5.4), (0, 3.0)]; k_ = .165; TIPS = [(37.4, 5.6), (38.0, 14.8), (25.2, 26.6), (7.4, 21.0)]
