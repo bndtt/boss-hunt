@@ -177,5 +177,11 @@ Palette.soul = {
 	DimSumo = { asset = "SoulBao", scale = 0.8, sway = true },
 	Yakitori = { asset = "SoulBao", scale = 0.8, sway = true },
 	NoodleDoo = { asset = "SoulTeaEgg", scale = 0.72, sway = true },
+	Skipstone = { asset = "SoulStillwater", scale = 0.8, sway = true },
+	EarlyRiser = { asset = "SoulStillwater", scale = 0.8, sway = true },
+	SwanAnother = { asset = "SoulStillwater", scale = 0.8, sway = true },
+	NobodysReflection = { asset = "SoulStillwater", scale = 0.8, sway = true },
+	MolaMola = { asset = "SoulStillwater", scale = 0.8, sway = true },
+	FataMorgana = { asset = "SoulMirage", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

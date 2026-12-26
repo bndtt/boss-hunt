@@ -165,6 +165,12 @@ local Config = {
 		{ id = "DimSumo", name = "Dim Sumo", hp = 1.08e53, absorb = 2e43, gold = 3.1e19 },
 		{ id = "Yakitori", name = "Yakitori", hp = 2.5e53, absorb = 8.6e43, gold = 4e19 },
 		{ id = "NoodleDoo", name = "Noodle-Doodle-Doo", hp = 6.7e53, absorb = 2.1e44, gold = 6.1e19 },
+		{ id = "Skipstone", name = "Skipping Stone", hp = 9.4e53, absorb = 2.2e44, gold = 7.9e19 },
+		{ id = "EarlyRiser", name = "Early Riser", hp = 2.5e54, absorb = 3.6e44, gold = 1.03e20 },
+		{ id = "SwanAnother", name = "Swan Another", hp = 5.6e54, absorb = 5.8e44, gold = 1.34e20 },
+		{ id = "NobodysReflection", name = "Nobody's Reflection", hp = 1.03e55, absorb = 9.3e44, gold = 1.74e20 },
+		{ id = "MolaMola", name = "Mola Mola", hp = 2.4e55, absorb = 3.9e45, gold = 2.3e20 },
+		{ id = "FataMorgana", name = "Fata Morgana", hp = 6.4e55, absorb = 9.4e45, gold = 3.4e20 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -331,6 +337,12 @@ local Config = {
 			power = 1.68e43,
 			species = { "Potsnapper", "ChopstickInsect", "SunnySideUp", "DimSumo", "Yakitori" },
 			boss = "NoodleDoo",
+		},
+		{
+			id = "Mirror",
+			power = 7.2e44,
+			species = { "Skipstone", "EarlyRiser", "SwanAnother", "NobodysReflection", "MolaMola" },
+			boss = "FataMorgana",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
