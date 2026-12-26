@@ -3,6 +3,7 @@
 local sin, cos = math.sin, math.cos
 type Pose = { [string]: CFrame }
 type Move = (number, number, Pose, number) -> (number, number)
+local FOUR = { { "legAR", 0 }, { "legBL", 0 }, { "legAL", math.pi }, { "legBR", math.pi } }
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
@@ -482,6 +483,135 @@ return function(kit: any): { [string]: Move }
 			p.fanR, p.fanL = A(0, 0, fan), A(0, 0, -fan)
 			p.tail = A(sin(t * 0.7) * 4 - boast * 6, sin(t * 0.55) * 11 * calm + w * s * 7, 0)
 			p.tuft = A(sin(t * 0.7 - 0.9) * 7, 0, sin(t * 0.55 - 1) * 11)
+			return bob, 0
+		end,
+		ScreechCowl = function(t, w, p, g)
+			-- a chimney cannot walk, so it hops. The head follows the wind all the way round, squeaking, and comes back offended
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local slide = (1 - HOP) / 2 * (gait.ScreechCowl.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local round = t * 0.1 % 1
+			local u = math.clamp((round - 0.4) / 0.42, 0, 1)
+			local cross = hold(round, 0.78, 1, 12)
+			p.body = T(0, (w - air) * -0.3 * w, slide) * A(push * 7, sin(t * 0.7) * 6 * calm, sin(t * 0.9) * 1.5 * calm)
+			p.head = T(0, air * 0.35 + math.abs(sin(t * 11)) * 0.06 * cross, 0) * A(-push * 5 + cross * 6, (u * u * (3 - 2 * u) * 360 + sin(t * 0.8) * 16 * (1 - cross)) % 360, sin(t * 1.3) * 2 + cross * sin(t * 9) * 2)
+			local flap = air * 34 + cross * (9 + sin(t * 12) * 6)
+			p.wingR, p.wingL = A(sin(t * 1.4) * 2, 0, flap + 2), A(sin(t * 1.4) * 2, 0, -flap - 2)
+			p.puff = T(sin(t * 0.8) * 0.25, 0.3 * sin(t * 1.1) - air * 0.4, w * 0.5) * A(w * 12 + sin(t * 0.9) * 5, sin(t * 0.5) * 30, sin(t * 1.2) * 5)
+			return air * 3.2, 0
+		end,
+		CleanSweep = function(t, w, p, g)
+			-- the front end finds something, the back end does something about it. The two are not in contact
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("CleanSweep", PAIRS, w, g, p)
+			local round = t * 0.09 % 1
+			local scrub, sniff = hold(round, 0.45, 0.9, 7) * calm, hold(round, 0.02, 0.42, 7) * calm
+			p.body = A(w * sin(g * 2) * 1.5 + sin(t * 1.2) * 0.8, s * 3, s * 3)
+			p.head = A(sin(t * 1.2 - 0.5) * 2 - sniff * (3 + sin(t * 5.2) * 2) + w * (4 + sin(g * 2) * 3), sin(t * 0.7) * 17 * calm - s * 5, sin(t * 0.9) * 3)
+			p.tongue = T(0, 0, sin(t * 3.7) * 0.3 - sniff * 0.3) * A(sin(t * 3.7) * 6 + 4, sin(t * 2.6) * 13, 0)
+			local swish = sin(t * 2.3)
+			p.tail = A(-scrub * 7 + sin(t * 1.1) * 3 - w * 4, sin(t * 0.8) * 5 * calm, sin(t * 0.8) * 7 * (1 - scrub) + scrub * swish * 15 - s * 5)
+			p.tail2 = A(sin(t * 1.1 - 0.7) * 4 + w * sin(g * 2 - 0.8) * 4, 0, scrub * sin(t * 2.3 - 0.7) * 13 + sin(t * 0.8 - 0.7) * 6 - s * 5)
+			p.brush = A(sin(t * 1.4) * 4, 0, t * 34 % 360)
+			return bob, 0
+		end,
+		Catwalk = function(t, w, p, g)
+			-- one foot in front of the other, chin up. The back half follows a moment later; it has its own idea of the rhythm
+			local calm, s, late = 1 - w, w * sin(g), w * sin(g - 0.9)
+			local bob = legs("Catwalk", PAIRS, w, g, p)
+			for _, name in { "legFR", "legBR" } do
+				p[name] *= A(0, 0, -3.4 * w)
+			end
+			for _, name in { "legFL", "legBL" } do
+				p[name] *= A(0, 0, 3.4 * w)
+			end
+			local pose_ = hold(t * 0.07 % 1, 0.3, 0.74, 6) * calm
+			local fy, ry = sin(t * 1.1) * 0.05 + w * math.abs(sin(g)) * 0.22, sin(t * 1.1 - 1) * 0.05 + w * math.abs(sin(g - 0.9)) * 0.26
+			p.front = T(0, fy, 0) * A(sin(t * 1.1) * 0.6, s * -2, s * 2.6)
+			p.rear = T(0, ry, 0) * A(0, late * 3, late * -4 + sin(t * 0.8) * 1 * calm)
+			p.head = A(sin(t * 0.9) * 1.6 + pose_ * 5 - w * 2, (sin(t * 0.42) * 20 * (1 - pose_) - pose_ * 15) * calm + s * 1.5, sin(t * 0.6) * 3 + pose_ * -8 - s * 2)
+			p.jaw = A(-pose_ * math.max(0, sin(t * 1.6)) * 7, 0, 0)
+			p.earR, p.earL = A(0, wave(t * 0.31 % 1, 0.5, 0.62) * -24, sin(t * 0.9) * 2), A(0, wave(t * 0.23 % 1, 0.2, 0.33) * 24, -sin(t * 0.9 + 1) * 2)
+			for i, name in { "spanA", "spanB", "spanC", "spanD", "spanE" } do
+				local u = (i - 0.5) / 5
+				local slack = sin(u * math.pi)
+				local ripple = sin(t * 1.3 - i * 0.8) * 0.07 * calm + w * sin(g * 2 - i * 0.9) * 0.24
+				p[name] = T(sin(t * 0.7) * 0.12 * slack, fy + (ry - fy) * u + ripple * slack, 0) * A(0, 0, (sin(t * 0.9 - i * 0.5) * 2.5 + w * sin(g - i * 0.5) * 5) * slack)
+			end
+			p.tail = A(sin(t * 0.9) * 4, sin(t * 0.6) * 7, sin(t * 0.8) * 6 - late * 6)
+			p.tail2 = A(sin(t * 0.9 - 0.8) * 5, 0, sin(t * 0.8 - 0.8) * 8 + w * sin(g - 1.8) * 6)
+			p.tail3 = A(sin(t * 0.9 - 1.6) * 6, 0, sin(t * 0.8 - 1.6) * 9 + w * sin(g - 2.6) * 6)
+			p.lamp = A(sin(t * 2.1) * 6, 0, -sin(t * 0.8 - 1.4) * 15 + sin(t * 2.4) * 5 - w * sin(g - 2.2) * 9)
+			return bob, 0
+		end,
+		FlyingButtress = function(t, w, p, g)
+			-- gallops on nothing. When there is no wall to lean against it leans against the air, horns first
+			local calm = 1 - w
+			local s, c = w * sin(g), w * cos(g)
+			local round = t * 0.09 % 1
+			local back, butt = hold(round, 0.4, 0.62, 7) * calm, hold(round, 0.6, 0.76, 13) * calm
+			local float = sin(t * 1.5)
+			p.body = T(0, float * 0.35 * calm, back * 0.8 - butt * 1.3) * A(back * 9 - butt * 9 + c * 9 + sin(t * 1.5 - 0.8) * 1.5, sin(t * 0.5) * 6 * calm, sin(t * 0.8) * 2 * calm)
+			p.head = A(back * 7 - butt * 25 - c * 7 - w * 4 + sin(t * 1.2) * 2, sin(t * 0.6) * 15 * calm * (1 - butt), sin(t * 0.7) * 3)
+			p.jaw = A(-math.abs(sin(t * 2.6)) * 5 * calm - butt * 6, sin(t * 2.6) * 5 * calm, 0)
+			local beat, after = calm * sin(t * 1.9) + s, calm * sin(t * 1.9 - 0.9) + w * sin(g - 0.9)
+			p.wingR, p.wingL = A(0, beat * -4 - butt * 7, 7 + beat * 10 + back * 8), A(0, beat * 4 + butt * 7, -7 - beat * 10 - back * 8)
+			p.wingBR, p.wingBL = A(0, after * -4, 4 + after * 11 + back * 5), A(0, after * 4, -4 - after * 11 - back * 5)
+			local idle = sin(t * 1.5 - 0.5)
+			p.limbFR, p.limbFL = A(idle * 5 * calm + c * 26 + butt * 16, 0, 0), A(-idle * 5 * calm + w * cos(g - 0.6) * 26 + butt * 16, 0, 0)
+			p.hockFR, p.hockFL = A(idle * 7 * calm - w * 15 + s * 22 - butt * 22, 0, 0), A(-idle * 7 * calm - w * 15 + w * sin(g - 0.6) * 22 - butt * 22, 0, 0)
+			p.limbBR, p.limbBL = A(-idle * 5 * calm - c * 24, 0, 0), A(idle * 5 * calm - w * cos(g - 0.6) * 24, 0, 0)
+			p.hockBR, p.hockBL = A(-idle * 6 * calm - w * 6 - s * 17, 0, 0), A(idle * 6 * calm - w * 6 - w * sin(g - 0.6) * 17, 0, 0)
+			p.tail = A(sin(t * 3.1) * 7 - back * 8, sin(t * 4.3) * 13, 0)
+			return 1.3 + s * 1.3, 0
+		end,
+		WaterStrider = function(t, w, p, g)
+			-- wades over the roofs, one long leg at a time, and slops over a little at every step. The dials know how full it is
+			local calm, s = 1 - w, w * sin(g)
+			crawl("WaterStrider", FOUR, w, g, p)
+			local round = t * 0.08 % 1
+			local hic, look = hold(round, 0.62, 0.72, 22) * calm, hold(round, 0.1, 0.44, 6) * calm
+			local settle = sin(t * 1.0)
+			p.body = T(s * 0.35, settle * 0.18 * calm + w * math.abs(cos(g)) * 0.45 + hic * 0.5, 0) * A(sin(t * 0.8) * 1.2 * calm + w * sin(g * 2) * 1.6 - look * 3, sin(t * 0.45) * 3 * calm, sin(t * 0.6) * 1.4 * calm + s * 2.6)
+			local slosh = calm * sin(t * 1.7) * 2.5 + w * sin(g - 1.1) * 7
+			p.water = T(0, hic * 0.7, 0) * A(w * sin(g * 2 - 1) * 5 + sin(t * 1.4) * 2, 0, -slosh)
+			p.roof = T(0, hic * 1.9 + w * math.max(0, sin(g * 2 - 0.6)) * 0.35, 0) * A(hic * -5, 0, slosh * 0.5 + hic * sin(t * 9) * 3)
+			p.head = A(sin(t * 1.0 - 0.6) * 2.5 - look * 11 + hic * 9 + w * sin(g * 2 - 0.7) * 3, sin(t * 0.6) * 18 * calm * (1 - look) - s * 4, sin(t * 0.7) * 5 + look * sin(t * 1.6) * 5)
+			p.wheel = A(0, sin(t * 0.7) * 34 + sin(t * 0.31) * 40, 0)
+			p.antR, p.antL = A(sin(t * 1.9) * 6 - hic * 9, sin(t * 1.3) * 7, sin(t * 1.6) * 4), A(sin(t * 1.9 + 1.3) * 6 - hic * 9, sin(t * 1.3 + 2) * 7, sin(t * 1.6 + 1) * 4)
+			for side, name in { [1] = "needleR", [-1] = "needleL" } do
+				local dial = A(12, side * -48, 0)
+				p[name] = dial * A(0, 0, side * (-28 + 24 * look) + slosh * 3 + sin(t * 7 + side) * 3 + hic * 24) * dial:Inverse()
+			end
+			local fall = t * 0.7 % 1
+			p.drop = T(0, if fall < 0.4 then 0.75 * (1 - fall / 0.4) else -((fall - 0.4) / 0.6) ^ 2 * 2.6, 0)
+			p.armR, p.armL = A(sin(t * 1.0 + 0.5) * 2 + s * 2, 0, 0), A(sin(t * 1.0 + 0.5) * 2 + s * 2, 0, 0)
+			p.pail = T(0, sin(t * 1.0 + 0.5) * -0.12 - s * 0.12, 0) * A(sin(t * 1.5) * 2 + w * sin(g * 2) * 3, 0, sin(t * 1.2) * 3 - s * 5)
+			return 0, 0
+		end,
+		Rookery = function(t, w, p, g)
+			-- when it breathes, a few hundred front doors open and close. When it calls, everybody comes out to see who died
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Rookery", TWO, w, g, p)
+			local round = t * 0.045 % 1
+			local caw, peer = hold(round, 0.5, 0.76, 9) * calm, hold(round, 0.08, 0.4, 7) * calm
+			local breath, after = sin(t * 0.8), sin(t * 0.8 - 0.9)
+			local croak = caw * (0.6 + 0.4 * math.max(0, sin(t * 4.2)))
+			p.body = T(0, breath * 0.2, 0) * A(breath * 0.8 + caw * 4 - peer * 5 + w * sin(g * 2) * 1.2, s * 4 + sin(t * 0.35) * 3 * calm, s * 3.4 + sin(t * 0.5) * 0.8 * calm)
+			p.neck = A(breath * 1.2 + caw * 7 - peer * 8 + w * (sin(g * 2 + 0.5) * 5 - 3), sin(t * 0.4) * 10 * calm * (1 - peer) + peer * 12 - s * 3, 0)
+			p.head = A(sin(t * 0.8 - 0.5) * 1.5 + caw * 9 - peer * 4 - w * (sin(g * 2 + 0.5) * 4 - 2), sin(t * 0.4 - 0.4) * 11 * calm * (1 - peer) + peer * 19 - s * 2, peer * (15 + sin(t * 0.9) * 5) - s * 2)
+			p.jaw = A(-1 - croak * 19 - math.max(0, sin(t * 0.7)) * 1.5, 0, 0)
+			p.crest = A(caw * 9 + sin(t * 0.8 - 1) * 1.5 - peer * 4, 0, sin(t * 0.6) * 1)
+			local lift = 3 + breath * 3 + caw * 9 + s * 3
+			local lift2 = 3 + breath * 3 + caw * 9 - s * 3
+			p.wingR, p.wingL = A(0, after * 2 - caw * 5 + peer * 6, lift - peer * 5), A(0, -after * 2 + caw * 5 - peer * 6, -lift2 + peer * 5)
+			p.wingBR, p.wingBL = A(0, after * 2 - caw * 4 + peer * 7, after * 4 + caw * 7 - peer * 5 - w * 4), A(0, -after * 2 + caw * 4 - peer * 7, -after * 4 - caw * 7 + peer * 5 + w * 4)
+			p.puffR, p.puffL = T(sin(t * 0.6) * 0.5, breath * 0.4 + caw * 1.2, 0) * A(sin(t * 0.7) * 4, sin(t * 0.3) * 25, -lift * 0.6 + sin(t * 0.9) * 4), T(sin(t * 0.6 + 1) * 0.5, after * 0.4 + caw * 1.2, 0) * A(sin(t * 0.7 + 2) * 4, sin(t * 0.3 + 1) * 25, lift2 * 0.6 + sin(t * 0.9 + 1) * 4)
+			p.tail = A(after * 3 - caw * 9 + w * sin(g * 2) * 3, s * -5 + sin(t * 0.5) * 4 * calm, 0)
+			p.flock = T(0, sin(t * 0.7) * 1.4 + caw * 4 - bob, 0) * A(sin(t * 0.5) * 4, -t * 21 % 360, sin(t * 0.6) * 4)
 			return bob, 0
 		end,
 	}

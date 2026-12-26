@@ -194,6 +194,12 @@ local info: Rows = {
 	LawnMoa = { height = 18, radius = 6.4, long = 25.6, burst = Color3.fromRGB(255, 215, 110) },
 	Yewnicorn = { height = 24.3, radius = 4, long = 22.6, burst = Color3.fromRGB(255, 150, 140) },
 	DeadEnd = { height = 60, radius = 17, long = 58, span = 44.7, burst = Color3.fromRGB(130, 220, 90) },
+	ScreechCowl = { height = 12.2, radius = 2.9, long = 9.6, base = 0.86, burst = Color3.fromRGB(255, 150, 90) },
+	CleanSweep = { height = 16.6, radius = 3.6, long = 18.4, span = 4.6, base = 0.84, burst = Color3.fromRGB(214, 190, 220) },
+	Catwalk = { height = 21.6, radius = 4.6, long = 16.4, span = 5.2, base = 0.86, burst = Color3.fromRGB(110, 190, 255) },
+	FlyingButtress = { height = 22, radius = 4.6, long = 14, span = 13, base = 0.96, burst = Color3.fromRGB(255, 214, 140) },
+	WaterStrider = { height = 26.6, radius = 6.4, long = 21.4, span = 13.6, base = 0.95, burst = Color3.fromRGB(120, 220, 230) },
+	Rookery = { height = 64, radius = 16, long = 54, span = 45, burst = Color3.fromRGB(255, 176, 80) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -398,5 +404,11 @@ local gait: Rows = {
 	LawnMoa = { leg = 9.6, swing = 15, bend = -1 },
 	Yewnicorn = { leg = 9.5, swing = 20 },
 	DeadEnd = { leg = 22.8, swing = 12 },
+	ScreechCowl = { stride = 9 },
+	CleanSweep = { leg = 5, swing = 23 },
+	Catwalk = { leg = 9.5, swing = 19 },
+	FlyingButtress = { stride = 22 },
+	WaterStrider = { leg = 9, swing = 17 },
+	Rookery = { leg = 20, swing = 11, bend = -1 },
 }
 return { info = info, gait = gait }
