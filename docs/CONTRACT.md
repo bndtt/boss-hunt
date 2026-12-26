@@ -46,6 +46,7 @@ Rail: `Baggage`, `Punchpecker`, `PorterCamel`, `LevelCroc`, `RushHour`, boss `Ir
 Canopy: `Tarsier`, `Toucant`, `Seedcopter`, `TouchUp`, `Rosette`, boss `LongNap`.
 Circus: `PopcornPoodle`, `LooseCannon`, `TrapezeLemur`, `CarouselHare`, `FirehoopLion`, boss `BigTop`.
 Broth (Simmerwater): `Potsnapper`, `ChopstickInsect`, `SunnySideUp`, `DimSumo`, `Yakitori`, boss `NoodleDoo`.
+Mirror (The Mirror Flats): `Skipstone`, `EarlyRiser`, `SwanAnother`, `NobodysReflection`, `MolaMola`, boss `FataMorgana`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
