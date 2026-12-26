@@ -485,5 +485,163 @@ return function(kit: any): { [string]: Move }
 			p.shade = A(sin(t * 0.9) * 4 - w * sin(g * 2 - 1) * 7, 0, sin(t * 0.7) * 4 + w * sin(g - 0.9) * 7)
 			return bob, 0
 		end,
+		WateringGander = function(t, w, p, g)
+			-- waddles, pours, and has something to say about it
+			local calm = 1 - w
+			local bob = legs("WateringGander", TWO, w, g, p)
+			local round = t * 0.07 % 1
+			local hiss, look = wave(round, 0.1, 0.4) * calm, wave(round, 0.5, 0.95) * calm
+			local roll = w * sin(g) * 9 + sin(t * 0.8) * 1.2 * calm
+			p.body = T(0, sin(t * 1.5) * 0.06 * calm, 0) * A(hiss * -5 + sin(t * 1.1) * 1.2 * calm - w * 2, w * sweep(g) * 8, roll)
+			p.water = T(0, sin(t * 2.2) * 0.05, 0) * A(hiss * 4 + sin(t * 1.9) * 2, 0, -roll * 0.7 + sin(t * 1.6) * 2)
+			-- a goose keeps its head where it is and brings the rest along
+			p.neckA = A(-hiss * 21 + sin(t * 1.1 - 0.4) * 2 + w * sin(g * 2) * 4, look * sin(t * 1.2) * 12 - w * sweep(g) * 4, -roll * 0.4)
+			p.neckB = A(-hiss * 17 + sin(t * 1.1 - 0.8) * 3 + w * sin(g * 2 - 0.6) * 5, look * sin(t * 1.2 - 0.4) * 17 - w * sweep(g) * 4, -roll * 0.4)
+			p.head = A(hiss * 34 - look * 6 + sin(t * 1.1 - 1.2) * 3 - w * sin(g * 2 - 0.9) * 5, look * sin(t * 1.2 - 0.8) * 22, look * sin(t * 1.5) * 9)
+			p.jaw = A(-hiss * (13 + sin(t * 8) * 4) - math.max(0, sin(t * 1.3)) ^ 6 * 9, 0, 0)
+			p.rain = T(0, -(t * 1.5 % 1) * 2.1, 0) * A(-w * 7, 0, 0)
+			p.tail = A(hiss * 11 + sin(t * 1.7) * 3, math.max(0, sin(t * 0.7)) ^ 4 * sin(t * 9) * 11 + w * sin(g) * 9, 0)
+			for i, sg in { "R", "L" } do
+				local side = if i == 1 then 1 else -1
+				p["wing" .. sg] = A(hiss * 9, side * (hiss * 26 + 2 + sin(t * 1.3 + i) * 2 + w * raised(g * 2) * 7), side * (hiss * (24 + sin(t * 7) * 6) + w * 4))
+			end
+			return bob, 0
+		end,
+		LightningBug = function(t, w, p, g)
+			-- hangs in the air, is suddenly somewhere else. On the way it takes every corner a flash would take
+			local calm = 1 - w
+			local side = t * 0.16 % 1
+			local dart = (math.clamp((side - 0.3) / 0.035, 0, 1) - math.clamp((side - 0.78) / 0.035, 0, 1)) * calm
+			local corner = math.asin(0.97 * sin(g)) / 1.326
+			local turn = math.clamp(cos(g) * 3, -1, 1) * w
+			p.body = T(dart * 3.4 - 1.7 * calm + corner * 3.2 * w, sin(t * 2.1) * 0.35 + math.abs(corner) * 0.9 * w, 0) * A(-w * 15 + sin(t * 1.3) * 3, -turn * 17 + sin(t * 0.7) * 9 * calm, -turn * 13 + sin(t * 1.7) * 3)
+			p.head = A(w * 11 + sin(t * 1.4) * 4, sin(t * 0.9) * 19 * calm + turn * 9, sin(t * 1.1) * 6)
+			-- the bulb is heavy and always comes last
+			p.bulb = A(-w * 13 + sin(t * 1.3 - 1) * 5, 0, turn * 11 + sin(t * 1.7 - 1) * 6)
+			p.spark = T(sin(t * 23) * 0.09, sin(t * 19) * 0.09, 0) * A(-26, 0, 0) * A(0, t * 34 % 360, 0) * A(26, 0, 0)
+			local beat, late = sin(t * 13), sin(t * 13 - 1.1)
+			local crackle = math.max(0, sin(t * 1.9)) ^ 3 * sin(t * 15) * 7
+			for i, sg in { "R", "L" } do
+				local s = if i == 1 then 1 else -1
+				p["wing" .. sg] = A(0, s * (4 + beat * 5), s * (beat * 15 - 4))
+				p["hind" .. sg] = A(0, s * (4 + late * 5), s * (late * 15 + 3))
+				p["feel" .. sg] = A(sin(t * 1.6 + i) * 7 - w * 9, 0, s * (sin(t * 1.2 + i * 2) * 6 + crackle))
+				p["armA" .. sg] = A(sin(t * 1.5 + i * 1.7) * 9 - w * 18, s * 4, 0)
+				p["armB" .. sg] = A(sin(t * 1.5 + i * 1.7 + 0.9) * 10 - w * 23, 0, 0)
+			end
+			return sin(t * 1.6) * 0.5 + 0.3, 0
+		end,
+		Windbag = function(t, w, p, g)
+			-- drifts like a balloon that is nearly out of the door. Every now and then some of the wind gets out
+			local calm = 1 - w
+			local round = t * 0.075 % 1
+			local fill, blow = wave(round, 0.12, 0.5), if round > 0.4 and round < 0.82 then math.clamp(math.min(round - 0.4, 0.82 - round) * 11, 0, 1) else 0
+			blow = blow * blow * (3 - 2 * blow)
+			fill *= 1 - blow
+			local stroke = calm * sin(t * 0.9) + w * sin(g * 2)
+			local late = calm * sin(t * 0.9 - 0.9) + w * sin(g * 2 - 0.9)
+			local pitch = stroke * 3 + fill * 6 - blow * 5
+			local roll = sin(t * 0.7) * 3 + w * sin(g) * 3
+			p.body = T(0, 0, blow * 0.9) * A(pitch, sin(t * 0.35) * 14 * calm + w * sin(g) * 4, roll)
+			p.head = A(fill * 9 - blow * 8 + late * 2, sin(t * 0.5) * 15 * calm, sin(t * 0.6) * 4)
+			p.puff = T(0, 0.3 - blow * 0.3, 5.6 - blow * 5.6 - math.sin(t * 3) * 0.12 * blow) * A(sin(t * 2.1) * 3 * blow, 0, 0)
+			p.tail = A(-stroke * 11, sin(t * 0.8) * 5, 0)
+			p.fluke = A(-late * 19, sin(t * 0.8 - 0.8) * 7, 0)
+			p.finR = A(stroke * 11 - w * 6, -late * 14 - 4, -7 - stroke * 9)
+			p.finL = A(stroke * 11 - w * 6, late * 14 + 4, 7 + stroke * 9)
+			for i, name in { "sandFR", "sandFL", "sandBR", "sandBL" } do
+				-- they hang straight down whatever the body does
+				p[name] = A(-pitch * 0.9 - w * 17 + sin(t * 1.3 + i * 1.6) * 6, 0, -roll * 0.9 + sin(t * 1.1 + i * 2.1) * 5)
+			end
+			return 0.7 + sin(t * 0.9 - 0.4) * 0.6 * calm + fill * 0.9 - blow * 0.6 - late * 0.5 * w, 0
+		end,
+		RainbowsEnd = function(t, w, p, g)
+			-- has it all, trusts nobody. Runs bent over the pot, stands still only to look round
+			local calm = 1 - w
+			local bob = legs("RainbowsEnd", TWO, w, g, p)
+			local round = t * 0.085 % 1
+			local right, left, count = wave(round, 0.06, 0.32) * calm, wave(round, 0.3, 0.56) * calm, wave(round, 0.62, 0.95) * calm
+			local look = right - left
+			p.body = T(0, sin(t * 1.6) * 0.07 * calm - count * 0.3, 0) * A(-w * 11 + sin(t * 1.6) * 1, -look * 9 + w * sweep(g) * 9, w * sin(g) * 5)
+			p.chest = A(-w * 5 - count * 4 + sin(t * 1.6 - 0.4) * 1.5, -look * 13 - w * sweep(g) * 12, -w * sin(g) * 4)
+			p.head = A(w * 13 - count * 19 + sin(t * 1.6 - 0.8) * 2, -look * 31 + w * sin(g * 0.5) * 12, look * 5 + count * sin(t * 3) * 6)
+			for i, sg in { "R", "L" } do
+				local s = if i == 1 then 1 else -1
+				local twitch = math.max(0, sin(t * (2.1 + i * 0.4) + i)) ^ 12 * calm
+				p["ear" .. sg] = A(-w * 14 + sin(t * 1.4 + i) * 4 - w * sin(g * 2 - 0.7) * 5, 0, s * (twitch * 17 - w * 5))
+				p["arm" .. sg] = A(sin(t * 1.6 - 0.5) * 1.5 + count * 3, s * (count * 3), 0)
+			end
+			p.pot = T(0, w * raised(g * 2) * 0.22, 0) * A(count * 5 + sin(t * 1.6 - 0.6) * 1.5, 0, w * sin(g - 0.4) * 4)
+			p.coins = T(0, w * raised(g * 2 - 0.5) * 0.34 + count * math.abs(sin(t * 4)) * 0.2, 0) * A(0, count * sin(t * 2) * 20 + sin(t * 0.8) * 5, 0)
+			local wag = sin(t * 0.9) * 3 * calm + w * sin(g - 0.6) * 4
+			p.tailA = A(sin(t * 0.8) * 2.5 - w * 5, sin(t * 0.6) * 5 + w * sin(g - 0.5) * 5, wag)
+			p.tailB = turned(18, sin(t * 0.8 - 0.7) * 1.2, wag * 0.35)
+			p.tailC = turned(18, sin(t * 0.8 - 1.4) * 1.6, wag * 0.5)
+			return bob, 0
+		end,
+		ColdDraft = function(t, w, p, g)
+			-- a heavy horse with a light mane. The wind it is made of blows even while it stands
+			local calm = 1 - w
+			local bob = legs("ColdDraft", PAIRS, w, g, p)
+			local round = t * 0.055 % 1
+			local toss, snort = wave(round, 0.12, 0.4) * calm, wave(round, 0.55, 0.9)
+			local sway = w * sin(g) * 2.4 + sin(t * 0.5) * 0.8 * calm
+			p.body = T(0, sin(t * 0.9) * 0.1 * calm, 0) * A(w * sin(g * 2) * 1.4 + sin(t * 0.9) * 0.5 * calm, w * sweep(g) * 3, sway)
+			-- it nods with every step, as heavy horses do
+			local nod = w * sin(g * 2 + 0.5)
+			p.neck = A(nod * 5 + toss * 14 - w * 3 + sin(t * 0.8) * 2 * calm, sin(t * 0.4) * 8 * calm - w * sweep(g) * 2, -sway * 0.5)
+			p.head = A(-nod * 4 - toss * 9 - snort * 7 * calm + sin(t * 0.8 - 0.5) * 2, sin(t * 0.4 - 0.5) * 10 * calm + toss * sin(t * 3.2) * 7, sin(t * 0.6) * 3)
+			p.jaw = A(-1 - snort * 7, 0, 0)
+			local out = snort * snort * (3 - 2 * snort)
+			p.breath = T(0, 1.5 - out * 1.5, 3.4 - out * 3.4) * A(sin(t * 1.7) * 4, 0, 0)
+			local flick = math.max(0, sin(t * 0.9)) ^ 12
+			p.earR, p.earL = A(-w * 6, 0, -flick * 15 - 2), A(-w * 6, 0, math.max(0, sin(t * 0.77 + 2)) ^ 12 * 15 + 2)
+			p.fore = A(sin(t * 1.9) * 7 + nod * 5 - toss * 9, sin(t * 1.3) * 6, 0)
+			for i, k in { "A", "B", "C", "D" } do
+				local lag = i * 0.75
+				p["mane" .. k] = A(sin(t * 1.5 - lag) * 6 + sin(t * 2.7 - lag * 2) * 2 + w * (nod * 3 - 4) - toss * 6, sin(t * 1.1 - lag) * 8 + w * sin(g - lag) * 5, sin(t * 1.3 - lag) * 3)
+			end
+			p.collar = A(-nod * 1.2, 0, w * sin(g - 0.4) * 1.6)
+			p.bell = A(sin(t * 1.4) * 4 * calm + w * sin(g * 2 - 0.7) * 17, 0, sin(t * 1.1) * 4 + w * sin(g - 0.6) * 12)
+			p.tailA = A(sin(t * 1.2) * 5 + w * (5 + nod * 3), sin(t * 0.9) * 8 + w * sin(g - 0.6) * 8, 0)
+			p.tailB = A(sin(t * 1.2 - 0.9) * 8 + w * 6, sin(t * 0.9 - 0.9) * 10 + w * sin(g - 1.3) * 9, 0)
+			p.flakes = T(0, sin(t * 0.7) * 1.1, 0) * A(0, t * 21 % 360, 0)
+			return bob, 0
+		end,
+		Thunderhead = function(t, w, p, g)
+			-- swims in the air on four flashes. Each of them strikes, stands for a moment and is gone again; on the way they take turns, as legs do
+			local calm = 1 - w
+			local swim = calm * t * 0.75 + w * g
+			local yaw = calm * sin(t * 0.75) * 7 + w * sin(g) * 6
+			local late, later = calm * sin(t * 0.75 - 0.9) + w * sin(g - 0.9), calm * sin(t * 0.75 - 1.8) + w * sin(g - 1.8)
+			local round = t * 0.05 % 1
+			local roar = if round > 0.5 and round < 0.84 then math.clamp(math.min(round - 0.5, 0.84 - round) * 9, 0, 1) else 0
+			roar = roar * roar * (3 - 2 * roar) * calm
+			local pitch = sin(t * 0.6) * 1.6 + roar * 4 - w * 2
+			p.body = T(0, sin(t * 0.7) * 0.6, 0) * A(pitch, yaw, -late * 3)
+			-- the hammer swings against the tail: it is looking for you with one eye at a time
+			p.head = A(roar * 9 + sin(t * 0.6 - 0.5) * 1.5, -yaw * 1.5 + calm * sin(t * 0.43) * 5, late * 4)
+			p.jaw = A(-1 - roar * (21 + sin(t * 7) * 2) - math.max(0, sin(t * 0.9)) ^ 6 * 5, 0, 0)
+			p.tower = T(0, sin(t * 0.9) * 0.4, 0) * A(sin(t * 0.5) * 1.3 + w * 2, sin(t * 0.4) * 2, late * 2)
+			p.tailA = A(sin(t * 0.6 - 0.8) * 2, late * 9, 0)
+			p.tailB = A(sin(t * 0.6 - 1.4) * 3, later * 15, later * 4)
+			p.finR, p.finL = A(sin(t * 0.8) * 3 - roar * 5, 0, sin(t * 0.8) * 5 + roar * 9 + late * 5), A(sin(t * 0.8) * 3 - roar * 5, 0, -sin(t * 0.8) * 5 - roar * 9 + late * 5)
+			p.tipR, p.tipL = A(0, 0, sin(t * 0.8 - 0.9) * 8 + roar * 6 + later * 5), A(0, 0, -sin(t * 0.8 - 0.9) * 8 - roar * 6 + later * 5)
+			p.gauge = A(sin(t * 1.3) * 7 - roar * 9 - w * 9, sin(t * 0.7) * 10, sin(t * 1.1) * 7 - yaw * 0.8)
+			local fall = t * 1.1 % 1
+			p.rainA, p.rainB = T(0, -(if fall < 0.85 then fall / 0.85 else (1 - fall) / 0.15) * 3.4, 0), T(0, -(1 - (if fall < 0.85 then fall / 0.85 else (1 - fall) / 0.15)) * 3.4, 0)
+			for i, k in { "A", "B", "C", "D" } do
+				-- 0 = it touches the ground, 1 = drawn up into the cloud
+				local own = (t * (0.31 + i * 0.045) + i * 0.37) % 1
+				local stand = math.clamp((own - 0.48) / 0.05, 0, 1) - math.clamp((own - 0.95) / 0.04, 0, 1)
+				local pace = (g / (2 * math.pi) + (if i == 1 or i == 4 then 0 else 0.5)) % 1
+				local step = math.clamp((pace - 0.55) / 0.05, 0, 1) - math.clamp((pace - 0.95) / 0.05, 0, 1)
+				local hidden = stand * calm + step * w
+				-- while it stands on the ground it stays behind, as a foot does
+				local back = math.clamp(pace / 0.6, 0, 1) * 2 - 1
+				p["bolt" .. k] = T(sin(t * 27 + i) * 0.12, hidden * 21, back * 9 * w * (1 - hidden)) * A(sin(t * 1.7 + i) * 1.5, 0, sin(t * 1.4 + i * 2) * 2)
+			end
+			return 0.5 + sin(swim * 2) * 0.5, 0
+		end,
 	} :: any
 end

@@ -181,6 +181,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	Knightmare = { height = 23, radius = 5.6, long = 21, burst = Color3.fromRGB(170, 255, 214) },
 	Kangaroll = { height = 25.6, radius = 6, long = 32, burst = Color3.fromRGB(255, 110, 96) },
 	Nobody = { height = 65, radius = 20, long = 50, span = 26.5, burst = Color3.fromRGB(255, 206, 120) },
+	WateringGander = { height = 10.7, radius = 3, long = 14, burst = Color3.fromRGB(150, 214, 255) },
+	LightningBug = { height = 17.8, radius = 3.6, span = 8, burst = Color3.fromRGB(255, 226, 110) },
+	Windbag = { height = 14.4, radius = 5, long = 27, burst = Color3.fromRGB(226, 240, 255) },
+	RainbowsEnd = { height = 19.3, radius = 5, span = 9.8, burst = Color3.fromRGB(255, 206, 90) },
+	ColdDraft = { height = 27, radius = 5.4, long = 34, burst = Color3.fromRGB(196, 232, 255) },
+	Thunderhead = { height = 62.4, radius = 23, long = 66, span = 39, burst = Color3.fromRGB(255, 226, 90) },
 }
 Creatures.info = INFO
 
@@ -377,6 +383,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	Knightmare = { stride = 13 },
 	Kangaroll = { stride = 17 },
 	Nobody = { leg = 15.4, swing = 13 },
+	WateringGander = { leg = 3.2, swing = 22, bend = -1 },
+	LightningBug = { stride = 15 },
+	Windbag = { stride = 17 },
+	RainbowsEnd = { leg = 3.9, swing = 25 },
+	ColdDraft = { leg = 12.4, swing = 15 },
+	Thunderhead = { stride = 46 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
