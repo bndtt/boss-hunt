@@ -15,7 +15,7 @@ GOLDL = (_t('#c07a10', '#ffe066'), _t('#a86408', '#f8c840'), _t('#8a5410', '#dca
 # petals: one light tone, so that a blossom stays bright in the shade
 def petal(lo, hi, back=None): return (_t(lo, hi, .3, .2), _t(lo, hi, .26, .2), _t(back or lo, hi, .3), _t(hi, '#fffaf4', .3))
 PINKF, ORANF, YELF, WHITF, PLUMF = petal('#e0357e', '#ffa4cc'), petal('#e8641c', '#ffb868'), petal('#e8a818', '#fff08a'), petal('#ecb4d0', '#fffafc'), petal('#8c2c9c', '#e08cf0')
-BARKC = grain('#4c3c50', '#a892a0', .8); BARKM = mossy('#4a3a50', '#a08a9c'); ROPEC = grain('#8a6236', '#e8c484', 3); PLANK = grain('#7a5636', '#d8a870', 1.4); LIANA = grain('#3a5a30', '#8cb050', 1.6); MOSS = _t('#24702e', '#b4e448'); INKC = '#14101e'
+BARKC = grain('#46343c', '#9c828c', .8); BARKM = mossy('#40303c', '#927a84'); ROPEC = grain('#8a6236', '#e8c484', 3); PLANK = grain('#7a5636', '#d8a870', 1.4); LIANA = grain('#3a5a30', '#8cb050', 1.6); MOSS = _t('#24702e', '#b4e448'); INKC = '#14101e'
 OVAL, HEART, LANCE, BANANA, PADDLE = [.12, .66, .96, 1, .84, .5, 0], [.6, 1, .98, .84, .62, .36, 0], [.1, .55, .88, 1, .9, .58, 0], [.35, .88, 1, 1, .97, .82, .45, 0], [.14, .3, .6, .92, 1, .72, 0]
 DROPC = '#7fe6ff'
 def turn_to(d, up=V3):

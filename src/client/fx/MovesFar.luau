@@ -1390,7 +1390,7 @@ return function(kit: any): { [string]: Move }
 			local x = math.clamp((round - 0.3) * 13, 0, 1) - math.clamp((round - 0.7) * 9, 0, 1)
 			local tip = x * x * (3 - 2 * x) * calm
 			local knock = math.max(0, 1 - math.abs(round - 0.39) * 40) * calm
-			p.body = T(0, tip * 0.7 + knock * 0.3, 0) * A(-tip * 29 + knock * 3 + sin(t * 1.1) * 2 * calm * (1 - tip) - w * 5 + w * sin(g * 2) * 3, w * sweep(g) * 8, w * sin(g) * 11)
+			p.body = T(0, tip * 0.7 + knock * 0.3, 0) * A(-tip * 31 + knock * 3 + sin(t * 1.1) * 2 * calm * (1 - tip) - w * 5 + w * sin(g * 2) * 3, w * sweep(g) * 8, w * sin(g) * 11)
 			p.head = A(sin(t * 1.1 - 0.5) * 3 * calm * (1 - tip) - w * sin(g * 2 - 0.5) * 4, sin(t * 0.6) * 15 * calm * (1 - tip) - w * sweep(g - 0.4) * 12, -w * sin(g - 0.4) * 6 + sin(t * 0.9) * 3 * calm)
 			p.jaw = A(-math.max(0, sin(t * 2.2)) ^ 4 * 5 * (1 - tip) + tip * 2)
 			for i, name in { "R", "L" } do
