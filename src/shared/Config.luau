@@ -117,6 +117,12 @@ local Config = {
 		{ id = "TimpaniRhino", name = "Timpani Rhino", hp = 1.55e37, absorb = 1.29e30, gold = 3.3e13 },
 		{ id = "CelloGiraffe", name = "Cello Giraffe", hp = 3.6e37, absorb = 5.4e30, gold = 4.3e13 },
 		{ id = "GrandMaestro", name = "The Grand Maestro", hp = 9.6e37, absorb = 1.3e31, gold = 6.5e13 },
+		{ id = "TrickBucket", name = "Trick Bucket", hp = 1.34e38, absorb = 1.37e31, gold = 8.4e13 },
+		{ id = "BroomBandit", name = "Broom Bandit", hp = 3.6e38, absorb = 2.3e31, gold = 1.1e14 },
+		{ id = "TwoPlyMummy", name = "Two-Ply Mummy", hp = 8e38, absorb = 3.6e31, gold = 1.43e14 },
+		{ id = "RunawayCoach", name = "Runaway Coach", hp = 1.48e39, absorb = 5.8e31, gold = 1.86e14 },
+		{ id = "WillowWitch", name = "Willow Witch", hp = 3.4e39, absorb = 2.4e32, gold = 2.4e14 },
+		{ id = "CrookedManor", name = "The Crooked Manor", hp = 9.2e39, absorb = 5.8e32, gold = 3.6e14 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -235,6 +241,12 @@ local Config = {
 			power = 1.42e30,
 			species = { "MaracaMeerkat", "SqueezeCroc", "HarpGazelle", "TimpaniRhino", "CelloGiraffe" },
 			boss = "GrandMaestro",
+		},
+		{
+			id = "Hollow",
+			power = 6.1e31,
+			species = { "TrickBucket", "BroomBandit", "TwoPlyMummy", "RunawayCoach", "WillowWitch" },
+			boss = "CrookedManor",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

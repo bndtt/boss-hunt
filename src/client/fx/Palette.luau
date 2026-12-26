@@ -129,5 +129,11 @@ Palette.soul = {
 	TimpaniRhino = { asset = "SoulGourd", scale = 0.8, sway = true },
 	CelloGiraffe = { asset = "SoulGourd", scale = 0.8, sway = true },
 	GrandMaestro = { asset = "SoulMetronome", scale = 0.72, sway = true },
+	TrickBucket = { asset = "SoulPumpkin", scale = 0.8, sway = true },
+	BroomBandit = { asset = "SoulPumpkin", scale = 0.8, sway = true },
+	TwoPlyMummy = { asset = "SoulPumpkin", scale = 0.8, sway = true },
+	RunawayCoach = { asset = "SoulPumpkin", scale = 0.8, sway = true },
+	WillowWitch = { asset = "SoulPumpkin", scale = 0.8, sway = true },
+	CrookedManor = { asset = "SoulCrystal", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
