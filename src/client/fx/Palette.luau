@@ -207,5 +207,11 @@ Palette.soul = {
 	Moohair = { asset = "SoulThistle", scale = 0.8, sway = true },
 	PlaidEagle = { asset = "SoulThistle", scale = 0.8, sway = true },
 	LochMess = { asset = "SoulLochMess", scale = 0.72, sway = true },
+	HareDryer = { asset = "SoulSoapShell", scale = 0.8, sway = true },
+	TapDancer = { asset = "SoulSoapShell", scale = 0.8, sway = true },
+	CombJelly = { asset = "SoulSoapShell", scale = 0.8, sway = true },
+	TerryDactyl = { asset = "SoulSoapShell", scale = 0.8, sway = true },
+	MolarBear = { asset = "SoulSoapShell", scale = 0.8, sway = true },
+	RubberDuchess = { asset = "SoulDuchess", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

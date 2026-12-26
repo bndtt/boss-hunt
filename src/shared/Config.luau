@@ -195,6 +195,12 @@ local Config = {
 		{ id = "Moohair", name = "Moohair", hp = 8.5e62, absorb = 3.7e51, gold = 1.66e23 },
 		{ id = "PlaidEagle", name = "Plaid Eagle", hp = 1.95e63, absorb = 1.56e52, gold = 2.2e23 },
 		{ id = "LochMess", name = "The Loch Mess Monster", hp = 5.3e63, absorb = 3.8e52, gold = 3.2e23 },
+		{ id = "HareDryer", name = "Hare Dryer", hp = 7.4e63, absorb = 4e52, gold = 4.2e23 },
+		{ id = "TapDancer", name = "Tap Dancer", hp = 2e64, absorb = 6.6e52, gold = 5.4e23 },
+		{ id = "CombJelly", name = "Comb Jelly", hp = 4.4e64, absorb = 1.05e53, gold = 7e23 },
+		{ id = "TerryDactyl", name = "Terry Dactyl", hp = 8.2e64, absorb = 1.69e53, gold = 9.1e23 },
+		{ id = "MolarBear", name = "Molar Bear", hp = 1.88e65, absorb = 7.1e53, gold = 1.19e24 },
+		{ id = "RubberDuchess", name = "The Rubber Duchess", hp = 5.1e65, absorb = 1.7e54, gold = 1.78e24 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -391,6 +397,12 @@ local Config = {
 			power = 2.5e51,
 			species = { "WildHaggis", "WoollyJumper", "ItsyPiper", "Moohair", "PlaidEagle" },
 			boss = "LochMess",
+		},
+		{
+			id = "Suds",
+			power = 1.07e53,
+			species = { "HareDryer", "TapDancer", "CombJelly", "TerryDactyl", "MolarBear" },
+			boss = "RubberDuchess",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

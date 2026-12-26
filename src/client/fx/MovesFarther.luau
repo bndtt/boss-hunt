@@ -974,9 +974,9 @@ return function(kit: any): { [string]: Move }
 			local dance = calm * (1 - finale)
 			local right, left = math.max(0, sin(beat)) ^ 2 * dance, math.max(0, -sin(beat)) ^ 2 * dance
 			p.legR = (p.legR or CFrame.identity) * T(0, right * 0.3, 0) * A(right * 24, 0, 0)
-			p.shinR = (p.shinR or CFrame.identity) * A(-right * 32, 0, 0)
+			p.shinR = (p.shinR or CFrame.identity) * A(-right * 27, 0, 0)
 			p.legL = (p.legL or CFrame.identity) * T(0, left * 0.3, 0) * A(left * 24, 0, 0)
-			p.shinL = (p.shinL or CFrame.identity) * A(-left * 32, 0, 0)
+			p.shinL = (p.shinL or CFrame.identity) * A(-left * 27, 0, 0)
 			p.body = T(sin(beat) * -0.22 * dance, math.abs(cos(beat)) * -0.12 * dance, 0) * A(w * -4 + finale * 6, w * sin(g) * 7 + sin(t * 0.6) * 12 * calm, sin(beat) * 4 * dance + w * sin(g) * 3)
 			p.neck = A(-finale * 4 + w * 3, 0, -sin(beat - 0.5) * 5 * dance - w * sin(g - 0.4) * 4)
 			p.head = A(sin(beat * 2 - 0.6) * 3 * dance + finale * 14 - w * sin(g * 2) * 3, sin(t * 0.6 - 0.5) * 14 * calm, -sin(beat - 1) * 5 * dance)
