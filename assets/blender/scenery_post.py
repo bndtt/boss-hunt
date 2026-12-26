@@ -59,7 +59,7 @@ nm = seg('stampT2'); easel(nm, -2.4, .6, 7.6, 9.6, 'whale', 16); easel(nm, 4.0, 
 nm = seg('stampT3'); easel(nm, 0, 0, 9.0, 11.4, 'house', -10); adds(nm, handstamp((6.4, 0, -1.4), 6.4, None, WOODP, 10))
 nm = seg('punchT'); adds(nm, handstamp((0, 0, 0), 16.4, rot(0, 0, 4), WOODP, 14))
 nm = seg('padL'); adds(nm, [box((0, .4, 0), (3.4, .8, 2.4), INKB, rot(0, 14, 0), .08), box((0, .82, 0), (3.0, .16, 2.0), WAX, rot(0, 14, 0)), box((-.4, 1.8, 1.5), (3.4, 2.4, .3), INKB, rot(0, 14, 0) @ rot(-14, 0, 0))])
-nm = seg('loosL'); adds(nm, stamp_((0, 1.3, 0), 2.1, 2.6, rot(-16, 24, 6), 'bird', .16, 5, 6, False, PAPER, True) + stamp_((2.3, .12, .8), 1.9, 2.3, rot(0, 30, 0) @ rot(90, 0, 0), 'fish', .16, 5, 6) + stamp_((-1.9, .12, 1.2), 1.9, 2.3, rot(0, -40, 0) @ rot(90, 0, 0), 'key', .16, 5, 6))
+nm = seg('loosL'); adds(nm, stamp_((0, 1.3, 0), 2.1, 2.6, rot(-16, 24, 6), 'bird', .16, 4, 5, False, PAPER, True) + stamp_((2.3, .12, .8), 1.9, 2.3, rot(0, 30, 0) @ rot(90, 0, 0), 'fish', None, 4, 5) + stamp_((-1.9, .12, 1.2), 1.9, 2.3, rot(0, -40, 0) @ rot(90, 0, 0), 'heart', None, 4, 5))
 nm = seg('albumB') # every place a letter could have gone
 for q, ks in ((1, ('peak', 'boat', 'heart', 'key')), (-1, ('fish', 'moon', 'flower', 'bird'))):
     m = rot(0, q * 24, 0); P = P_((0, .3, 2.2), m); adds(nm, [box(tuple(P(q * 6.0, 7.2, .5)), (12.4, 14.4, .7), LEATH, m, .1), box(tuple(P(q * 5.7, 7.2, -.2)), (11.2, 13.4, .9), PAPER2, m)]); [adds(nm, stamp_(tuple(P(q * x, y, -.72)), 4.0, 5.0, m, k_, None, 5, 6)) for k_, (x, y) in zip(ks, ((3.1, 10.4), (8.3, 10.4), (3.1, 4.2), (8.3, 4.2)))]; adds(nm, [box(tuple(P(q * 11.6, y, -.05)), (1.3, 1.3, 1.6), BRASS, m) for y in (.8, 13.6)])
@@ -69,7 +69,7 @@ adds(nm, [lathe([(5.0, 0), (5.0, .8), (1.2, 1.5), (.7, 2.4), (.6, 12.0), (.9, 12
 # ---- the parcel yard: tied by somebody with cold hands
 nm = seg('parcT'); [adds(nm, parcel((x, y, z), s, rot(0, a, 0), c, .16, k_, False, True, 0, 2.4)) for x, y, z, s, a, c, k_ in ((0, 2.7, 0, (7.0, 5.4, 6.0), 8, KRAFT, 'boat'), (.3, 7.3, .1, (5.6, 3.8, 5.0), -14, KRAFT2, 'flower'), (-.2, 11.2, 0, (4.4, 4.0, 4.0), 20, KRAFT, 'moon'))]; adds(nm, parcel((.1, 14.5, 0), (3.2, 2.6, 3.0), rot(0, -10, 0), INKL, .15, 'heart', True, True, 0, 2.4))
 nm = seg('twineT') # it was going to be used for something
-adds(nm, [lathe([(3.0, 0), (3.0, .6), (.8, 1.2), (.5, 2.4), (.02, 2.4)], WOODP, 12), pole((0, 2, 0), (0, 15.0, 0), .34, BRASS, 6), ball((0, 8.4, 0), 4.9, STRW, None, 2)] + [ring(4.95, .3, STRR if i % 2 else STRING, (0, 8.4, 0), rot(ax, ay, 0), 18, 4) for i, (ax, ay) in enumerate(((0, 0), (62, 10), (62, 70), (62, 130), (30, 40), (30, 160), (90, 20)))] + twine([(4.0, 5.4, -1.8), (5.4, 2.4, -2.4), (4.6, .3, -3.6), (7.0, .3, -4.8), (6.0, .3, -6.6)], .26, 18, STRW, STRR, 5))
+adds(nm, [lathe([(3.0, 0), (3.0, .6), (.8, 1.2), (.5, 2.4), (.02, 2.4)], WOODP, 12), pole((0, 2, 0), (0, 15.0, 0), .34, BRASS, 6), ball((0, 8.4, 0), 4.9, STRING, None, 2)] + [ring(4.95, .34, (STRW, STRING, STRR)[i % 3], (0, 8.4, 0), rot(ax, ay, 0), 18, 4) for i, (ax, ay) in enumerate(((18, 20), (62, 10), (70, 70), (62, 130), (34, 60), (38, 150), (84, 20), (50, 100)))] + twine([(4.0, 5.4, -1.8), (5.4, 2.4, -2.4), (4.6, .3, -3.6), (7.0, .3, -4.8), (6.0, .3, -6.6)], .26, 18, STRW, STRR, 5))
 nm = seg('parcL'); adds(nm, parcel((0, 1.0, 0), (2.8, 2.0, 2.2), rot(0, 16, 0), KRAFT, .1, 'key', True, True, 0, 2.6) + parcel((2.5, .7, .9), (1.9, 1.4, 1.8), rot(0, -28, 0), INKL, .09, None, False, True, 0, 2.6))
 nm = seg('tagL'); adds(nm, tag((0, 3.3, 0), 1.25, rot(-10, 20, 8), PAPER, 'h') + tag((2.0, .1, .4), 1.1, rot(0, 50, 0) @ rot(88, 0, 0), WAX, None) + twine([(0, 3.0, 0), (.6, 3.6, .2), (1.6, 1.6, .6), (2.0, .3, .5)], .08, 9, STRW, STRR, 4))
 nm = seg('scaleB') # so that is what it weighed
@@ -113,9 +113,10 @@ def wall(nm, v):
     pick = [(i, j) for j in range(3) for i in range(9)]; r_.shuffle(pick); lit, birds, full = pick[:5], pick[5:7], pick[7:19]
     for i, j in lit: x, y = x0 + dx * (i + .5), y0 + dy * (j + .5) + .2; S.add(nm, mark(rect(-dx / 2 + .4, -dy / 2 + .3, dx / 2 - .4, dy / 2 - .5), (x, y, 3.6), None, 1, '#c8680c'), 'g')
     for i, j in lit[:3] + full:
-        x, y = x0 + dx * (i + .5), y0 + dy * j + .4; k_ = r_.choice((0, 1, 1, 2))
-        if k_ == 2: adds(nm, [box((x + .1, y + .45 + .75 * q, .4 + .3 * q), (3.8, .62, 3.4), (PAPER, INKL, PAPER2)[(i + q) % 3], rot(0, r_.uniform(-14, 14), 0)) for q in range(2)])
-        else: adds(nm, [box((x - 1.3 + 1.0 * q, y + 1.9 - .2 * k_, .2 + .4 * q), (.3, 3.7, 4.6), (PAPER, PAPER2, INKL, KRAFT)[(i + j + q) % 4], rot(0, 0, r_.uniform(-16, 4))) for q in range(3)])
+        x, y = x0 + dx * (i + .5), y0 + dy * j + .4; k_ = r_.choice((0, 0, 1)) # envelopes and bundles; upright and narrow they would be books
+        if k_: adds(nm, [box((x + r_.uniform(-.3, .3), y + .42 + .8 * q, .3 + .3 * q), (4.2, .6, 3.6), (PAPER, INKL, PAPER2)[(i + q) % 3], rot(0, r_.uniform(-14, 14), 0)) for q in range(2 + (i + j) % 2)] + [box((x, y + .8, -1.4), (.4, 1.9, .5), STRR)])
+        else:
+            for q in range(2): c = (PAPER, INKL, PAPER2, KRAFT)[(i + j + q * 3) % 4]; m = rot(-9, 0, r_.uniform(-13, 13)); C = Vector((x + (.5 - q) * .9, y + 1.75 + .5 * q, .2 + 1.0 * q)); adds(nm, [box(tuple(C), (4.3, 3.0, .3), c, m), mark([(-2.05, 1.42), (0, -.3), (2.05, 1.42)], tuple(C + m @ Vector((0, 0, -.19))), m, 1, INKB if c is INKL else PAPER3 if c is not PAPER else PAPER2)] + ([mark(disc(.42, 7), tuple(C + m @ Vector((0, -.25, -.24))), m, 1, WAX)] if (i + q) % 2 else []))
     for i, j in birds: adds(nm, pigeon((x0 + dx * (i + .5), y0 + dy * j + .4, .6), 2.5, r_.uniform(-24, 24)))
     snowed(nm, [(r_.uniform(-24, 24), r_.uniform(27, 58), r_.uniform(-4, 7)) for _ in range(7)], 2.7, v)
 wall(seg('cliffP1'), 0); wall(seg('cliffP2'), 1)
