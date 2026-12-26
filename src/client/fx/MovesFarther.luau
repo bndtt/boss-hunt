@@ -335,7 +335,7 @@ return function(kit: any): { [string]: Move }
 				p["sus" .. name] = T(x, math.abs(sin(step)) * w * 1.1, z) * A(-w * 5, sin(t * 0.7 + i) * 6 * calm, w * sin(step) * 7 - cos(place) * wide * calm * 5)
 				local peek = if i == shown and not moving then sin((beat % 6 - 3 + part) / 3 * math.pi) ^ 2 * calm else 0
 				p["cup" .. name] = T(0, -2.7 * down + w * math.abs(sin(step - 0.6)) * 0.5 + sin(t * 1.3 + i) * 0.08, 0) * A(-8 * down + peek * 17 + sin(t * 1.1 + i) * 1.5, 0, sin(t * 0.9 + i * 2) * 2 * (1 - down) + w * sin(step - 0.7) * 6)
-				p["eyes" .. name] = T(sin(t * 0.8 + i * 1.7) * 0.32 * calm, peek * 0.3, 0)
+				p["eyes" .. name] = T(sin(t * 0.8 + i * 1.7) * 0.32 * calm * (1 - down), peek * 0.3 - down * 0.7, down * 1.1)
 				p[`shoe{name}R`], p[`shoe{name}L`] = T(0, 0, -sin(step) * w * 0.8) * A(-sin(step) * w * 24, 0, 0), T(0, 0, sin(step) * w * 0.8) * A(sin(step) * w * 24, 0, 0)
 			end
 			return 0, 0
