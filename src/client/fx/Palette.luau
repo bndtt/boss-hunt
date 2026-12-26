@@ -213,5 +213,11 @@ Palette.soul = {
 	TerryDactyl = { asset = "SoulSoapShell", scale = 0.8, sway = true },
 	MolarBear = { asset = "SoulSoapShell", scale = 0.8, sway = true },
 	RubberDuchess = { asset = "SoulDuchess", scale = 0.72, sway = true },
+	Topogopher = { asset = "SoulUncharted", scale = 0.8, sway = true },
+	Globetrotter = { asset = "SoulUncharted", scale = 0.8, sway = true },
+	Frillseeker = { asset = "SoulUncharted", scale = 0.8, sway = true },
+	Narwhere = { asset = "SoulUncharted", scale = 0.8, sway = true },
+	Cartogiraffe = { asset = "SoulUncharted", scale = 0.8, sway = true },
+	Anonymoose = { asset = "SoulAnonymoose", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

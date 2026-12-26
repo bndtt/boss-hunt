@@ -201,6 +201,12 @@ local Config = {
 		{ id = "TerryDactyl", name = "Terry Dactyl", hp = 8.2e64, absorb = 1.69e53, gold = 9.1e23 },
 		{ id = "MolarBear", name = "Molar Bear", hp = 1.88e65, absorb = 7.1e53, gold = 1.19e24 },
 		{ id = "RubberDuchess", name = "The Rubber Duchess", hp = 5.1e65, absorb = 1.7e54, gold = 1.78e24 },
+		{ id = "Topogopher", name = "Topogopher", hp = 7.1e65, absorb = 1.78e54, gold = 2.3e24 },
+		{ id = "Globetrotter", name = "Globetrotter", hp = 1.93e66, absorb = 2.9e54, gold = 3e24 },
+		{ id = "Frillseeker", name = "Frillseeker", hp = 4.2e66, absorb = 4.7e54, gold = 3.9e24 },
+		{ id = "Narwhere", name = "Narwhere", hp = 7.8e66, absorb = 7.5e54, gold = 5.1e24 },
+		{ id = "Cartogiraffe", name = "Cartogiraffe", hp = 1.8e67, absorb = 3.2e55, gold = 6.6e24 },
+		{ id = "Anonymoose", name = "The Anonymoose", hp = 4.9e67, absorb = 7.6e55, gold = 9.9e24 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -403,6 +409,12 @@ local Config = {
 			power = 1.07e53,
 			species = { "HareDryer", "TapDancer", "CombJelly", "TerryDactyl", "MolarBear" },
 			boss = "RubberDuchess",
+		},
+		{
+			id = "Chart",
+			power = 4.6e54,
+			species = { "Topogopher", "Globetrotter", "Frillseeker", "Narwhere", "Cartogiraffe" },
+			boss = "Anonymoose",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
