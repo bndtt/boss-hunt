@@ -159,6 +159,12 @@ local Config = {
 		{ id = "CarouselHare", name = "Carousel Hare", hp = 1.12e51, absorb = 4.6e41, gold = 5.6e18 },
 		{ id = "FirehoopLion", name = "Firehoop Lion", hp = 2.6e51, absorb = 1.92e42, gold = 7.2e18 },
 		{ id = "BigTop", name = "The Wandering Big Top", hp = 7e51, absorb = 4.6e42, gold = 1.09e19 },
+		{ id = "Potsnapper", name = "Potsnapper", hp = 9.8e51, absorb = 4.8e42, gold = 1.42e19 },
+		{ id = "ChopstickInsect", name = "Chopstick Insect", hp = 2.6e52, absorb = 8e42, gold = 1.84e19 },
+		{ id = "SunnySideUp", name = "Sunny Side Up", hp = 5.8e52, absorb = 1.28e43, gold = 2.4e19 },
+		{ id = "DimSumo", name = "Dim Sumo", hp = 1.08e53, absorb = 2e43, gold = 3.1e19 },
+		{ id = "Yakitori", name = "Yakitori", hp = 2.5e53, absorb = 8.6e43, gold = 4e19 },
+		{ id = "NoodleDoo", name = "Noodle-Doodle-Doo", hp = 6.7e53, absorb = 2.1e44, gold = 6.1e19 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -319,6 +325,12 @@ local Config = {
 			power = 3.9e41,
 			species = { "PopcornPoodle", "LooseCannon", "TrapezeLemur", "CarouselHare", "FirehoopLion" },
 			boss = "BigTop",
+		},
+		{
+			id = "Broth",
+			power = 1.68e43,
+			species = { "Potsnapper", "ChopstickInsect", "SunnySideUp", "DimSumo", "Yakitori" },
+			boss = "NoodleDoo",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

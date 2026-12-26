@@ -171,5 +171,11 @@ Palette.soul = {
 	CarouselHare = { asset = "SoulPodium", scale = 0.8, sway = true },
 	FirehoopLion = { asset = "SoulPodium", scale = 0.8, sway = true },
 	BigTop = { asset = "SoulSpinningTop", scale = 0.72, sway = true },
+	Potsnapper = { asset = "SoulBao", scale = 0.8, sway = true },
+	ChopstickInsect = { asset = "SoulBao", scale = 0.8, sway = true },
+	SunnySideUp = { asset = "SoulBao", scale = 0.8, sway = true },
+	DimSumo = { asset = "SoulBao", scale = 0.8, sway = true },
+	Yakitori = { asset = "SoulBao", scale = 0.8, sway = true },
+	NoodleDoo = { asset = "SoulTeaEgg", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
