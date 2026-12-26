@@ -1224,5 +1224,160 @@ return function(kit: any): { [string]: Move }
 			p.gulls = T(0, sin(t * 0.6) * 1.2 + roar * 3, 0) * A(sin(t * 0.4) * 4, -t * 17, 0)
 			return bob, 0
 		end,
+		Gerbital = function(t, w, p, g)
+			-- the ball rolls because it runs, or the other way about. The planets go round whatever it does
+			local calm = 1 - w
+			local look = wave(t * 0.08 % 1, 0.3, 0.7) * calm
+			p.wheel = A(-math.deg(g) + sin(t * 0.8) * 5 * calm, 0, 0)
+			local tilt = A(-19 + sin(t * 0.6) * 2, 0, -14 + sin(t * 0.45) * 2)
+			p.orbit = tilt * A(0, t * 34, 0) * A(-19, 0, -14):Inverse()
+			local run = g * 4
+			p.body = T(0, w * math.abs(sin(run)) * 0.22 + look * 0.35, w * 0.15) * A(sin(t * 2.6) * 1.2 * calm + w * sin(run * 2) * 2 + look * 20, 0, w * sin(run) * 2)
+			p.head = A(look * -12 + sin(t * 2.6 - 0.5) * 2 * calm - w * 5, sin(t * 0.9) * 22 * calm, sin(t * 0.7) * 5 * calm)
+			p.tail = A(-w * 5 + sin(t * 1.3) * 4, sin(t * 1.1) * 7, 0)
+			local flick = math.max(0, sin(t * 2.3)) ^ 10 * 13 * calm
+			p.earR, p.earL = A(-w * 13, 0, -flick), A(-w * 13, 0, flick * 0.7)
+			local nibble = sin(t * 5) * 9 * look
+			p.pawFR, p.pawFL = A(w * sin(run) * 27 + look * 26 + nibble, 0, 0), A(w * sin(run + math.pi) * 27 + look * 26 - nibble, 0, 0)
+			p.pawBR, p.pawBL = A(w * sin(run + math.pi) * 24 - look * 9, 0, 0), A(w * sin(run) * 24 - look * 9, 0, 0)
+			return 0, 0
+		end,
+		Earwitness = function(t, w, p, g)
+			-- one ear listens to the left, the other to the right. When both agree it lifts a paw and does not breathe. Bounds along as foxes do in deep snow
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local low = (w - air) * 4
+			-- while the paws are down it is carried back with the ground, in the air it catches up
+			local slide = (1 - HOP) / 2 * (gait.Earwitness.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP))
+			local round = t * 0.075 % 1
+			local hears = math.clamp(math.min(round - 0.36, 0.78 - round) * 14, 0, 1) * calm
+			local breath = sin(t * 1.7) * calm * (1 - hears)
+			p.body = T(0, breath * 0.07, slide * w) * A(push * 13 * air + hears * 2 + breath * 0.8, 0, 0)
+			p.head = A(-push * 10 * air + low * 0.6 + hears * 5 + breath * 1.5, sin(t * 0.5) * 21 * calm * (1 - hears) + hears * 11, hears * 16 + sin(t * 0.7) * 3 * calm * (1 - hears))
+			p.jaw = A(-air * 9 - math.max(0, sin(t * 3.1)) * 3 * calm * (1 - hears), 0, 0)
+			local seek = calm * (1 - hears)
+			local tremble = sin(t * 13) * hears * 1.1
+			p.dishR = A(sin(t * 0.9) * 5 * seek + push * 9 + w * 9, sin(t * 0.8) * 27 * seek - hears * 13 + tremble - w * 10, hears * -4)
+			p.dishL = A(sin(t * 0.9 + 2) * 5 * seek + push * 9 + w * 9, sin(t * 0.67 + 1.6) * 27 * seek - hears * 13 - tremble + w * 10, hears * 4)
+			-- in front they reach out, behind they push off, and all four are gathered when it lands
+			local reach = push * 24 * air
+			p.foreAR, p.foreAL = A(reach + low * 0.8 + hears * 30 + 7 * air, 0, 0), A(reach + low * 0.8 + 3 * air, 0, 0)
+			p.foreBR, p.foreBL = A(-air * 25 - low - hears * 42, 0, 0), A(-air * 29 - low, 0, 0)
+			p.hindAR, p.hindAL = A(-reach * 1.1 - low * 0.8 - 5 * air, 0, 0), A(-reach * 1.1 - low * 0.8, 0, 0)
+			p.hindBR, p.hindBL = A(air * 21 + low, 0, 0), A(air * 17 + low, 0, 0)
+			p.tailA = A(-push * 11 + sin(t * 1.2) * 3 * calm + w * 7, sin(t * 0.9) * 13 * calm, 0)
+			p.tailB = A(-push * 17 + sin(t * 1.2 - 0.8) * 5 * calm + w * 11, sin(t * 0.9 - 0.8) * 16 * calm, sin(t * 0.7) * 4 * calm)
+			return air * 3.4, 0
+		end,
+		Weldebeest = function(t, w, p, g)
+			-- first the mask comes down, then it welds. In between it has a look at what it has done
+			local calm = 1 - w
+			local bob = legs("Weldebeest", PAIRS, w, g, p)
+			local round = t * 0.06 % 1
+			local rest = math.clamp(math.min(round - 0.06, 0.4 - round) * 14, 0, 1) * calm
+			local weld = math.clamp(math.min(round - 0.5, 0.94 - round) * 12, 0, 1) * calm
+			p.body = T(0, sin(t * 1.2) * 0.07 * calm, 0) * A(w * sin(g * 2) * 1.6, 0, w * sin(g) * 1.6)
+			p.neck = A(sin(t * 1.2) * 1.3 * calm - weld * 6 + rest * 6 - w * (5 + sin(g * 2 - 0.4) * 3), sin(t * 0.5) * 13 * rest, 0)
+			p.head = A(rest * 5 - weld * 5 - w * sin(g * 2 - 0.9) * 4, sin(t * 0.5 - 0.4) * 13 * rest, sin(t * 0.8) * 3 * calm)
+			p.mask = A(rest * 52 + w * sin(g * 2 - 1.3) * 2, 0, 0)
+			local flick = math.max(0, sin(t * 1.9)) ^ 10 * calm
+			p.earR, p.earL = A(w * sin(g * 2 - 1) * 6, 0, flick * 20), A(w * sin(g * 2 - 1) * 6, 0, -(math.max(0, sin(t * 1.5 + 2)) ^ 10) * 20 * calm)
+			p.beard = A(sin(t * 1.2 - 0.8) * 3 * calm + w * (sin(g * 2 - 1.2) * 6 - 5), 0, w * sin(g - 0.6) * 4)
+			p.apron = A(sin(t * 1.2 - 0.6) * 1.2 * calm + w * (5 + sin(g * 2) * 5), 0, w * sin(g - 0.4) * 3)
+			local steady = sin(t * 2.1) * weld
+			p.tailA = A(-weld * 19 + sin(t * 0.9) * 4 * calm + w * (7 + sin(g * 2 - 0.6) * 4), steady * 5 + sin(t * 0.7) * 6 * calm, w * sin(g - 0.5) * 6)
+			p.tailB = A(-weld * 34 + sin(t * 0.9 - 0.8) * 6 * calm + w * (6 + sin(g * 2 - 1.3) * 6), steady * 8, w * sin(g - 1.1) * 8)
+			local burn = math.max(weld, w * 0.75)
+			p.spark = T(sin(t * 23) * 0.07 * burn, (1 - burn) * -2.6 + sin(t * 17) * 0.14 * burn, (1 - burn) * 1.6) * A(0, sin(t * 3) * 40, 0)
+			return bob, 0
+		end,
+		Lladder = function(t, w, p, g)
+			-- goes up to have a better look down on you. The star stays where it is told
+			local calm = 1 - w
+			local bob = legs("Lladder", PAIRS, w, g, p)
+			local round = t * 0.055 % 1
+			local up = math.clamp(math.min(round - 0.26, 0.82 - round) * 7, 0, 1) * calm
+			up = up * up * (3 - 2 * up)
+			local peek = sin(t * 0.45)
+			p.body = T(0, sin(t * 1.1) * 0.07 * calm, 0) * A(w * sin(g * 2) * 1.3, 0, w * sin(g) * 1.6)
+			p.neckA = A(sin(t * 1.1 - 0.4) * 0.9 * calm - w * (3 + sin(g * 2 - 0.5) * 3) + up * 2, peek * 5 * calm, -w * sin(g - 0.4) * 2)
+			local climb = up * 4.4 + math.abs(sin(g)) * 0.35 * w
+			p.neckB = T(0, climb * 0.98, climb * -0.196)
+			p.head = A(5 * calm - up * 13 + sin(t * 1.1 - 0.9) * 1.5 * calm + w * (sin(g * 2 - 1) * 4 + 3), peek * 26 * calm, sin(t * 0.6) * 4 * calm)
+			-- chewing goes sideways, as it does in llamas
+			p.jaw = T(sin(t * 4.6) * 0.16 * calm, -0.06 - math.abs(cos(t * 4.6)) * 0.12 * calm, 0)
+			p.star = A(sin(t * 1.3) * 7 * calm + w * sin(g * 2 - 1.6) * 11, sin(t * 0.8) * 30, sin(t * 1.0) * 6)
+			local flick = math.max(0, sin(t * 1.6)) ^ 10 * calm
+			p.earR, p.earL = A(-w * 9 - up * 5, 0, -flick * 18 - w * sin(g * 2) * 3), A(-w * 9 - up * 5, 0, (math.max(0, sin(t * 1.3 + 1)) ^ 10) * 18 * calm + w * sin(g * 2) * 3)
+			local tired = 6 + up * 12 + math.max(0, sin(t * 1.2)) ^ 14 * 26 * calm
+			p.lidR, p.lidL = turned(-56, -tired, 0), turned(56, -tired, 0)
+			p.bagR, p.bagL = A(w * sin(g * 2 - 0.9) * 6, 0, w * sin(g - 0.5) * 5 + sin(t * 0.9) * 1.5), A(w * sin(g * 2 - 0.9) * 6, 0, w * sin(g - 0.5) * 5 + sin(t * 0.9 + 1) * 1.5)
+			p.tail = A(sin(t * 1.4) * 4 + w * sin(g * 2) * 5, sin(t * 2.4) * 10, 0)
+			return bob, 0
+		end,
+		Nightjar = function(t, w, p, g)
+			-- beats twice and glides. The stars in the jar never stop. Sometimes it opens its mouth, which is most of its head, and sometimes it pulls the lid shut
+			local calm = 1 - w
+			local function beat(late: number): number
+				return calm * sin(t * 1.9 - late) + w * sin(g * 2 - late)
+			end
+			local round = t * 0.07 % 1
+			local gape = math.clamp(math.min(round - 0.2, 0.46 - round) * 14, 0, 1) * calm
+			local hide = math.clamp(math.min(round - 0.6, 0.86 - round) * 12, 0, 1) * calm
+			local stroke, tip = beat(0), beat(0.9)
+			local bank = sin(t * 0.45) * calm
+			p.body = A(-w * 9 + beat(1.6) * 2, bank * 17, bank * 5 + w * sin(g) * 3)
+			p.stars = A(0, t * 15 + sin(t * 0.5) * 9, 0)
+			p.head = T(0, gape * 0.7 - hide * 1.25, gape * -0.2) * A(gape * 10 + w * 7 - beat(2.0) * 2, bank * 15 + sin(t * 0.8) * 11 * calm * (1 - hide), sin(t * 0.6) * 5 * calm * (1 - hide))
+			p.jaw = T(0, -gape * 0.5, 0) * A(-gape * 27 - math.max(0, beat(0.6)) * 2, 0, 0)
+			p.lidj = T(0, gape * 0.7 + math.max(0, beat(1.2)) * 0.2 - hide * 0.15, 0) * A(gape * 12 - w * 5, sin(t * 0.4) * 24, hide * 7 + sin(t * 1.1) * 2)
+			p.label = A(beat(1.4) * 4 - w * 9, sin(t * 0.9) * 5, sin(t * 1.2) * 6)
+			p.wingR, p.wingL = A(stroke * 4, stroke * -5, stroke * 19 + 2), A(stroke * 4, stroke * 5, -stroke * 19 - 2)
+			p.tipR, p.tipL = A(tip * 5, tip * -5, tip * 21 - 3), A(tip * 5, tip * 5, -tip * 21 + 3)
+			p.tail = A(beat(1.2) * 8 - w * 9, bank * -13, bank * -7)
+			p.foot = A(beat(2.1) * 4 - w * 11, 0, bank * -4)
+			p.star = A(beat(2.7) * 6 - w * 8, sin(t * 0.7) * 34, sin(t * 0.9) * 6)
+			return -beat(0.9) * 1.2 + 0.8, 0
+		end,
+		Telescopine = function(t, w, p, g)
+			-- fifty telescopes search the sky, each in its own time. Then something moves down here, and all of them turn to look
+			local calm = 1 - w
+			local bob = legs("Telescopine", PAIRS, w, g, p)
+			local round = t * 0.05 % 1
+			local stare = math.clamp(math.min(round - 0.42, 0.84 - round) * 7, 0, 1) * calm
+			stare = stare * stare * (3 - 2 * stare)
+			local breath = sin(t * 0.8)
+			p.body = T(0, breath * 0.16 * calm, 0) * A(w * sin(g * 2) * 1.1, w * sin(g) * 1.6, w * sin(g) * 2.2)
+			p.head = A(breath * 1.2 * calm - stare * 4 + w * (sin(g * 2 - 0.7) * 2.5 - 2), sin(t * 0.36) * 11 * calm * (1 - stare) - w * sin(g) * 3, sin(t * 0.5) * 3 * calm * (1 - stare) - w * sin(g - 0.4) * 2)
+			p.jaw = A(-(wave(round, 0.06, 0.14) + wave(round, 0.15, 0.24) + wave(round, 0.27, 0.34)) * calm * 9 - 1 - w * (1 + sin(g * 2)) * 1.5, 0, 0)
+			p.browR = A(stare * 9 + sin(t * 0.7) * 3 * calm, 0, stare * 9 + sin(t * 0.5) * 3 * calm)
+			p.browL = A(sin(t * 0.7 + 1) * 3 * calm - stare * 5, 0, stare * 8 - sin(t * 0.5) * 3 * calm)
+			p.tashR, p.tashL = A(breath * 1.5, 0, breath * 3 + stare * 5 + w * sin(g * 2 - 1) * 4), A(breath * 1.5, 0, -breath * 3 - stare * 5 - w * sin(g * 2 - 1) * 4)
+			local flick = math.max(0, sin(t * 1.3)) ^ 12 * calm
+			p.earbR, p.earbL = A(stare * 7, 0, -flick * 15), A(stare * 7, 0, (math.max(0, sin(t * 1.1 + 2)) ^ 12) * 15 * calm)
+			-- the loupe is screwed out as far as it goes
+			local out = stare * 1.6 + sin(t * 0.6) * 0.35
+			p.loupe = T(out * 0.24, out * 0.03, -out)
+			p.lids = turned(20, -(math.max(0, sin(t * 0.9)) ^ 16) * 38 - 7 + stare * 5, 0)
+			for i, name in { "qA", "qB", "qC", "qD", "qE" } do
+				local angle = (i - 3) * 34
+				-- a shiver runs through them just before they settle
+				local rattle = sin(t * 9 + i * 2.2) * 1.1 * math.min(stare, 1 - stare) * 4
+				local drift = calm * sin(t * 0.55 + i * 1.2) * 3 + w * sin(g * 2 - 0.5 - i * 0.4) * 2.4
+				p[name] = A(0, 0, -angle) * A(-stare * 15 + drift + rattle, 0, calm * sin(t * 0.42 + i) * 2.5) * A(0, 0, angle)
+				p[name .. "b"] = A(0, 0, -angle) * A(-stare * 8 + calm * sin(t * 0.55 + i * 1.2 - 0.9) * 3.4 - rattle + w * sin(g * 2 - 1.1 - i * 0.4) * 2.8, 0, calm * sin(t * 0.42 + i - 0.7) * 3) * A(0, 0, angle)
+			end
+			for i, name in { "spyA", "spyB", "spyC", "spyD", "spyE" } do
+				local angle = ({ -64, -33, 0, 33, 64 })[i]
+				local seek = calm * (1 - stare) * sin(t * (0.3 + i * 0.05) + i * 2)
+				p[name] = A(0, 0, -angle) * A(-stare * 44 - (1 - stare) * 5 + seek * 13 + w * sin(g * 2 - i * 0.7) * 2.5, 0, calm * (1 - stare) * sin(t * (0.37 - i * 0.03) + i) * 12) * A(0, 0, angle)
+			end
+			p.ladder = A(0, 0, breath * 0.6 + w * sin(g - 0.6) * 2)
+			p.string = A(sin(t * 0.9) * 4 * calm + w * sin(g * 2 - 1.2) * 6, 0, sin(t * 0.7) * 1.2)
+			return bob, 0
+		end,
 	} :: any
 end

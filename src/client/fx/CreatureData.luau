@@ -170,6 +170,12 @@ local info: Rows = {
 	Narwhere = { height = 20.3, radius = 6, long = 34, span = 9.6, burst = Color3.fromRGB(112, 208, 204) },
 	Cartogiraffe = { height = 30.5, radius = 4.4, long = 20, base = 0.92, burst = Color3.fromRGB(250, 226, 168) },
 	Anonymoose = { height = 71, radius = 20, long = 67, span = 40, base = 0.88, burst = Color3.fromRGB(255, 196, 96) },
+	Gerbital = { height = 9.8, radius = 4.6, base = 0.96, span = 7.5, burst = Color3.fromRGB(255, 196, 110) },
+	Earwitness = { height = 18.5, radius = 4.2, base = 0.8, long = 16.4, span = 6, burst = Color3.fromRGB(255, 176, 120) },
+	Weldebeest = { height = 22.8, radius = 5.2, base = 0.8, long = 24.3, burst = Color3.fromRGB(255, 190, 80) },
+	Lladder = { height = 28, radius = 5.4, base = 0.8, long = 18, span = 5.8, burst = Color3.fromRGB(255, 226, 190) },
+	Nightjar = { height = 21.2, radius = 5.4, base = 0.86, long = 15.1, span = 23.6, burst = Color3.fromRGB(150, 130, 255) },
+	Telescopine = { height = 63.2, radius = 20, long = 80.5, span = 40.7, burst = Color3.fromRGB(255, 200, 120) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -350,5 +356,11 @@ local gait: Rows = {
 	Narwhere = { stride = 22 },
 	Cartogiraffe = { leg = 13.4, swing = 13 },
 	Anonymoose = { leg = 17, swing = 14 },
+	Gerbital = { stride = 29.5 },
+	Earwitness = { stride = 14 },
+	Weldebeest = { leg = 8, swing = 18 },
+	Lladder = { leg = 8.6, swing = 17 },
+	Nightjar = { stride = 24 },
+	Telescopine = { leg = 9, swing = 15 },
 }
 return { info = info, gait = gait }
