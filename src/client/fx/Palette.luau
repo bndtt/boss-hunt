@@ -183,5 +183,11 @@ Palette.soul = {
 	NobodysReflection = { asset = "SoulStillwater", scale = 0.8, sway = true },
 	MolaMola = { asset = "SoulStillwater", scale = 0.8, sway = true },
 	FataMorgana = { asset = "SoulMirage", scale = 0.72, sway = true },
+	UsualSuspects = { asset = "SoulDie", scale = 0.8, sway = true },
+	DominoEffect = { asset = "SoulDie", scale = 0.8, sway = true },
+	CardShark = { asset = "SoulDie", scale = 0.8, sway = true },
+	Knightmare = { asset = "SoulDie", scale = 0.8, sway = true },
+	Kangaroll = { asset = "SoulDie", scale = 0.8, sway = true },
+	Nobody = { asset = "SoulNobody", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

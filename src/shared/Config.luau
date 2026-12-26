@@ -171,6 +171,12 @@ local Config = {
 		{ id = "NobodysReflection", name = "Nobody's Reflection", hp = 1.03e55, absorb = 9.3e44, gold = 1.74e20 },
 		{ id = "MolaMola", name = "Mola Mola", hp = 2.4e55, absorb = 3.9e45, gold = 2.3e20 },
 		{ id = "FataMorgana", name = "Fata Morgana", hp = 6.4e55, absorb = 9.4e45, gold = 3.4e20 },
+		{ id = "UsualSuspects", name = "Usual Suspects", hp = 9e55, absorb = 9.9e45, gold = 4.4e20 },
+		{ id = "DominoEffect", name = "Domino Effect", hp = 2.4e56, absorb = 1.63e46, gold = 5.7e20 },
+		{ id = "CardShark", name = "Card Shark", hp = 5.3e56, absorb = 2.6e46, gold = 7.5e20 },
+		{ id = "Knightmare", name = "Knightmare", hp = 9.8e56, absorb = 4.2e46, gold = 9.7e20 },
+		{ id = "Kangaroll", name = "Kangaroll", hp = 2.3e57, absorb = 1.75e47, gold = 1.26e21 },
+		{ id = "Nobody", name = "Nobody", hp = 6.1e57, absorb = 4.2e47, gold = 1.89e21 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -343,6 +349,12 @@ local Config = {
 			power = 7.2e44,
 			species = { "Skipstone", "EarlyRiser", "SwanAnother", "NobodysReflection", "MolaMola" },
 			boss = "FataMorgana",
+		},
+		{
+			id = "Baize",
+			power = 3.1e46,
+			species = { "UsualSuspects", "DominoEffect", "CardShark", "Knightmare", "Kangaroll" },
+			boss = "Nobody",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

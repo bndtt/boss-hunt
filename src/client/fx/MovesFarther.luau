@@ -368,7 +368,7 @@ return function(kit: any): { [string]: Move }
 			local function sway(late: number): number
 				return calm * sin(t * 1.1 - late) * 0.5 + w * sin(g - late)
 			end
-			p.body = T(sway(0.4) * 0.5, sin(t * 0.7) * 0.35, 0) * A(sin(t * 0.6) * 3 * calm, sin(t * 0.35) * 14 * calm - sway(0.2) * 6, sway(1.2) * 6 + sin(t * 0.35 - 0.8) * 5 * calm)
+			p.body = T(sway(0.4) * 0.5, sin(t * 0.7) * 0.35, 0) * A(sin(t * 0.6) * 3 * calm, sin(t * 0.35) * 36 * calm - sway(0.2) * 6, sway(1.2) * 6 + sin(t * 0.35 - 0.8) * 8 * calm)
 			p.head = A(sin(t * 0.9) * 3, sway(-0.5) * 9, 0)
 			local round = t * 0.07 % 1
 			local snap = (wave(round, 0.2, 0.26) + wave(round, 0.27, 0.33)) * calm
