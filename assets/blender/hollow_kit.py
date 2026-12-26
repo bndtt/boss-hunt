@@ -3,7 +3,8 @@ from kit import *
 def _t(lo, hi, k=.4, z=.12): lo, hi = rgb(lo), rgb(hi); return lambda p, n: mix(lo, hi, .52 + k * n[1] - z * n[2])
 def grain(lo, hi, f=1.1): lo, hi = rgb(lo), rgb(hi); return lambda p, n: mix(lo, hi, .5 + .34 * n[1] - .12 * n[2] + .09 * math.sin(p[1] * f + p[0] * .7 * f + 1.3 * math.sin(p[2] * f)))
 PUMP = _t('#9a3206', '#ffa23c'); PUMPR = _t('#8a2408', '#f87a30'); GHOSTP = _t('#9a94b0', '#fbf8ff'); STEMG = _t('#3a5418', '#a4c848'); PURP = _t('#2e1650', '#9a68dc'); NIGHTC = _t('#140e22', '#4e4070'); BONEH = _t('#a89a90', '#fff8e6'); WOODH = grain('#2e1a20', '#9a7068'); WOODL = grain('#5a3424', '#d0966a'); ROOFH = _t('#2a1644', '#7e58c0'); WALLH = grain('#5e4a60', '#c8a8b0', .5); SLIMEC = _t('#2e7a18', '#b8f84c'); IRONH = _t('#15111d', '#5a5270'); FALL = _t('#8a3008', '#ffb048'); FALLR = _t('#7a1818', '#f06a48'); STONEH = _t('#4a4660', '#a8a2c4'); REDH = _t('#7a1024', '#f04858'); BLACKH = _t('#0e0a16', '#423a58'); GOLDH = _t('#a4601a', '#ffd868'); MINTH = _t('#2a7a6c', '#a0f0d8'); PINKH = _t('#b0406c', '#ffb0d0')
-FLAME, FLAME2, GOO, MOONH, DARKH = '#ff9a1e', '#ffc34a', '#96ff3c', '#ffe9b0', '#1a1020'
+# neon turns pale: these are two steps darker than they should look
+FLAME, FLAME2, GOO, MOONH, DARKH = '#e06a08', '#e88a14', '#5ed01c', '#e8b860', '#1a1020'
 CANDY = (PUMP, PURP, SLIMEC, REDH, GHOSTP, PINKH)
 V3 = (0, 0, 1)
 def turn_to(d, up=(0, 0, 1)):
