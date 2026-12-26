@@ -213,6 +213,12 @@ local Config = {
 		{ id = "Lladder", name = "Lladder", hp = 7.5e68, absorb = 3.4e56, gold = 2.8e25 },
 		{ id = "Nightjar", name = "Nightjar", hp = 1.73e69, absorb = 1.42e57, gold = 3.7e25 },
 		{ id = "Telescopine", name = "The Great Telescopine", hp = 4.7e69, absorb = 3.4e57, gold = 5.5e25 },
+		{ id = "JackHamster", name = "Jack Hamster", hp = 6.6e69, absorb = 3.6e57, gold = 7.2e25 },
+		{ id = "Inchworm", name = "Inchworm", hp = 1.78e70, absorb = 5.9e57, gold = 9.3e25 },
+		{ id = "MixedFeelings", name = "Mixed Feelings", hp = 3.9e70, absorb = 9.4e57, gold = 1.21e26 },
+		{ id = "Bulldozer", name = "Bulldozer", hp = 7.2e70, absorb = 1.51e58, gold = 1.57e26 },
+		{ id = "CraneFly", name = "Crane Fly", hp = 1.66e71, absorb = 6.3e58, gold = 2e26 },
+		{ id = "HydraulicHydra", name = "The Hydraulic Hydra", hp = 4.5e71, absorb = 1.52e59, gold = 3.1e26 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -427,6 +433,12 @@ local Config = {
 			power = 1.98e56,
 			species = { "Gerbital", "Earwitness", "Weldebeest", "Lladder", "Nightjar" },
 			boss = "Telescopine",
+		},
+		{
+			id = "Dig",
+			power = 8.5e57,
+			species = { "JackHamster", "Inchworm", "MixedFeelings", "Bulldozer", "CraneFly" },
+			boss = "HydraulicHydra",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

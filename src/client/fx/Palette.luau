@@ -225,5 +225,11 @@ Palette.soul = {
 	Lladder = { asset = "SoulMendedStar", scale = 0.8, sway = true },
 	Nightjar = { asset = "SoulMendedStar", scale = 0.8, sway = true },
 	Telescopine = { asset = "SoulTelescopine", scale = 0.72, sway = true },
+	JackHamster = { asset = "SoulHandover", scale = 0.8, sway = true },
+	Inchworm = { asset = "SoulHandover", scale = 0.8, sway = true },
+	MixedFeelings = { asset = "SoulHandover", scale = 0.8, sway = true },
+	Bulldozer = { asset = "SoulHandover", scale = 0.8, sway = true },
+	CraneFly = { asset = "SoulHandover", scale = 0.8, sway = true },
+	HydraulicHydra = { asset = "SoulHydra", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
