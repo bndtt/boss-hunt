@@ -42,6 +42,7 @@ Hollow: `TrickBucket`, `BroomBandit`, `TwoPlyMummy`, `RunawayCoach`, `WillowWitc
 Porcelain: `RainyPig`, `NestingPanda`, `ChinaBull`, `BlossomJar`, `TeeterTower`, boss `DragonTeapot`.
 Gleam: `Geodehog`, `MinecartMole`, `GlassBat`, `DrillBeetle`, `OpalAxolotl`, boss `Motherlode`.
 Origami: `Chatterfrog`, `Chainipede`, `HomeworkHawk`, `Boxadillo`, `Flockephant`, boss `OnceDragon`.
+Rail: `Baggage`, `Punchpecker`, `PorterCamel`, `LevelCroc`, `RushHour`, boss `IronHorse`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.

@@ -1,6 +1,6 @@
 # Building a new region
 
-How regions 6 to 22 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: the Foldaway Isles (`*origami*`), the newest and by far the lightest, flat facets with drawn edges under a blue sky; Gleamdeep (`*gleam*`), underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
+How regions 6 to 23 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: the Last Stop (`*rail*`), the newest, a night in which everything stays readable; the Foldaway Isles (`*origami*`), by far the lightest, flat facets with drawn edges under a blue sky; Gleamdeep (`*gleam*`), underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
@@ -64,7 +64,7 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
 - Pieces along the road are seen from +z: a face on a lamp or stair post needs a half turn.
 - Chinese and Japanese folklore is fine. **No figures of a living religion, no totem poles, no sun with rays, no blood.** All designs original.
-- **Room in the source files:** the tests hand every file over as one argument, 128 KB at most. `MovesFar.luau` has 82 KB and grows about 9 KB a region: from about region 28 on the walks need a third file, hooked in at the end of `MOVES` in `Creatures.luau` like `MovesFar`. All files together have room for some twenty more regions.
+- **Room in the source files:** the tests hand every file over as one argument, 128 KB at most. `MovesFar.luau` has 90 KB and grows about 9 KB a region: from about region 28 on the walks need a third file, hooked in at the end of `MOVES` in `Creatures.luau` like `MovesFar`. All files together have room for some twenty more regions.
 - **`base` in `INFO` is a scale, not a height above the ground:** 3.4 made a flying cat 3.4 times as large.
 - **Never write `t * (something with w)`:** the angle jumps as soon as it starts walking. Keep the speed fixed and change only the size of the movement.
 - **The scenery file may take about 1,250 KB** (nine files). A painted ring on a pot costs 8 triangles per side, a bevelled box 44 instead of 12: give small and repeated things neither.
@@ -72,6 +72,10 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - Painting on a curved shape: `tree_of(shape)`, `Look(middle, turn)`, then `flower`, `swirl`, `crack` or `paint` from `porcelain_kit` and `world_kit`. Large marks need more `lift`, or they sink into the curve.
 - `sky = "paper"` only takes the colour of `air` from about haze 2.2 on; below that it is white.
 - **A cave:** `"paper"` with a very dark `air` (44, 26, 84), haze 3.2, density 0.33, but `clock` at midday and brightness 1.2. The haze becomes a dark ceiling and everything near stays readable; with `clock` at night the ground goes black.
+- **A readable night:** `"paper"` with `air` (16, 62, 84), haze 3, density 0.31, `clock` 13.4, brightness 1.4. The sky turns petrol blue and the light stays that of midday. Creatures in warm, full colours (red, mustard, cream, green) stand out; one in the colour of the sky disappears.
+- **The cliffs can carry the idea of the region.** They stand on both sides 46 times: a viaduct piece with one carriage on it became a train as long as the road, for 1,000 triangles a piece. Both ends must meet at 26.6 to the side.
+- `lathe()` closes both ends with a disc: a wheel or a hoop needs `ring()`.
+- Far pieces are drawn at random from the list `far`; name a calm one twice, or one striking piece fills the skyline.
 - **Large glowing areas burn out.** Of a wing or a window wall let only the small pieces glow and give the rest plain full colours.
 - Pastel creatures bleach to white in Studio: write them two steps deeper than they should look.
 - Scales, tiles, feathers over a limb: `hide()` in `creatures_gleam2.py`. Which side they land on depends on the limb's `up`; look from the front and the back.
@@ -79,7 +83,7 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - **Many small things on a body make it a blob** (the first Flockephant was covered in 170 cranes). Build the animal from large plain areas first, print the small things flat on it, and let only a few stick out. Things that circle a creature belong above it, or they fly into the camera.
 - **A part that turns further than about 75 degrees must not depend on `w`:** at the first step it would swing back within a quarter of a second. Let it finish its movement while walking (Boxadillo's flaps).
 - **White and cream in the shade turn grey in Studio.** Write their dark tone light and warm (`#d8c096`, not `#b8a07c`) and give the mood a warm `ambient` around 165.
-- Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow.
+- Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow; long rows of them need `#d0700c`.
 
 ## Before one opens
 A shop weapon and a boss weapon with their scenes, `tools/sim_economy.luau`, music, the tests that count on five regions, and for the Festival or later also `LARGEST` in `src/server/Save.luau`: saved power and gold stop at 9e15, and one Fortune Cat is worth 1.8e16.
