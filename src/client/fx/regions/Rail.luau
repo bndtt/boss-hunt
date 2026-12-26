@@ -14,7 +14,7 @@ return {
 	cliffs = { "viaA", "viaB" },
 	ledge = "ledgeR",
 	lamp = "lampR",
-	far = { "farstars", "farmesa", "farstars", "farloop" },
+	far = { "farmesa", "farstars", "farloop", "farmesa" },
 	small = 24,
 	flat = {
 		"starL", "caseL", "tuftL", "leverL", "benchL", "bagsL", "churnL", "ringL", "padL", "bagL", "coalL", "axleL", "bufferL", "paperL", "ropeL", "teaL",

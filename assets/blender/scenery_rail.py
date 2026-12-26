@@ -118,11 +118,11 @@ def rail(x, tilt):
     for q in (1, -1):
         S.add('stairs', box((x * q, 2.4, -8), (1.6, 1.0, 17.4), EMERD, rot(tilt, 0, 0))); S.add('stairs', box((x * q, 4.7, -8), (.5, .5, 17.2), BRASS, rot(tilt, 0, 0)))
         for k, z in enumerate((.2, -8.0, -16.2)): y = -z * 6 / 16; S.add('stairs', box((x * q, y + 2.2, z), (1.2, 6.0, 1.2), EMERD)); S.add('stairs', box((x * q, y + 5.3, z), (1.5, .3, 1.5), BRASS)); S.add('stairs', ball((x * q, y + 6.2, z), .78, LAMPR, sub=1), 'g')
-region_kit.stairs(S, ('#6c1430', '#b83c50'), ('#8a5a14', '#d09a38'), ('#2c5468', '#6c98a4'), rail)
+region_kit.stairs(S, ('#6c1430', '#b83c50'), ('#8a5a14', '#d09a38'), ('#24465a', '#4c7484'), rail)
 
 # ---- far off: the stations nobody has got out at yet
 nm = seg('farstars'); PTS = [(-20, 74, 0), (-9, 84, 2), (2, 79, 0), (10, 92, -2), (21, 88, 0), (6, 104, 1), (-12, 100, 0)] # the map of the line, as the guard drew it
-A_(nm, [tube([a, b], [.24, .24], '#3c9cb0', 3, 1, 1, V3) for a, b in zip(PTS[:5], PTS[1:5])] + [tube([PTS[3], PTS[5], PTS[6]], [.24] * 3, '#3c9cb0', 3, 2, 1, V3)], 'g'); [S.add(nm, spark(p, 2.2 if i % 3 == 0 else 1.5), 'g') for i, p in enumerate(PTS)]; q_ = random.Random(3); [S.add(nm, spark((q_.uniform(-26, 26), q_.uniform(52, 120), q_.uniform(-6, 6)), q_.uniform(.5, 1.1)), 'g') for _ in range(9)]
+A_(nm, [tube([a, b], [.24, .24], '#2c7c94', 3, 1, 1, V3) for a, b in zip(PTS[:5], PTS[1:5])] + [tube([PTS[3], PTS[5], PTS[6]], [.24] * 3, '#2c7c94', 3, 2, 1, V3)], 'g'); [S.add(nm, spark(p, 2.2 if i % 3 == 0 else 1.5), 'g') for i, p in enumerate(PTS)]; q_ = random.Random(3); [S.add(nm, spark((q_.uniform(-26, 26), q_.uniform(52, 120), q_.uniform(-6, 6)), q_.uniform(.5, 1.1)), 'g') for _ in range(9)]
 MESA = _t('#2c6478', '#8cc4c4')
 nm = seg('farmesa'); q_ = random.Random(7)
 for x, z, r, h in ((0, 0, 9, 62), (9, 3, 6, 44), (-8, -3, 5.4, 34)): S.add(nm, lathe([(r * 1.5, -8), (r * 1.1, 2), (r * .8, h * .5), (r * .86, h * .62), (r * .7, h * .7), (r * .8, h * .96), (r * .5, h), (.02, h)], MESA, 8, (x, 0, z), rot(0, 20 * r, 0), 30, lambda a, y: 1 + .12 * math.sin(a * 3 + y * .1)))
@@ -136,7 +136,7 @@ S.add(nm, tube([(0, -8, 0), (0, 90, 0)], [2.0, 1.2], MESA, 6, 1, 1, V3)); S.add(
 # ---- behind the arena: the terminus. All the lights are on and there is a fire in the waiting room
 nm = seg('terminus'); STN = _t('#3c6478', '#b4d0cc'); W_ = lambda *a, **k: S.add(nm, *a, **k)
 A_(nm, [box((0, 5, -6), (150, 12, 44), STN), box((0, 11.6, -7), (152, 1.6, 45), BRASS)] + [box((q * 52, 34, 0), (44, 46, 28), IVORY) for q in (1, -1)] + [box((q * 52, 58, 0), (47, 3, 31), BRASS) for q in (1, -1)] + [plate([(-24, 0), (24, 0), (14, 13), (-14, 13)], 27, EMER, None, (q * 52, 59, 0)) for q in (1, -1)])
-Q = arch(0, 25, 40, 27, 14); W_(plate([(27.5, 10)] + arch(0, 27.5, 40, 30, 14) + [(-27.5, 10)], 26, IVORY, None, (0, 0, 2))); W_(plate([(24, 12)] + arch(0, 24, 40, 26, 14) + [(-24, 12)], 1.2, '#d8800f', None, (0, 0, -12)), 'g')
+Q = arch(0, 25, 40, 27, 14); W_(plate([(27.5, 10)] + arch(0, 27.5, 40, 30, 14) + [(-27.5, 10)], 26, IVORY, None, (0, 0, 2))); W_(plate([(24, 12)] + arch(0, 24, 40, 26, 14) + [(-24, 12)], 1.2, '#c86c0c', None, (0, 0, -12)), 'g')
 A_(nm, [box((x, (12 + t_) / 2, -12.9), (1.2, t_ - 12, 1.2), BRASS) for x in (-18, -12, -6, 0, 6, 12, 18) for t_ in (40 + 26 * math.sqrt(1 - (x / 24) ** 2),)] + [box((0, y, -13), (w, 1.4, 1.3), BRASS) for y, w in ((22, 48), (32, 48), (42, 48), (54, 40))] + [tube([(x, y, -12.6) for x, y in arch(0, 25.6, 40, 28, 14)], [1.6] * 15, BRASS, 5, 16, 1, V3)])
 for q in (1, -1): # towers: one clock is right, the other one is popular
     A_(nm, [box((q * 33, 46, -4), (13, 72, 15), STN), box((q * 33, 82.6, -4), (15.4, 2.4, 17.4), BRASS), box((q * 33, 90, -4), (12, 13, 13), IVORY), lathe([(10.4, 0), (8.0, 5), (3.0, 13), (1.4, 16), (.02, 22)], EMER, 8, (q * 33, 96.6, -4), rot(0, 22.5, 0), 25), box((q * 33, 97, -4), (14, 1.6, 15), BRASS)]); dial(nm, (q * 33, 89.6, -10.7), 5.0, Matrix.Identity(3), ((20, -80), (-150, 60))[q > 0]); [S.add(nm, box((q * 33 + dx, y, -11.6), (2.4, 6.4, .6), WIN), 'g') for dx in (-3, 3) for y in (24, 36, 48, 60, 71)]

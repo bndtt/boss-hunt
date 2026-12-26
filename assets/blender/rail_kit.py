@@ -11,7 +11,7 @@ WOODR, SANDN, SANDL, STONER = grain('#5c3424', '#b87c4c'), _t('#1c5468', '#5ca4b
 RED, CREAMR = _t('#a4142c', '#ff5058'), _t('#c8b494', '#fff8e8')
 INKR = '#141a28'
 # windows and lamps: darker than they should look, or they burn out
-WIN, LAMPR, SIGR, SIGG, STARG = '#e88a14', '#f09a20', '#e8182c', '#18c070', '#f0c060'
+WIN, LAMPR, SIGR, SIGG, STARG = '#d0700c', '#e88a14', '#e8182c', '#18c070', '#f0c060'
 def turn_to(d, up=V3):
     d = Vector(d).normalized(); s = d.cross(Vector(up))
     if s.length < 1e-3: s = d.cross(Vector((1, 0, 0)))
