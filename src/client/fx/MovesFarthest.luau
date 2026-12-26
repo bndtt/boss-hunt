@@ -356,5 +356,133 @@ return function(kit: any): { [string]: Move }
 			p.fan = A(sin(t * 0.8 - 0.9) * 9 + rage * sin(t * 5) * 6, sin(t * 0.6 - 0.8) * 7, 0)
 			return 0, 0
 		end,
+		GrassHopper = function(t, w, p, g)
+			-- chews, listens, chirps on its own legs. Then a croquet stroke, and it is somewhere else
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local slide = (1 - HOP) / 2 * (gait.GrassHopper.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local round = t * 0.13 % 1
+			local chirp = hold(round, 0.5, 0.86, 9) * calm
+			local down = (w - air) * 0.35
+			p.body = T(0, sin(t * 1.6) * 0.12 * calm - down * w, slide) * A(push * 13 * w, sin(t * 0.5) * 6 * calm, sin(t * 0.9) * 2 * calm)
+			p.head = A(sin(t * 1.3) * 4 - push * 6 + chirp * 8, sin(t * 0.7) * 20 * (1 - chirp) * calm, sin(t * 0.9) * 5 * calm)
+			p.tail = A(-push * 7 + sin(t * 1.6 - 1) * 3, sin(t * 0.8) * 5 * calm, 0)
+			p.antR, p.antL = A(sin(t * 1.9) * 9 + push * 10, sin(t * 1.3) * 7, 0), A(sin(t * 1.9 + 1.4) * 9 + push * 10, sin(t * 1.3 + 2) * 7, 0)
+			for i, side in { "R", "L" } do
+				local s = if i == 1 then 1 else -1
+				local rub = chirp * sin(t * 17 + i * math.pi) * 4
+				local bow = air * 34 - (w - air) * 4
+				p["thigh" .. side] = A(bow + rub + chirp * 5, 0, s * air * 5)
+				p["shin" .. side] = A(-bow * 1.36 - rub * 1.6 - chirp * 8 - push * 11 * w, 0, 0)
+				p["armA" .. side] = A(-air * 26 + sin(t * 1.6 + i) * 2 * calm - push * 9 * w, 0, s * air * 9)
+				p["armB" .. side] = A(-air * 38 + sin(t * 1.6 + i + 1) * 2 * calm - push * 9 * w, 0, s * air * 12)
+			end
+			return air * 5.2, 0
+		end,
+		BoxJellyfish = function(t, w, p, g)
+			-- goes up when the roses pull together, comes down when they let go. No wind has ever been strong enough to argue
+			local calm = 1 - w
+			local beat = calm * sin(t * 1.7) + w * sin(g)
+			local late, later = calm * sin(t * 1.7 - 0.9) + w * sin(g - 0.9), calm * sin(t * 1.7 - 1.8) + w * sin(g - 1.8)
+			p.bell = T(sin(t * 0.6) * 0.5 * calm, 0, 0) * A(-w * 9 + sin(t * 0.9) * 2.5, sin(t * 0.37) * 16 * calm, sin(t * 0.7) * 4)
+			p.knob = A(late * 4 - w * 5, 0, sin(t * 0.7 - 1) * 5)
+			p.root = A(-w * 12 + late * 4, sin(t * 0.8) * 12, sin(t * 0.7 - 1.2) * 7)
+			for i, corner in { { "FR", 1, -1 }, { "FL", -1, -1 }, { "BR", 1, 1 }, { "BL", -1, 1 } } do
+				local name, x, z = corner[1] :: string, corner[2] :: number, corner[3] :: number
+				local own = sin(t * 1.1 + i * 1.7)
+				local out, far = 4 - late * 11 + own * 2, -later * 15 + own * 4
+				p["vine" .. name] = A(-z * out - w * 13, 0, x * out)
+				p["tip" .. name] = A(-z * far - w * 11, 0, x * far)
+			end
+			return 1.5 + beat * 0.85, 0
+		end,
+		PrivetDetective = function(t, w, p, g)
+			-- follows a trail, stops, holds the glass up to it. The trail is always his own
+			local calm = 1 - w
+			local bob = legs("PrivetDetective", PAIRS, w, g, p)
+			local s = sweep(g)
+			local round = t * 0.09 % 1
+			local study = hold(round, 0.5, 0.92, 7) * calm
+			local sniff = (1 - study) * calm
+			p.body = T(0, sin(t * 1.4) * 0.07, 0) * A(0, w * s * 1.5, w * s * 1.6)
+			p.head = A(2 + study * 7 + math.max(0, sin(t * 1.2)) * 3 * sniff + w * (2 + sin(g * 2) * 2), sin(t * 0.8) * 13 * sniff + study * sin(t * 0.45) * 7 + w * s * 5, sin(t * 0.8 - 0.5) * 3 * sniff + study * 5)
+			p.tongue = A(study * 9 + sin(t * 1.5) * 3 + 2, sin(t * 1.1) * 5 + w * s * 3, 0)
+			p.lens = A(-study * 6 + sin(t * 1.5 - 0.8) * 3, study * sin(t * 0.7) * 14 + sin(t * 0.8) * 5 * sniff, sin(t * 1.2) * 5)
+			p.cape = A(sin(t * 1.4 - 0.5) * 0.8 - w * 1.5, w * s * 2, 0)
+			p.tail = A(sin(t * 0.7) * 2 + study * 4 + w * 3, sin(t * 0.9) * 8 * calm + w * sin(g - 0.6) * 7, 0)
+			p.plume = A(sin(t * 0.7 - 0.8) * 2.5 + study * 3, sin(t * 0.9 - 0.9) * 11 * calm + w * sin(g - 1.4) * 10, 0)
+			return bob, 0
+		end,
+		LawnMoa = function(t, w, p, g)
+			-- up, and down. It has been doing this stripe since the year 1420
+			local calm = 1 - w
+			local bob = legs("LawnMoa", TWO, w, g, p)
+			local s = sweep(g)
+			local way = g / (2 * math.pi) * strideOf("LawnMoa")
+			local shove = sin(t * 1.15) * 1.1 * calm
+			p.mower = T(0, -bob, shove)
+			p.wheels = A(-math.deg((way - shove) / 1.76), 0, 0)
+			p.reel = A(-math.deg((way - shove) / 1.6), 0, 0)
+			p.body = T(0, sin(t * 1.15 - 0.6) * 0.1 * calm, shove) * A(-shove * 0.5, 0, w * s * 1.4)
+			p.neck = T(0, -bob, 0) * A(shove * 0.5 + sin(t * 2.3) * 0.5, 0, -w * s * 1.4)
+			p.head = A(sin(t * 2.3) * 3, sin(t * 0.63) * 5 * calm, sin(t * 0.8) * 5 * calm + w * s * 3)
+			p.tail = A(-4 + sin(t * 2.1) * 4, w * s * 8, sin(t * 1.7) * 5)
+			local busy = math.max(w, 0.5 - 0.5 * cos(t * 1.15 + 0.3))
+			for i, name in { "cutA", "cutB" } do
+				local c = (t * 1.1 + i * 0.5) % 1
+				p[name] = (if c < 0.08 then T(0, -1.2, 0.6) else T(sin(i * 2 + t) * 0.3, (-1.2 + sin(c * math.pi * 0.72) * 4.6) * busy, 0.4 + c * 2.4)) * A(0, 0, sin(t * 2 + i) * 9)
+			end
+			return bob, 0
+		end,
+		Yewnicorn = function(t, w, p, g)
+			-- steps as if there were music. Paws, listens, and snips off whatever has come too near
+			local calm = 1 - w
+			local bob = legs("Yewnicorn", PAIRS, w, g, p)
+			local s = sweep(g)
+			local round = t * 0.075 % 1
+			local paw, snip = hold(round, 0.08, 0.4, 7) * calm, hold(round, 0.52, 0.84, 9) * calm
+			local beat = 0.5 - 0.5 * cos(t * 3)
+			p.legFR = (p.legFR or CFrame.identity) * A(paw * (27 + sin(t * 2.6) * 11), 0, 0)
+			p.shinFR = (p.shinFR or CFrame.identity) * A(-paw * (52 + sin(t * 2.6 - 0.7) * 14), 0, 0)
+			p.body = T(0, sin(t * 1.2) * 0.08 + w * math.abs(s) * 0.12, 0) * A(w * sin(g * 2) * 1.2, 0, w * s * 1.2 - paw * 1.2)
+			p.neck = A(-3 + sin(t * 1.2) * 1.8 - paw * 7 + snip * 5 + w * (sin(g * 2 - 0.4) * 4 - 3), sin(t * 0.41) * 9 * calm, sin(t * 0.55) * 2)
+			p.head = A(sin(t * 1.2 - 0.7) * 2.5 - paw * 8 - snip * 6 + w * (sin(g * 2 - 0.9) * 4 - 4), sin(t * 0.41 - 0.5) * 9 * calm + snip * sin(t * 0.9) * 8, sin(t * 0.55 - 0.6) * 4)
+			local open = 1.5 + snip * beat * 15 + w * 1.5 * (0.5 + 0.5 * sin(g * 2))
+			p.hornR, p.hornL = A(-30, 0, 0) * A(0, 0, -open) * A(30, 0, 0), A(-30, 0, 0) * A(0, 0, open) * A(30, 0, 0)
+			local flick = math.max(0, sin(t * 0.9)) ^ 10
+			p.earR, p.earL = A(sin(t * 1.4) * 5, 0, -flick * 16 - snip * 5), A(sin(t * 1.4 + 1) * 5, 0, math.max(0, sin(t * 0.8 + 2)) ^ 10 * 16 + snip * 5)
+			p.tail = A(4 + sin(t * 0.9) * 4 + w * (9 + sin(g * 2 - 0.5) * 3), sin(t * 0.7) * 9 * calm + w * s * 7, sin(t * 0.7) * 4)
+			p.train = A(sin(t * 0.9 - 0.8) * 6 + w * (12 + sin(g * 2 - 1.3) * 5), sin(t * 0.7 - 0.9) * 12 * calm + w * sin(g - 1.1) * 9, 0)
+			return bob, 0
+		end,
+		DeadEnd = function(t, w, p, g)
+			-- opens both halves of the maze and waits for you to choose. Then it looks at the key, and you see that it is laughing
+			local calm = 1 - w
+			local bob = legs("DeadEnd", PAIRS, w, g, p)
+			local s = sweep(g)
+			local round = t * 0.045 % 1
+			local boast, look = hold(round, 0.46, 0.8, 8) * calm, hold(round, 0.08, 0.36, 8) * calm
+			local breath = sin(t * 0.85)
+			p.body = T(0, breath * 0.14, 0) * A(boast * 1.2 + w * sin(g * 2) * 0.6, 0, w * s * 1.3)
+			p.neck = A(breath * 1.3 + boast * 5 - look * 5 + w * (sin(g * 2 - 0.5) * 2 - 3), sin(t * 0.33) * 7 * (1 - look) * calm, sin(t * 0.47) * 2)
+			p.head = A(boast * 7 - look * 17 + sin(t * 0.85 - 0.6) * 2 + w * (3 + sin(g * 2 - 1) * 2), sin(t * 0.33 - 0.6) * 15 * (1 - look) * (1 - boast) * calm, look * 15 + sin(t * 0.6) * 3)
+			local laugh = look * (0.5 + 0.5 * sin(t * 5)) * 7
+			p.jaw = A(-2 - boast * (17 + sin(t * 7) * 2.5) - laugh - math.max(0, sin(t * 0.7)) ^ 6 * 5, 0, 0)
+			p.earR, p.earL = A(-boast * 9 + sin(t * 1.3) * 3, 0, -look * 9 - boast * 7), A(-boast * 9 + sin(t * 1.3 + 1) * 3, 0, look * 9 + boast * 7)
+			p.key = A(sin(t * 1.2) * 3 - w * sin(g * 2 - 0.9) * 5 + boast * 4, 0, sin(t * 0.95) * 6 + w * sin(g - 0.7) * 6)
+			-- the wings: folded forward a little, wide open when it boasts, one beat for each step
+			local shake = boast * sin(t * 9) * 0.9
+			local close = 9 + sin(t * 0.85 - 0.5) * 3 - boast * 15 + w * 5
+			local lift = -5 + sin(t * 0.85 - 0.9) * 1.6 + boast * 9 + w * sin(g * 2) * 2.5
+			p.wingR, p.wingL = A(0, close, lift + shake), A(0, -close, -lift + shake)
+			local fan = -5 + boast * 11 + sin(t * 0.85 - 1.3) * 1.2 + w * sin(g * 2 - 0.6) * 1.6
+			p.fanR, p.fanL = A(0, 0, fan), A(0, 0, -fan)
+			p.tail = A(sin(t * 0.7) * 4 - boast * 6, sin(t * 0.55) * 11 * calm + w * s * 7, 0)
+			p.tuft = A(sin(t * 0.7 - 0.9) * 7, 0, sin(t * 0.55 - 1) * 11)
+			return bob, 0
+		end,
 	}
 end

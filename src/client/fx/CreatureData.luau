@@ -188,6 +188,12 @@ local info: Rows = {
 	PrimateCollection = { height = 19.8, radius = 6, long = 14, span = 9.8, burst = Color3.fromRGB(255, 160, 50) },
 	PopEasel = { height = 24, radius = 5.6, long = 22.5, span = 7, burst = Color3.fromRGB(255, 214, 40) },
 	StillAlive = { height = 62, radius = 20, long = 50, span = 40.6, burst = Color3.fromRGB(255, 84, 60) },
+	GrassHopper = { height = 10.4, radius = 3.4, long = 14, burst = Color3.fromRGB(180, 230, 80) },
+	BoxJellyfish = { height = 14.2, radius = 4.2, burst = Color3.fromRGB(255, 140, 120) },
+	PrivetDetective = { height = 11.3, radius = 4, long = 30, burst = Color3.fromRGB(255, 190, 90) },
+	LawnMoa = { height = 18, radius = 6.4, long = 25.6, burst = Color3.fromRGB(255, 215, 110) },
+	Yewnicorn = { height = 24.3, radius = 4, long = 22.6, burst = Color3.fromRGB(255, 150, 140) },
+	DeadEnd = { height = 60, radius = 17, long = 58, span = 44.7, burst = Color3.fromRGB(130, 220, 90) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -386,5 +392,11 @@ local gait: Rows = {
 	PrimateCollection = { leg = 6.8, swing = 17 },
 	PopEasel = { stride = 13 },
 	StillAlive = { leg = 23, swing = 10 },
+	GrassHopper = { stride = 14 },
+	BoxJellyfish = { stride = 15 },
+	PrivetDetective = { leg = 5.4, swing = 20 },
+	LawnMoa = { leg = 9.6, swing = 15, bend = -1 },
+	Yewnicorn = { leg = 9.5, swing = 20 },
+	DeadEnd = { leg = 22.8, swing = 12 },
 }
 return { info = info, gait = gait }
