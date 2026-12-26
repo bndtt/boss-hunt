@@ -10,7 +10,7 @@ def dense(bm, cuts=1): bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cut
 s = Asset('SoulBao'); PL = 10
 def wob(a, y): k = smooth(.2, 2.4, y); return 1 + .1 * k * math.cos((a + 1.3 * k) * PL)
 BU = lathe([(.02, -2.1), (1.9, -2.05), (2.85, -1.2), (3.1, 0), (2.75, 1.05), (2.0, 1.85), (1.1, 2.5), (.72, 3.0), (.8, 3.5), (.02, 3.8)], W, 30, hard=70, wob=wob)
-def bun_c(p, n, i): k = smooth(.2, 2.4, p[1]); c = mix(rgb('#e8b888'), rgb('#fffaee'), .56 + .34 * n[1] - .14 * n[2]); c = mix(c, rgb('#c88454'), .8 * k * (.5 - .5 * math.cos((math.atan2(p[2], p[0]) + 1.3 * k) * PL))); return c
+def bun_c(p, n, i): k = smooth(.2, 2.4, p[1]); c = mix(rgb('#dca468'), rgb('#ffeac4'), .56 + .34 * n[1] - .14 * n[2]); c = mix(c, rgb('#c88454'), .8 * k * (.5 - .5 * math.cos((math.atan2(p[2], p[0]) + 1.3 * k) * PL))); return c
 shatter(s, dense(BU.bm), 16, 11, bun_c, '#ffe2b0', .98); s.seg('core', (0, 0, 0)); [s.add('core', ball((math.cos(i * 2.4) * .8, -.6 + i * .3, math.sin(i * 2.4) * .8), .8, W, sub=1, hard=20), 'g') for i in range(6)]; s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
 adds(s, 'd1', [lathe([(4.4, -3.8), (4.6, -3.6), (4.6, -1.7), (4.1, -1.5), (4.1, -2.1), (.02, -2.2)], BAMB, 22, hard=30)] + [ring(4.62, .24, BAMB2, (0, y, 0), None, 22, 5) for y in (-3.5, -1.8)] + [box((math.sin(a) * 4.66, -2.65, -math.cos(a) * 4.66), (.5, 1.5, .2), BAMB2, rot(0, -math.degrees(a), 0)) for a in [i / 12 * math.tau for i in range(12)]] + [box((x, -2.05, 0), (.5, .16, 2 * math.sqrt(16 - x * x) * .97), BAMB2) for x in (-3, -2, -1, 0, 1, 2, 3)])
 adds(s, 'd1', chopstick((6.4, .2, -3.4), (-3.6, -2.7, -5.6), .26, LACR, GOLDM, 6) + chopstick((6.0, .6, -4.2), (-4.2, -2.8, -4.9), .26, LACR, GOLDM, 6))
@@ -21,7 +21,7 @@ for i in range(7): a = i / 7 * math.tau; c = (math.cos(a) * 5.4, 1.7 * math.sin(
 # ---- Noodle-Doodle-Doo: an egg, boiled in tea until the cracks drew a map on it. In a nest of noodles
 f = Asset('SoulTeaEgg'); EG = lathe([(.02, 4.1), (.8, 3.85), (1.6, 3.1), (2.3, 1.9), (2.75, .4), (2.75, -.9), (2.2, -2.1), (1.2, -2.85), (.02, -3.05)], W, 20, hard=70)
 def egg_c(p, n, i):
-    q = Vector((p[0] * .62 + 3.1, p[1] * .5, p[2] * .62)); d = noise.voronoi(q)[0]; k = smooth(.16, .03, d[1] - d[0]); c = mix(rgb('#d08a50'), rgb('#ffe6bc'), .54 + .32 * n[1] - .16 * n[2]); return mix(c, rgb('#6c2814'), .85 * k)
+    q = Vector((p[0] * .62 + 3.1, p[1] * .5, p[2] * .62)); d = noise.voronoi(q)[0]; k = smooth(.16, .03, d[1] - d[0]); c = mix(rgb('#b86a30'), rgb('#f2be7c'), .54 + .32 * n[1] - .16 * n[2]); return mix(c, rgb('#6c2814'), .85 * k)
 shatter(f, dense(EG.bm, 2), 17, 8, egg_c, '#ffd48c', .98); f.seg('core', (0, 0, 0)); f.add('core', ball((0, .1, 0), (1.75, 1.8, 1.75), W, sub=2, hard=20), 'g'); f.seg('d1', (0, 0, 0)); f.seg('d2', (0, 0, 0))
 for i in range(13): a = i * 1.3; f.add('d1', ring(3.5 + .34 * math.sin(i * 2.2), .3, (NOOD, NOOD2)[i % 2], (.5 * math.cos(a), -3.9 + .17 * i, .5 * math.sin(a)), rot(9 * math.sin(i * 1.7), 0, 9 * math.cos(i * 2.3)), 20, 4))
 for i in range(6): a = i / 6 * math.tau + .3; d = Vector((math.cos(a), 0, math.sin(a))); f.add('d1', noodle([tuple(d * 3.4 + Vector((0, -2.2, 0))), tuple(d * 4.6 + Vector((0, -2.6, 0))), tuple(d * 5.0 + Vector((0, -4.0, 0))), tuple(d * 4.7 + Vector((0, -5.4, 0)))], .27, NOOD, 4, 8))
