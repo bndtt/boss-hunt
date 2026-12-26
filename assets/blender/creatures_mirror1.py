@@ -65,7 +65,7 @@ out['EarlyRiser'] = e
 # ------------------------------------------------------------------ Swan Another: every now and then the lake turns over, and the other one is the real one
 w = Asset('SwanAnother'); Y = 10.8; w.seg('pane', (0, Y, 0))
 adds(w, 'pane', pane((0, Y, 0), 6.4, None, .34, 40, waves=3)); adds(w, 'pane', stars([(math.cos(i * 2.4) * (4.9 + .22 * i % 1.2), Y - .3, math.sin(i * 2.4) * (4.9 + .22 * i % 1.2)) for i in range(12)], .16), 'g')
-WH, WHD, BK, BKL = _t('#ac9cc4', '#fffaf2'), _t('#9484b4', '#e8dcec'), _t('#100e2c', '#40427c'), _t('#24245c', '#6c74bc')
+WH, WHD, BK, BKL = _t('#a494c0', '#f2eaf2'), _t('#9484b4', '#e8dcec'), _t('#100e2c', '#40427c'), _t('#24245c', '#6c74bc')
 def swan(tag, M, body, under, bill, knob, tip):
     P = lambda x, y, z: tuple(Vector((0, Y, 0)) + M @ Vector((x, y, z))); up = tuple(M @ Vector((0, 1, 0))); fw = M
     C = lambda f: (lambda p, n: f(p, tuple(M.inverted() @ Vector(n)))); body_, under_, tip_ = C(body), C(under), C(tip)

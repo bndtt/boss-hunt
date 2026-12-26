@@ -11,7 +11,7 @@ fresh()
 S = Asset('MirrorScenery'); I3 = Matrix.Identity(3)
 def seg(n): S.seg(n, (0, 0, 0)); return n
 def A_(nm, shapes, mt='m'): [S.add(nm, s, mt) for s in shapes]
-ROCKL, ROCKW, SNOW, LEAFC = _t('#7c6cac', '#c8a4c4'), _t('#a87098', '#f4b8a4'), _t('#c4b0d4', '#fff4ea'), _t('#3a6c7c', '#a4d4c0')
+ROCKL, ROCKW, SNOW, LEAFC = _t('#7c6cac', '#c8a4c4'), _t('#a87098', '#f4b8a4'), _t('#ac9cc8', '#e6dae4'), _t('#3a6c7c', '#a4d4c0')
 def flat(pts, col, y=.2): # a sheet on the ground
     f = [Vector((x, y, z)) for x, z in pts]; return _shape([f if (f[1] - f[0]).cross(f[2] - f[0]).y > 0 else f[::-1]], col)
 def puddle(r, seed=1, n=13, rz=None, at=(0, 0), wet=True):
@@ -90,7 +90,7 @@ nm = seg('cloudL'); CL = [ball((x, 2.7 + y, z), (r * 1.2, r * .72, r), _t('#c0ac
 nm = seg('stepL'); A_(nm, [ball((x, .25, z), (r, .42, r * .8), c, rot(0, 30 * i, 0), 2) for i, (x, z, r, c) in enumerate(((-3.2, .5, 1.5, SNOW), (0, -.4, 1.3, STONEM), (2.8, .4, 1.1, ROCKL)))]); A_(nm, [ring(r, .12, AQUA, (x, .14, z), None, 14, 3) for x, z, r in ((-3.2, .5, 2.1), (0, -.4, 1.8), (2.8, .4, 1.5))])
 
 # ---- step 4, the village: up here everybody is still asleep; down there nobody ever sleeps
-nm = seg('hutB'); Y = 9.6; WALL = _t('#b498bc', '#fff0e4'); ROOF = _t('#8c4c74', '#f0a09c')
+nm = seg('hutB'); Y = 9.6; WALL = _t('#a48cb4', '#ecdcdc'); ROOF = _t('#8c4c74', '#f0a09c')
 def hut(x, z, w, d, h, r, a=0): # walls, roof, chimney
     m = rot(0, a, 0); C = Vector((x, Y, z)); V = lambda p: tuple(C + m @ Vector(p)); rf = [[V((s * (w / 2 + .6), h - .3, -d / 2 - .6)), V((s * (w / 2 + .6), h - .3, d / 2 + .6)), V((0, h + r, d / 2 + .6)), V((0, h + r, -d / 2 - .6))] for s in (1, -1)]
     return [box(V((0, h / 2, 0)), (w, h, d), WALL, m), _shape(outward([[V((-w / 2, h, s * d / 2)), V((w / 2, h, s * d / 2)), V((0, h + r - .3, s * d / 2))] for s in (1, -1)], V((0, h, 0))), WALL), _shape(outward([[Vector(p) for p in f] for f in rf], V((0, h - 2, 0))), ROOF), _shape([[Vector(p) for p in f][::-1] for f in outward([[Vector(p) for p in f] for f in rf], V((0, h - 2, 0)))], NIGHTC), box(V((w * .24, h + r * .8, d * .2)), (1.0, 2.6, 1.0), WALL, m)], m, V
@@ -113,7 +113,7 @@ A_(nm, [lathe([(1.7, 0), (1.5, .5), (.6, 1.0), (.4, 2.0), (.36, 9.6), (.9, 10.2)
 def half_disc(c, r, y0, y1, col, th, n=18): # a slab of a disc between two heights
     c = Vector(c); X = lambda y: math.sqrt(max(0, r * r - y * y)); Y_ = [y0 + (y1 - y0) * k / n for k in range(n + 1)]; P = [(X(y), y) for y in Y_] + [(-X(y), y) for y in Y_[::-1]]; P = [p for i, p in enumerate(P) if math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) > 1e-3]; return plate(P[::-1], th, col, None, tuple(c), 0, 30)
 A_(nm, [half_disc(C, R0, R0 * a + .1, R0 * b, (lambda c: lambda p, n: mix(rgb(c[0]), rgb(c[1]), .5 + .3 * n[1] - .3 * n[2]))(SB[i]), .8, 5) for i, (a, b) in enumerate(((.0, .3), (.34, .64), (.68, 1.0)))] + [half_disc(C, R0, -R0, -.1, _t('#8c94c8', '#eef0ff'), .8, 10)] + [lathe([(.02, 0), (r, 0), (r * .8, .14), (.02, .08)], _t('#7078b0', '#c4cbf0'), 8, (x, 16.4 + y, s * .42), rot(-90 * s, 0, 0) if s < 0 else rot(90, 0, 0), 50) for x, y, r in ((-2.0, -1.7, 1.0), (1.6, -2.6, .8), (2.6, -1.0, .6), (-.3, -4.1, .7)) for s in (-1, 1)]); A_(nm, pane((0, 16.4, 0), 7.2, 2.2, .3, 24, waves=2)); A_(nm, puddle(3.0, 3)); A_(nm, pstars(2.8, 5, 4), 'g')
-nm = seg('dropL'); A_(nm, puddle(2.2, 9)); A_(nm, [lathe([(.5, .3), (.7, .5), (.5, .8), (.02, .8)], GOLDM, 8, hard=30), ring(.62, .1, GOLDM, (0, 1.7, 0), None, 9, 3)]); S.add(nm, lathe([(.3, .8), (.85, 1.4), (.92, 1.9), (.6, 2.8), (.2, 3.7), (.02, 4.2)], '#e07c14', 9, hard=60), 'g'); A_(nm, pstars(2.0, 4, 5), 'g')
+nm = seg('dropL'); A_(nm, puddle(2.2, 9)); A_(nm, [lathe([(.5, .3), (.7, .5), (.5, .8), (.02, .8)], GOLDM, 8, hard=30), ring(.62, .1, GOLDM, (0, 1.7, 0), None, 9, 3)]); S.add(nm, lathe([(.3, .8), (.85, 1.4), (.92, 1.9), (.6, 2.8), (.2, 3.7), (.02, 4.2)], '#c8620c', 9, hard=60), 'g'); A_(nm, pstars(2.0, 4, 5), 'g')
 nm = seg('gullL') # paper-white birds, asleep on one leg
 for x, z, a in ((-1.3, 0, 20), (1.2, .8, -30), (.3, -1.5, 80)): m = rot(0, a, 0); V = lambda *p: tuple(Vector((x, 0, z)) + m @ Vector(p)); A_(nm, [rod(V(0, 0, 0), V(0, 1.4, 0), .07, DAWN, 3), blob([ball(V(0, 1.9, .1), (.55, .55, .9), SNOW, m), ball(V(0, 2.45, -.6), (.36, .36, .4), SNOW, m)], .13, 110, 1), plate([(-.45, 0), (.45, 0), (0, 1.3)], .16, STONEM, m @ rot(98, 0, 0), V(0, 2.15, .5)), tube([V(0, 2.4, -.9), V(0, 2.3, -1.4)], [.12, .03], DAWN, 4, 1)])
 
@@ -124,7 +124,7 @@ def peak(x, w, h, z, d, y0, lean=0, snow=.42, seed=1):
     cut = [T_.lerp(k, snow * q.uniform(.75, 1.25)) for k in K]
     for i in range(4): m = T_.lerp((K[i] + K[i + 1]) / 2, snow * q.uniform(.5, .72)); N_ += [[T_, cut[i], m], [T_, m, cut[i + 1]]]; R_ += [[cut[i], K[i], m], [K[i], K[i + 1], m], [m, K[i + 1], cut[i + 1]]]
     c = Vector((x, y0 + h * .3, z + 6)); return outward(R_, c), outward(N_, c)
-DAYR = lambda p, n: mix(mix(rgb('#54488c'), rgb('#a084bc'), .5 + .5 * n[1] - .1 * n[2]), rgb('#f09c84'), .85 * smooth(.05, .75, n[0])); DAYS = lambda p, n: mix(mix(rgb('#b0a0d0'), rgb('#e8dcf0'), .5 + .4 * n[1] - .2 * n[2]), rgb('#ffe8cc'), .95 * smooth(0, .5, n[0]))
+DAYR = lambda p, n: mix(mix(rgb('#54488c'), rgb('#a084bc'), .5 + .5 * n[1] - .1 * n[2]), rgb('#f09c84'), .85 * smooth(.05, .75, n[0])); DAYS = lambda p, n: mix(mix(rgb('#a898cc'), rgb('#dcd0e8'), .5 + .4 * n[1] - .2 * n[2]), rgb('#f8dcc0'), .95 * smooth(0, .5, n[0]))
 def under(sh, y0, k, col): # reflected, and shorter
     bm = sh.bm.copy(); 
     for v in bm.verts: v.co.z = y0 - (v.co.z - y0) * k
@@ -134,7 +134,7 @@ def cliff(nm, peaks, town, Y=13.6, k=.56, W2=26.7, seed=1, base=True):
     q = random.Random(seed)
     for i, (x, w, h, z, d, lean) in enumerate(peaks): R_, N_ = peak(x, w, h, z, d, Y, lean, .36 + .12 * (h > 17), seed * 10 + i); a, b = _shape(R_, DAYR), _shape(N_, DAYS); A_(nm, [a, b, under(a, Y, k, NR1), under(b, Y, k, NR2)])
     sky_ = lambda p, n: mix(rgb('#4c4a9c'), rgb('#101238'), smooth(Y, Y * .3, p[1])); X = [-W2 + 2 * W2 * j / 4 for j in range(5)]; H_ = [-.8, 4, 9, Y]; A_(nm, [_shape([[Vector((a, u, 6.4)), Vector((b, u, 6.4)), Vector((b, v, 6.4)), Vector((a, v, 6.4))][::-1] for a, b in zip(X, X[1:]) for u, v in zip(H_, H_[1:])], sky_)])
-    A_(nm, [box((0, Y, 1.6), (2 * W2, .5, 10.4), lambda p, n: rgb('#ffe0a8') if n[2] < -.5 else mix(rgb('#5cb0c4'), rgb('#d8f8f0'), .6))])
+    A_(nm, [box((0, Y, 1.6), (2 * W2, .5, 10.4), lambda p, n: rgb('#e8b86c') if n[2] < -.5 else mix(rgb('#4c9cb4'), rgb('#a8dcd8'), .6))])
     for x, h, w in town: # towers that only stand in the water
         z = -3.0 + .3 * math.sin(x); A_(nm, [lathe([(w, 0), (w * .94, -h), (w * 1.3, -h - .1), (.03, -h - w * 2.6)][::-1], (NIGHTL, NIGHTM, DUSK)[int(x * 7) % 3], 4, (x, Y - .2, z), rot(0, 45 + 8 * math.sin(x * 3), 0), 20)]); A_(nm, [_shape([[Vector((x + dx - .34, y, z - w * .82)), Vector((x + dx + .34, y, z - w * .82)), Vector((x + dx + .34, y - 1.0, z - w * .82)), Vector((x + dx - .34, y - 1.0, z - w * .82))]], WINM) for dx, y in ((-.3, Y - .3 * h), (.42, Y - .62 * h), (-.2, Y - .86 * h))], 'g')
     A_(nm, [octa((q.uniform(-25, 25), q.uniform(.8, Y * .55), 5.6), q.uniform(.22, .42), STARM, 1.3) for _ in range(9)], 'g')
@@ -145,11 +145,11 @@ seg('cliffN'); cliff('cliffN', [(-14, 18, 19, 5, 7, -3), (11, 17, 14, 4.5, 6, 1)
 nm = seg('ledgeM'); X = [-13.4 + 26.8 * j / 12 for j in range(13)]; q_ = random.Random(6); LW = [q_.uniform(3.6, 4.9) for _ in X]; LW[0] = LW[-1] = 4.2 # a thick crust, and the night looks out from under it
 A_(nm, [_shape(outward([[Vector((a, 6.3, 2.0)), Vector((b, 6.3, 2.0)), Vector((b, 6.3, -1.2)), Vector((a, 6.3, -1.2))] for a, b in zip(X, X[1:])] + [[Vector((a, 6.3, -1.2)), Vector((b, 6.3, -1.2)), Vector((b, lb, -.9)), Vector((a, la, -.9))] for a, b, la, lb in zip(X, X[1:], LW, LW[1:])] + [[Vector((a, la, -.9)), Vector((b, lb, -.9)), Vector((b, lb + .3, .8)), Vector((a, la + .3, .8))] for a, b, la, lb in zip(X, X[1:], LW, LW[1:])], (0, 5.6, .8)), SNOW), _shape([[Vector((a, u, .3)), Vector((a, v, .3)), Vector((b, v, .3)), Vector((b, u, .3))] for a, b in zip(X[::3], X[3::3]) for u, v in ((-.7, 2.2), (2.2, 5.4))], lambda p, n: mix(rgb('#141644'), rgb('#4c50a4'), smooth(-.7, 5, p[1])))])
 A_(nm, [octa((-11.6 + 4.6 * i + q_.uniform(-2, 2), q_.uniform(.8, 3.4), .1), q_.uniform(.2, .34), STARM, 1.3) for i in (0, 2, 3, 5)], 'g')
-nm = seg('lampM'); A_(nm, [lathe([(1.0, 0), (.9, .4), (.34, .8), (.22, 1.4), (.2, 7.0), (.5, 7.3), (.02, 7.4)], SALT, 7, hard=35), tube([(0, 7.0, 0), (0, 9.4, 0), (0, 10.6, -1.0), (0, 10.0, -2.0)], [.2, .18, .16, .12], GOLDM, 5, 7, 1, (1, 0, 0)), lathe([(.02, 9.9), (.5, 9.6), (.72, 9.2), (.02, 9.2)], GOLDM, 7, (0, 0, -2.0), None, 30)]); S.add(nm, lathe([(.02, 6.8), (.5, 7.2), (.74, 7.9), (.6, 8.7), (.4, 9.2)], '#e07c14', 8, (0, 0, -2.0), None, 60), 'g'); A_(nm, puddle(1.7, 2, 9, at=(0, -2.0))); S.add(nm, octa((0, .32, -2.0), .5, WINM, .4), 'g')
+nm = seg('lampM'); A_(nm, [lathe([(1.0, 0), (.9, .4), (.34, .8), (.22, 1.4), (.2, 7.0), (.5, 7.3), (.02, 7.4)], SALT, 7, hard=35), tube([(0, 7.0, 0), (0, 9.4, 0), (0, 10.6, -1.0), (0, 10.0, -2.0)], [.2, .18, .16, .12], GOLDM, 5, 7, 1, (1, 0, 0)), lathe([(.02, 9.9), (.5, 9.6), (.72, 9.2), (.02, 9.2)], GOLDM, 7, (0, 0, -2.0), None, 30)]); S.add(nm, lathe([(.02, 6.8), (.5, 7.2), (.74, 7.9), (.6, 8.7), (.4, 9.2)], '#c8620c', 8, (0, 0, -2.0), None, 60), 'g'); A_(nm, puddle(1.7, 2, 9, at=(0, -2.0))); S.add(nm, octa((0, .32, -2.0), .5, WINM, .4), 'g')
 def rail(x, tilt):
     for q in (1, -1):
         S.add('stairs', box((x * q, 2.4, -8), (1.5, 1.4, 17.4), SALT, rot(tilt, 0, 0)))
-        for z in (.2, -8.0, -16.2): y = -z * 6 / 16; S.add('stairs', lathe([(1.0, 0), (.9, .5), (.55, .9), (.5, 3.2), (.8, 3.5), (.02, 3.7)], SALT, 8, (x * q, y, z), None, 35)); S.add('stairs', lathe([(.3, 0), (.72, .6), (.6, 1.4), (.02, 2.6)], '#e07c14', 7, (x * q, y + 3.7, z), None, 60), 'g')
+        for z in (.2, -8.0, -16.2): y = -z * 6 / 16; S.add('stairs', lathe([(1.0, 0), (.9, .5), (.55, .9), (.5, 3.2), (.8, 3.5), (.02, 3.7)], SALT, 8, (x * q, y, z), None, 35)); S.add('stairs', lathe([(.3, 0), (.72, .6), (.6, 1.4), (.02, 2.6)], '#c8620c', 7, (x * q, y + 3.7, z), None, 60), 'g')
 region_kit.stairs(S, ('#28307c', '#5a68b8'), ('#94602a', '#d0a058'), ('#7c6c98', '#b8a8bc'), rail)
 
 # ---- far off: mountains that float, as they do above every hot lake
@@ -166,7 +166,7 @@ nm = seg('daybreak'); W_ = lambda *a, **k: S.add(nm, *a, **k); Y = 50.0; RS = 44
 SUNB = [(0, .13, '#d8587c', '#f8808c'), (.155, .3, '#e8683c', '#ff9458'), (.32, .48, '#f08828', '#ffb04c'), (.495, .68, '#f4a834', '#ffcc60'), (.69, .86, '#f8c048', '#ffde84'), (.865, 1.0, '#f8d070', '#fff0b0')]
 for a, b, lo, hi in SUNB: W_(half_disc((0, Y, 0), RS, RS * a, RS * b, (lambda lo, hi: lambda p, n: mix(rgb(lo), rgb(hi), .75 - .25 * n[2] * -1))(lo, hi), 3.0, 8))
 MO = lambda p, n: mix(rgb('#7880bc'), rgb('#e8ecff'), smooth(Y - RS * 1.2, Y - 4, p[1] + .35 * p[0])); W_(half_disc((0, Y, 0), RS, -RS, -.6, MO, 3.0, 22)); A_(nm, [lathe([(.02, 0), (r * .8, .1), (r, .5), (r * .86, .7), (.02, .3)], _t('#6870ac', '#b8c0ec'), 14, (x, Y + y, -1.5), rot(-90, 0, 0), 50) for x, y, r in ((-18, -14, 6.4), (12, -24, 5.0), (24, -10, 4.0), (-6, -32, 4.2), (3, -11, 3.0), (-29, -20, 3.4))])
-A_(nm, [box((0, Y, -6), (176, 1.5, 62), lambda p, n: rgb('#ffd898') if n[2] < -.5 else mix(rgb('#1c2060'), rgb('#4450a0'), .5) if n[1] < -.5 else mix(rgb('#5cb0c4'), rgb('#dcf8f0'), .6))]); A_(nm, [box((0, Y + .9, z), (w, .3, .9), '#fff0c0') for z, w in ((-33, 30), (-28, 44), (-23, 26), (-18, 52), (-12, 36))])
+A_(nm, [box((0, Y, -6), (176, 1.5, 62), lambda p, n: rgb('#e8b060') if n[2] < -.5 else mix(rgb('#1c2060'), rgb('#4450a0'), .5) if n[1] < -.5 else mix(rgb('#4c9cb4'), rgb('#a8dcd8'), .6))]); A_(nm, [box((0, Y + .9, z), (w, .3, .9), '#fff0c0') for z, w in ((-33, 30), (-28, 44), (-23, 26), (-18, 52), (-12, 36))])
 for i, (x, w, h, z, d, lean) in enumerate(((-66, 22, 34, 2, 14, 3), (-46, 16, 20, -6, 10, -2), (-80, 13, 18, -8, 9, 0), (64, 21, 30, 2, 14, -3), (45, 15, 17, -7, 10, 2), (80, 13, 21, -6, 9, 0), (-30, 11, 9, -12, 7, 0), (29, 10, 8, -12, 7, 0))): R_, N_ = peak(x, w, h, z, d, Y + .7, lean, .44, 40 + i); a, b = _shape(R_, DAYR), _shape(N_, DAYS); A_(nm, [a, b, under(a, Y, 1.1, NR1), under(b, Y, 1.1, NR2)])
 q_ = random.Random(21) # a town that hangs from the horizon, in front of the moon
 for i in range(27):
@@ -189,7 +189,7 @@ G('frame', *[bead((math.sin(a) * (R0 + .6), 45 + math.cos(a) * (R0 + .6), -1.2),
 for q in (1, -1): # on both sides the lake begins
     m = lambda sh, q=q: turned(sh, (31.6 * q, 0, 2.2), rot(0, 0, 0))
     for i, (x, w, h, z, d, lean) in enumerate(((-3.4 * q, 8, 17, 2, 4, .5), (6 * q, 8, 11, 1.4, 3.6, -.5), (-8.6 * q, 5, 7, .4, 2.6, 0), (1.6 * q, 5, 6, -.2, 2.6, 0))): R_, N_ = peak(x, w, h, z, d, 11, lean, .44, 60 + i); a, b = _shape(R_, DAYR), _shape(N_, DAYS); G('frame', *[m(s) for s in (a, b)]); G('frame', *[m(s) for s in (under(a, 11, .54, NR1), under(b, 11, .54, NR2))])
-    G('frame', box((31.6 * q, 5.2, 5.6), (26, 11.6, .6), lambda p, n: mix(rgb('#101238'), rgb('#4c4a9c'), smooth(2, 11, p[1]))), box((31.6 * q, 11, 2.6), (27.4, .6, 7.0), lambda p, n: rgb('#ffe0a8') if n[2] < -.5 else rgb('#a8e0dc')), box((31.6 * q, .2, 1.4), (27, 1.2, 6), SNOW))
+    G('frame', box((31.6 * q, 5.2, 5.6), (26, 11.6, .6), lambda p, n: mix(rgb('#101238'), rgb('#4c4a9c'), smooth(2, 11, p[1]))), box((31.6 * q, 11, 2.6), (27.4, .6, 7.0), lambda p, n: rgb('#e8b86c') if n[2] < -.5 else rgb('#a8e0dc')), box((31.6 * q, .2, 1.4), (27, 1.2, 6), SNOW))
     for x, h, w in ((-5.6, 3.8, .8), (-3.6, 5.2, 1.0), (-1.4, 3.6, .8), (6.0, 3.4, .8)): X = 31.6 * q + x * q; G('frame', lathe([(w, 0), (w * .94, -h), (w * 1.3, -h - .1), (.03, -h - w * 2.4)][::-1], (NIGHTL, DUSK)[int(h * 10) % 2], 4, (X, 10.8, -1.0), rot(0, 45, 0), 20)); G('frame', *[_shape([[Vector((X + dx - .26, y, -1.0 - w * .74)), Vector((X + dx + .26, y, -1.0 - w * .74)), Vector((X + dx + .26, y - .8, -1.0 - w * .74)), Vector((X + dx - .26, y - .8, -1.0 - w * .74))]], WINM) for dx, y in ((-.2, 10.0), (.25, 8.6))], mt='g')
     G('frame', *[octa((31.6 * q + x, y, 5.1), .3, STARM, 1.3) for x, y in ((-10, 3), (-6, 1.8), (3, 2.4), (9.5, 4.6), (11, 2))], mt='g')
     sg = 'doorR' if q > 0 else 'doorL'; X0, X1 = sorted((q * .1, q * 13.0)); XS = [X0 + (X1 - X0) * k / 4 for k in range(5)]; YS = [.2, 6, 12, 18, 24, 30]

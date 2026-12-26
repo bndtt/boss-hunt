@@ -5,7 +5,7 @@ from origami_kit import _shape, outward
 from circus_kit import surf, octa
 from world_kit import Limb
 V3 = (0, 0, 1)
-SALT, SALTD, ROSEC, DAWN = _t('#a893b8', '#fff4ea'), _t('#8878a4', '#dccbdc'), _t('#b06a86', '#ffc8bc'), _t('#c8603c', '#ffc060')
+SALT, SALTD, ROSEC, DAWN = _t('#a08cb4', '#eadce0'), _t('#8878a4', '#dccbdc'), _t('#b06a86', '#ffc8bc'), _t('#c8603c', '#ffc060')
 NIGHTC, NIGHTL, NIGHTM, DUSK = _t('#12143c', '#3c4690'), _t('#2a3078', '#7c8cdc'), _t('#1c1e58', '#5460b4'), _t('#4c4484', '#a898d8')
 GOLDM, STONEM, WOODM, AQUA = _t('#a8620c', '#ffdc78'), _t('#50588c', '#b0b8e0'), grain('#50405c', '#b09ab0'), _t('#4c98b0', '#c4f0ec')
 INKM, STARM, WINM, MOONM = '#12102a', '#fff0c0', '#e8901c', '#f4d898'
@@ -22,7 +22,7 @@ def turned(sh, at, m, k=1.0):
     bm = sh.bm.copy(); at = Vector(at); inv = m.inverted()
     for v in bm.verts: v.co = B(at + m @ (Vector(R(v.co)) * k))
     return Shape(bm, lambda p, n, f=sh.color: f(tuple((inv @ (Vector(p) - at)) / k), tuple(inv @ Vector(n))), sh.hard)
-def pane(at, r, rz=None, th=.3, seg=36, day=('#5cb0c4', '#d8f8f0'), night=('#14184c', '#4854a8'), rim=GOLDM, m=None, waves=4, lip=.16):
+def pane(at, r, rz=None, th=.3, seg=36, day=('#489cb4', '#a4dcdc'), night=('#14184c', '#4854a8'), rim=GOLDM, m=None, waves=4, lip=.16):
     """A sheet of lake that hangs in the air: morning on its upper side, night on the lower one, ripples on both."""
     at, m = Vector(at), m or Matrix.Identity(3); q = (rz or r) / r; m2 = m @ Matrix.Diagonal((1, 1, q)); inv = m2.inverted(); K = [k / (waves * 2) for k in range(1, waves * 2 + 1)]
     prof = [(.02, th / 2)] + [(k * r * .98, th / 2 + (.05 if i % 2 == 0 else -.03)) for i, k in enumerate(K)]; prof = prof + [(a, -b) for a, b in prof[::-1]]

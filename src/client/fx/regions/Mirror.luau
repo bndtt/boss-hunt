@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "daybreak", back = 214, up = -1, scale = 1.2 },
 	gate = { asset = "MirrorGate", lit = rgb(255, 214, 140) },
-	mood = { sky = "paper", ambient = rgb(150, 140, 168), outdoor = rgb(156, 148, 176), air = rgb(188, 172, 214), decay = rgb(244, 190, 170), haze = 2.6, density = 0.3, clock = 8.2, brightness = 1.3 },
+	mood = { sky = "paper", ambient = rgb(150, 142, 170), outdoor = rgb(156, 150, 178), air = rgb(160, 168, 216), decay = rgb(250, 190, 170), haze = 3, density = 0.31, clock = 8.2, brightness = 1.2 },
 }
