@@ -135,5 +135,11 @@ Palette.soul = {
 	RunawayCoach = { asset = "SoulPumpkin", scale = 0.8, sway = true },
 	WillowWitch = { asset = "SoulPumpkin", scale = 0.8, sway = true },
 	CrookedManor = { asset = "SoulCrystal", scale = 0.72, sway = true },
+	RainyPig = { asset = "SoulTeabowl", scale = 0.8, sway = true },
+	NestingPanda = { asset = "SoulTeabowl", scale = 0.8, sway = true },
+	ChinaBull = { asset = "SoulTeabowl", scale = 0.8, sway = true },
+	BlossomJar = { asset = "SoulTeabowl", scale = 0.8, sway = true },
+	TeeterTower = { asset = "SoulTeabowl", scale = 0.8, sway = true },
+	DragonTeapot = { asset = "SoulGingerjar", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

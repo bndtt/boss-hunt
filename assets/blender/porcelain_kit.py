@@ -40,7 +40,7 @@ def jag(p, q, k=.4, n=4, seed=1):
     r = random.Random(seed); p, q = Vector((*p, 0)), Vector((*q, 0)); d = (q - p).normalized(); s = Vector((-d.y, d.x, 0)); return [tuple((p.lerp(q, i / n) + s * (r.uniform(.4, 1) * k * (-1) ** i if 0 < i < n else 0))[:2]) for i in range(n + 1)]
 def flower(tree, look, c, k, col=None, leaves=True, lift=.05):
     """A painted flower with two leaves, in brush blue."""
-    col = col or COB; out = []
+    col = col or COB; out = []; lift = max(lift, .045 * k)
     for i in range(5): a = i / 5 * math.tau + .3; d = (math.cos(a), math.sin(a)); s = (-d[1], d[0]); out.append((paint([(c[0] + k * (d[0] * u + s[0] * v), c[1] + k * (d[1] * u + s[1] * v)) for u, v in ((.2, -.06), (.55, -.27), (.92, -.12), (.92, .12), (.55, .27), (.2, .06))], look, tree, col, lift, k * .9), 'm'))
     out.append((paint([(c[0] + k * .17 * math.cos(a), c[1] + k * .17 * math.sin(a)) for a in [i / 6 * math.tau for i in range(6)]], look, tree, GOLDK, lift * 1.3, k), 'm'))
     if leaves: out += [(stroke([(c[0] + q * k * .9, c[1] - k * .5), (c[0] + q * k * 1.5, c[1] - k * .9), (c[0] + q * k * 2.1, c[1] - k * .7)], [.04 * k, .2 * k, .02 * k], look, tree, COBL, lift, 4), 'm') for q in (1, -1)]

@@ -123,6 +123,12 @@ local Config = {
 		{ id = "RunawayCoach", name = "Runaway Coach", hp = 1.48e39, absorb = 5.8e31, gold = 1.86e14 },
 		{ id = "WillowWitch", name = "Willow Witch", hp = 3.4e39, absorb = 2.4e32, gold = 2.4e14 },
 		{ id = "CrookedManor", name = "The Crooked Manor", hp = 9.2e39, absorb = 5.8e32, gold = 3.6e14 },
+		{ id = "RainyPig", name = "Rainy-Day Pig", hp = 1.29e40, absorb = 6.1e32, gold = 4.7e14 },
+		{ id = "NestingPanda", name = "Nesting Panda", hp = 3.5e40, absorb = 1e33, gold = 6.1e14 },
+		{ id = "ChinaBull", name = "China Shop Bull", hp = 7.7e40, absorb = 1.61e33, gold = 7.9e14 },
+		{ id = "BlossomJar", name = "Blossom Jar", hp = 1.42e41, absorb = 2.6e33, gold = 1.03e15 },
+		{ id = "TeeterTower", name = "Teetering Tower", hp = 3.3e41, absorb = 1.08e34, gold = 1.34e15 },
+		{ id = "DragonTeapot", name = "The Thousand-Year Teapot", hp = 8.8e41, absorb = 2.6e34, gold = 2e15 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -247,6 +253,12 @@ local Config = {
 			power = 6.1e31,
 			species = { "TrickBucket", "BroomBandit", "TwoPlyMummy", "RunawayCoach", "WillowWitch" },
 			boss = "CrookedManor",
+		},
+		{
+			id = "Porcelain",
+			power = 2.6e33,
+			species = { "RainyPig", "NestingPanda", "ChinaBull", "BlossomJar", "TeeterTower" },
+			boss = "DragonTeapot",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
