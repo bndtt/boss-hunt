@@ -48,6 +48,7 @@ Circus: `PopcornPoodle`, `LooseCannon`, `TrapezeLemur`, `CarouselHare`, `Firehoo
 Broth (Simmerwater): `Potsnapper`, `ChopstickInsect`, `SunnySideUp`, `DimSumo`, `Yakitori`, boss `NoodleDoo`.
 Mirror (The Mirror Flats): `Skipstone`, `EarlyRiser`, `SwanAnother`, `NobodysReflection`, `MolaMola`, boss `FataMorgana`.
 Baize (The Long Game): `UsualSuspects`, `DominoEffect`, `CardShark`, `Knightmare`, `Kangaroll`, boss `Nobody`.
+Weather (The Weather Works): `WateringGander`, `LightningBug`, `Windbag`, `RainbowsEnd`, `ColdDraft`, boss `Thunderhead`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
