@@ -40,8 +40,8 @@ def bubble(at, r, sub=2, back=True, col=BUBC):
         F += patch(at, r, y0 + 40, -34, 26, 9, 1.03, 2, 1)
     return o + [(surf(F, '#dcfcf4', 60), 'g')]
 def tiled(at, u, v, nu, nv, tile, cols, pick=None, gap=.08, grout=None, lift=.05, only=None):
-    """A wall of tiles from `at` along u and v (whole vectors for ONE tile); pick(i, j) = which colour. Looks along v x u, two triangles a tile."""
-    at, u, v = Vector(at), Vector(u), Vector(v); n = v.cross(u).normalized(); pick = pick or (lambda i, j: (i + j) % len(cols)); L = {}
+    """A wall of tiles from `at` along u and v (whole vectors for ONE tile); pick(i, j) = which colour. Looks along u x v (u to the left, v up: towards -z), two triangles a tile."""
+    at, u, v = Vector(at), Vector(u), Vector(v); n = u.cross(v).normalized(); pick = pick or (lambda i, j: (i + j) % len(cols)); L = {}
     for i in range(nu):
         for j in range(nv):
             if only and not only(i, j): continue

@@ -70,12 +70,12 @@ for i in range(6): a = math.radians(-66 + 132 * i / 5); b.add('fan', ball(tuple(
 q_ = random.Random(9); SK = []
 for i in range(17): a = i / 17 * math.tau; SK.append((math.cos(a) * (22.5 + q_.uniform(-1, 1)), q_.uniform(2.2, 3.8), 1 + math.sin(a) * (24 + q_.uniform(-1, 1)), (q_.uniform(5.4, 7.0), q_.uniform(4.2, 5.6), q_.uniform(5.4, 7.0))))
 for i in range(12): a = (i + .4) / 12 * math.tau; SK.append((math.cos(a) * 16.6, q_.uniform(5.8, 7.4), 1.4 + math.sin(a) * 17.8, q_.uniform(3.4, 4.6)))
-b.add('skirt', suds(SK, 1.0, 3300, FOAMB, FOAM, 2, .05)); st = tree_of(b.segs['skirt']['mats']['m'][0]); SP = []
+b.add('skirt', suds(SK, 1.0, 2900, FOAMB, FOAM, 2, .05)); st = tree_of(b.segs['skirt']['mats']['m'][0]); SP = []
 for i in range(44):
     a = q_.uniform(0, math.tau); r = q_.uniform(20, 29); h_ = st.ray_cast(B((math.cos(a) * r, 40, 1 + math.sin(a) * r)), Vector((0, 0, -1)), 60)
     if h_[0] and R(h_[0])[1] > .5: SP.append((*R(h_[0]), q_.choice([.6, .8, 1.0, 1.5, 1.9])))
 adds(b, 'skirt', fizz(SP, 4))
 for n_, k, y, tr in (('A', 2.5, 3.0, 24), ('B', 2.1, 2.2, -8), ('C', 2.3, 3.0, -34)): p = b.segs['duck' + n_]['pivot']; put(b, 'duck' + n_, duck((p[0], y + 2.6, p[2]), k, rot(0, tr, 0), DUCK, .9))
-for n_, r in (('A', 3.4), ('B', 2.6), ('C', 2.0), ('D', 1.7)): put(b, 'bub' + n_, bubble(b.segs['bub' + n_]['pivot'], r))
+for n_, r in (('A', 3.4), ('B', 2.6), ('C', 2.0), ('D', 1.7)): put(b, 'bub' + n_, bubble(b.segs['bub' + n_]['pivot'], r, 3 if r > 2.2 else 2))
 resize(b, list(b.order), .95, (0, 0, 0), (0, 0, 0)); out['RubberDuchess'] = b
 finish(out, dict(RubberDuchess=66), sys.argv, BG)
