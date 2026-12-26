@@ -219,6 +219,12 @@ local Config = {
 		{ id = "Bulldozer", name = "Bulldozer", hp = 7.2e70, absorb = 1.51e58, gold = 1.57e26 },
 		{ id = "CraneFly", name = "Crane Fly", hp = 1.66e71, absorb = 6.3e58, gold = 2e26 },
 		{ id = "HydraulicHydra", name = "The Hydraulic Hydra", hp = 4.5e71, absorb = 1.52e59, gold = 3.1e26 },
+		{ id = "PointTaken", name = "Point Taken", hp = 6.3e71, absorb = 1.6e59, gold = 4e26 },
+		{ id = "Shortcuttle", name = "Shortcuttle", hp = 1.7e72, absorb = 2.6e59, gold = 5.2e26 },
+		{ id = "Pollygon", name = "Pollygon", hp = 3.7e72, absorb = 4.2e59, gold = 6.8e26 },
+		{ id = "PrimateCollection", name = "Primate Collection", hp = 6.9e72, absorb = 6.7e59, gold = 8.9e26 },
+		{ id = "PopEasel", name = "Pop Goes the Easel", hp = 1.59e73, absorb = 2.8e60, gold = 1.15e27 },
+		{ id = "StillAlive", name = "Still Alive", hp = 4.3e73, absorb = 6.8e60, gold = 1.73e27 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -439,6 +445,12 @@ local Config = {
 			power = 8.5e57,
 			species = { "JackHamster", "Inchworm", "MixedFeelings", "Bulldozer", "CraneFly" },
 			boss = "HydraulicHydra",
+		},
+		{
+			id = "Museum",
+			power = 3.7e59,
+			species = { "PointTaken", "Shortcuttle", "Pollygon", "PrimateCollection", "PopEasel" },
+			boss = "StillAlive",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
