@@ -1,10 +1,10 @@
-"""python3 tools/region_shots.py out.png <region number> name,name...   Studio photos of a region: step1..step5 gate arena boss side; near = the gate from in front of the herd; herd = one of each creature on step 1; keeps Play running."""
+"""python3 tools/region_shots.py out.png <region number> name,name...   Studio photos of a region: step1..step5 gate arena boss side; near = the gate from in front of the herd, high = over the heads of a tall one; herd = one of each creature on step 1; keeps Play running."""
 import sys, time, subprocess, tempfile
 sys.path.insert(0, 'tools'); import studio
 S = tempfile.mkdtemp(prefix='bh') + '/'; out, n, names = sys.argv[1], int(sys.argv[2]), sys.argv[3].split(',')
 z0, y0 = -46 - (n - 1) * 654, (n - 1) * 36; gz, gy = z0 - 490, y0 + 36; az = gz - 80
 V = {f'step{k}': ((10, gy - 6 * (6 - k) + 13, gz + 20 + 94 * (5 - k) + 98), (-4, gy - 6 * (6 - k) + 5, gz + 20 + 94 * (5 - k) + 28)) for k in range(1, 6)}
-V |= dict(gate=((12, gy + 10, gz + 78), (0, gy + 26, gz)), near=((9, gy + 13, gz + 47), (0, gy + 25, gz)), arena=((14, gy + 9, az + 62), (0, gy + 36, az - 90)), boss=((26, gy + 14, az + 62), (0, gy + 26, az - 18)), side=((66, gy + 20, az + 26), (0, gy + 27, az - 18)))
+V |= dict(gate=((12, gy + 10, gz + 78), (0, gy + 26, gz)), near=((9, gy + 13, gz + 47), (0, gy + 25, gz)), high=((14, gy + 37, gz + 80), (0, gy + 28, gz)), arena=((14, gy + 9, az + 62), (0, gy + 36, az - 90)), boss=((26, gy + 14, az + 62), (0, gy + 26, az - 18)), side=((66, gy + 20, az + 26), (0, gy + 27, az - 18)))
 st1 = (y0 + 6, z0 - 55); V |= dict(herd=((0, st1[0] + 13, st1[1] + 44), (0, st1[0] + 7, st1[1] - 6)))
 with studio.Studio() as s:
     if 'Edit' in str(s.info.get('mode')): s.play(True); time.sleep(6)

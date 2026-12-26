@@ -24,8 +24,8 @@ def ibeam(p0, p1, w, h, col, th=.2):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, col, 20)
 def drum(at, r, h, col, m=None, top=None, n=10): at, m = Vector(at), m or I3; return [lathe([(.02, 0), (r, 0), (r, h * .3), (r * 1.06, h * .33), (r, h * .36), (r, h * .64), (r * 1.06, h * .67), (r, h * .7), (r, h), (.02, h * .97)], col, n, tuple(at), m, 30)] + ([lathe([(r * .8, h * .98), (r * .8, h * 1.03), (.02, h * 1.03)], top, n, tuple(at), m, 30)] if top else [])
 def wheel_(at, r, w, hub=MACH, n=14, m=None): at, m = Vector(at), m or I3; t = m @ rot(0, 0, 90); return [lathe([(.02, -w / 2), (r * .74, -w / 2), (r, -w * .32), (r, w * .32), (r * .74, w / 2), (.02, w / 2)], TAR, n, tuple(at), t, 30), lathe([(.02, -w * .58), (r * .3, -w * .58), (r * .56, -w * .5), (r * .56, w * .5), (r * .3, w * .58), (.02, w * .58)], hub, 9, tuple(at), t, 30)]
-def pipe(p0, p1, r, col, th=.16, n=12, lip=CREAM, inside=None): # an open pipe: one sees into it
-    p0, p1 = Vector(p0), Vector(p1); L = (p1 - p0).length; m = turn_to(p1 - p0); k = r * (1 - th); return [_tube_open(p0, m, L, r, k, col, n), _tube_open(p0, m, L, k, k * .2, inside or '#22304a', n, True)]
+def pipe(p0, p1, r, col, th=.16, n=12): # an open pipe: one sees into it
+    p0, p1 = Vector(p0), Vector(p1); L = (p1 - p0).length; m = turn_to(p1 - p0); k = r * (1 - th); return [_tube_open(p0, m, L, r, k, col, n), _tube_open(p0, m, L, k, k * .2, '#22304a', n, True)]
 def _tube_open(p0, m, L, r, k, col, n, inner=False):
     P = lambda a, q, y: p0 + m @ Vector((math.cos(a) * q, y, math.sin(a) * q)); A = [i / n * math.tau for i in range(n)]; F = []
     for a, b in zip(A, A[1:] + A[:1]):

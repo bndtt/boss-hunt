@@ -1,6 +1,6 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-26, 09:24. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-26, 09:41. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
 **Build the next region, then keep going: more worlds, more creatures.** 35 regions stand. Two builders can work at once, in `.tmp/wt/worlds` and `.tmp/wt/worlds2` (rules in `docs/new_region.md`); Studio only while you hold the landing turn. Artemis, 2026-12-25, after the report on regions 18 to 21: "keep going with more regions and mobs". Names and looks are yours ("surprise me"), so don't ask, build. Finish one region before the next, keep them locked, **no new mechanics and no new weapons**. Artemis playtests later.
