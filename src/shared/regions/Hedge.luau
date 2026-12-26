@@ -1,7 +1,7 @@
--- The ground the server lays in the Hedge Fund: golden gravel, rose gravel, the sand of the maze, a lawn, lilac marble, and one path of white gravel between two borders of box.
+-- The ground the server lays in the Hedge Fund: golden gravel, rose gravel, the slate of the maze, a lawn, warm marble, and one path of white gravel between two borders of box.
 local rgb = Color3.fromRGB
 return {
-	steps = { rgb(188, 148, 84), rgb(170, 124, 116), rgb(182, 160, 122), rgb(112, 146, 62), rgb(128, 124, 148) },
+	steps = { rgb(188, 148, 84), rgb(170, 124, 116), rgb(104, 126, 146), rgb(112, 146, 62), rgb(196, 146, 116) },
 	patch = rgb(176, 138, 92),
 	wild = rgb(72, 108, 48),
 	stone = rgb(158, 142, 132),

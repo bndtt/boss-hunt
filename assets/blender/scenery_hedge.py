@@ -162,7 +162,7 @@ def rail(x, tilt):
     for q in (1, -1):
         sh = wall(lambda a, b, z: Vector((q * x + a, z + 6 * max(0, -b - .2) / 16.2, b)), [(0, .8 - 17.6 * i / 5) for i in range(6)], 1.8, -1.2, 3.0, BOXG, .92); A_('stairs', [sh, leaves(sh, 44, 1.4, BOXG, 3, .8, (15, 55), .38, None, 40)])
         for z, y in ((.9, 0), (-16.8, 6.0)): A_('stairs', [box((q * x, y + 1.6, z), (2.4, 4.4, 2.4), MARB, None, .12), ball((q * x, y + 4.9, z), 1.25, GILD, None, 2)])
-region_kit.stairs(S, ('#8c5c54', '#c08878'), ('#94641c', '#c4983c'), ('#847c80', '#b4aaa4'), rail)
+region_kit.stairs(S, ('#8c5c54', '#c08878'), ('#94641c', '#c4983c'), ('#7c7478', '#a0968e'), rail)
 
 # ---- far off: whatever has grown out of the scissors' reach
 nm = seg('farcyp') # cypresses, slim and dark
