@@ -1,6 +1,7 @@
 #!/bin/sh
 # sh tests/region.sh Heaven [closed|open|dump]
 cd "$(dirname "$0")/.." || exit 1
+ulimit -s 24576 # Linux allows arguments of a quarter of the stack in all: 2 MB by default, and since region 38 that is not enough
 id=$1; mode=${2:-open}
 set -- "$id" "$mode"
 for f in src/client/fx/*.luau src/client/fx/regions/*.luau src/shared/regions/*.luau src/shared/*.luau; do
