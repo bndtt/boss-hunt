@@ -116,13 +116,6 @@ def pom(at, r, cols=(CREAM,), seed=1, sub=2, rough=.16):
     q = random.Random(seed); s = ball(tuple(at), r, '#ffffff', None, sub, 1); s.hard = 1 if sub < 3 else 28; c = B(at)
     for v in s.bm.verts: v.co = c + (v.co - c) * q.uniform(1 - rough, 1 + rough)
     T = [t_(k) for k in cols]; s.color = (lambda p, n: T[int(abs(math.sin(round(p[0] * 3.1) * 12.9 + round(p[1] * 3.1) * 78.2 + round(p[2] * 3.1) * 37.7) * 43758.5)) % len(T)](p, n)) if len(T) > 1 else T[0]; return s
-def ballof(at, r, col, seed=1, n=9, th=.17, dark=None, seg=4, m=18, span=(150, 330)):
-    """A ball of wool: a dark core and n threads wound round it in arcs."""
-    q = random.Random(seed); at = Vector(at); cols = col if isinstance(col, list) else [col]; o = [ball(tuple(at), r * .93, t_(dark or pair(cols[0], (cols[0][0], cols[0][0]))), None, 2)]
-    for i in range(n):
-        k = rot(q.uniform(-90, 90), q.uniform(0, 180), 0); a0 = q.uniform(0, 6.28); sp = math.radians(q.uniform(*span)); d = q.uniform(-.45, .45); rr = math.sqrt(1 - d * d); P = [at + k @ Vector((math.cos(a0 + sp * j / 8) * rr, d, math.sin(a0 + sp * j / 8) * rr)) * r * (1.0 if 0 < j < 8 else .9) for j in range(9)]
-        o.append(tube(P, [r * th] * 9, t_(cols[i % len(cols)]), seg, m, 1, tuple(k @ Vector((0, 1, 0))), 80))
-    return o
 def clew(at, r, cols, seed=1, n=5, seg=14, belts=3, hw=46):
     """A ball of wool for scenery, light and clear: belts of n threads side by side, each lying across the one before."""
     q = random.Random(seed); at = Vector(at); o = []
@@ -143,7 +136,6 @@ def needle(p0, p1, r, col=SILVER, knob=RUST, k=2.3, seg=7):
 def button(at, r, col=MUST, m=None, holes=4, seg=12):
     """A button looking along m's -z."""
     at, m = Vector(at), m or Matrix.Identity(3); k = m @ rot(-90, 0, 0); return [lathe([(r * .94, -.12 * r), (r, .12 * r), (r * .84, .26 * r), (r * .7, .15 * r), (.02, .15 * r)], t_(col), seg, tuple(at), k, 40)] + [box(tuple(at + k @ Vector((math.cos(a) * r * .3, .15 * r, math.sin(a) * r * .3))), (r * .2, .1 * r, r * .2), INKM, k) for a in [i / holes * math.tau + .78 for i in range(holes)]]
-def sew(pts, w, col=CREAM, n=8, r=.12, side=(0, 1, 0), slant=.35): # stitches that hold an edge down
     P = catmull(pts, n); s = Vector(side); return [tube([p - s * w, p + (P[min(i + 1, n)] - P[max(0, i - 1)]) * slant * .5, p + s * w], [r * .7, r, r * .7], t_(col), 3, 2, 1, (.3, .2, 1), 80) for i, p in enumerate(P)]
 def leafm(p0, p1, w, col, up=(0, 1, 0), th=.12, spikes=4, sag=0.0, edge=None):
     """A thistle leaf from p0 to p1: cut deep, every lobe a spine. Both sides."""

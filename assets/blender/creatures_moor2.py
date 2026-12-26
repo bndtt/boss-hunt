@@ -45,7 +45,6 @@ e.add('body', knit(on_limb(BE, 0, .93), 13, 9, lambda i, j: (PEAT, TAWN, TAWN, T
 e.add('head', blob([ball((0, 19.3, -2.6), (1.75, 1.6, 1.9), t_(TAWNL)), ball((0, 18.0, -1.9), (1.7, 1.5, 1.6), t_(TAWNL)), ball((0, 19.1, -4.0), (1.05, 1.0, .9), t_(TAWNL)), ball((0, 20.1, -2.1), (1.25, .5, 1.5), t_(MUST))], .15, 520, 3))
 for i in range(15): a = i / 15 * math.tau; e.add('head', lock((math.sin(a) * 1.3, 18.7 - .5 * (i % 2), -1.7 - math.cos(a) * 1.2), (math.sin(a) * 3.5, 15.2 + .7 * (i % 2) + .5 * math.cos(a), -1.3 - math.cos(a) * 3.3), .72, (MUST, TAWNL, TAWN)[i % 3], (math.sin(a) * .5, 0, -math.cos(a) * .5), 5, 3, .5))
 e.add('head', tube([(0, 19.3, -4.2), (0, 19.42, -5.5), (0, 18.7, -6.7), (0, 17.2, -6.9)], [.9, .72, .44, .04], lambda p, n: mix(t_(MUST)(p, n), t_(CHAR)(p, n), smooth(-6.0, -6.9, p[2])), 9, 9, 1.1, (1, 0, 0))); e.add('jaw', tube([(0, 18.6, -4.2), (0, 18.4, -5.4), (0, 18.1, -6.1)], [.66, .5, .1], t_(MUST), 7, 5, .7, (1, 0, 0)))
-MW = [(0, 15.8, -.5), (0, 12, 0)]
 LEAD = catmull([(1.2, 16.4, -1.2), (5.6, 19.4, -1.5), (9.8, 20.2, -.7), (13.6, 21.6, .3), (17.2, 24.4, 1.8)], 48)
 def wing(u, v): # v = 1 along the front edge, 0 where the cloth hangs down
     x = max(0, min(1, u)) * 48; i = min(int(x), 47); p = LEAD[i].lerp(LEAD[i + 1], x - i); L = lerp_list([7.2, 8.8, 9.4, 7.6, 3.2], u) * (1 + .05 * math.cos(u * 40)); d = Vector((-.05 + .42 * u, -.92 + .2 * u, .40 + .1 * u)).normalized(); f = (1 - v); return p + d * L * f + Vector((.1, .2, -1)).normalized() * (.75 * math.sin(u * 21) * f ** 1.2 * (1 - .5 * u) - 1.1 * math.sin(math.pi * f) * .8)
