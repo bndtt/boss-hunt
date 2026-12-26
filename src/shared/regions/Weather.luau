@@ -1,8 +1,8 @@
 -- The ground the server lays at the Weather Works: the top side of a cloud, a little darker where the storms are cooked.
 local rgb = Color3.fromRGB
 return {
-	steps = { rgb(144, 162, 198), rgb(166, 174, 202), rgb(150, 172, 196), rgb(182, 160, 184), rgb(108, 100, 154) },
-	patch = rgb(180, 192, 218),
+	steps = { rgb(134, 152, 190), rgb(146, 156, 188), rgb(136, 158, 184), rgb(168, 146, 174), rgb(104, 96, 150) },
+	patch = rgb(166, 180, 208),
 	wild = rgb(112, 132, 178),
 	stone = rgb(140, 154, 190),
 	stone2 = rgb(150, 86, 54),

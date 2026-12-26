@@ -123,7 +123,7 @@ def rail(x, tilt):
         S.add('stairs', tube([(x * q, .9, .6), (x * q, 3.9, -7.6), (x * q, 7.0, -16.6)], [.62] * 3, COPPER, 8, 2, 1, (1, 0, 0)))
         for z in (.2, -8.0, -16.2): y = -z * 6 / 16; A_('stairs', [lathe([(1.0, -.4), (.95, .4), (.6, .8), (.55, 2.6), (.95, 2.9), (.95, 3.4), (.02, 3.5)], COPPERD, 9, (x * q, y, z), None, 35)] + (gauge((x * q, y + 4.5, z), 1.2, rot(0, 180, 0), 40, BRASSW, 11) if z > 0 else [ball((x * q, y + 4.0, z), .9, BRASSW, None, 1)]))
         A_('stairs', [small((x * q * 1.02, -.3, 1.2), .9, CL, 100, 2)])
-region_kit.stairs(S, ('#1c5c74', '#4c9cac'), ('#8c4424', '#c8784c'), ('#6c7ca8', '#a4b2d0'), rail)
+region_kit.stairs(S, ('#1c5c74', '#3c8898'), ('#8c4424', '#c8784c'), ('#6c7ca8', '#8c9cc0'), rail)
 
 # ---- far off
 def stack(at, h, r0, r1, col, band=COPPER, seg=10, rings=(.3, .62)): x, y, z = at; return [lathe([(r0 * 1.2, 0), (r0 * 1.15, h * .06), (r0, h * .07), (r1, h * .94), (r1 * 1.35, h * .95), (r1 * 1.3, h), (.02, h)], col, seg, at, None, 30)] + [lathe([(r0 + (r1 - r0) * u + .3, h * u - .7), (r0 + (r1 - r0) * u + .3, h * u + .7)], band, seg, at, None, 30) for u in rings]

@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "works", back = 208, up = -1, scale = 1.1 },
 	gate = { asset = "WeatherGate", lit = rgb(255, 214, 120) },
-	mood = { sky = "paper", ambient = rgb(160, 156, 164), outdoor = rgb(170, 168, 176), air = rgb(112, 176, 226), decay = rgb(250, 226, 200), haze = 2.6, density = 0.27, clock = 10.4, brightness = 1.6 },
+	mood = { sky = "paper", ambient = rgb(160, 156, 164), outdoor = rgb(170, 168, 176), air = rgb(84, 156, 226), decay = rgb(250, 226, 200), haze = 2.6, density = 0.27, clock = 10.4, brightness = 1.25 },
 }
