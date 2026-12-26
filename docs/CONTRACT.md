@@ -56,6 +56,7 @@ Chart (Off the Map): `Topogopher`, `Globetrotter`, `Frillseeker`, `Narwhere`, `C
 Salt (Saltlick Observatory): `Gerbital`, `Earwitness`, `Weldebeest`, `Lladder`, `Nightjar`, boss `Telescopine`.
 Dig (The Big Dig): `JackHamster`, `Inchworm`, `MixedFeelings`, `Bulldozer`, `CraneFly`, boss `HydraulicHydra`.
 Museum (After Hours): `PointTaken`, `Shortcuttle`, `Pollygon`, `PrimateCollection`, `PopEasel`, boss `StillAlive`.
+Hedge (The Hedge Fund): `GrassHopper`, `BoxJellyfish`, `PrivetDetective`, `LawnMoa`, `Yewnicorn`, boss `DeadEnd`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
