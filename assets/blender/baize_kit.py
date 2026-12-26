@@ -69,7 +69,7 @@ def piece(kind, at, h, col=IVORY, trim=BRASS, seg=12, m=None, felt=True):
     k = {'pawn': (.2, .57), 'bishop': (.17, .612), 'rook': (.27, .7), 'queen': (.16, .652)}[kind]; trim and out.append(ring(k[0] * h, .022 * h, trim, tuple(P(0, k[1] * h, 0)), m, seg, 4))
     if kind == 'rook': out += [box(tuple(P(math.sin(a) * .235 * h, .915 * h, math.cos(a) * .235 * h)), (.13 * h, .13 * h, .075 * h), col, m @ rot(0, math.degrees(a), 0)) for a in [i / 6 * math.tau for i in range(6)]]
     if kind == 'queen': out += [ball(tuple(P(0, .975 * h, 0)), .035 * h, trim or col, sub=1)] + [ball(tuple(P(math.sin(a) * .17 * h, .93 * h, math.cos(a) * .17 * h)), .026 * h, trim or col, sub=1) for a in [i / 8 * math.tau for i in range(8)]]
-    if kind == 'bishop': out.append(box(tuple(P(.07 * h, .82 * h, -.07 * h)), (.17 * h, .02 * h, .17 * h), EBONY3 if col is not EBONY else BRASS, m @ rot(0, 45, 0) @ rot(-38, 0, 0)))
+    if kind == 'bishop': out.append(box(tuple(P(.052 * h, .82 * h, -.052 * h)), (.13 * h, .018 * h, .13 * h), EBONY3 if col is not EBONY else BRASS, m @ rot(0, 45, 0) @ rot(-38, 0, 0)))
     return out
 def draught(at, r, h, col=REDL, seg=14, m=None, low=False): return lathe([(.02, 0), (r * .95, 0), (r, h * .16), (r, h * .84), (r * .95, h)] + ([(.02, h)] if low else [(r * .78, h), (r * .72, h * .84), (r * .46, h * .84), (r * .4, h), (.02, h)]), col, seg, at, m, 34)
 def cup(at, r, h, m=None, col=COPPER, trim=BRASS, seg=16, inside=EBONY3):
