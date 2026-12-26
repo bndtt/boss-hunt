@@ -72,10 +72,10 @@ def comb(at, L, w, col, m=None, n=9, th=.22, tooth=.62):
     for i in range(n): # three-sided teeth, eight triangles each
         y = -L * (.07 + .86 * i / (n - 1)); h = L * .86 / (n - 1) * tooth * .5; big = 1.0 if i not in (0, n - 1) else .97; X = [Vector((bk * .8, y + h, -th * .3)), Vector((bk * .8, y - h, -th * .3)), Vector((bk * .8, y, th * .42))]; T_ = Vector((w * big, y, 0)); F += outward([[at + m @ X[k], at + m @ X[(k + 1) % 3], at + m @ T_] for k in range(3)], at + m @ Vector((bk, y, 0)))
     return o + [surf(F, col, 30)]
-def brush(at, L, col, m=None, bris=None, k=1.0, tip=None):
+def brush(at, L, col, m=None, bris=None, k=1.0, seg=10, n=16):
     """A toothbrush along m's x, its bristles towards m's +y at the +x end. bris = colours of the three fields. [(shape, material)...]"""
     at, m = Vector(at), m or Matrix.Identity(3); W = lambda x, y, z=0: tuple(at + m @ Vector((x, y, z))); up = tuple(m @ Vector((0, 1, 0))); h = L / 2; bris = bris or [IVOR, TURQ, IVOR]
-    o = [(tube([W(-h, -.1 * k), W(-h * .6, .18 * k), W(-h * .1, 0), W(h * .3, -.12 * k), W(h * .55, 0), W(h, 0)], [.62 * k, .95 * k, .72 * k, .42 * k, .8 * k, .62 * k], col, 10, 16, .55, up), 'c')]
+    o = [(tube([W(-h, -.1 * k), W(-h * .6, .18 * k), W(-h * .1, 0), W(h * .3, -.12 * k), W(h * .55, 0), W(h, 0)], [.62 * k, .95 * k, .72 * k, .42 * k, .8 * k, .62 * k], col, seg, n, .55, up), 'c')]
     for i in range(3): x0 = h * (.5 + .165 * i); [o.append((box(W(x0 + h * (.03 + .078 * a), 1.05 * k + .12 * k * (i != 1), z * .42 * k), (h * .068, (1.7 + .3 * (i != 1)) * k, .66 * k), bris[i], m @ rot(z * 5, 0, 0), 0, 1.1), 'm')) for a in (0, 1) for z in (-1, 1)]
     return o
 def soap(at, size, col, m=None, mark=True): # a cake of soap with its hollow
@@ -83,10 +83,10 @@ def soap(at, size, col, m=None, mark=True): # a cake of soap with its hollow
     n = 20; G = []
     for r, y in P: G.append([at + m @ Vector((w * r * math.copysign(abs(math.cos(a)) ** .62, math.cos(a)), h * y, d * r * math.copysign(abs(math.sin(a)) ** .62, math.sin(a)))) for a in [i / n * math.tau for i in range(n)]])
     F = [[G[j][i], G[j][(i + 1) % n], G[j + 1][(i + 1) % n], G[j + 1][i]] for j in range(len(G) - 1) for i in range(n)]; return surf(outward(F, tuple(at)) + outward([G[0], G[-1]], tuple(at)), col, 38)
-def knob(at, r, col, m=None, dot=None, th=.7):
+def knob(at, r, col, m=None, dot=None, th=.7, n=30):
     """The handle of a tap: five round lobes on a disc, looking along m's +y. Five, so that nobody takes it for a cross."""
-    at, m = Vector(at), m or Matrix.Identity(3); O = [(math.cos(a) * r * (1 + .17 * math.cos(5 * a)), math.sin(a) * r * (1 + .17 * math.cos(5 * a))) for a in [i / 30 * math.tau for i in range(30)]]
-    return [(plate(O, th * r, col, m @ rot(90, 0, 0), tuple(at), .22, 40), 'c'), (lathe([(.5 * r, .3 * th * r), (.46 * r, .62 * th * r), (.02, .7 * th * r)], CHROME, 12, tuple(at), m, 40), 'c'), (lathe([(.3 * r, .6 * th * r), (.24 * r, .8 * th * r), (.02, .84 * th * r)], dot or col, 10, tuple(at), m, 40), 'm')]
+    at, m = Vector(at), m or Matrix.Identity(3); O = [(math.cos(a) * r * (1 + .17 * math.cos(5 * a)), math.sin(a) * r * (1 + .17 * math.cos(5 * a))) for a in [i / n * math.tau for i in range(n)]]
+    return [(plate(O, th * r, col, m @ rot(90, 0, 0), tuple(at), .22, 40), 'c'), (lathe([(.5 * r, .3 * th * r), (.46 * r, .62 * th * r), (.02, .7 * th * r)], CHROME, 12 if n > 24 else 8, tuple(at), m, 40), 'c'), (lathe([(.3 * r, .6 * th * r), (.24 * r, .8 * th * r), (.02, .84 * th * r)], dot or col, 10 if n > 24 else 6, tuple(at), m, 40), 'm')]
 def duck(at, k, m=None, col=DUCK, fine=1.0):
     """A plain rubber duck, sitting on `at`, looking along m's -z. [(shape, material)...]"""
     at, m = Vector(at), m or Matrix.Identity(3); W = lambda x, y, z: tuple(at + m @ Vector((x, y, z)) * k)

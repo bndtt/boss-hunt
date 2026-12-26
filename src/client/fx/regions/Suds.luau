@@ -22,7 +22,7 @@ return {
 		"farfoam", "farbubble", "farbottle", "fartap", "bath", "cliffS", "cliffT",
 	},
 	stairs = "stairs",
-	behind = { seg = "bath", back = 208, up = -1, scale = 1.1 },
+	behind = { seg = "bath", back = 208, up = -1, scale = 1.25 },
 	gate = { asset = "SudsGate", lit = rgb(180, 255, 236) },
 	mood = { sky = "paper", ambient = rgb(158, 164, 160), outdoor = rgb(166, 176, 172), air = rgb(96, 196, 196), decay = rgb(255, 214, 196), haze = 2.6, density = 0.27, clock = 10.8, brightness = 1.25 },
 }
