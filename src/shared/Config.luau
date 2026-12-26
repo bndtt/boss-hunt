@@ -207,6 +207,12 @@ local Config = {
 		{ id = "Narwhere", name = "Narwhere", hp = 7.8e66, absorb = 7.5e54, gold = 5.1e24 },
 		{ id = "Cartogiraffe", name = "Cartogiraffe", hp = 1.8e67, absorb = 3.2e55, gold = 6.6e24 },
 		{ id = "Anonymoose", name = "The Anonymoose", hp = 4.9e67, absorb = 7.6e55, gold = 9.9e24 },
+		{ id = "Gerbital", name = "Gerbital", hp = 6.9e67, absorb = 8e55, gold = 1.29e25 },
+		{ id = "Earwitness", name = "Earwitness", hp = 1.85e68, absorb = 1.32e56, gold = 1.67e25 },
+		{ id = "Weldebeest", name = "Weldebeest", hp = 4.1e68, absorb = 2.1e56, gold = 2.2e25 },
+		{ id = "Lladder", name = "Lladder", hp = 7.5e68, absorb = 3.4e56, gold = 2.8e25 },
+		{ id = "Nightjar", name = "Nightjar", hp = 1.73e69, absorb = 1.42e57, gold = 3.7e25 },
+		{ id = "Telescopine", name = "The Great Telescopine", hp = 4.7e69, absorb = 3.4e57, gold = 5.5e25 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -415,6 +421,12 @@ local Config = {
 			power = 4.6e54,
 			species = { "Topogopher", "Globetrotter", "Frillseeker", "Narwhere", "Cartogiraffe" },
 			boss = "Anonymoose",
+		},
+		{
+			id = "Salt",
+			power = 1.98e56,
+			species = { "Gerbital", "Earwitness", "Weldebeest", "Lladder", "Nightjar" },
+			boss = "Telescopine",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

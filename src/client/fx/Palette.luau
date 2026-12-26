@@ -219,5 +219,11 @@ Palette.soul = {
 	Narwhere = { asset = "SoulUncharted", scale = 0.8, sway = true },
 	Cartogiraffe = { asset = "SoulUncharted", scale = 0.8, sway = true },
 	Anonymoose = { asset = "SoulAnonymoose", scale = 0.72, sway = true },
+	Gerbital = { asset = "SoulMendedStar", scale = 0.8, sway = true },
+	Earwitness = { asset = "SoulMendedStar", scale = 0.8, sway = true },
+	Weldebeest = { asset = "SoulMendedStar", scale = 0.8, sway = true },
+	Lladder = { asset = "SoulMendedStar", scale = 0.8, sway = true },
+	Nightjar = { asset = "SoulMendedStar", scale = 0.8, sway = true },
+	Telescopine = { asset = "SoulTelescopine", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
