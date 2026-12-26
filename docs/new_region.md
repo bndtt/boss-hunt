@@ -1,6 +1,6 @@
 # Building a new region
 
-How regions 6 to 24 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: Drizzletop (`*canopy*`), the newest, with real mist by day and `leaf()`, `orchid()` and `trunk()` for anything that grows; the Last Stop (`*rail*`), a night in which everything stays readable; the Foldaway Isles (`*origami*`), by far the lightest, flat facets with drawn edges under a blue sky; Gleamdeep (`*gleam*`), underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
+How regions 6 to 25 were made on 2026-12-25 and 26, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: the Velvet Circus (`*circus*`), the newest, for canvas, curtains, silk and strings of lamps (`gores()`, `valance()`, `drape()`, `lights()` in `circus_kit.py`); Drizzletop (`*canopy*`), with real mist by day and `leaf()`, `orchid()` and `trunk()` for anything that grows; the Last Stop (`*rail*`), a night in which everything stays readable; the Foldaway Isles (`*origami*`), by far the lightest, flat facets with drawn edges under a blue sky; Gleamdeep (`*gleam*`), underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
@@ -41,7 +41,7 @@ Steps from one creature to the next, starting at the boss before. Not simulated;
 | absorb x | 1.05 | 1.65 | 1.6 | 1.6 | 4.2 | 2.4 |
 | gold x | 1.3 | 1.3 | 1.3 | 1.3 | 1.3 | 1.5 |
 
-Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.luau`). Health grows about 95 times per region: the boss of region 24 has about 73 Qid, **the one of region 25 about 7,000, so add `"Sxd"` to `SUFFIXES` with that region**.
+Power lock: x43 the region before. Number names go up to Sxd (1e51, `ui/Format.luau`). Health grows about 95 times per region: the boss of region 25 has 7 Sxd, that of 26 about 660, **the one of region 27 about 63,000, so add `"Spd"` to `SUFFIXES` with that region**.
 
 ## Traps
 - **Haze does nothing without a Sky object** (Roblox ignores the whole Atmosphere). So `air`, `decay`, `haze` and `density` only work in a region whose mood has `sky = "paper"` (plain white) or `"day"` (the usual blue). Every other region was made to look right with perfectly clear air: in the Forest haze would even hide the palace on the summit. **Real fog = `"paper"` with a mid-grey `air` (166, 176, 182), haze 4, density 0.42** (Storm Isles); with `"day"` the same fog turns blue and looks like Underwater.
@@ -66,7 +66,7 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
 - Pieces along the road are seen from +z: a face on a lamp or stair post needs a half turn.
 - Chinese and Japanese folklore is fine. **No figures of a living religion, no totem poles, no sun with rays, no blood.** All designs original.
-- **Room in the source files:** the tests hand every file over as one argument, 128 KB at most. `MovesFar.luau` has 90 KB and grows about 9 KB a region: from about region 28 on the walks need a third file, hooked in at the end of `MOVES` in `Creatures.luau` like `MovesFar`. All files together have room for some twenty more regions.
+- **Room in the source files:** the tests hand every file over as one argument, 128 KB at most. `MovesFar.luau` has 108 KB after region 25 and grows about 9 KB a region: **from region 27 on** the walks need a third file, hooked in at the end of `MOVES` in `Creatures.luau` like `MovesFar`. All files together have room for some twenty more regions.
 - **`base` in `INFO` is a scale, not a height above the ground:** 3.4 made a flying cat 3.4 times as large.
 - **Never write `t * (something with w)`:** the angle jumps as soon as it starts walking. Keep the speed fixed and change only the size of the movement.
 - **The scenery file may take about 1,250 KB** (nine files). A painted ring on a pot costs 8 triangles per side, a bevelled box 44 instead of 12: give small and repeated things neither.
@@ -90,6 +90,14 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - **Flowers and thin leaves:** give both halves one light tone (`petal()` in `canopy_kit.py`); two tones per leaf suit big leaves only.
 - Small things on the steps: make them 1.5 times as large as looks right in Blender, or the steps look swept.
 - Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow; long rows of them need `#d0700c`.
+- **A wine-red velvet sky:** `"paper"` with `air` (76, 14, 42), haze 3, density 0.31, `clock` 13.4, brightness 1.3. A redder `air` (96, 14, 38) looks like blood, a lighter one like Pumpkin Hollow. Midnight blue, cream and gold stand out; red things need cream beside them.
+- **Red, white and blue with stars is a flag.** Put teal or gold between them, or diamonds instead of stars.
+- **An eyelid is half a shell round the eye:** turned by 75 degrees it still covers most of the pupil, by 120 it looks open.
+- **What lies on the shell of a soul must stand 0.25 above it.** The shards push outwards as soon as the soul opens; a stripe that lies flat only shows in the cracks, and red cracks on white make a cross.
+- `region_souls.sh` shows the village instead of the boss's soul? It loaded too late. Give `tools/show.py` two moments: `"open BigTop 7 1" 1.4 2.6`.
+- `region_sheet.sh` needs exactly the four views `arena,gate,step1,herd` in its second picture.
+- Roblox thins out meshes far away: round things on the skyline turn into gems. Pointed shapes (tents, towers) don't suffer.
+- A creature made too small or too large: `resize()` in `circus_kit.py` changes some of its segments with their pivots and colours.
 
 ## Before one opens
 A shop weapon and a boss weapon with their scenes, `tools/sim_economy.luau`, music, the tests that count on five regions, and for the Festival or later also `LARGEST` in `src/server/Save.luau`: saved power and gold stop at 9e15, and one Fortune Cat is worth 1.8e16.
