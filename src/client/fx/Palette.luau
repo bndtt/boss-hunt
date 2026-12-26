@@ -201,5 +201,11 @@ Palette.soul = {
 	OverdueBill = { asset = "SoulLetter", scale = 0.8, sway = true },
 	GuessWho = { asset = "SoulLetter", scale = 0.8, sway = true },
 	ReturnSender = { asset = "SoulSender", scale = 0.72, sway = true },
+	WildHaggis = { asset = "SoulThistle", scale = 0.8, sway = true },
+	WoollyJumper = { asset = "SoulThistle", scale = 0.8, sway = true },
+	ItsyPiper = { asset = "SoulThistle", scale = 0.8, sway = true },
+	Moohair = { asset = "SoulThistle", scale = 0.8, sway = true },
+	PlaidEagle = { asset = "SoulThistle", scale = 0.8, sway = true },
+	LochMess = { asset = "SoulLochMess", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

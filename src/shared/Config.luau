@@ -189,6 +189,12 @@ local Config = {
 		{ id = "OverdueBill", name = "Overdue Bill", hp = 8.9e60, absorb = 8.3e49, gold = 3e22 },
 		{ id = "GuessWho", name = "Guess Who", hp = 2.1e61, absorb = 3.5e50, gold = 3.9e22 },
 		{ id = "ReturnSender", name = "Return to Sender", hp = 5.5e61, absorb = 8.4e50, gold = 5.8e22 },
+		{ id = "WildHaggis", name = "Wild Haggis", hp = 7.7e61, absorb = 8.8e50, gold = 7.5e22 },
+		{ id = "WoollyJumper", name = "Woolly Jumper", hp = 2.1e62, absorb = 1.46e51, gold = 9.8e22 },
+		{ id = "ItsyPiper", name = "Itsy Bitsy Piper", hp = 4.6e62, absorb = 2.3e51, gold = 1.27e23 },
+		{ id = "Moohair", name = "Moohair", hp = 8.5e62, absorb = 3.7e51, gold = 1.66e23 },
+		{ id = "PlaidEagle", name = "Plaid Eagle", hp = 1.95e63, absorb = 1.56e52, gold = 2.2e23 },
+		{ id = "LochMess", name = "The Loch Mess Monster", hp = 5.3e63, absorb = 3.8e52, gold = 3.2e23 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -379,6 +385,12 @@ local Config = {
 			power = 5.7e49,
 			species = { "SnailMail", "PostScript", "SealApproval", "OverdueBill", "GuessWho" },
 			boss = "ReturnSender",
+		},
+		{
+			id = "Moor",
+			power = 2.5e51,
+			species = { "WildHaggis", "WoollyJumper", "ItsyPiper", "Moohair", "PlaidEagle" },
+			boss = "LochMess",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

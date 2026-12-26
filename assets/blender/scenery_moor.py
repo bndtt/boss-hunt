@@ -102,6 +102,10 @@ nm = seg('cliffN'); P = cliff(nm, lambda t: 11 + 8.5 * ((1 - math.cos(t * math.t
 p, q__ = P(.36, .36) + Vector((0, 0, -.6)), P(.64, .3) + Vector((0, 0, -.6)) # a kilt pin, or the wind would have it
 d = (q__ - p).normalized(); u_ = Vector((0, 1, -.3)).normalized(); A_(nm, [tube([p, q__], [.34, .3], t_(SILVER), 5, 1, 1, V3), tube([p, p + d * 1 + u_ * 2.6, p + d * 4 + u_ * 3.0, q__ - d * 2.5 + u_ * 2.6, q__ + u_ * 1.5], [.36] * 5, t_(SILVER), 5, 10, 1, V3), ring(1.0, .32, t_(SILVER), tuple(p - d * .8 + u_ * .5), rot(80, 0, 0), 9, 4), blob([ball(tuple(q__ + u_ * .4), (1.3, 1.6, .7), t_(SILVER))], .4, 60, 1)] + [pom(q__ + d * 1.5 + u_ * .3 + Vector((0, 0, -.5)), .8, (HEATH,), 2, 1)])
 for i, (u, k) in enumerate(((.12, 1.0), (.2, .8), (.83, 1.1), (.9, .8))): p = P(u, .7); A_(nm, [ball(tuple(p + Vector((0, .3, 0))), (2.2 * k, 1.7 * k, 1.7 * k), t_((HEATH, HEATHL)[i % 2]), None, 1)] + [octa(p + Vector((math.cos(a) * 1.6 * k, 1.5 * k + .3 * math.sin(a * 3), math.sin(a) * 1.0 * k - .3)), .46, t_((ROSE, HEATHL)[i % 2]), 1.2) for a in (0, 1.3, 2.5, 3.8, 5.0)])
+def down(nm, w, h0, h1, z0, z1, n, seed, k=.8): # thistledown in the wind: a tuft and a seed, eight triangles
+    q = random.Random(seed)
+    for _ in range(n): A_(nm, [octa((q.uniform(-w, w), q.uniform(h0, h1), q.uniform(z0, z1)), k * q.uniform(.7, 1.2), t_(('#b8b4c0', '#f0ece4')), .8)])
+down('cliffM', 25, 9, 34, -16, 8, 6, 1); down('cliffN', 25, 7, 32, -18, 8, 6, 2)
 nm = seg('ledgeM'); A_(nm, [knit(on_quad((-13.4, -.2, -.7), (13.4, -.2, -.7), (13.4, 4.9, -.7), (-13.4, 4.9, -.7), 0), 11, 3, lambda i, j: (MOSSD, MOSS, MOSS)[j] if j < 3 else CRM, .55, False, fine=False, to=(0, 0, -1)), box((0, 2.4, .4), (26.8, 5.0, 1.6), t_(MOSSD))] + cable([(-13.4, 5.4, -.4), (0, 5.4, -.4), (13.4, 5.4, -.4)], .5, .62, [CRM, MUST], 4, 2, 4, 15, (0, .4, -1), .5))
 for sh in S.segs['ledgeM']['mats']['m']:
     for v in sh.bm.verts: v.co.x = max(-13.4, min(13.4, v.co.x))
