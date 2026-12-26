@@ -8,7 +8,7 @@ out = {}
 
 # ------------------------------------------------------------------ Carousel Hare: the music stopped a hundred years ago. It is still going up and down
 h = Asset('CarouselHare').seg('base', (0, .6, 0)).seg('pole', (0, 12, 0)).seg('hare', (0, 11.6, 0)).seg('head', (0, 15.0, -4.8), 'hare').seg2('ear', (.6, 17.6, -5.2), 'head').seg('ribA', (0, 21.6, 0), 'pole').seg('ribB', (0, 21.6, 0), 'pole').seg('bells', (0, 11.0, -4.6), 'hare').seg('glints', (0, 11, 0))
-IVO = _t('#ccb08c', '#fff6e4')
+IVO = _t('#b8946a', '#f8e4c2')
 body = blob([ball((0, 11.0, 3.2), (2.0, 2.2, 2.9), IVO), ball((0, 11.5, .2), (1.85, 1.9, 2.8), IVO), ball((0, 12.0, -2.8), (1.9, 2.2, 2.2), IVO), tube([(0, 12.4, -3.0), (0, 13.6, -3.9), (0, 14.8, -4.4)], [1.75, 1.35, 1.2], IVO, 12, 6, 1, (1, 0, 0))] + [x for q in (1, -1) for x in (ball((q * 1.35, 10.6, 3.8), (1.15, 2.1, 2.2), IVO, rot(-24, 0, 0)), ball((q * 1.3, 11.4, -2.9), (.9, 1.6, 1.3), IVO))], .24, 1500, 4)
 h.add('hare', body); TR = tree_of(body)
 def limb(pts, r, n=8): h.add('hare', tube(pts, r, IVO, 10, n, 1, (1, 0, 0)))
