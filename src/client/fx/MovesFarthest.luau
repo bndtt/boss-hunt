@@ -168,7 +168,7 @@ return function(kit: any): { [string]: Move }
 			return 1.5, 0
 		end,
 		HydraulicHydra = function(t, w, p, g)
-			-- five arms and four opinions. Two of them get it along: they reach out, bite into the ground and pull
+			-- six arms and five opinions. Two of them get it along: they reach out, bite into the ground and pull
 			local calm = 1 - w
 			local bob = legs("HydraulicHydra", TWO, w, g, p)
 			local way = g / (2 * math.pi) * strideOf("HydraulicHydra")
