@@ -318,5 +318,171 @@ return function(kit: any): { [string]: Move }
 			p.moon = A(sin(t * 0.8) * 6 - pitch * 2, t * 11 % 360, sin(t * 0.63) * 6 - roll * 2)
 			return bob, 0
 		end,
+		UsualSuspects = function(t, w, p, g)
+			-- cups down, three quick swaps, cups up: well, where is it? They cannot stop, not even on the way
+			local calm = 1 - w
+			local beats = t * 0.62
+			local beat, part = math.floor(beats), beats % 1
+			local turn, moving = math.floor(beat / 6) * 3 + math.min(beat % 6, 3), beat % 6 < 3
+			local at = (turn + (if moving then part * part * (3 - 2 * part) else 0)) * math.pi / 3
+			local down = (if moving then math.min(1, (beat % 6 + part) * 5, (3 - beat % 6 - part) * 5) else 0) * calm
+			local wide = math.min(1, math.abs(sin(at * 3)) * 2)
+			local shown = math.floor(beat / 6) % 3 + 1
+			for i, name in { "B", "C", "A" } do
+				local place = at + (i - 1) * 2 * math.pi / 3
+				local x, z = sin(place) * 7.27 - (i == 3 and -1 or i - 1) * 6.3, sin(place * 2) * 3.8 * wide
+				local step = g + i * 2.1
+				p["sus" .. name] = T(x, math.abs(sin(step)) * w * 1.1, z) * A(-w * 5, sin(t * 0.7 + i) * 6 * calm, w * sin(step) * 7 - cos(place) * wide * calm * 5)
+				local peek = if i == shown and not moving then sin((beat % 6 - 3 + part) / 3 * math.pi) ^ 2 * calm else 0
+				p["cup" .. name] = T(0, -2.7 * down + w * math.abs(sin(step - 0.6)) * 0.5 + sin(t * 1.3 + i) * 0.08, 0) * A(-8 * down + peek * 17 + sin(t * 1.1 + i) * 1.5, 0, sin(t * 0.9 + i * 2) * 2 * (1 - down) + w * sin(step - 0.7) * 6)
+				p["eyes" .. name] = T(sin(t * 0.8 + i * 1.7) * 0.32 * calm, peek * 0.3, 0)
+				p[`shoe{name}R`], p[`shoe{name}L`] = T(0, 0, -sin(step) * w * 0.8) * A(-sin(step) * w * 24, 0, 0), T(0, 0, sin(step) * w * 0.8) * A(sin(step) * w * 24, 0, 0)
+			end
+			return 0, 0
+		end,
+		DominoEffect = function(t, w, p, g)
+			-- the first one loses its balance, and that is that. Then they get up again, the last one first
+			local calm = 1 - w
+			local round = t * 0.08 % 1
+			local totter = if round > 0.26 and round < 0.4 then sin((round - 0.26) / 0.14 * math.pi * 3) * (round - 0.26) / 0.14 * 9 else 0
+			local function smooth(x: number): number
+				x = math.clamp(x, 0, 1)
+				return x * x * (3 - 2 * x)
+			end
+			for i, name in { "A", "B", "C", "D", "E", "F", "G", "H", "I" } do
+				local fall = smooth((round - 0.39 - i * 0.014) / 0.06) * (1 - smooth((round - 0.66 - (9 - i) * 0.02) / 0.08))
+				local step = g - i * 0.8
+				local hop = math.max(0, sin(step))
+				p["tile" .. name] = T(0, hop * w * 1.2, -cos(step) * w * 0.7)
+					* A(fall * 51 * calm + (if i == 1 then totter * calm else 0) - w * 4 + cos(step) * w * 11, sin(t * 0.8 - i * 0.55) * 3 * calm * (1 - fall) + sin(step * 0.5) * w * 7, sin(t * 0.7 - i * 0.7) * 1.2 * calm + sin(step * 0.5 + 0.6) * w * 5)
+			end
+			local alarm = (if round > 0.26 and round < 0.72 then math.min(1, (round - 0.26) * 14, (0.72 - round) * 14) else 0) * calm
+			local frown = math.max(0, sin(t * 0.9)) ^ 6
+			p.browR, p.browL = T(0, alarm * 0.55 - frown * 0.12, 0) * A(0, 0, -alarm * 17 + frown * 6), T(0, alarm * 0.55 - frown * 0.12, 0) * A(0, 0, alarm * 17 - frown * 6)
+			p.mouth = T(sin(t * 0.6) * 0.16, -alarm * 0.3, 0) * A(0, 0, sin(t * 1.4) * 8)
+			return 0, 0
+		end,
+		CardShark = function(t, w, p, g)
+			-- hangs in the air like a shark hangs in the sea, folds its hand, has a look at it and spreads it out again
+			local calm = 1 - w
+			local function sway(late: number): number
+				return calm * sin(t * 1.1 - late) * 0.5 + w * sin(g - late)
+			end
+			p.body = T(sway(0.4) * 0.5, sin(t * 0.7) * 0.35, 0) * A(sin(t * 0.6) * 3 * calm, sin(t * 0.35) * 14 * calm - sway(0.2) * 6, sway(1.2) * 6 + sin(t * 0.35 - 0.8) * 5 * calm)
+			p.head = A(sin(t * 0.9) * 3, sway(-0.5) * 9, 0)
+			local round = t * 0.07 % 1
+			local snap = (wave(round, 0.2, 0.26) + wave(round, 0.27, 0.33)) * calm
+			p.jaw = A(-3 - math.max(0, sin(t * 0.8)) * 5 - snap * 15)
+			p.tailA = A(0, sway(1.0) * 15, 0)
+			p.tailB = A(0, sway(1.8) * 21, 0)
+			p.fin = A(0, sway(2.5) * 24, 0)
+			local fold = if round > 0.45 and round < 0.95 then math.clamp(math.min((round - 0.45) * 9, (0.95 - round) * 16), 0, 1) else 0
+			fold = fold * fold * (3 - 2 * fold) * calm * 0.86
+			for i = 1, 5 do
+				p["back" .. i] = A((i - 3) * 23 * fold + sin(t * 1.2 - i * 0.5) * 2.5 - w * 5, sway(0.9 + i * 0.16) * 6, 0)
+			end
+			for i = 1, 3 do
+				local flap = sin(t * 0.9 - i * 0.5) * 5 * calm + w * sin(g * 0.5 - i * 0.4) * 7
+				p[`pec{i}R`], p[`pec{i}L`] = A(0, w * 5 * i, flap - sway(1.2) * 7), A(0, -w * 5 * i, -flap - sway(1.2) * 7)
+			end
+			return sin(t * 0.7) * 0.4, 0
+		end,
+		Knightmare = function(t, w, p, g)
+			-- a piece is moved in one go: a silent slide, a stop, a turn. Only that nobody is holding it
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local go = step < HOP
+			local slide = (1 - HOP) / 2 * (gait.Knightmare.stride or 0) * (if go then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local rush = (if go then sin(step / HOP * math.pi) else 0) * w
+			local sideways = sin(g * 0.5)
+			local turned = math.tanh(sin(t * 0.42) * 5) * calm
+			p.base = T(sideways * w * 1.9, rush * 0.5 + (0.12 + sin(t * 1.3) * 0.12) * calm, slide) * A(-rush * 9, turned * 24 - w * cos(g * 0.5) * 13, -w * cos(g * 0.5) * 5)
+			local toss = wave(t * 0.06 % 1, 0.3, 0.42) * calm
+			p.neck = A(rush * 9 + toss * 11 + sin(t * 0.8) * 2, turned * 7, 0)
+			p.head = A(sin(t * 0.8 - 0.6) * 4 - rush * 6 + toss * 9, turned * 16 + sin(t * 0.5) * 7 * calm, sin(t * 0.6) * 4 * calm + toss * sin(t * 5) * 6)
+			p.jaw = A(-toss * 16 - math.max(0, sin(t * 0.9)) ^ 4 * 5 - rush * 5)
+			local flick = math.max(0, sin(t * 1.7)) ^ 12
+			p.earR, p.earL = A(-rush * 18 - toss * 14, 0, -flick * 18), A(-rush * 18 - toss * 14, 0, math.max(0, sin(t * 1.3 + 2)) ^ 12 * 18)
+			for i, name in { "maneA", "maneB", "maneC" } do
+				local late = i * 0.8
+				p[name] = A(sin(t * 1.5 - late) * 6 * calm + w * (10 + sin(t * 1.5 - late) * 5) + rush * 8, sin(t * 1.1 - late) * 7, sin(t * 1.3 - late) * 5 - sideways * w * 6)
+			end
+			p.fog = T(sideways * w * 1.6, sin(t * 0.9) * 0.14, slide + rush * 0.8) * A(0, -t * 17 % 360, 0)
+			return 0, 0
+		end,
+		Kangaroll = function(t, w, p, g)
+			-- shakes the cup, has a look, tries again. On the way everything in it goes up one moment later and comes down two later
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local slide = (1 - HOP) / 2 * (gait.Kangaroll.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local crouch = w - air
+			local round = t * 0.09 % 1
+			local shake = (if round > 0.15 and round < 0.4 then math.min(1, (round - 0.15) * 14, (0.4 - round) * 14) else 0) * calm
+			local rattle = shake * sin(t * 8)
+			local throw = wave(round, 0.4, 0.5) * calm
+			local breath = sin(t * 1.3) * calm
+			p.hips = T(0, -crouch * 0.7 + breath * 0.08, slide) * A(-push * 13 * air - crouch * 3 + shake * 3, 0, sin(t * 0.7) * 1.5 * calm)
+			p.chest = A(-air * 6 + push * 4 * air + breath * 1.2 + throw * 6, sin(t * 0.5) * 6 * calm + rattle * 1.5, 0)
+			p.head = A(push * 9 * air + air * 4 - shake * 14 + throw * 15 + breath, sin(t * 0.45) * 21 * calm * (1 - shake), sin(t * 0.8) * 4 * calm)
+			local twitch, other = math.max(0, sin(t * 2.1)) ^ 10 * calm, math.max(0, sin(t * 1.7 + 2)) ^ 10 * calm
+			p.earR, p.earL = A(-air * 9 - push * 15 + throw * 8 + breath * 2, 0, -twitch * 15), A(-air * 9 - push * 15 + throw * 8 + breath * 2, 0, other * 15)
+			for i, name in { "R", "L" } do
+				local side = if i == 1 then 1 else -1
+				p["arm" .. name] = A(-shake * 13 + rattle * 5 + air * 13 + sin(t * 1.1 + i) * 3 + throw * 10, side * -shake * 7, side * (air * 7 + throw * 9))
+				p["paw" .. name] = A(-shake * 9 + rattle * 6 - air * 9 + sin(t * 1.1 + i - 0.6) * 4, 0, side * -shake * 6)
+				-- at the push the legs stretch out behind, for the landing they come forward
+				p["thigh" .. name] = T(0, -crouch * 0.35, slide) * A(-(push + 0.25) * 24 * air + crouch * 4, 0, 0)
+				p["shin" .. name] = A(-air * 15 + push * 6 * air - crouch * 3, 0, 0)
+				p["foot" .. name] = A(-(push + 0.3) * 17 * air + air * 12 - crouch * 1, 0, 0)
+			end
+			p.pouch = A(rattle * 7 + push * 4 * air, rattle * 4, rattle * 6)
+			local duck = if round > 0.62 and round < 0.86 then math.min(1, (round - 0.62) * 12, (0.86 - round) * 12) * calm else 0
+			local fling = if flying then sin(math.clamp(step / HOP * 1.15 - 0.15, 0, 1) * math.pi) * w else 0
+			p.joey = T(0, fling * 0.9 - duck * 3 + math.abs(rattle) * 0.5 - shake * 0.8, 0) * A(rattle * 7 + sin(t * 1.4) * 3, sin(t * 0.8) * 18 * calm * (1 - shake), rattle * 6)
+			p.luck = T(0, fling * 2 + throw * 4.4 + math.abs(rattle) * 0.7, -throw * 0.7) * A(fling * 24 + throw * 38, throw * 30 - rattle * 9, fling * 13)
+			local thump = wave(round, 0.88, 0.98) * calm
+			p.tailA = A(air * 9 + push * 12 * air - thump * 7 - crouch * 2, sin(t * 0.8) * 9 * calm, 0)
+			p.tailB = A(air * 8 + push * 9 * air - thump * 9, sin(t * 0.8 - 0.7) * 11 * calm, 0)
+			p.tailC = A(air * 7 + push * 12 * air - thump * 11 + sin(t * 1.2) * 3 * calm, sin(t * 0.8 - 1.4) * 14 * calm, 0)
+			return air * 4.6, 0
+		end,
+		Nobody = function(t, w, p, g)
+			-- drums with its fingers, moves the queen nearly all the way, thinks again. When the chair sets off, the slippers swing
+			local calm = 1 - w
+			local bob = legs("Nobody", PAIRS, w, g, p)
+			local round = t * 0.042 % 1
+			local offer = if round > 0.3 and round < 0.72 then math.clamp(math.min(round - 0.3, 0.72 - round) * 11, 0, 1) else 0
+			offer = offer * offer * (3 - 2 * offer) * calm
+			local doubt = offer * sin(t * 2.1)
+			local drum = (if round > 0.74 or round < 0.26 then 1 else 0.25) * calm
+			p.chair = T(0, sin(t * 0.7) * 0.12 * calm, 0) * A(w * sin(g * 2) * 1.6 + sin(t * 0.7) * 0.5 * calm, w * sin(g) * 3, w * sin(g) * 3.4)
+			p.coat = T(0, sin(t * 0.9) * 0.18, 0) * A(-offer * 5 + sin(t * 0.9) * 0.9 - w * (3 + sin(g * 2 - 0.6) * 2), offer * -6 + sin(t * 0.4) * 3 * calm, -w * sin(g - 0.4) * 3)
+			p.collar = T(0, 0, -offer * 0.7) * A(-offer * 9 + sin(t * 0.9 - 0.5) * 1.6 + w * sin(g * 2 - 0.9) * 2, offer * -9 + sin(t * 0.33) * 13 * calm * (1 - offer), sin(t * 0.5) * 5 * calm + doubt * 2 - w * sin(g - 0.7) * 3)
+			-- the glasses slip down, somebody pushes them up again
+			local slip = t * 0.11 % 1
+			local down = if slip < 0.86 then slip / 0.86 else (1 - slip) / 0.14
+			p.specs = T(0, 0.25 - down * 0.75, -down * 0.5) * A(-down * 5 + sin(t * 1.1), 0, sin(t * 0.7) * 2)
+			local wonder = math.max(0, sin(t * 0.6)) ^ 2
+			p.browR = T(0, wonder * 1.3 + offer * 0.7 + sin(t * 1.2) * 0.12, 0) * A(0, 0, -wonder * 9 + offer * 9 + doubt * 5)
+			p.browL = T(0, offer * 0.4 + sin(t * 1.2 + 1) * 0.12, 0) * A(0, 0, -offer * 13 - doubt * 5 + sin(t * 0.8) * 3)
+			local onward = w * (8 + sin(g * 2 - 0.5) * 3)
+			p.armR = A(-offer * 7 + onward * 0.5 + sin(t * 0.8) * 1.5, offer * 9, sin(t * 0.7) * 1.5)
+			p.foreR = T(0, 0, -offer * 2) * A(-offer * 25 + onward + sin(t * 0.8 - 0.6) * 3 * (1 - offer), offer * 13, 0)
+			p.handR = A(offer * 21 + doubt * 4 - onward * 0.6 + sin(t * 1.0) * 3, sin(t * 0.6) * 7 * (1 - offer), sin(t * 0.7) * 5 * (1 - offer))
+			p.queen = A(offer * 7 + sin(t * 0.9) * 2, sin(t * 0.8) * 24 * (1 - offer) * calm, -doubt * 4)
+			p.armL = A(sin(t * 0.8 + 1) * 1.2 + w * sin(g * 2) * 1.5, 0, 0)
+			p.foreL = A(1 + sin(t * 0.8 + 0.5) * 1.2 + w * 2, 0, 0)
+			p.handL = A(sin(t * 0.9) * 2 * calm - w * 5, sin(t * 0.5) * 4 * calm, 0)
+			for i = 1, 4 do
+				p["tap" .. i] = A(math.max(0, sin(t * 3.4 + i * 0.75)) ^ 2 * 25 * drum - w * 9 + sin(t * 0.7 + i) * 2, 0, 0)
+			end
+			p.kneeR, p.kneeL = A(sin(t * 1.0) * 6 * calm + w * (7 + sin(g * 2) * 15), 0, sin(t * 0.7) * 2), A(sin(t * 1.0 + 1.9) * 6 * calm + w * (7 + sin(g * 2 + 2.2) * 15), 0, -sin(t * 0.7 + 1) * 2)
+			p.lamp = A(sin(t * 0.6) * 0.8 - w * sin(g * 2 - 0.5) * 1.6, sin(t * 0.4) * 2, -w * sin(g - 0.5) * 2)
+			p.shade = A(sin(t * 0.9) * 4 - w * sin(g * 2 - 1) * 7, 0, sin(t * 0.7) * 4 + w * sin(g - 0.9) * 7)
+			return bob, 0
+		end,
 	} :: any
 end

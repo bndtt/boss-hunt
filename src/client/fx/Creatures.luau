@@ -175,6 +175,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	NobodysReflection = { height = 23.8, radius = 4, span = 6, burst = Color3.fromRGB(255, 176, 170) },
 	MolaMola = { height = 25.6, radius = 4.6, long = 19.4, burst = Color3.fromRGB(255, 196, 150) },
 	FataMorgana = { height = 61.5, radius = 22, long = 56, span = 25, burst = Color3.fromRGB(255, 214, 140) },
+	UsualSuspects = { height = 9.8, radius = 4.6, span = 9.6, burst = Color3.fromRGB(255, 176, 100) },
+	DominoEffect = { height = 12.6, radius = 4.4, long = 25.4, burst = Color3.fromRGB(255, 244, 214) },
+	CardShark = { height = 17, radius = 4.6, long = 34, span = 9, burst = Color3.fromRGB(120, 160, 255) },
+	Knightmare = { height = 23, radius = 5.6, long = 21, burst = Color3.fromRGB(170, 255, 214) },
+	Kangaroll = { height = 25.6, radius = 6, long = 32, burst = Color3.fromRGB(255, 110, 96) },
+	Nobody = { height = 65, radius = 20, long = 50, span = 26.5, burst = Color3.fromRGB(255, 206, 120) },
 }
 Creatures.info = INFO
 
@@ -365,6 +371,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	NobodysReflection = { stride = 11.5 },
 	MolaMola = { stride = 24 },
 	FataMorgana = { leg = 33, swing = 11 },
+	UsualSuspects = { stride = 8 },
+	DominoEffect = { stride = 9 },
+	CardShark = { stride = 24 },
+	Knightmare = { stride = 13 },
+	Kangaroll = { stride = 17 },
+	Nobody = { leg = 15.4, swing = 13 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
