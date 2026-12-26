@@ -249,5 +249,11 @@ Palette.soul = {
 	FlyingButtress = { asset = "SoulAttic", scale = 0.8, sway = true },
 	WaterStrider = { asset = "SoulAttic", scale = 0.8, sway = true },
 	Rookery = { asset = "SoulNest", scale = 0.72, sway = true },
+	TeeterOtter = { asset = "SoulPouch", scale = 0.8, sway = true },
+	NewtsCradle = { asset = "SoulPouch", scale = 0.8, sway = true },
+	HardToSwallow = { asset = "SoulPouch", scale = 0.8, sway = true },
+	Buckshot = { asset = "SoulPouch", scale = 0.8, sway = true },
+	Nautiloop = { asset = "SoulPouch", scale = 0.8, sway = true },
+	Rampage = { asset = "SoulRambell", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

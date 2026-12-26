@@ -272,7 +272,7 @@ local MOVES: { [string]: (number, number, Pose, number) -> (number, number) } = 
 		local calm = 1 - w
 		local paw = math.max(0, sin(t * 0.8)) ^ 3 * calm
 		local bob = legs("WildBoar", PAIRS, w, g, p)
-		p.legFR *= A(-paw * 22 + paw * sin(t * 9) * 15)
+		p.legFR *= A(-paw * 21 + paw * sin(t * 9) * 13)
 		p.head = A(paw * 14 + sin(t * 1.3) * 3 * calm + w * (6 + sin(g * 2) * 4), sin(t * 0.6) * 16 * (1 - paw) * calm, 0)
 		p.body = A(0, 0, w * sin(g) * 2)
 		return bob, 0
@@ -703,7 +703,7 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		local toss = math.max(0, sin(t * 0.7)) ^ 8 * (1 - w)
 		p.head = A(sin(t * 1.2 + 1.2) * 4 + toss * 16 + w * 5, sin(t * 0.6 + 0.4) * 12 * (1 - w), sin(t * 0.75) * 4)
 		p.earR, p.earL = A(0, sin(t * 2.4) * 10, 0), A(0, -sin(t * 2.4 + 0.5) * 10, 0)
-		p.wingR, p.wingL = A(0, -row * (10 + w * 14), row * (10 + w * 12)), A(0, row * (10 + w * 14), -row * (10 + w * 12))
+		p.wingR, p.wingL = A(0, -row * (10 + w * 12.5), row * (10 + w * 11)), A(0, row * (10 + w * 12.5), -row * (10 + w * 11))
 		p.sail = A(0, sin(t * 9) * (6 + w * 8), 0)
 		p.tailA = A(sin(t * 1.2 - 0.7) * 5 - w * (8 - row * 6), 0, sin(t * 0.9 - 0.6) * 4)
 		p.tailB = A(sin(t * 1.2 - 1.4) * 6 - w * (6 - row * 7), 0, sin(t * 0.9 - 1.2) * 5)

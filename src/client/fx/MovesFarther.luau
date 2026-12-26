@@ -822,7 +822,7 @@ return function(kit: any): { [string]: Move }
 			for i, sg in { "R", "L" } do
 				local s = if i == 1 then 1 else -1
 				p["ear" .. sg] = A(0, 0, s * (up * 25 - push * 9 + sin(t * 1.1 + i) * 4 + math.max(0, sin(t * 1.7 + i * 2)) ^ 10 * 18 * calm))
-				p["legF" .. sg], p["shinF" .. sg] = A(up * 34, 0, 0), A(-up * 62, 0, 0)
+				p["legF" .. sg], p["shinF" .. sg] = A(up * 32, 0, 0), A(-up * 58, 0, 0)
 				p["legB" .. sg], p["shinB" .. sg] = A(up * 26, 0, 0), A(-up * 48, 0, 0)
 			end
 			return air * 5 + jump * 3.4, 0

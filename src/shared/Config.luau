@@ -237,6 +237,12 @@ local Config = {
 		{ id = "FlyingButtress", name = "Flying Buttress", hp = 6.3e76, absorb = 1.33e63, gold = 2.7e28 },
 		{ id = "WaterStrider", name = "Water Strider", hp = 1.45e77, absorb = 5.6e63, gold = 3.6e28 },
 		{ id = "Rookery", name = "The Rookery", hp = 3.9e77, absorb = 1.34e64, gold = 5.3e28 },
+		{ id = "TeeterOtter", name = "Teeter Otter", hp = 5.5e77, absorb = 1.41e64, gold = 6.9e28 },
+		{ id = "NewtsCradle", name = "Newt's Cradle", hp = 1.47e78, absorb = 2.3e64, gold = 9e28 },
+		{ id = "HardToSwallow", name = "Hard to Swallow", hp = 3.2e78, absorb = 3.7e64, gold = 1.16e29 },
+		{ id = "Buckshot", name = "Buckshot", hp = 6e78, absorb = 5.9e64, gold = 1.51e29 },
+		{ id = "Nautiloop", name = "Nautiloop", hp = 1.38e79, absorb = 2.5e65, gold = 1.97e29 },
+		{ id = "Rampage", name = "The Rampage", hp = 3.7e79, absorb = 6e65, gold = 3e29 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -475,6 +481,12 @@ local Config = {
 			power = 6.8e62,
 			species = { "ScreechCowl", "CleanSweep", "Catwalk", "FlyingButtress", "WaterStrider" },
 			boss = "Rookery",
+		},
+		{
+			id = "Marble",
+			power = 2.9e64,
+			species = { "TeeterOtter", "NewtsCradle", "HardToSwallow", "Buckshot", "Nautiloop" },
+			boss = "Rampage",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
