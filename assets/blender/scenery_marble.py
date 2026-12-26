@@ -111,7 +111,7 @@ A_(nm, [bar((x, 1, z + dz), (x, HT - .4, z + dz * .5), .8, BEECHD) for x, z in (
 for i, k in ((9, 'blue'), (16, 'sun')): P_(nm, mb(tuple(P[i] + U[i] * 2.7), 2.2, k, None, False))
 P_(nm, mb((-15.2, HT + 2.6, 2.6), 2.1, 'green') + mb((18.0, HT + 2.6, 7.4), 2.1, 'red'))
 nm = seg('cliffT'); base_(nm, (SKYB, CREAMW)) # the hill is a rainbow that somebody has sawn out of wood
-for r1, r0, c in ((15.6, 12.9, TOM), (12.9, 10.2, SUNY), (10.2, 7.5, MINT), (7.5, 4.8, SKYB)): A_(nm, [arch_((0, 1.0, 4.9), r0, r1, 10.4 - (15.6 - r1) * .16, c, 12, back=False, inner=r0 < 5)])
+for r1, r0, c in ((15.6, 12.9, TOM), (12.9, 10.2, SUNY), (10.2, 7.5, MINT), (7.5, 4.8, SKYB)): A_(nm, [arch_((0, 1.0, 4.9), r0, r1, 10.4 - (15.6 - r1) * .16, c, 12, inner=r0 < 5)])
 A_(nm, [gutter([Vector((math.cos(a) * 16.0, 1.0 + math.sin(a) * 16.0, 4.9)) for a in [math.radians(172 - 164 * i / 14) for i in range(15)]], 4.2, 1.5, BEECH, SUNY, n=14, th=.5, ups=[Vector((math.cos(a), math.sin(a), 0)) for a in [math.radians(172 - 164 * i / 14) for i in range(15)]], under=LILAW)]); P_(nm, mb((-2.0, 19.7, 4.9), 2.3, 'rose', None, False) + mb((9.4, 16.4, 4.9), 2.0, 'sea'))
 for q in (1, -1): A_(nm, [arch_((q * 15.2, 1.0, 4.9), 4.3, 5.5, 2.6, ORAN, 8, back=False, inner=False, m=rot(0, -q * 90, 0), k=1.72), quad([Vector((q * 15.6, 1.0 + math.sin(a) * 7.4, 4.9 + math.cos(a) * 4.3)) for a in [math.pi * i / 8 for i in range(9)]], INKM, (q, 0, 0))])
 for x, h, c in ((-22.4, 11.0, LEAFG), (21.6, 9.4, MINT), (25.0, 6.6, LEAFG)): A_(nm, [lathe([(.7, 0), (.7, 2.2)], WALNUT, 6, (x, 1, 7.6), None, 50), lathe([(.02, 2.0), (2.7, 2.0), (.02, h)], c, 9, (x, 1, 7.6), None, 40)])
