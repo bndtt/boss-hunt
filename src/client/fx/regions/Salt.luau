@@ -22,7 +22,7 @@ return {
 		"farbutte", "fardune", "farladder", "farscope", "obsy", "cliffS", "cliffT",
 	},
 	stairs = "stairs",
-	behind = { seg = "obsy", back = 208, up = -1, scale = 1.1 },
+	behind = { seg = "obsy", back = 214, up = -1, scale = 1.55 },
 	gate = { asset = "SaltGate", lit = rgb(255, 206, 110) },
 	mood = { sky = "paper", ambient = rgb(158, 150, 168), outdoor = rgb(152, 148, 168), air = rgb(44, 34, 104), decay = rgb(60, 200, 190), haze = 2.8, density = 0.31, clock = 17.7, brightness = 1.3 },
 }
