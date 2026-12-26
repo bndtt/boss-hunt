@@ -46,6 +46,8 @@ Power lock: x43 the region before. Number names go up to Dc (`ui/Format.luau`), 
 - **Every creature in the walk test fails at once?** One pose function throws an error and stops the loop they all share: look at the first name that fails. At a standstill `legs()` sets no shins, so never write `p.shinR *= ...`.
 - `mirror()` mirrors the colours too: a half-black, half-white figure needs its own colour per side.
 - A flat outline with a hollow (crescent, ring) fills up when made with `plate()`: use `crescent()`, `ring()` or a tube.
+- **In a soul every glowing piece must be white (`W`)**: the opening tints it with the colour of the rarity, and pink times green is black.
+- **Nothing that looks like somebody else's:** no four-legged pixel ghosts, no ball with a band round the middle (this game catches souls!), no plus signs that read as crosses.
 - Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
 - Pieces along the road are seen from +z: a face on a lamp or stair post needs a half turn.
 - Chinese and Japanese folklore is fine. **No figures of a living religion, no totem poles, no sun with rays, no blood.** All designs original.
