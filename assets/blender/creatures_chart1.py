@@ -33,12 +33,12 @@ R0, C0 = 5.2, Vector((0, 5.2, 0)); gl = on_lathe([(math.cos(math.radians(d)) * R
 b.add('globe', engraved(gl, 24, 11, lambda i, j: TEAL if j not in (0, 10) else PARCH, ('#5cb8ac', '#c8f0dc'), lambda u, v: .17 if .05 < v < .95 else 0, inside=tuple(C0)))
 for i in range(6): t_0 = i / 6 * math.tau; b.add('globe', tube([C0 + Vector((math.cos(s) * R0 * 1.004, math.sin(s) * math.cos(t_0) * R0 * 1.004, math.sin(s) * math.sin(t_0) * R0 * 1.004)) for s in [math.radians(14 + 152 * k / 8) for k in range(9)]], [.075] * 3, t_(('#5cb8ac', '#c8f0dc')), 3, 9, 1, tuple(Vector((0, -math.sin(t_0), math.cos(t_0)))), 80))
 for i, (d, r, cs, sx) in enumerate((((.15, .35, -1), 2.5, [MOSS, OCHRE], 1.25), ((-.6, -.6, -.7), 1.7, [OCHRE, OX], 1), ((.45, -.75, -.45), 1.5, [ROSE, PARCH], 1.1), ((-.2, .55, .85), 2.3, [MOSSL, TERRA], 1.2), ((.45, -.35, .85), 1.8, [ROSE, OX], 1), ((-.5, -.8, .35), 1.6, [MOSS, OCHRE], 1), ((-.75, .35, -.5), 1.1, [PARCH], 1), ((.75, .5, .4), 1.2, [OCHRE], 1), ((.62, .1, -.8), .8, [MOSSL], 1))):
-    b.add('globe', country(on_ball(C0, R0, d, i * 1.3), coast(i + 11, r, 22, .34, sx), cs, .09, .17, INKP, 1.5, .52)[0]); [b.add('globe', s) for s in country(on_ball(C0, R0, d, i * 1.3), coast(i + 11, r, 22, .34, sx), cs, .09, .17, INKP, 1.5, .52)[1:]]
+    adds(b, 'globe', country(on_ball(C0, R0, d, i * 1.3), coast(i + 11, r, 22, .34, sx), cs, .09, .17, INKP, 1.5, .52))
 for q in (1, -1): b.add('globe', lathe([(1.0, -.12), (1.05, .14), (.45, .3), (.42, .7), (.02, .8)], t_(GOLD), 10, (q * 5.1, 5.2, 0), rot(0, 0, -q * 90), 30))
 BUG, WING, BRS = ('#2c1230', '#7c4470'), OX, GOLD; mb = rot(24, 0, 0); at_ = lambda x, y, z: tuple(Vector((0, 12.6, .4)) + mb @ Vector((x, y, z)))
 b.add('body', ball(at_(0, -.35, .6), (2.75, 1.55, 3.5), t_(BUG), mb, 3)); b.add('body', blob([ball(at_(0, .35, -2.0), (2.45, 1.5, 1.55), t_(OXD)), ball(at_(0, -.2, -2.4), (2.0, 1.2, 1.3), t_(BUG))], .18, 420, 2)); b.add('body', tube([at_(-2.35, .3, -2.9), at_(0, 1.15, -3.45), at_(2.35, .3, -2.9)], [.12, .2, .12], t_(BRS), 5, 10))
 sh = lambda u, v: Vector(at_(math.sin(math.radians(4 + 92 * u)) * 2.95 * (math.sin(math.pi * min(1, .14 + .8 * v)) ** .55), .35 + math.cos(math.radians(4 + 92 * u)) * 1.75 * (math.sin(math.pi * min(1, .14 + .8 * v)) ** .6), -1.1 + 5.3 * v))
-wr = engraved(swap(sh), 9, 5, WING, GOLD, lambda u, v: .22 * min(1, 6 * u, 6 * (1 - u)), False, at_(0, -1, 1), None, 70); both2(b, 'body', ball(at_(0, 0, 0), .01, INK, None, 1)); b.add('shellR', wr); b.add('shellL', mirror(wr))
+wr = engraved(swap(sh), 9, 5, WING, GOLD, lambda u, v: .22 * min(1, 6 * u, 6 * (1 - u)), False, at_(0, -1, 1), None, 70); b.add('shellR', wr); b.add('shellL', mirror(wr))
 b.add('head', blob([ball((0, 13.3, -3.1), (1.65, 1.0, 1.25), t_(BUG)), ball((0, 12.95, -4.0), (1.75, .5, .95), t_(OXD))], .13, 420, 2)) # its shovel
 for i in range(5): an = math.radians(-60 + 30 * i); p = Vector((math.sin(an) * 1.75, 12.9, -4.05 - math.cos(an) * .75)); b.add('head', tube([p, p + Vector((math.sin(an) * .75, .12, -math.cos(an) * .6))], [.34, .04], t_(OXD), 5, 1, .5))
 for q in (1, -1):
@@ -47,7 +47,7 @@ for q in (1, -1):
     for k in range(3): d = Vector((q * (.35 + .5 * k), 1.0 - .22 * k, -.15)).normalized(); b.add('feel' + sg, tube([(q * 3.0, 15.9, -4.5), Vector((q * 3.0, 15.9, -4.5)) + d * .8, Vector((q * 3.0, 15.9, -4.5)) + d * 1.55], [.1, .27, .16], t_(GOLD), 5, 3, .6))
 for i, (K, z0, fz, hx) in enumerate((('A', -1.7, -3.3, 2.5), ('B', .2, .1, 3.5), ('C', 1.9, 3.1, 2.7))):
     foot = Vector((hx * .86, 0, fz)); foot = C0 + Vector((foot.x, math.sqrt(max(1, 5.35 ** 2 - foot.x ** 2 - foot.z ** 2)), foot.z)); hip = Vector((1.8, 11.9 - .35 * (i - 1), z0)); knee = Vector((hx + 1.7, 12.7 - .5 * (i == 2), (z0 + fz) / 2 + (-.5, 0, .7)[i])); b.seg2('leg' + K, tuple(hip))
-    for sh_ in (tube([hip, knee], [.55, .42], t_(BUG), 7, 2, 1, V3), ball(tuple(knee), .5, t_(GOLD), None, 1), tube([knee, knee.lerp(foot, .5) + Vector((.35, 0, 0)), foot], [.42, .46, .16], t_(BUG), 7, 4, 1, V3), *[tube([knee.lerp(foot, f), knee.lerp(foot, f) + Vector((.85, .1, 0))], [.26, .03], t_(GOLD), 4, 1, 1, V3) for f in (.35, .62)]): both(b, 'leg' + K, sh_) if False else b.add2('leg' + K, sh_)
+    for sh_ in (tube([hip, knee], [.55, .42], t_(BUG), 7, 2, 1, V3), ball(tuple(knee), .5, t_(GOLD), None, 1), tube([knee, knee.lerp(foot, .5) + Vector((.35, 0, 0)), foot], [.42, .46, .16], t_(BUG), 7, 4, 1, V3), *[tube([knee.lerp(foot, f), knee.lerp(foot, f) + Vector((.85, .1, 0))], [.26, .03], t_(GOLD), 4, 1, 1, V3) for f in (.35, .62)]): b.add2('leg' + K, sh_)
 out['Globetrotter'] = b
 
 # ------------------------------------------------------------------ Frillseeker: opens its compass and runs, whatever it says
