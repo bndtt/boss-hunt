@@ -2,7 +2,7 @@
 -- Plays the real menus and the real controls with nothing but a gamepad. The part of Roblox that moves the selection and
 -- presses A is imitated here from its documentation; docs/merge/gamepad.md lists what only a real controller can show.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

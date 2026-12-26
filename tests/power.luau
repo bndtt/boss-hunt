@@ -1,7 +1,7 @@
 -- sh tests/fx.sh tests/power.luau
 -- What saves power on phones: the pose is still the same pose, nothing in view is left standing, and a PC changes nothing.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

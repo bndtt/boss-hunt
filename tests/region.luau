@@ -1,7 +1,7 @@
 -- sh tests/region.sh   A closed region costs nothing, and an open one places every piece it names.
 -- With `dump` it prints where every block and mesh of the open region stands, for a picture made outside Studio.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 local id, dump = arguments[1], arguments[2] == "dump"
 local texts = {}
 for i = 3, #arguments, 2 do

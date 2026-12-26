@@ -1,6 +1,6 @@
 -- sh tests/store.sh
 -- Starts the real Main.server.luau in a stand-in for Roblox and lists every service it asks for.
-local arguments = { ... }
+local arguments = require("./handed")(...)
 local Vault = require("../src/server/Vault")
 local RealStore = require("../src/server/RealStore")
 
@@ -158,7 +158,7 @@ local env = setmetatable({
 local function start()
 	table.clear(asked)
 	seen.State = nil
-	local chunk = assert(loadstring(arguments[1], "Main"))
+	local chunk = assert(loadstring(arguments[2], "Main"))
 	setfenv(chunk, env :: any)
 	task.spawn(chunk)
 	assert(closing, "Main did not reach BindToClose")

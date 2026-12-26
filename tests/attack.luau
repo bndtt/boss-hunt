@@ -2,7 +2,7 @@
 -- Runs the real server scripts and plays a cheater against them: any call, any argument, any order.
 -- What was tried and what is left is in docs/security_review.md.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

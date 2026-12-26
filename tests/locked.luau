@@ -1,6 +1,6 @@
 -- sh tests/locked.sh   Players download no model of a region that is closed, and every model of one that is open.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 local files, texts = arguments[1], {}
 for i = 2, #arguments, 2 do
 	texts[arguments[i]] = arguments[i + 1]

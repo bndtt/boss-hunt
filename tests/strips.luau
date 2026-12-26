@@ -1,6 +1,6 @@
 -- sh tests/strips.sh: the real walk poses of every creature as numbers, for tools/walkstrips.py to draw and measure.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 2, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

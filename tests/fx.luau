@@ -1,7 +1,7 @@
 -- sh tests/fx.sh
 -- Cuts every scene off at many moments and checks that nothing of it stays behind.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

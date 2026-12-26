@@ -1,7 +1,7 @@
 -- sh tests/client.sh
 -- The client's own logic at awkward moments, with everything around the module under test replaced.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 local real: { [string]: string } = {}
 for i = 1, #arguments, 2 do
 	real[arguments[i]] = arguments[i + 1]

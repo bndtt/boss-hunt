@@ -1,6 +1,6 @@
 -- Runs World and Scenery in the fake Roblox and prints every part, for assets/blender/world_view.py. Called by tools/world_view.sh.
 local Roblox = require("../tests/roblox")
-local arguments = { ... }
+local arguments = require("../tests/handed")(...)
 local farms = arguments[1]
 for i = 2, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])

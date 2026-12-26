@@ -1,7 +1,4 @@
 #!/bin/sh
+# The real modules for tests/music.luau.
 cd "$(dirname "$0")/.." || exit 1
-set --
-for f in src/client/Game/Music.luau src/shared/*.luau; do
-	set -- "$@" "$(echo "$f" | sed 's|^src/||; s|\.luau$||')" "$(cat "$f")"
-done
-exec tools/bin/luau tests/music.luau -a "$@"
+exec sh tests/with.sh tests/music.luau src/client/Game/Music.luau src/shared/*.luau

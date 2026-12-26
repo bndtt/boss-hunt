@@ -1,7 +1,7 @@
 -- sh tests/daily.sh
 -- Runs the real server script with daily tasks off and then on: what is wired to what.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

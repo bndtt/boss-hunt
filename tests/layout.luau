@@ -2,7 +2,7 @@
 -- Builds the real menus on many screen sizes and measures them: nothing cut off, nothing over something else, and every
 -- button big enough for a finger.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

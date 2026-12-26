@@ -1,7 +1,7 @@
 -- sh tests/music.sh
 -- Which track plays where, and that every fade ends with one track or silence.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 1, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end

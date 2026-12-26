@@ -2,7 +2,7 @@
 -- The real server with several players at once. Each has the real client modules that show the others, the rare spawns
 -- and the world boss; what they would draw is counted instead.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 local real: { [string]: string } = {}
 for i = 1, #arguments, 2 do
 	real[arguments[i]] = arguments[i + 1]

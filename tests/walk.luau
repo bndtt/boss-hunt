@@ -1,7 +1,7 @@
 -- sh tests/walk.sh, or for the quickest turns of some alone: sh tests/walk.sh snap:Name,Name:60
 -- Every creature must move its limbs when it is carried over the ground, and its feet must keep up with the ground.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 for i = 2, #arguments, 2 do
 	Roblox.source(arguments[i], arguments[i + 1])
 end
@@ -22,7 +22,7 @@ end
 CFrame.fromOrientation = rotation
 
 local passed, failed = 0, 0
-local snapsOnly = (({ ... })[1] :: string):match("^snap:") ~= nil
+local snapsOnly = arguments[1]:match("^snap:") ~= nil
 local function test(name: string, body: () -> ())
 	if snapsOnly and not name:match("snaps") then
 		return

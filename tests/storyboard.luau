@@ -2,7 +2,7 @@
 -- Plays one finishing scene outside Studio with real rotations and prints what the camera would see at many moments, for
 -- tools/storyboard.py to draw. No particles, highlights or light: it is for framing, sizes and timing.
 local Roblox = require("./roblox")
-local arguments = { ... }
+local arguments = require("./handed")(...)
 local weapon, species, kind, first, every = arguments[1], arguments[2], arguments[3], tonumber(arguments[4]), tonumber(arguments[5])
 
 -- The test stand-in ignores rotations. These replace them.
