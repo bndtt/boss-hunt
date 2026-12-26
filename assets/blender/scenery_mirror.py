@@ -11,7 +11,7 @@ fresh()
 S = Asset('MirrorScenery'); I3 = Matrix.Identity(3)
 def seg(n): S.seg(n, (0, 0, 0)); return n
 def A_(nm, shapes, mt='m'): [S.add(nm, s, mt) for s in shapes]
-ROCKL, ROCKW, SNOW, LEAFC = _t('#7c6cac', '#c8a4c4'), _t('#a87098', '#f4b8a4'), _t('#ac9cc8', '#e6dae4'), _t('#3a6c7c', '#a4d4c0')
+CRUST = _t('#8c7cb0', '#c6b8d0'); ROCKL, ROCKW, SNOW, LEAFC = _t('#7c6cac', '#c8a4c4'), _t('#a87098', '#f4b8a4'), _t('#ac9cc8', '#e6dae4'), _t('#3a6c7c', '#a4d4c0')
 def flat(pts, col, y=.2): # a sheet on the ground
     f = [Vector((x, y, z)) for x, z in pts]; return _shape([f if (f[1] - f[0]).cross(f[2] - f[0]).y > 0 else f[::-1]], col)
 def puddle(r, seed=1, n=13, rz=None, at=(0, 0), wet=True):
@@ -143,12 +143,12 @@ def cliff(nm, peaks, town, Y=13.6, k=.56, W2=26.7, seed=1, base=True):
 seg('cliffM'); cliff('cliffM', [(-17, 16, 15, 4.5, 6, -2), (3, 19, 23, 5, 8, 2), (20, 12, 12, 4, 5, -1), (-25, 6, 6, .8, 3, 0), (13, 8, 6.5, .8, 3.5, 1), (25, 5, 5, .6, 3, 0)], ((-9.4, 5.4, 1.0), (-6.6, 7.6, 1.25), (-3.8, 4.6, .9), (17.6, 4.4, 1.0)), seed=2)
 seg('cliffN'); cliff('cliffN', [(-14, 18, 19, 5, 7, -3), (11, 17, 14, 4.5, 6, 1), (23, 10, 9, 4, 5, 0), (-25, 6, 6, .8, 3, 0), (-1, 8, 6, .8, 3.5, -1), (25, 5, 5, .6, 3, 0)], ((-19.6, 4.2, .9), (-16.8, 6.2, 1.15), (3.4, 5.2, 1.0), (6.2, 7.0, 1.2)), seed=5)
 nm = seg('ledgeM'); X = [-13.4 + 26.8 * j / 12 for j in range(13)]; q_ = random.Random(6); LW = [q_.uniform(3.6, 4.9) for _ in X]; LW[0] = LW[-1] = 4.2 # a thick crust, and the night looks out from under it
-A_(nm, [_shape(outward([[Vector((a, 6.3, 2.0)), Vector((b, 6.3, 2.0)), Vector((b, 6.3, -1.2)), Vector((a, 6.3, -1.2))] for a, b in zip(X, X[1:])] + [[Vector((a, 6.3, -1.2)), Vector((b, 6.3, -1.2)), Vector((b, lb, -.9)), Vector((a, la, -.9))] for a, b, la, lb in zip(X, X[1:], LW, LW[1:])] + [[Vector((a, la, -.9)), Vector((b, lb, -.9)), Vector((b, lb + .3, .8)), Vector((a, la + .3, .8))] for a, b, la, lb in zip(X, X[1:], LW, LW[1:])], (0, 5.6, .8)), SNOW), _shape([[Vector((a, u, .3)), Vector((a, v, .3)), Vector((b, v, .3)), Vector((b, u, .3))] for a, b in zip(X[::3], X[3::3]) for u, v in ((-.7, 2.2), (2.2, 5.4))], lambda p, n: mix(rgb('#141644'), rgb('#4c50a4'), smooth(-.7, 5, p[1])))])
+A_(nm, [_shape(outward([[Vector((a, 6.3, 2.0)), Vector((b, 6.3, 2.0)), Vector((b, 6.3, -1.2)), Vector((a, 6.3, -1.2))] for a, b in zip(X, X[1:])] + [[Vector((a, 6.3, -1.2)), Vector((b, 6.3, -1.2)), Vector((b, lb, -.9)), Vector((a, la, -.9))] for a, b, la, lb in zip(X, X[1:], LW, LW[1:])] + [[Vector((a, la, -.9)), Vector((b, lb, -.9)), Vector((b, lb + .3, .8)), Vector((a, la + .3, .8))] for a, b, la, lb in zip(X, X[1:], LW, LW[1:])], (0, 5.6, .8)), CRUST), _shape([[Vector((a, u, .3)), Vector((a, v, .3)), Vector((b, v, .3)), Vector((b, u, .3))] for a, b in zip(X[::3], X[3::3]) for u, v in ((-.7, 2.2), (2.2, 5.4))], lambda p, n: mix(rgb('#141644'), rgb('#4c50a4'), smooth(-.7, 5, p[1])))])
 A_(nm, [octa((-11.6 + 4.6 * i + q_.uniform(-2, 2), q_.uniform(.8, 3.4), .1), q_.uniform(.2, .34), STARM, 1.3) for i in (0, 2, 3, 5)], 'g')
 nm = seg('lampM'); A_(nm, [lathe([(1.0, 0), (.9, .4), (.34, .8), (.22, 1.4), (.2, 7.0), (.5, 7.3), (.02, 7.4)], SALT, 7, hard=35), tube([(0, 7.0, 0), (0, 9.4, 0), (0, 10.6, -1.0), (0, 10.0, -2.0)], [.2, .18, .16, .12], GOLDM, 5, 7, 1, (1, 0, 0)), lathe([(.02, 9.9), (.5, 9.6), (.72, 9.2), (.02, 9.2)], GOLDM, 7, (0, 0, -2.0), None, 30)]); S.add(nm, lathe([(.02, 6.8), (.5, 7.2), (.74, 7.9), (.6, 8.7), (.4, 9.2)], '#c8620c', 8, (0, 0, -2.0), None, 60), 'g'); A_(nm, puddle(1.7, 2, 9, at=(0, -2.0))); S.add(nm, octa((0, .32, -2.0), .5, WINM, .4), 'g')
 def rail(x, tilt):
     for q in (1, -1):
-        S.add('stairs', box((x * q, 2.4, -8), (1.5, 1.4, 17.4), SALT, rot(tilt, 0, 0)))
+        S.add('stairs', box((x * q, 2.4, -8), (1.5, 1.4, 17.4), CRUST, rot(tilt, 0, 0)))
         for z in (.2, -8.0, -16.2): y = -z * 6 / 16; S.add('stairs', lathe([(1.0, 0), (.9, .5), (.55, .9), (.5, 3.2), (.8, 3.5), (.02, 3.7)], SALT, 8, (x * q, y, z), None, 35)); S.add('stairs', lathe([(.3, 0), (.72, .6), (.6, 1.4), (.02, 2.6)], '#c8620c', 7, (x * q, y + 3.7, z), None, 60), 'g')
 region_kit.stairs(S, ('#28307c', '#5a68b8'), ('#94602a', '#d0a058'), ('#7c6c98', '#b8a8bc'), rail)
 
