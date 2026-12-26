@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "palace", back = 226, up = -1, scale = 1.8 },
 	gate = { asset = "HedgeGate", lit = rgb(255, 214, 130) },
-	mood = { sky = "paper", ambient = rgb(164, 152, 138), outdoor = rgb(170, 158, 142), air = rgb(222, 196, 140), decay = rgb(255, 206, 130), haze = 1.8, density = 0.27, clock = 16.9, brightness = 1.5 },
+	mood = { sky = "day", ambient = rgb(164, 152, 138), outdoor = rgb(170, 158, 142), air = rgb(222, 196, 140), decay = rgb(255, 206, 130), haze = 1.8, density = 0.27, clock = 16.9, brightness = 1.5 },
 }
