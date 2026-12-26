@@ -177,6 +177,12 @@ local Config = {
 		{ id = "Knightmare", name = "Knightmare", hp = 9.8e56, absorb = 4.2e46, gold = 9.7e20 },
 		{ id = "Kangaroll", name = "Kangaroll", hp = 2.3e57, absorb = 1.75e47, gold = 1.26e21 },
 		{ id = "Nobody", name = "Nobody", hp = 6.1e57, absorb = 4.2e47, gold = 1.89e21 },
+		{ id = "WateringGander", name = "Watering Gander", hp = 8.5e57, absorb = 4.4e47, gold = 2.5e21 },
+		{ id = "LightningBug", name = "Lightning Bug", hp = 2.3e58, absorb = 7.3e47, gold = 3.2e21 },
+		{ id = "Windbag", name = "Windbag", hp = 5.1e58, absorb = 1.16e48, gold = 4.2e21 },
+		{ id = "RainbowsEnd", name = "Rainbow's End", hp = 9.4e58, absorb = 1.86e48, gold = 5.4e21 },
+		{ id = "ColdDraft", name = "Cold Draft", hp = 2.2e59, absorb = 7.8e48, gold = 7e21 },
+		{ id = "Thunderhead", name = "The Thunderhead", hp = 5.8e59, absorb = 1.88e49, gold = 1.05e22 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -355,6 +361,12 @@ local Config = {
 			power = 3.1e46,
 			species = { "UsualSuspects", "DominoEffect", "CardShark", "Knightmare", "Kangaroll" },
 			boss = "Nobody",
+		},
+		{
+			id = "Weather",
+			power = 1.33e48,
+			species = { "WateringGander", "LightningBug", "Windbag", "RainbowsEnd", "ColdDraft" },
+			boss = "Thunderhead",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

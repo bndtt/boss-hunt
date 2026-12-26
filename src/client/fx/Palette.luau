@@ -189,5 +189,11 @@ Palette.soul = {
 	Knightmare = { asset = "SoulDie", scale = 0.8, sway = true },
 	Kangaroll = { asset = "SoulDie", scale = 0.8, sway = true },
 	Nobody = { asset = "SoulNobody", scale = 0.72, sway = true },
+	WateringGander = { asset = "SoulFairWeather", scale = 0.8, sway = true },
+	LightningBug = { asset = "SoulFairWeather", scale = 0.8, sway = true },
+	Windbag = { asset = "SoulFairWeather", scale = 0.8, sway = true },
+	RainbowsEnd = { asset = "SoulFairWeather", scale = 0.8, sway = true },
+	ColdDraft = { asset = "SoulFairWeather", scale = 0.8, sway = true },
+	Thunderhead = { asset = "SoulThunderhead", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
