@@ -157,6 +157,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	TouchUp = { height = 18.6, radius = 5, long = 24.4, span = 5.9, burst = Color3.fromRGB(150, 240, 80) },
 	Rosette = { height = 15, radius = 4.4, long = 38, burst = Color3.fromRGB(255, 110, 190) },
 	LongNap = { height = 63, radius = 18, long = 39, span = 31, burst = Color3.fromRGB(170, 240, 110) },
+	PopcornPoodle = { height = 13, radius = 2.7, long = 11, burst = Color3.fromRGB(255, 226, 140) },
+	LooseCannon = { height = 13.8, radius = 4.4, long = 16.4, burst = Color3.fromRGB(255, 120, 90) },
+	TrapezeLemur = { height = 24.6, radius = 3.8, span = 8.4, burst = Color3.fromRGB(120, 235, 215) },
+	CarouselHare = { height = 24.2, radius = 3.6, long = 22, burst = Color3.fromRGB(255, 220, 160) },
+	FirehoopLion = { height = 23.6, radius = 5.2, long = 26, span = 9.8, burst = Color3.fromRGB(255, 150, 60) },
+	BigTop = { height = 62, radius = 22, span = 33, burst = Color3.fromRGB(255, 110, 90) },
 }
 Creatures.info = INFO
 
@@ -327,6 +333,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	TouchUp = { leg = 3.9, swing = 22 },
 	Rosette = { leg = 9, swing = 19 },
 	LongNap = { leg = 12, swing = 12 },
+	PopcornPoodle = { leg = 4.3, swing = 19 },
+	-- once round its wheels, 4.3 high in the middle
+	LooseCannon = { stride = 27 },
+	TrapezeLemur = { stride = 17 },
+	CarouselHare = { stride = 18 },
+	FirehoopLion = { leg = 9.2, swing = 17 },
+	BigTop = { stride = 34 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },

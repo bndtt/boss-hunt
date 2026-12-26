@@ -1491,5 +1491,150 @@ return function(kit: any): { [string]: Move }
 			p.rain = T(0, -(t * 0.4 % 1) * 5, 0)
 			return bob, 0
 		end,
+		PopcornPoodle = function(t, w, p, g)
+			-- first prize, and it knows. Now and then it sits up and waits for the applause
+			local calm = 1 - w
+			local bob = legs("PopcornPoodle", PAIRS, w, g, p)
+			local round = t * 0.075 % 1
+			local beg = if round > 0.45 and round < 0.9 then sin((round - 0.45) / 0.45 * math.pi) ^ 2 * calm else 0
+			local up = A(beg * 52, 0, 0)
+			p.body = up * A(sin(t * 1.6) * 1.2 * calm + w * sin(g * 2) * 3, w * sin(g) * 3, w * sin(g) * 3)
+			for _, name in { "legFL", "legFR" } do
+				-- the front paws are lifted by the body
+				local to = Vector3.new(0, 0.4, 3.4)
+				local side = if name == "legFR" then 1 else 0
+				p[name] = CFrame.new(to) * up * CFrame.new(-to) * (p[name] or CFrame.identity) * A(-beg * 46 + beg * sin(t * 5 + side * 2) * 9, 0, 0)
+			end
+			p.neck = A(-beg * 22 + sin(t * 1.1) * 3 * calm - w * sin(g * 2 - 0.5) * 5, sin(t * 0.6) * 12 * calm * (1 - beg), 0)
+			p.head = A(6 - beg * 20 + sin(t * 1.1 - 0.6) * 4, sin(t * 0.6 - 0.5) * 20 * calm * (1 - beg), sin(t * 0.8) * 6 + beg * sin(t * 2) * 8)
+			p.hat = A(sin(t * 1.1 - 1) * 3, 0, sin(t * 0.8 - 0.7) * 5 - w * sin(g - 0.6) * 6)
+			local flop = w * raised(g * 2)
+			p.earR, p.earL = A(sin(t * 1.4) * 4, 0, 5 + sin(t * 1.7) * 4 + flop * 16), A(sin(t * 1.4 + 1) * 4, 0, -5 - sin(t * 1.7 + 0.8) * 4 - flop * 16)
+			p.tail = A(sin(t * 1.3) * 6, 0, sin(t * 5.5) * (13 + beg * 8))
+			p.pops = T(0, math.abs(sin(t * 3.4)) * 0.9, 0) * A(0, t * 34 % 360, 0)
+			return bob, 0
+		end,
+		LooseCannon = function(t, w, p, g)
+			-- plays fetch with itself: throws the ball out, and catches it
+			local calm = 1 - w
+			local round = t * 0.085 % 1
+			local flight = math.clamp((round - 0.5) / 0.26, 0, 1)
+			local kick = if round > 0.5 and round < 0.72 then sin((round - 0.5) / 0.22 * math.pi) ^ 2 * calm else 0
+			local crouch = if round > 0.36 and round < 0.52 then sin((round - 0.36) / 0.16 * math.pi) ^ 2 * calm else 0
+			local back = kick * 1.5
+			local happy = sin(t * 5) * calm
+			p.wheels = T(0, 0, back) * A((-math.deg(g) + back * 13) % 360, 0, 0)
+			p.body = T(0, w * math.abs(sin(g * 2)) * 0.22, back) * A(-w * math.abs(sin(g * 2)) * 2, happy * 2.4 + w * sin(g) * 4, 0)
+			p.barrel = A(sin(t * 1.3) * 5 * calm - crouch * 13 + kick * 12 + w * sin(g * 2) * 5, sin(t * 0.7) * 5 * calm, sin(t * 0.9) * 4 + w * sin(g) * 4)
+			local out = 4 * flight * (1 - flight)
+			p.ball = T(0, out * 7.5, -out * 6.5) * A(flight * 360 + sin(t * 1.9) * 6, 0, sin(t * 1.5) * 9 * (1 - out))
+			local puffs = math.clamp((round - 0.5) / 0.12, 0, 1) * (1 - math.clamp((round - 0.72) / 0.16, 0, 1))
+			p.smoke = T(0, puffs * 2.9, -puffs * 3.2) * A(0, 0, puffs * 30)
+			local blink = math.max(0, sin(t * 0.9)) ^ 24
+			p.eyeR, p.eyeL = T(0, crouch * -0.3 + out * 0.35 - blink * 0.2, 0) * A(out * 16, sin(t * 0.8) * 9, 0), T(0, crouch * -0.3 + out * 0.35, 0) * A(out * 16, sin(t * 0.8) * 9, 0)
+			p.fuseA = A(sin(t * 1.4) * 5 + crouch * 8, 0, sin(t * 7) * (11 + crouch * 6) + w * sin(g * 2) * 6)
+			p.fuseB = A(sin(t * 1.4 - 0.7) * 7, 0, sin(t * 7 - 0.8) * 15 + w * sin(g * 2 - 0.6) * 8)
+			local frame = math.floor(t * 10)
+			p.spark = T(sin(frame * 12.9) * 0.16, math.abs(sin(frame * 37.7)) * 0.22, 0) * A(0, t * 90 % 360, 0)
+			p.chain = A(0, sin(t * 5 - 0.6) * 6 * calm - w * sin(g - 0.5) * 12, 0)
+			return 0, 0
+		end,
+		TrapezeLemur = function(t, w, p, g)
+			-- the stars hold still, and everything under them is one long swing
+			local calm = 1 - w
+			local swing, late, later = calm * sin(t * 1.25) * 11 + w * sin(g) * 25, calm * sin(t * 1.25 - 0.7) * 11 + w * sin(g - 0.6) * 25, calm * sin(t * 1.25 - 1.3) * 11 + w * sin(g - 1.1) * 25
+			local round = t * 0.07 % 1
+			local wave = if round > 0.5 and round < 0.88 then sin((round - 0.5) / 0.38 * math.pi) ^ 2 * calm else 0
+			p.stars = T(0, sin(t * 0.9) * 0.18, 0) * A(0, 0, sin(t * 0.7) * 3)
+			p.swing = A(swing, 0, 0)
+			p.body = A(-late * 0.5, sin(t * 0.5) * 8 * calm + wave * 10, wave * 11)
+			p.head = A(-late * 0.35 + 3, sin(t * 0.6) * 24 * calm * (1 - wave), -wave * 9 + sin(t * 0.8) * 5)
+			p.armR = A(0, 0, -wave * (56 + sin(t * 5) * 6))
+			p.armL = A(0, 0, -wave * 9)
+			p.hips = A(-later * 0.6 - w * 6, 0, sin(t * 0.9) * 4 + wave * 7)
+			p.legR, p.legL = A(-later * 0.5 + 10 + sin(t * 1.3) * 6, 0, 4 + wave * 13), A(-later * 0.5 + 5 - sin(t * 1.3) * 6, 0, -4 + wave * 5)
+			p.shinR, p.shinL = A(-14 + sin(t * 1.3 - 0.6) * 8, 0, 0), A(-9 - sin(t * 1.3 - 0.6) * 8, 0, 0)
+			p.tailA = A(sin(t * 1.25 - 1.5) * 6 - w * sin(g - 1.5) * 9, sin(t * 0.8) * 7, sin(t * 1.0) * 5)
+			p.tailB = A(sin(t * 1.25 - 2) * 7 - w * sin(g - 2) * 9, 0, sin(t * 1.0 - 0.7) * 8)
+			p.tailC = A(sin(t * 1.25 - 2.5) * 8 - w * sin(g - 2.5) * 9, 0, sin(t * 1.0 - 1.4) * 12)
+			p.dust = T(0, sin(t * 0.8) * 0.6, 0) * A(0, t * 14 % 360, 0)
+			return 0.3 + sin(t * 0.9) * 0.2, 0
+		end,
+		CarouselHare = function(t, w, p, g)
+			-- up and down, up and down. Only its head is not made of wood any more
+			local calm = 1 - w
+			local rise, tilt = calm * sin(t * 1.1) + w * sin(g * 2), calm * cos(t * 1.1) + w * cos(g * 2)
+			local round = t * 0.06 % 1
+			local look = if round > 0.4 and round < 0.86 then sin((round - 0.4) / 0.46 * math.pi) ^ 2 * calm else 0
+			p.pole = A(0, -t * 40 % 360, 0)
+			p.base = A(0, t * 16 % 360, 0)
+			p.hare = T(0, rise * 1.8, 0) * A(tilt * (5 + w * 4), sin(t * 0.35) * 14 * calm, 0)
+			p.head = A(-tilt * 3 - look * 5 + 2, look * 46, look * 7)
+			p.earR, p.earL = A(-rise * 6 - w * 8 + look * 12, 0, sin(t * 1.3) * 3), A(-rise * 6 - w * 8 + math.max(0, sin(t * 1.7)) ^ 12 * 14, 0, -sin(t * 1.3) * 3)
+			p.ribA = A(sin(t * 1.4) * 5, sin(t * 1.1) * 13, sin(t * 1.8) * 6)
+			p.ribB = A(sin(t * 1.4 + 1.6) * 6, sin(t * 1.1 + 1.2) * 15, sin(t * 1.8 + 1) * 6)
+			p.bells = A(-tilt * 9 + sin(t * 4) * 3, 0, sin(t * 3.1) * 5)
+			p.glints = T(0, sin(t * 0.7) * 0.8, 0) * A(0, -t * 17 % 360, 0)
+			return 0, 0
+		end,
+		FirehoopLion = function(t, w, p, g)
+			-- slow and heavy, and the fire always a little faster than the lion
+			local calm = 1 - w
+			local bob = legs("FirehoopLion", PAIRS, w, g, p)
+			local round = t * 0.06 % 1
+			local function wave(from: number, to: number): number
+				return if round > from and round < to then sin((round - from) / (to - from) * math.pi) ^ 2 * calm else 0
+			end
+			local roar, paw = wave(0.5, 0.84), wave(0.08, 0.4)
+			p.legFR = (p.legFR or CFrame.identity) * A(paw * 34, 0, 0)
+			p.shinFR = (p.shinFR or CFrame.identity) * A(-paw * (44 + sin(t * 2.4) * 8), 0, 0)
+			p.body = A(sin(t * 0.9) * 0.8 * calm + w * sin(g * 2) * 1.5, w * sin(g) * 2, w * sin(g) * 2)
+			p.neck = A(sin(t * 0.8) * 2 * calm + roar * 9 - paw * 5 - w * sin(g * 2 - 0.4) * 3, sin(t * 0.45) * 9 * calm, 0)
+			p.head = A(sin(t * 0.8 - 0.6) * 3 + roar * 11 - paw * 6 + w * 3, sin(t * 0.45 - 0.5) * 15 * calm * (1 - roar), sin(t * 0.6) * 4)
+			p.jaw = A(-2 - roar * (24 + sin(t * 9) * 3) - math.max(0, sin(t * 1.9)) * 3, 0, 0)
+			local flick = math.max(0, sin(t * 1.3)) ^ 12
+			p.earR, p.earL = A(-roar * 14, 0, -flick * 14), A(-roar * 14, 0, math.max(0, sin(t * 1.1 + 2)) ^ 12 * 14)
+			p.hoop = T(0, sin(t * 1.1) * 0.14, -roar * 0.7) * A(sin(t * 0.8 - 0.4) * 2 - w * sin(g * 2 - 0.8) * 3, sin(t * 0.7) * 4, 0)
+			p.fireA, p.fireB, p.fireC = A(0, 0, t * 26 % 360), A(0, 0, t * 41 % 360), A(0, 0, t * 58 % 360)
+			p.tailA = A(sin(t * 0.9) * 7, sin(t * 1.2) * 12 + w * sin(g) * 8, 0)
+			p.tailB = A(sin(t * 0.9 - 0.8) * 9 - w * 8, sin(t * 1.2 - 0.9) * 13 + w * sin(g - 0.8) * 9, 0)
+			p.torch = A(sin(t * 5) * 4 - w * 9, t * 50 % 360, sin(t * 4.1) * 5)
+			p.sparks = T(0, sin(t * 1.7) * 0.7 + roar * 1.2, 0) * A(0, 0, t * 33 % 360)
+			return bob, 0
+		end,
+		BigTop = function(t, w, p, g)
+			-- it swims like a jellyfish: closes with a push, opens slowly, and everything that hangs from it answers later
+			local calm = 1 - w
+			local function beat(late: number): number
+				local x = calm * sin(t * 1.15 - late) + w * sin(g * 2 - late)
+				local y = calm * cos(t * 1.15 - late) + w * cos(g * 2 - late)
+				return x + 0.35 * x * y
+			end
+			local function hinge(at: number, x: number, y: number): CFrame
+				return A(0, -at, 0) * A(x, 0, y) * A(0, at, 0)
+			end
+			local open = beat(0)
+			p.crown = A(sin(t * 0.5) * 1.4 * calm - w * 5, sin(t * 0.3) * 7 * calm, sin(t * 0.6) * 1.6)
+			for i = 1, 12 do
+				p["lobe" .. i] = hinge((i - 1) * 30, 1.5 + open * 5 + sin(t * 0.9 + i * 1.3) * 0.7, 0)
+			end
+			local round = t * 0.045 % 1
+			local x = math.clamp((round - 0.5) * 9, 0, 1) - math.clamp((round - 0.82) * 14, 0, 1)
+			local awake = x * x * (3 - 2 * x)
+			p.lidR, p.lidL = hinge(30, awake * 74 + sin(t * 1.1) * 1.2, 0), hinge(-30, awake * 70 + sin(t * 1.1) * 1.2, 0)
+			p.light = T(0, beat(0.7) * 0.5, 0) * A(sin(t * 0.7) * 4 - w * 5, sin(t * 0.4) * 8, sin(t * 0.8 + 1) * 4)
+			p.bar = A(sin(t * 1.3) * 15, 0, sin(t * 0.9) * 4)
+			for i = 1, 8 do
+				local at = 54 + (i - 1) * 36
+				p["silkA" .. i] = hinge(at, 3 + beat(0.8 + i * 0.25) * 6 + sin(t * 0.8 + i * 2) * 3, sin(t * 0.9 + i * 1.7) * 5)
+				p["silkB" .. i] = hinge(at, 4 + beat(1.7 + i * 0.25) * 9 + sin(t * 0.8 + i * 2 - 0.9) * 5, sin(t * 0.9 + i * 1.7 - 1) * 8)
+			end
+			for i = 1, 6 do
+				p["rope" .. i] = hinge((i - 0.5) * 60, 4 - open * 3 + beat(1.2) * 4, sin(t * 0.9 + i * 1.9) * 6)
+			end
+			p.flag = A(sin(t * 1.6) * 5, sin(t * 1.3) * 12, sin(t * 2.3) * 6)
+			p.motes = T(0, sin(t * 0.5) * 1.6, 0) * A(0, t * 10 % 360, 0)
+			return 1.6 - beat(0.5) * 1.3, 0
+		end,
 	} :: any
 end
