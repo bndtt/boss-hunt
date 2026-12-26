@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "kapok", back = 206, up = -1, scale = 1.05 },
 	gate = { asset = "CanopyGate", lit = rgb(255, 196, 70) },
-	mood = { sky = "paper", ambient = rgb(126, 146, 120), outdoor = rgb(142, 160, 130), air = rgb(172, 206, 160), decay = rgb(120, 190, 150), haze = 2.6, density = 0.33, clock = 12.4, brightness = 1.7 },
+	mood = { sky = "paper", ambient = rgb(114, 132, 106), outdoor = rgb(132, 146, 114), air = rgb(150, 188, 132), decay = rgb(100, 164, 120), haze = 2.4, density = 0.28, clock = 12.4, brightness = 1.4 },
 }

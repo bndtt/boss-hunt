@@ -3,11 +3,11 @@ from kit import *
 V3 = (0, 0, 1); UP = (0, 1, 0)
 def _t(lo, hi, k=.4, z=.12): lo, hi = rgb(lo), rgb(hi); return lambda p, n: mix(lo, hi, .52 + k * n[1] - z * n[2])
 def grain(lo, hi, f=1.1): lo, hi = rgb(lo), rgb(hi); return lambda p, n: mix(lo, hi, .5 + .34 * n[1] - .12 * n[2] + .1 * math.sin(p[1] * f + p[0] * .7 * f + 1.3 * math.sin(p[2] * f)))
-def mossy(lo, hi, moss=('#1f6a34', '#a6dc48'), at=.45, f=.5): # bark, green wherever rain can lie on it
+def mossy(lo, hi, moss=('#1f6a34', '#8abc40'), at=.45, f=.5): # bark, green wherever rain can lie on it
     b, m = grain(lo, hi, f), _t(*moss); return lambda p, n: mix(b(p, n), m(p, n), smooth(at - .2, at + .2, n[1] + .16 * math.sin(p[0] * 1.3 + p[2] * .9)))
 # leaves are (light half, dark half, underside, rib)
 DEEP = (_t('#0e5236', '#3cae5c'), _t('#0a4230', '#2c9450'), _t('#0c3c34', '#2a7c60'), _t('#6cb43c', '#dcf88c'))
-LIME = (_t('#3e9426', '#b4ec48'), _t('#2f8024', '#96d83c'), _t('#2a6a2c', '#78b84c'), _t('#a8d048', '#f8ffb4'))
+LIME = (_t('#3e9426', '#9edc40'), _t('#2f8024', '#86c838'), _t('#2a6a2c', '#78b84c'), _t('#a8d048', '#f8ffb4'))
 TEALL = (_t('#0c6464', '#46d0b0'), _t('#0a5058', '#30b09c'), _t('#0a4048', '#2a8480'), _t('#7ad0a0', '#e4ffd8'))
 PINKL = (_t('#a01c60', '#ff78ac'), _t('#8a1658', '#f05c9a'), _t('#1c5a3c', '#4ca868'), _t('#2c8a4a', '#8ce070'))
 WINE = (_t('#5c1a54', '#b04c98'), _t('#481446', '#943c84'), _t('#3a1038', '#7c3070'), _t('#d85c9c', '#ffb4d8'))
@@ -15,7 +15,7 @@ GOLDL = (_t('#c07a10', '#ffe066'), _t('#a86408', '#f8c840'), _t('#8a5410', '#dca
 # petals: one light tone, so that a blossom stays bright in the shade
 def petal(lo, hi, back=None): return (_t(lo, hi, .3, .2), _t(lo, hi, .26, .2), _t(back or lo, hi, .3), _t(hi, '#fffaf4', .3))
 PINKF, ORANF, YELF, WHITF, PLUMF = petal('#e0357e', '#ffa4cc'), petal('#e8641c', '#ffb868'), petal('#e8a818', '#fff08a'), petal('#ecb4d0', '#fffafc'), petal('#8c2c9c', '#e08cf0')
-BARKC = grain('#46343c', '#9c828c', .8); BARKM = mossy('#40303c', '#927a84'); ROPEC = grain('#8a6236', '#e8c484', 3); PLANK = grain('#7a5636', '#d8a870', 1.4); LIANA = grain('#3a5a30', '#8cb050', 1.6); MOSS = _t('#24702e', '#b4e448'); INKC = '#14101e'
+BARKC = grain('#46343c', '#9c828c', .8); BARKM = mossy('#40303c', '#927a84'); ROPEC = grain('#8a6236', '#e8c484', 3); PLANK = grain('#7a5636', '#d8a870', 1.4); LIANA = grain('#3a5a30', '#8cb050', 1.6); MOSS = _t('#24702e', '#90c43e'); INKC = '#14101e'
 OVAL, HEART, LANCE, BANANA, PADDLE = [.12, .66, .96, 1, .84, .5, 0], [.6, 1, .98, .84, .62, .36, 0], [.1, .55, .88, 1, .9, .58, 0], [.35, .88, 1, 1, .97, .82, .45, 0], [.14, .3, .6, .92, 1, .72, 0]
 DROPC = '#7fe6ff'
 def turn_to(d, up=V3):
