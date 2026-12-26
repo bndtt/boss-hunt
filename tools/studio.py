@@ -76,6 +76,12 @@ class Studio:
 def window():
     for c in json.loads(subprocess.check_output(['hyprctl', 'clients', '-j'])):
         if c['title'].endswith('Roblox Studio') and c['class'] != 'kitty' and c['size'][0] > 600: return c
+def trim(path):
+    """On the virtual screen Studio leaves a black strip below its status bar; without it every script's crop fits again."""
+    w, h = map(int, subprocess.check_output(['magick', 'identify', '-format', '%w %h', path]).split())
+    rows = subprocess.check_output(['magick', path, '-colorspace', 'gray', '-resize', f'1x{h}!', '-depth', '8', 'gray:-'])
+    low = max((y for y, v in enumerate(rows) if v > 2), default=h - 1) + 1
+    if h - low > 4: subprocess.run(['magick', path, '-crop', f'{w}x{low}+0+0', '+repage', path], check=True)
 def shot(path):
     if not any(m.get('dpmsStatus') and not m.get('disabled') for m in json.loads(subprocess.check_output(['hyprctl', 'monitors', '-j']))):
         raise SystemExit('no lit monitor: no screenshot')
@@ -84,7 +90,7 @@ def shot(path):
     good = 0
     for _ in range(6):  # grim sometimes crashes on a window capture
         good += subprocess.run(['grim', '-T', str(w['stableId']), path], timeout=20).returncode == 0; time.sleep(.05)
-        if good == 2: return
+        if good == 2: return trim(path)
     raise SystemExit('grim could not capture the Studio window')
 def newest_log(): return max(LOGS.glob('*_Studio_*_last.log'), key=lambda p: p.stat().st_mtime)
 def errors(since=0):
