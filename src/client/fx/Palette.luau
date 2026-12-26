@@ -195,5 +195,11 @@ Palette.soul = {
 	RainbowsEnd = { asset = "SoulFairWeather", scale = 0.8, sway = true },
 	ColdDraft = { asset = "SoulFairWeather", scale = 0.8, sway = true },
 	Thunderhead = { asset = "SoulThunderhead", scale = 0.72, sway = true },
+	SnailMail = { asset = "SoulLetter", scale = 0.8, sway = true },
+	PostScript = { asset = "SoulLetter", scale = 0.8, sway = true },
+	SealApproval = { asset = "SoulLetter", scale = 0.8, sway = true },
+	OverdueBill = { asset = "SoulLetter", scale = 0.8, sway = true },
+	GuessWho = { asset = "SoulLetter", scale = 0.8, sway = true },
+	ReturnSender = { asset = "SoulSender", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

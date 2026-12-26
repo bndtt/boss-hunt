@@ -678,7 +678,7 @@ return function(kit: any): { [string]: Move }
 			p.tiny = T(0, jump * 1.2 + math.abs(sin(double)) * w * 0.3, 0) * A(-happy * 5, w * sin(double) * 5 - search * 8, sin(t * 1.0 + 1) * 2 * calm + w * sin(double) * 6)
 			p.look = T(-happy * 0.26 - search * 0.1, happy * 0.16, 0)
 			p.hand = A(0, 0, -jump * 8 - w * sin(double) * 4)
-			p.wave = A(w * sin(double) * 20, 0, happy * (72 + sin(t * 4.4) * 16) + sin(t * 1.1) * 4)
+			p.wave = A(w * sin(double) * 20, 0, happy * (50 + sin(t * 4.4) * 12) + sin(t * 1.1) * 4)
 			return bob, 0
 		end,
 		SealApproval = function(t, w, p, g)

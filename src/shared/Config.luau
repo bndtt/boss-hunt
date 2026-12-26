@@ -183,6 +183,12 @@ local Config = {
 		{ id = "RainbowsEnd", name = "Rainbow's End", hp = 9.4e58, absorb = 1.86e48, gold = 5.4e21 },
 		{ id = "ColdDraft", name = "Cold Draft", hp = 2.2e59, absorb = 7.8e48, gold = 7e21 },
 		{ id = "Thunderhead", name = "The Thunderhead", hp = 5.8e59, absorb = 1.88e49, gold = 1.05e22 },
+		{ id = "SnailMail", name = "Snail Mail", hp = 8.1e59, absorb = 1.97e49, gold = 1.36e22 },
+		{ id = "PostScript", name = "P.S.", hp = 2.2e60, absorb = 3.3e49, gold = 1.77e22 },
+		{ id = "SealApproval", name = "Seal of Approval", hp = 4.8e60, absorb = 5.2e49, gold = 2.3e22 },
+		{ id = "OverdueBill", name = "Overdue Bill", hp = 8.9e60, absorb = 8.3e49, gold = 3e22 },
+		{ id = "GuessWho", name = "Guess Who", hp = 2.1e61, absorb = 3.5e50, gold = 3.9e22 },
+		{ id = "ReturnSender", name = "Return to Sender", hp = 5.5e61, absorb = 8.4e50, gold = 5.8e22 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -367,6 +373,12 @@ local Config = {
 			power = 1.33e48,
 			species = { "WateringGander", "LightningBug", "Windbag", "RainbowsEnd", "ColdDraft" },
 			boss = "Thunderhead",
+		},
+		{
+			id = "Post",
+			power = 5.7e49,
+			species = { "SnailMail", "PostScript", "SealApproval", "OverdueBill", "GuessWho" },
+			boss = "ReturnSender",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
