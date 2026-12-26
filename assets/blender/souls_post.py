@@ -21,6 +21,13 @@ adds(s, 'd1', twine([(0, -3.05, z) for z in (-3.2, 0, 3.4)] + [(0, -4.4, 3.7), (
 for i in range(8): # stamps go round it like moths
     a = i / 8 * math.tau; m = rot(0, -math.degrees(a) + 14, 10 * math.sin(i * 2)); adds(s, 'd2', stamp_((math.sin(a) * 6.6, 1.7 * math.sin(i * 2.1) + .6, -math.cos(a) * 6.6), 1.5, 1.8, m, ('moon', 'fish', 'bird', 'flower', 'peak', 'boat', 'key', 'whale')[i], .1, 4, 5, False, PAPER, True))
 
+for g_ in s.segs.values(): # a little smaller, or the camera of the opening cuts off its foot
+    g_['pivot'] = tuple(x * .88 for x in g_['pivot'])
+    for ss in g_['mats'].values():
+        for sh in ss:
+            for v in sh.bm.verts: v.co *= .88
+            sh.color = (lambda p, n, c=sh.color: c(tuple(x / .88 for x in p), n))
+
 # ---- Return to Sender: it sleeps in the lantern it has carried all this time, and nine windows are lit
 f = Asset('SoulSender'); EG = ball((0, .4, 0), (2.75, 3.3, 2.75), W, None, 3)
 def night_c(p, n, i): c = mix(rgb('#101648'), rgb('#4a66d4'), .46 + .36 * n[1] - .18 * n[2]); return mix(c, rgb('#e8c890'), .9 * smooth(2.3, 2.9, p[1]) + .9 * smooth(-1.7, -2.3, p[1]))
@@ -36,7 +43,7 @@ for q in (1, -1):
         o = [(q * x, y_) for x, y_ in O][::q]; f.add('d1', plate(o, .26, wing_c, M, (q * 2.5, y, z), 0, 40)); P = P_((q * 2.5, y, z), M)
         for x, y_ in [O[i] for i in range(3, len(O) - 1)][::2 if O is FW else 2]: a = math.degrees(math.atan2(q * x, y_)); f.add('d1', box(tuple(P(q * x * .93, y_ * .93, -.24)), (1.5, 1.1, .14), PAPER, M @ rot(0, 0, -a))); f.add('d1', _open(lathe([(.24, 0), (.22, .12), (.02, .16)], WAX, 7, tuple(P(q * x * .93, y_ * .93, -.3)), M @ rot(-90, 0, 0), 60)))
     e = P_((q * 2.5, 1.2, 1.3), M); adds(f, 'd1', wax(tuple(e(q * 3.4, 2.7, -.16)), .85, M, 'h', WAX, 14, q)); f.add('d1', ring(1.05, .1, BRASS, tuple(e(q * 3.4, 2.7, -.2)), M @ rot(90, 0, 0), 16, 4))
-    for s_ in quill((q * 1.0, 5.4, -1.2), (q * 4.0, 10.2, -2.0), 1.0, (q * -.6, .9, 0), Vector((q * .84, -.5, 0)), PAPER, _t('#24389c', '#6c8cf0'), 11, False): f.add('d1', s_)
+    for s_ in quill((q * 1.0, 5.2, -1.2), (q * 4.9, 8.2, -2.2), 1.0, (q * -.5, .9, 0), Vector((q * .6, -.8, 0)), PAPER, _t('#24389c', '#6c8cf0'), 11, False): f.add('d1', s_)
 for i in range(8): # letters come home
     a = i / 8 * math.tau; m = rot(12 * math.sin(i * 1.7), -math.degrees(a) + 24, 16 * math.sin(i * 2.3)); c = Vector((math.sin(a) * 7.4, 1.6 * math.sin(i * 1.9) - 1.0, -math.cos(a) * 7.4)); f.add('d2', box(tuple(c), (1.9, 1.35, .14), (PAPER, INKL, PAPER2)[i % 3], m)); P = P_(c, m); f.add('d2', plate([(-.88, .62), (0, -.12), (.88, .62)], .07, (PAPER2, INKB, PAPER3)[i % 3], m, tuple(P(0, 0, -.1)))); f.add('d2', _open(lathe([(.24, 0), (.22, .12), (.02, .16)], WAX, 7, tuple(P(0, -.1, -.12)), m @ rot(-90, 0, 0), 60)))
 for a in (s, f): a.bake(); print(a.name, a.tris()); 'look' in sys.argv or a.export()
