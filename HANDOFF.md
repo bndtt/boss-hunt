@@ -50,6 +50,8 @@ Updated 2026-12-25, 19:42. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 | 15 Amber Age (`Amber`) | Eggshell Raptor, Moss Ankylo, Amber Ptero, Bloom Triceratops, Cloudneck | Fossil Tyrant | dinosaurs, amber, golden sky |
 | 16 Midnight Arcade (`Arcade`) | Lucky Token, 8-Bit Hound, Prize Crane, Bass Gorilla, Vending Golem | Final Boss | neon city of game machines, night |
 | 17 Pillow Kingdom (`Pillow`) | Bunny Slippers, Odd Sock, Sheet Ghost, Quilt Hippo, Teddy Knight | The Thing Under the Bed | one giant unmade bed, blue hour |
+| 18 Safari Symphony (`Savanna`) | Maraca Meerkat, Squeezebox Croc, Harp Gazelle, Timpani Rhino, Cello Giraffe | The Grand Maestro | blazing noon, every plant an instrument |
+| 19 Pumpkin Hollow (`Hollow`) | Trick Bucket, Broom Bandit, Two-Ply Mummy, Runaway Coach, Willow Witch | The Crooked Manor | Halloween village, burnt orange dusk |
 
 - **Done for each:** scenery, gate, light, creatures with walks, a shared soul and a boss soul (both open with the usual "shards fly"; no trick of their own, because nine boss rarities may change the opening).
 - **Missing before one can open:** a shop weapon and a boss weapon (twice as strong each time) with finishing scenes, a power check of its first numbers with `tools/sim_economy.luau`, music, and the tests that count on five regions.
