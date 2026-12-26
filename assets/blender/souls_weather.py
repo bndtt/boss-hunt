@@ -29,6 +29,7 @@ t.add('d1', puffs([(x, 5.6 + .5 * math.cos(x * .5), .1 + .25 * math.sin(x * 2), 
 for i in range(9): # nine flashes below it
     a = math.radians(-76 + 19 * i); c = Vector((math.sin(a) * 6.6, -.4 - math.cos(a) * 5.4, .1)); nm = f'f{i + 1}'; t.seg(nm, tuple(c)); d = Vector((math.sin(a), -math.cos(a) * .95, 0)).normalized(); L = 1.35 + .35 * (i % 2); t.add(nm, bolt(tuple(c - d * L), tuple(c + d * L), 1.0, W, 2, (1, .3 * math.sin(a), 0), .34), 'g')
 adds(t, 'd2', [drop((math.cos(a) * 4.5, -1.2 - 1.1 * math.sin(i * 2.3), math.sin(a) * 4.5), .24) for i, a in enumerate([j / 9 * math.tau for j in range(9)])])
+resize(t, list(t.segs), .88, (0, 0, 0), (0, -.35, 0)) # with its cloud it stood higher than the picture of the opening
 for a in (s, t): a.bake(); print(a.name, a.tris()); 'look' in sys.argv or a.export()
 s.to_scene((7, 5, 0)); t.to_scene((-7, 5, 0)); render(ROOT / 'assets/preview/souls_weather.png', (0, 8, -46), (0, 5, 0), lens=48, size=(1300, 760), ground=False)
 fresh(); s.to_scene((7, 5, 0)); t.to_scene((-7, 5, 0)); render(ROOT / 'assets/preview/souls_weather_back.png', (4, 14, 44), (0, 5, 0), lens=48, size=(1300, 760), ground=False)
