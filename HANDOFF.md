@@ -1,16 +1,16 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 19:42. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 21:40. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
 **Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
 
-- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Twelve regions were made with it, five of them in the last session, about 30 minutes each.
-- **Region 17, the Pillow Kingdom, is the last one. Region 18 has not been started.** Ideas, not discussed with Artemis: a Halloween village at dusk; a savanna or circus. Neighbours should differ in light: 16 is neon night, 17 the blue hour.
+- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Fifteen regions were made with it, about 30 minutes each.
+- **Region 20, Kintsugi Valley, is the last one. Region 21 has not been started.** Neighbours should differ in light: 18 is blazing noon, 19 burnt orange dusk, 20 a pale jade morning.
 - After each region: commit, fast-forward `main`, look at it in Studio, update this file and `GAME_STATE.md`, and show Artemis the Studio photos.
 
 ## Right now
-**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Twelve more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom** (72 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
+**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Fifteen more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley** (90 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Until the playtest and the ChatGPT talk: only regions and creatures, no new mechanics** (Artemis, 2026-12-25). Names and looks are the agent's choice; weapons for the new regions come later, after Artemis' feedback on the current ones.
@@ -35,7 +35,7 @@ Updated 2026-12-25, 19:42. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 4. **Trading: yes.** The rules are still open. It needs real saving first.
 5. **Pushing:** Artemis says when, at the end of a session.
 
-## The twelve locked regions
+## The fifteen locked regions
 | | Creatures | Boss | Look |
 |---|---|---|---|
 | 6 Underworld | Candle Imp, Grave Toad, Ferryman, Skull Spider, Soul Warden | Soul Judge | night, teal fire, red lilies |
@@ -52,10 +52,11 @@ Updated 2026-12-25, 19:42. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 | 17 Pillow Kingdom (`Pillow`) | Bunny Slippers, Odd Sock, Sheet Ghost, Quilt Hippo, Teddy Knight | The Thing Under the Bed | one giant unmade bed, blue hour |
 | 18 Safari Symphony (`Savanna`) | Maraca Meerkat, Squeezebox Croc, Harp Gazelle, Timpani Rhino, Cello Giraffe | The Grand Maestro | blazing noon, every plant an instrument |
 | 19 Pumpkin Hollow (`Hollow`) | Trick Bucket, Broom Bandit, Two-Ply Mummy, Runaway Coach, Willow Witch | The Crooked Manor | Halloween village, burnt orange dusk |
+| 20 Kintsugi Valley (`Porcelain`) | Rainy-Day Pig, Nesting Panda, China Shop Bull, Blossom Jar, Teetering Tower | The Thousand-Year Teapot | blue-and-white china mended with gold, jade sky |
 
 - **Done for each:** scenery, gate, light, creatures with walks, a shared soul and a boss soul (both open with the usual "shards fly"; no trick of their own, because nine boss rarities may change the opening).
 - **Missing before one can open:** a shop weapon and a boss weapon (twice as strong each time) with finishing scenes, a power check of its first numbers with `tools/sim_economy.luau`, music, and the tests that count on five regions.
-- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` opens it, photographs it and locks it again; it also works from the worktree, once `main` has the new files. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden,storm,sugar,amber,arcade,pillow}*.jpg`; souls of regions 10 to 16: `studio_souls_10_16.jpg`.
+- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` opens it, photographs it and locks it again; it also works from the worktree, once `main` has the new files. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden,storm,sugar,amber,arcade,pillow,savanna,hollow,porcelain}*.jpg`; souls: `studio_souls_10_16.jpg`, `studio_souls_17_20.jpg`.
 - **Players don't download them:** `src/server/Locked.server.luau` removes the models of locked regions when the server starts. Checked in Studio.
 - **Designs left out on purpose:** figures close to a living religion (a four-armed monk), a totem pole, a fan that looked like the Rising Sun flag.
 
@@ -68,14 +69,13 @@ Updated 2026-12-25, 19:42. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 6. Selling a world-boss summon for Robux may count as a paid random item, because the soul's rarity is random.
 
 ## Checked in Studio, 2026-12-25
-- **The twelve locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
+- **The fifteen locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
 - **Whole road through all five regions** by real server requests (`road_run`): 239 catches, all five bosses, no fault in the game. The script's very first check asks before its jump has reached the server and may print one `far`.
 - Underwater and Heaven: scenery, gates, their ten creatures and two bosses, full scenes of the four new weapons, the souls of the Sea Dragon King, Star Emperor, Thunder God and Phoenix. Pictures: `assets/preview/studio_*.jpg`.
 - Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
 
 ## Not checked yet
-- The two souls of region 17 (ball of wool, night light with nine eyes): only seen in Blender. In Studio: `sh tools/studio_open.sh 17`, `python3 tools/show.py .tmp/x.png "open UnderBed 6 1" 2 5.6 7.4`, then `sh tools/studio_open.sh 5`.
-- In the locked regions: walking through by hand, the other souls and bosses in a fight, a farm full of the new giants, frame rate. Counted: 160,000 to 258,000 triangles for a whole region, Heaven has 209,000. The darker stairs of regions 11 and 12, changed after their photos, were only seen in Blender.
+- In the locked regions: walking through by hand, the other souls and bosses in a fight, a farm full of the new giants, frame rate. Counted: 160,000 to 260,000 triangles for a whole region, Heaven has 209,000. The darker stairs of regions 11 and 12, changed after their photos, were only seen in Blender.
 - The new world bosses being hit, falling, and living on a farm. The shared souls of the ten new creatures. The four new weapons in the hand while walking. Bubbles and light rays with a player standing in Underwater.
 - A full trident scene right after buying it: its water model loads late, and until then the short scene plays.
 - Fight cameras against the new gate and trees in the village; a giant landing on a farm.
@@ -102,7 +102,7 @@ Updated 2026-12-25, 19:42. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - All tests: `sh tests/all.sh` (three minutes); with a number behind it, on a copy with that many regions open. One region: `sh tests/region.sh Heaven open`. After adding a creature with legs: `python3 tools/soles.py`.
 - Compile check and place file: `tools/build.sh`.
 - A scene in Studio: `python3 tools/show.py out.png "strike TideTrident SeaDragonKing full boss 0 0 0 1 Underwater" 1.3 1.9 2.9` (also `open|absorb|farm <creature> <rarity 1-7> <size 1-4>`). A scene without Studio: `sh tools/storyboard.sh <weapon> <creature> <full|short|windup>`.
-- One Blender file: `sh tools/blender.sh creatures_storm1.py -- look back BottleImp`; a sheet of pictures: `sh tools/sheet.sh .tmp/x.png BottleImp CaptainGull`.
+- One Blender file: `sh tools/blender.sh creatures_storm1.py -- look back BottleImp`; one creature large, from any side: `sh tools/closeup.sh`; a sheet of pictures: `sh tools/sheet.sh .tmp/x.png BottleImp CaptainGull`.
 - A region's scenery: `sh tools/region_build.sh Frozen frozen [night]` exports, checks and draws it; `python3 tools/region_cost.py FrozenScenery .tmp/frozen.txt` says what weighs most. Light tried live: `tools/region_mood.py`.
 - Places in Studio: `python3 tools/views.py out.png "spawn|0 9 30 0 14 -60" "do|herd walk Heaven"`. Far regions load only near the player: raise `regionScenery` and `regionNear` first.
 - Real play by script: the commands at the top of `src/client/dev/Showcase.client.luau`. World bosses come in list order: `world 3`, again for the next.

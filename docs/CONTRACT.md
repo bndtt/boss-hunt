@@ -39,6 +39,7 @@ Arcade: `LuckyToken`, `BitHound`, `PrizeCrane`, `BassGorilla`, `VendingGolem`, b
 Pillow: `BunnySlippers`, `OddSock`, `SheetGhost`, `QuiltHippo`, `TeddyKnight`, boss `UnderBed`.
 Savanna: `MaracaMeerkat`, `SqueezeCroc`, `HarpGazelle`, `TimpaniRhino`, `CelloGiraffe`, boss `GrandMaestro`.
 Hollow: `TrickBucket`, `BroomBandit`, `TwoPlyMummy`, `RunawayCoach`, `WillowWitch`, boss `CrookedManor`.
+Porcelain: `RainyPig`, `NestingPanda`, `ChinaBull`, `BlossomJar`, `TeeterTower`, boss `DragonTeapot`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.

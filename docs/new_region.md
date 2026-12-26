@@ -1,13 +1,13 @@
 # Building a new region
 
-How regions 6 to 17 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: the Pillow Kingdom (`*pillow*`), the newest, and the Midnight Arcade (`*arcade*`) for a night with neon. New creature files start with `from sculpt import *`, which brings every shared helper.
+How regions 6 to 20 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: Kintsugi Valley (`*porcelain*`), the newest, with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
 ## Order of work
 1. **Worktree:** `git worktree add .tmp/wt/<name> -b <name> main`, and work only there. Rojo sends every file of the main folder to Studio at once.
 2. **Theme:** another palette, time of day and skyline than its neighbours. Six creatures with six different silhouettes and ways of moving (walks, crawls, hops, floats, rolls, flies). One idea per creature that fits in a sentence.
-3. **Creatures:** `assets/blender/creatures_<theme>1.py` (the first three) and `2.py` (the two strongest and the boss). `sh tools/blender.sh creatures_<theme>1.py -- look back Name` only draws, without `look` it exports. Look at every picture.
+3. **Creatures:** `assets/blender/creatures_<theme>1.py` (the first three) and `2.py` (the two strongest and the boss). `sh tools/blender.sh creatures_<theme>1.py -- look back Name` only draws, without `look` it exports. Look at every picture; `sh tools/closeup.sh out.png <file> <Name> "x y z  x y z" ...` shows a face large.
 4. **Walks:** `src/client/fx/Creatures.luau`: one line each in `INFO` and `GAIT`; one function each in `src/client/fx/MovesFar.luau`. Then `python3 tools/soles.py`, `sh tests/walk.sh` three times (it starts at random moments), and pictures of the walk: `sh tests/strips.sh all > .tmp/poses.txt; python3 tools/walkstrips.py .tmp/poses.txt Name ...` → `assets/preview/walk/`.
 5. **Souls:** `assets/blender/souls_<theme>.py`, two of them, "shards fly", `f1`..`f9` light up. `region_add.py` registers them.
 6. **Scenery and gate:** `assets/blender/scenery_<theme>.py`, with `region_kit` for stairs, sockets and pictures. Pieces: 2 tall, 3 to 4 low and 2 big per step, two cliffs, ledge, lamp, 2 to 3 far pieces, one great building for `behind`, and the gate.
@@ -56,6 +56,14 @@ Power lock: x43 the region before. Number names go up to Qid (`ui/Format.luau`),
 - Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
 - Pieces along the road are seen from +z: a face on a lamp or stair post needs a half turn.
 - Chinese and Japanese folklore is fine. **No figures of a living religion, no totem poles, no sun with rays, no blood.** All designs original.
+
+- **`base` in `INFO` is a scale, not a height above the ground:** 3.4 made a flying cat 3.4 times as large.
+- **Never write `t * (something with w)`:** the angle jumps as soon as it starts walking. Keep the speed fixed and change only the size of the movement.
+- **The scenery file may take about 1,250 KB** (nine files). A painted ring on a pot costs 8 triangles per side, a bevelled box 44 instead of 12: give small and repeated things neither.
+- **Far pieces more than about 16 thick become a wall beside the road.** Slim and tall works.
+- Painting on a curved shape: `tree_of(shape)`, `Look(middle, turn)`, then `flower`, `swirl`, `crack` or `paint` from `porcelain_kit` and `world_kit`. Large marks need more `lift`, or they sink into the curve.
+- `sky = "paper"` only takes the colour of `air` from about haze 2.2 on; below that it is white.
+- Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow.
 
 ## Before one opens
 A shop weapon and a boss weapon with their scenes, `tools/sim_economy.luau`, music, the tests that count on five regions, and for the Festival or later also `LARGEST` in `src/server/Save.luau`: saved power and gold stop at 9e15, and one Fortune Cat is worth 1.8e16.
