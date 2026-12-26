@@ -1,6 +1,6 @@
 # Building a new region
 
-How regions 6 to 23 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: the Last Stop (`*rail*`), the newest, a night in which everything stays readable; the Foldaway Isles (`*origami*`), by far the lightest, flat facets with drawn edges under a blue sky; Gleamdeep (`*gleam*`), underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
+How regions 6 to 24 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: Drizzletop (`*canopy*`), the newest, with real mist by day and `leaf()`, `orchid()` and `trunk()` for anything that grows; the Last Stop (`*rail*`), a night in which everything stays readable; the Foldaway Isles (`*origami*`), by far the lightest, flat facets with drawn edges under a blue sky; Gleamdeep (`*gleam*`), underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
@@ -22,6 +22,8 @@ A region = 5 creatures and a boss with walks, one shared soul and one boss soul,
 Each builder has a worktree and a branch of its own (`.tmp/wt/worlds` and `.tmp/wt/worlds2`) and builds one region from start to finish. Two things must never happen twice at the same moment, because this PC has no swap and Studio is one window. The scripts see to it themselves:
 - **Heavy jobs wait for each other** (Blender, `region_build.sh`, `all.sh`, `walk.sh`, `strips.sh`), and so does **everything that uses Studio** (each script that imports `tools/studio.py`). They wait up to nine minutes, so give the command ten. The locks are files in `.tmp/locks` of the main folder, see `tools/lock.sh`; they go when the script ends, also after a crash. A new script of that kind needs the same first line.
 - **One builder lands at a time:** `sh tools/turn.sh take <name>`, later `give <name>`; `who` says whose turn it is. This one is yours until you give it back.
+- **Studio only while the turn is yours** (Artemis, 2026-12-26: never both in Studio at once). The lock frees Studio between two commands, the turn doesn't. Give it back with Studio in Edit mode and five regions open. `studio.py info` is always allowed.
+- `region_add.py` is needed to see the scenery before your turn: run it in a throwaway copy (`cp -r src tests tools docs` and `assets/blender` to `.tmp/copy`), build there and copy the meshes back.
 
 What belongs to your region alone (its Blender files, meshes, two region files) you make at any time. Everything shared (`Config`, `Palette`, `Creatures`, `MovesFar`, `Soles`, `soles.py`, the notes) goes in during your turn: commit, `git rebase main`, and where both added lines keep both; run `python3 tools/soles.py` again instead of merging its file. **Only then run `region_add.py`:** it counts on from the last region in `Config.luau`, so the order of landing decides the number. Then tests, `git -C ../../.. merge --ff-only <branch>`, Studio, notes, and give the turn back. Don't keep it while modelling.
 
@@ -83,6 +85,10 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - **Many small things on a body make it a blob** (the first Flockephant was covered in 170 cranes). Build the animal from large plain areas first, print the small things flat on it, and let only a few stick out. Things that circle a creature belong above it, or they fly into the camera.
 - **A part that turns further than about 75 degrees must not depend on `w`:** at the first step it would swing back within a quarter of a second. Let it finish its movement while walking (Boxadillo's flaps).
 - **White and cream in the shade turn grey in Studio.** Write their dark tone light and warm (`#d8c096`, not `#b8a07c`) and give the mood a warm `ambient` around 165.
+- **Green mist by day:** `"paper"` with a leaf-green `air` (150, 188, 132), haze 2.4, density 0.28, brightness 1.4. With a lighter `air` everything turns mint and pale.
+- **A creature's best feature must stand beside its head, not behind it,** and in another colour than the scenery: the sloth's two trees vanished behind its face and among green trees until they moved outwards and came into bloom.
+- **Flowers and thin leaves:** give both halves one light tone (`petal()` in `canopy_kit.py`); two tones per leaf suit big leaves only.
+- Small things on the steps: make them 1.5 times as large as looks right in Blender, or the steps look swept.
 - Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow; long rows of them need `#d0700c`.
 
 ## Before one opens

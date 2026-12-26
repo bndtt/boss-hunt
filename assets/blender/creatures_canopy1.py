@@ -86,4 +86,4 @@ b.add('tailA', tube([(0, 4.7, .8), (0, 3.2, 1.9), (0, 2.0, 3.4)], [.32, .27, .25
 b.add('tailB', lathe([(.02, 1.0), (.62, .7), (.86, 0), (.6, -.7), (.02, -1.0)], _t('#c8780c', '#ffe25a'), 9, (0, 2.75, 5.8), rot(0, 0, 30), 50)); adds(b, 'tailB', leaf([(.0, 3.55, 5.8), (.5, 4.2, 5.9), (1.3, 4.3, 6.1)], .36, LIME, OVAL, 3, .1))
 for i, (x, y, z) in enumerate(((5.5, 9, -3), (-6, 6.4, 2), (3.5, 4.2, 4.6))): adds(b, 'leafs', leaf([(x - .5, y, z), (x, y + .25, z + .2), (x + .5, y, z + .4)], .3, (LIME, PINKL, GOLDL)[i], OVAL, 3, .2, rib=0))
 out['Seedcopter'] = b
-if __name__ == '__main__': finish(out, dict(Tarsier=9.2, Toucant=12.5, Seedcopter=17), sys.argv, (.30, .44, .36))
+finish(out, dict(Tarsier=9.2, Toucant=12.5, Seedcopter=17), sys.argv, (.30, .44, .36))

@@ -121,4 +121,4 @@ for i in range(6): # parrots, that take turns waking him
     a = i / 6 * math.tau; c = Vector((math.cos(a) * 17, 51 + 2 * math.sin(i * 2.2), math.sin(a) * 12 - 3)); m = rot(0, -math.degrees(a) + 180, 0); co = (_t('#c8201c', '#ff7a50'), _t('#1c58c8', '#6cc8ff'), GOLDL[0])[i % 3]; b.add('flock', tube([tuple(c + m @ Vector((0, .1, -1.3))), tuple(c), tuple(c + m @ Vector((0, -.2, 2.4)))], [.3, .56, .06], co, 6, 4)); [b.add('flock', plate([(0, .5), (q * 1.4, .7), (q * 3.0, -.3), (q * 1.2, -.6), (0, -.5)][::-q], .12, (_t('#1c58c8', '#6cc8ff'), GOLDL[0], _t('#c8201c', '#ff7a50'))[i % 3], m @ rot(-90, 0, 0) @ rot(0, q * 24, 0), tuple(c + Vector((0, .2, 0))))) for q in (1, -1)]
 [b.add('rain', drop((math.cos(i * 2.4) * (15 + i % 3 * 5), 12 + (i * 7) % 34, math.sin(i * 2.4) * 13 - 4), .55, DROPC, 6), 'g') for i in range(9)]
 out['LongNap'] = b
-if __name__ == '__main__': finish(out, dict(TouchUp=19, Rosette=20, LongNap=63), sys.argv, (.30, .44, .36))
+finish(out, dict(TouchUp=19, Rosette=20, LongNap=63), sys.argv, (.30, .44, .36))
