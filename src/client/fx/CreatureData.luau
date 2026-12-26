@@ -200,6 +200,12 @@ local info: Rows = {
 	FlyingButtress = { height = 22, radius = 4.6, long = 14, span = 13, base = 0.88, burst = Color3.fromRGB(255, 214, 140) },
 	WaterStrider = { height = 26.6, radius = 6.4, long = 21.4, span = 13.6, base = 0.95, burst = Color3.fromRGB(120, 220, 230) },
 	Rookery = { height = 64, radius = 16, long = 54, span = 45, burst = Color3.fromRGB(255, 176, 80) },
+	TeeterOtter = { height = 12.2, radius = 3, long = 9, span = 7.5, burst = Color3.fromRGB(110, 190, 255) },
+	NewtsCradle = { height = 13.2, radius = 4.6, long = 24, span = 6.6, burst = Color3.fromRGB(255, 130, 90) },
+	HardToSwallow = { height = 17.4, radius = 4.2, long = 25, span = 14, base = 0.85, burst = Color3.fromRGB(150, 235, 90) },
+	Buckshot = { height = 21, radius = 3.8, long = 16.5, burst = Color3.fromRGB(255, 170, 80) },
+	Nautiloop = { height = 21.7, radius = 6.4, long = 24, burst = Color3.fromRGB(255, 150, 110) },
+	Rampage = { height = 59, radius = 18, long = 66, span = 44, burst = Color3.fromRGB(255, 205, 80) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -410,5 +416,11 @@ local gait: Rows = {
 	FlyingButtress = { stride = 22 },
 	WaterStrider = { leg = 9, swing = 17 },
 	Rookery = { leg = 20, swing = 11, bend = -1 },
+	TeeterOtter = { leg = 1.8, swing = 29 },
+	NewtsCradle = { leg = 5.0, swing = 18 },
+	HardToSwallow = { stride = 30 },
+	Buckshot = { leg = 8.6, swing = 20 },
+	Nautiloop = { stride = 16 },
+	Rampage = { leg = 19, swing = 13 },
 }
 return { info = info, gait = gait }

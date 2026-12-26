@@ -1,5 +1,5 @@
 -- How the creatures of the regions from the Big Dig on move: as MOVES in fx/Creatures, which explains the arguments and hands
--- over its helpers. The fourth such file: a test hands every file over as one argument, 128 KB at most.
+-- over its helpers. The fourth such file; Roblox takes 199,999 letters in one.
 local sin, cos = math.sin, math.cos
 type Pose = { [string]: CFrame }
 type Move = (number, number, Pose, number) -> (number, number)
@@ -619,6 +619,153 @@ return function(kit: any): { [string]: Move }
 			p.puffR, p.puffL = T(sin(t * 0.6) * 0.5, breath * 0.4 + caw * 1.2, 0) * A(sin(t * 0.7) * 4, sin(t * 0.3) * 25, -lift * 0.6 + sin(t * 0.9) * 4), T(sin(t * 0.6 + 1) * 0.5, after * 0.4 + caw * 1.2, 0) * A(sin(t * 0.7 + 2) * 4, sin(t * 0.3 + 1) * 25, lift2 * 0.6 + sin(t * 0.9 + 1) * 4)
 			p.tail = A(after * 3 - caw * 9 + w * sin(g * 2) * 3, s * -5 + sin(t * 0.5) * 4 * calm, 0)
 			p.flock = T(0, sin(t * 0.7) * 1.4 + caw * 4 - bob, 0) * A(sin(t * 0.5) * 4, -t * 21 % 360, sin(t * 0.6) * 4)
+			return bob, 0
+		end,
+		TeeterOtter = function(t, w, p, g)
+			-- the marble rolls to one end, the plank comes up under it, the marble rolls to the other end. This has been going on for years
+			local calm = 1 - w
+			local bob = legs("TeeterOtter", TWO, w, g, p)
+			local s = sweep(g)
+			local way, after = sin(t * 1.25), sin(t * 1.25 - 0.5)
+			local tilt = way * 13 + w * s * 2
+			p.body = T(way * 0.3, sin(t * 2.5) * 0.05, 0) * A(1.5 + sin(t * 0.9) * 1.5 - w * 3, -way * 4, -way * 4 + w * s * 4)
+			p.head = A(3 + math.abs(way) * 3, -after * 5, way * 3 - w * s * 3)
+			p.plank = A(0, 0, tilt)
+			local x = way * 4.5
+			p.ball = T(x, x * x * 0.0085, 0) * A(0, 0, -math.deg(x / 1.14) * 0.6)
+			p.armR = A(sin(t * 3.1) * 5, 0, -way * 24 + sin(t * 5.2) * 4 + 4)
+			p.armL = A(sin(t * 3.1 + 1.4) * 5, 0, -way * 24 + sin(t * 5.2 + 1.1) * 4 - 4)
+			p.tail = A(sin(t * 1.1) * 3 * calm, after * 14 + w * s * 9, 0)
+			return bob, 0
+		end,
+		NewtsCradle = function(t, w, p, g)
+			-- click. Click. Click. It hears nothing else any more, and it has never slept better
+			local calm = 1 - w
+			crawl("NewtsCradle", PAIRS, w, g, p)
+			local beat = sin(t * 2.6)
+			local bend = w * sin(g) * 7 + sin(t * 0.5) * 3 * calm
+			p.swR, p.swL = A(0, 0, 37 * math.max(0, beat)), A(0, 0, -37 * math.max(0, -beat))
+			local hit = 1 - math.abs(beat)
+			p.mid = A(0, 0, cos(t * 2.6) * hit * 1.6)
+			p.frame = T(0, hit * hit * 0.05, 0) * A(sin(t * 0.8) * 0.8, 0, beat * 0.9 - w * sin(g) * 2)
+			p.body = T(0, sin(t * 1.0) * 0.1, 0) * A(0, bend * 0.4, w * sin(g) * 2.2)
+			p.head = A(4 + math.abs(beat) * 4 + sin(t * 0.6) * 2, -bend * 0.7 + beat * 5 * calm + sin(t * 0.31) * 9 * calm, beat * 2.5 * calm)
+			local swish = sin(t * 1.3)
+			p.tail = A(sin(t * 0.7) * 2, swish * 10 * calm - w * sin(g - 0.6) * 14, 0)
+			p.tip = A(sin(t * 0.7 - 0.7) * 3, sin(t * 1.3 - 0.8) * 16 * calm - w * sin(g - 1.3) * 20, 0)
+			return 0, 0
+		end,
+		HardToSwallow = function(t, w, p, g)
+			-- a few good beats, then a pause, and in the pause the marble has its say
+			local calm = 1 - w
+			local round = t * 0.17 % 1
+			local rest = hold(round, 0.62, 0.98, 7) * calm
+			local work = 1 - rest * 0.85
+			local beat = (calm * sin(t * 4.1) + w * sin(g * 2)) * work
+			local late = (calm * sin(t * 4.1 - 0.9) + w * sin(g * 2 - 0.9)) * work
+			local sink = -sin((round - 0.05) * 2 * math.pi) * 1.1 * calm
+			local gulp = hold(t * 0.093 % 1, 0.1, 0.36, 8) * calm
+			p.body = T(sin(t * 0.5) * 0.5 * calm, -beat * 0.4, 0) * A(13 - w * 6 + rest * 7 + beat * 2, sin(t * 0.37) * 11 * calm, sin(t * 0.5) * 6)
+			p.head = A(-7 + w * 3 - gulp * 27 + rest * 6 + sin(t * 0.8) * 3, sin(t * 0.43) * 13 * (1 - gulp) * calm, sin(t * 0.7) * 4 + gulp * sin(t * 1.4) * 7)
+			p.gem = T(0, late * 0.12 - rest * 0.1, 0) * A(sin(t * 0.9) * 7, 0, sin(t * 0.6) * 9)
+			p.wingR, p.wingL = A(0, 0, 9 + beat * 19 + rest * 11), A(0, 0, -9 - beat * 19 - rest * 11)
+			p.handR, p.handL = A(0, w * 7, -5 + late * 19 - rest * 7), A(0, -w * 7, 5 - late * 19 + rest * 7)
+			p.tail = A(-5 - late * 5 - rest * 8, sin(t * 0.6) * 5, sin(t * 0.5 - 0.6) * 9)
+			local open = 3 + rest * 9 + sin(t * 1.1) * 2
+			p.forkR, p.forkL = A(-late * 5, open, 0), A(-late * 5, -open, 0)
+			return 0.9 + sink, 0
+		end,
+		Buckshot = function(t, w, p, g)
+			-- draws back, lets go, and watches the marble all the way up and all the way down
+			local calm = 1 - w
+			local bob = legs("Buckshot", PAIRS, w, g, p)
+			local s = sweep(g)
+			local round = t * 0.13 % 1
+			local FREE, HOME = 0.44, 0.72
+			local load = math.clamp((round - 0.08) / 0.22, 0, 1)
+			load = load * load * (3 - 2 * load)
+			local let = math.clamp((round - FREE) / 0.115, 0, 1)
+			let = let * let * (3 - 2 * let)
+			local rest = math.clamp((round - 0.58) / 0.13, 0, 1)
+			rest = rest * rest * (3 - 2 * rest)
+			local catch = wave(round, HOME, HOME + 0.14)
+			-- positive = the sling hangs further back, negative = it flies up over the fork
+			local turn = (load * (1 - let) * 13 - let * (1 - rest) * 52 + catch * 12) * calm + w * sin(g * 2) * 4 + sin(t * 1.2) * 2
+			local a = math.rad(turn)
+			local y, z = -1.1 * cos(a) - 3.55 * sin(a), -1.1 * sin(a) + 3.55 * cos(a)
+			local f = math.clamp((round - FREE - 0.085) / (HOME - FREE - 0.085), 0, 1)
+			local flight = 4 * f * (1 - f) * calm
+			p.sling = A(turn, 0, 0)
+			p.shot = T(0, y + 1.1 + flight * 10, z - 3.55 - flight * 4.5) * A(f * 360, 0, 0)
+			local draw, watch = load * (1 - let) * calm, hold(round, FREE + 0.02, HOME + 0.08, 8) * calm
+			p.body = T(0, sin(t * 1.3) * 0.06 - draw * 0.1, 0) * A(draw * 2 - catch * 1.5 * calm + w * sin(g * 2) * 1.2, 0, w * s * 1.6)
+			p.neck = A(watch * 5 - draw * 7 + sin(t * 1.1) * 1.5 + w * (sin(g * 2 - 0.4) * 4 - 4), sin(t * 0.43) * 9 * (1 - watch) * (1 - draw) * calm, sin(t * 0.6) * 2)
+			p.head = A(watch * (4 + flight * 8) - draw * 3 + sin(t * 1.1 - 0.6) * 2 + w * (sin(g * 2 - 0.9) * 3 + 2), sin(t * 0.43 - 0.5) * 13 * (1 - watch) * (1 - draw) * calm, watch * sin(t * 2) * 3 + sin(t * 0.6 - 0.6) * 3)
+			local flick = math.max(0, sin(t * 0.83)) ^ 12
+			p.earR, p.earL = A(sin(t * 1.4) * 4, 0, -draw * 14 - flick * 15), A(sin(t * 1.4 + 1) * 4, 0, draw * 14 + math.max(0, sin(t * 0.71 + 2)) ^ 12 * 15)
+			p.tail = A(-draw * 16 + sin(t * 1.7) * 4 + catch * calm * sin(t * 9) * 5, w * s * 8, 0)
+			return bob, 0
+		end,
+		Nautiloop = function(t, w, p, g)
+			-- a small push, a long glide. Inside, one marble after the other finds the middle
+			local calm = 1 - w
+			local beat = calm * sin(t * 1.15) + w * sin(g)
+			local late, later = calm * sin(t * 1.15 - 0.8) + w * sin(g - 0.8), calm * sin(t * 1.15 - 1.6) + w * sin(g - 1.6)
+			p.shell = T(sin(t * 0.43) * 0.5 * calm, 0, beat * 0.35) * A(beat * 4 + w * 5, 37 + sin(t * 0.31) * 9, sin(t * 0.6) * 4)
+			p.head = A(-beat * 3 + sin(t * 0.8) * 2, -21 + sin(t * 0.37 - 0.5) * 8, sin(t * 0.7) * 3)
+			for i, name in { "armA", "armB", "armC" } do
+				local own = sin(t * 1.3 + i * 1.9)
+				p[name] = A((if i == 1 then 1 else -0.6) * late * 8 + later * 5 - w * 9 + own * 3, own * 5, sin(t * 0.9 + i) * 4)
+			end
+			-- the same spiral as in creatures_marble2.py
+			local function spot(u: number): (number, number)
+				local a = math.rad(24) + u * 1.75 * 2 * math.pi
+				local r = 8.8 * 0.53 ^ (u * 1.75) - 1.45
+				return sin(a) * r, -cos(a) * r
+			end
+			for i = 0, 6 do
+				local y0, z0 = spot(0.06 + i * 0.13)
+				local y, z = spot((t * 0.05 + i / 7) % 1)
+				p["m" .. i] = T(0, y - y0, z - z0) * A(-t * 75 % 360, 0, 0)
+			end
+			return 0.8 + beat * 0.6, 0
+		end,
+		Rampage = function(t, w, p, g)
+			-- counts them as they come round. When one is missing it lowers its head and looks at you
+			local calm = 1 - w
+			local bob = legs("Rampage", PAIRS, w, g, p)
+			local s = sweep(g)
+			local round = t * 0.05 % 1
+			local threat, shake = hold(round, 0.1, 0.42, 7) * calm, hold(round, 0.6, 0.82, 9) * calm
+			local breath = sin(t * 0.9)
+			p.body = T(0, breath * 0.16, 0) * A(-threat * 2 + w * sin(g * 2) * 0.8, 0, w * s * 1.4)
+			p.head = A(breath * 1.2 - threat * 11 + shake * 5 + w * (sin(g * 2 - 0.5) * 3 - 3), sin(t * 0.36) * 8 * (1 - threat) * calm + shake * sin(t * 3.1) * 7, sin(t * 0.5) * 2 + shake * sin(t * 3.1 - 0.7) * 5)
+			p.jaw = T(sin(t * 2.2) * 0.35 * (1 - threat), 0, 0) * A(-2 - (0.5 + 0.5 * sin(t * 4.4)) * 4 * (1 - threat) - threat * 7, 0, 0)
+			p.bell = A(sin(t * 1.5) * 5 + w * sin(g * 2 - 0.8) * 9, 0, sin(t * 1.2) * 6 + shake * sin(t * 3.1 - 1.2) * 11 + w * sin(g - 0.8) * 7)
+			p.earR, p.earL = A(0, 0, sin(t * 1.3) * 4 - threat * 13 + shake * sin(t * 6.2) * 8), A(0, 0, -sin(t * 1.3 + 1) * 4 + threat * 13 + shake * sin(t * 6.2) * 8)
+			p.tail = A(sin(t * 0.8) * 5, sin(t * 2.1) * 9 * calm + w * s * 9, 0)
+			-- one front hoof scrapes the ground
+			local scrape = threat * (0.5 - 0.5 * cos(t * 2.2))
+			p.legFR = (p.legFR or CFrame.identity) * A(scrape * 13, 0, 0)
+			p.shinFR = (p.shinFR or CFrame.identity) * A(-scrape * 30, 0, 0)
+			local hum = sin(t * 5) * 0.25
+			p.hornR, p.hornL = A(0, 0, hum - shake * sin(t * 3.1 - 0.9) * 1.5), A(0, 0, hum - shake * sin(t * 3.1 - 0.9) * 1.5)
+			-- the marbles: the same loop as horn() in creatures_marble_boss.py
+			local function spot(u: number, q: number): Vector3
+				local f = math.rad(20) + u * 1.63 * 2 * math.pi
+				local r, far = 16.6 - 6 * u ^ 1.15 - 2.95, 2 + 17.5 * u ^ 0.9
+				local c, up = -cos(f) * r, sin(f) * r
+				return Vector3.new(q * (16.6 + 0.8 * c + 0.6 * far), 41.5 + up, -3.6 + 0.6 * c - 0.8 * far)
+			end
+			for i = 0, 3 do
+				for _, side in { { "R", 1 }, { "L", -1 } } do
+					local q = side[2] :: number
+					local from = math.floor((i + 0.5) / 4 * 46) / 46
+					local u = (t * 0.13 + i / 4 + (if q > 0 then 0 else 0.125)) % 1
+					local move = spot(u, q) - spot(from, q)
+					p["m" .. i .. side[1]] = T(move.X, move.Y, move.Z) * A(-t * 110 % 360, 0, 0)
+				end
+			end
 			return bob, 0
 		end,
 	}
