@@ -87,7 +87,7 @@ Updated 2026-12-25, 22:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 ## Known problems
 - Saved power and gold stop at 9e15 (`LARGEST` in `src/server/Save.luau`), and one Fortune Cat is worth 1.8e16. Harmless while saving is off and region 9 is locked; raise it before that region opens.
 - A standing foot still slips 12 to 33% of the ground covered; with very short legs (Trick Bucket, Rainy-Day Pig, Geodehog and others) about half.
-- `tests/walk.sh` starts at random moments and about once in ten runs reports the Wild Boar's `legFR` at 9.3 degrees in one frame, just over the limit of 9. It paws the ground a little too fast when it sets off; older than these regions, not fixed.
+- `tests/walk.sh` starts at random moments and once in about twenty runs reported the Wild Boar's `legFR` at 9.3 degrees in one frame, just over the limit of 9. It paws the ground a little too fast when it sets off; older than these regions, not fixed.
 - Roblox needs "Allow Mesh / Image APIs" on, and an ID-verified owner, or no model appears in the published game.
 - A script that times every hit perfectly wins about 17 times a minute; the fastest honest player about 13. All attacks tried: `docs/security_review.md`.
 - Gold: about 694K left after Lava, 3.6M after Underwater, 20M after Heaven, unless attachments are switched on.
