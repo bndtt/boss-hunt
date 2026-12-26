@@ -15,6 +15,7 @@ A region = 5 creatures and a boss with walks, one shared soul and one boss soul,
 8. **Check:** `sh tools/region_build.sh <Id> <theme> [night]`, `python3 tools/region_cost.py`, `sh tests/all.sh`.
 9. **Commit, then** `git -C ../../.. merge --ff-only worlds` from the worktree. Rojo passes it on.
 10. **Studio:** also from the worktree, with Studio in Edit mode: `sh tools/region_studio.sh <n> .tmp/x.png` (all steps, gate, boss from two sides; about two minutes). Studio decides about light: try moods live with `sh tools/region_moods.sh <n> boss .tmp/m.png "mood" "mood"`, and look at both souls with `sh tools/region_souls.sh <n> <Creature> <Boss> .tmp/s.jpg`. The first photo of a run often still has the light of the region before, and `step1` looks past the houses of the region before.
+    Also `sh tools/lineup.sh <theme> [r g b]`: every creature once, large, in `assets/preview/<theme>_creatures.jpg` (Blender). Look at it for outlines: head, limbs and the one idea must be clear without the details.
 11. **Notes:** `GAME_STATE.md`, `docs/CONTRACT.md` (ids), `HANDOFF.md`, wiki `boss-hunt-design` and `boss-hunt-ideas`.
 
 ## Sizes
@@ -68,6 +69,7 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - Pastel creatures bleach to white in Studio: write them two steps deeper than they should look.
 - Scales, tiles, feathers over a limb: `hide()` in `creatures_gleam2.py`. Which side they land on depends on the limb's `up`; look from the front and the back.
 - **Flat, drawn style:** `fold()` in `origami_kit.py` gives every facet its own tone, a pale edge and a printed pattern for 7 to 30 triangles, so a creature needs only 3,000 to 5,000. It works for anything cut, folded, tiled or boarded. Outlines need no order (`outward()` turns them), a loose sheet needs `back`.
+- **Many small things on a body make it a blob** (the first Flockephant was covered in 170 cranes). Build the animal from large plain areas first, print the small things flat on it, and let only a few stick out. Things that circle a creature belong above it, or they fly into the camera.
 - **A part that turns further than about 75 degrees must not depend on `w`:** at the first step it would swing back within a quarter of a second. Let it finish its movement while walking (Boxadillo's flaps).
 - **White and cream in the shade turn grey in Studio.** Write their dark tone light and warm (`#d8c096`, not `#b8a07c`) and give the mood a warm `ambient` around 165.
 - Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow.

@@ -90,10 +90,17 @@ def fold(polys, paper, back=None, edge=.13, th=.12, at=None):
         key = lambda a: tuple(round(x, 2) for x in a); seen = {}
         for q in P:
             for a, b in zip(q, q[1:] + q[:1]): k = frozenset((key(a), key(b))); seen[k] = seen.get(k, 0) + 1
+        crease = {}
         for q in P:
             n = _normal(q) * th / 2; c = sum(q, Vector()) / len(q); lay([a + n for a in q], paper); lay([a - n for a in q][::-1], back)
             for a, b in zip(q, q[1:] + q[:1]):
-                if seen[frozenset((key(a), key(b)))] == 1: f = [a + n, a - n, b - n, b + n]; cut.append(f if _normal(f).dot((a + b) / 2 - c) > 0 else f[::-1])
+                e = frozenset((key(a), key(b)))
+                if seen[e] == 2: # two folds lean apart on one side of their crease: a strip closes the gap
+                    if e in crease:
+                        a2, b2, n2 = crease[e]
+                        for s in (1, -1): f = [a + n * s, b + n * s, b + n2 * s, a + n2 * s]; (n - n2).length > .02 * th and cut.append(f if _normal(f).dot((n + n2) * s) > 0 else f[::-1])
+                    crease[e] = (a, b, n)
+                if seen[e] == 1: f = [a + n, a - n, b - n, b + n]; cut.append(f if _normal(f).dot((a + b) / 2 - c) > 0 else f[::-1])
     R_ = [(_shape(f, getattr(pap, k)), 'm') for (pap, k), f in out.items()]
     return R_ + ([(_shape(cut, _t(CUTD, CUTL, .3)), 'm')] if cut else [])
 
