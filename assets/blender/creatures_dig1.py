@@ -44,7 +44,7 @@ w.seg('link3', tuple(C0))
 for i in (2, 1, 0): w.seg(f'link{i}', tuple(BCK[i]), f'link{i + 1}')
 for i in (4, 5, 6): w.seg(f'link{i}', tuple(FRT[i]), f'link{i - 1}')
 w.seg('head', tuple(FRT[0]), 'link0').seg('feetF', tuple(FRT[0]), 'link0').seg('feetB', tuple(BCK[6]), 'link6').seg2('pen', (.9, FRT[0].y + 3.4, FRT[0].z - .9), 'head')
-RULE, EDGE = _t('#d08c0c', '#ffe04c', .34), _t('#9c5c08', '#e8a824')
+RULE, EDGE = _t('#c88008', '#ffcc2c', .34), _t('#9c5c08', '#e8a824')
 for i in range(7):
     m = rot(TH[i], 0, 0); c = MID[i]; W = lambda x, y, z, c=c, m=m: c + m @ Vector((x, y, z)); sg = f'link{i}'
     w.add(sg, box(tuple(c), (WD, .56, LK * .97), RULE, m, .1), 'c'); w.add(sg, box(tuple(W(0, -.3, 0)), (WD * .94, .1, LK * .9), EDGE, m))
@@ -66,7 +66,7 @@ for q, sg in ((1, 'R'), (-1, 'L')): # spectacles, or it would be out by a hair
     b, e = Vector(HP(q * .75, 1.45, -.1)), Vector(HP(q * 1.9, 4.6, -.6)); w.segs['pen' + sg]['pivot'] = tuple(b); d = (e - b).normalized(); mm = turn_to(d); col = SKYB if q > 0 else SIGN # a carpenter's pencil for each hand it does not have
     w.add('pen' + sg, lathe([(.27, 0), (.27, 2.5)], col, 6, tuple(b), mm, 20)); w.add('pen' + sg, lathe([(.27, 2.5), (.1, 3.1), (.02, 3.1)], PINE, 6, tuple(b), mm, 20)); w.add('pen' + sg, lathe([(.1, 3.08), (.02, 3.35)], INKD, 6, tuple(b), mm, 20)); w.add('pen' + sg, lathe([(.3, -.1), (.3, .3), (.02, .3)], BRASS, 6, tuple(b), mm, 20))
 w.add('head', tube([HP(-.24, .5, -1.62), HP(0, .62, -1.7), HP(.24, .5, -1.62)], [.1, .1, .1], SIGN, 5, 4)); w.add('head', tube([HP(-.62, -.62, -1.72), HP(0, -.92, -1.9), HP(.62, -.62, -1.72)], [.05, .11, .05], INKD, 5, 7))
-resize(w, list(w.order), 1.2, (0, 0, 0), (0, 0, 0)); out['Inchworm'] = w
+matte(w, (RULE, EDGE)); resize(w, list(w.order), 1.2, (0, 0, 0), (0, 0, 0)); out['Inchworm'] = w
 
 # ------------------------------------------------------------------ Mixed Feelings: laughs, cries and rages in turn. What comes out is always concrete
 c = Asset('MixedFeelings').seg('frame', (0, 2.6, .6)).seg('drum', (0, 7.2, 0), 'frame').seg('slop', (0, 11.4, 0), 'drum').seg('wheels', (0, 2.4, 1.6)).seg('caster', (0, 1.2, -4.0)).seg('crank', (-6.2, 7.2, .2), 'frame')
@@ -100,5 +100,5 @@ for q in (1, -1):
     for k in range(5): a = k / 5 * math.tau; c.add('wheels', ball((q * 5.38, 2.4 + math.cos(a) * 1.05, 1.6 + math.sin(a) * 1.05), .2, TARL, None, 1))
 c.add('caster', lathe([(.02, -.5), (.6, -.5), (1.05, -.45), (1.2, -.2), (1.2, .2), (1.05, .45), (.6, .5), (.02, .5)], TAR, 14, (0, 1.2, -4.0), rot(0, 0, 90), 30)); [c.add('caster', ball((q * .5, 1.2, -4.0), (.14, .5, .5), CREAM, None, 1)) for q in (1, -1)]; [c.add('frame', box((q * .78, 1.8, -4.0), (.2, 1.6, .8), TEALD)) for q in (1, -1)]
 c.add('crank', ring(1.5, .2, SIGN, (-6.5, 7.2, 0), rot(0, 0, 90), 20, 5), 'c'); [c.add('crank', strut((-6.5, 7.2, 0), (-6.5, 7.2 + math.cos(a) * 1.5, math.sin(a) * 1.5), .22, SIGN)) for a in (0, 2.094, 4.189)]; c.add('crank', rod((-6.5, 8.7, 0), (-7.6, 8.7, 0), .26, TAR, 7))
-out['MixedFeelings'] = c
+matte(c, (JOY, SAD, RAGE)); out['MixedFeelings'] = c
 finish(out, dict(JackHamster=12.5, Inchworm=25, MixedFeelings=15.5), sys.argv, BG)

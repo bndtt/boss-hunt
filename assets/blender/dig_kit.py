@@ -152,3 +152,10 @@ def headlamp(at, r, m=None, col=TARL, glow=LAMPW, brow=None, deep=1.0):
 def tooth(at, w, L, m=None, col=STEEL):
     """A digging tooth along m's -z."""
     at, m = Vector(at), m or Matrix.Identity(3); V = lambda x, y, z: at + m @ Vector((x * w / 2, y * w / 2, -z * L)); A_, B_ = [V(-1, -.7, 0), V(1, -.7, 0), V(1, .7, 0), V(-1, .7, 0)], [V(-.72, -.12, 1), V(.72, -.12, 1), V(.72, .12, 1), V(-.72, .12, 1)]; return _shape(outward([A_, B_] + [[A_[i - 1], A_[i], B_[i], B_[i - 1]] for i in range(4)], at + m @ Vector((0, 0, -L * .45))), col)
+def matte(a, extra=()):
+    """Takes the shine off everything painted: gloss turns yellow to peach and orange to salmon in the sun of this region. Glass, chrome and eyes keep it. Before resize()."""
+    P = {MACH, MACHD, MACHL, ORNG, ORNGD, SIGN, SKYB, SKYD, TEAL, TEALD, LIME, LIMED, PINK, PLUM, *extra}
+    for g in a.segs.values():
+        c = g['mats'].pop('c', []); keep = [s for s in c if s.color not in P and s.color.__name__ != 'color']; g['mats'].setdefault('m', []).extend(s for s in c if s not in keep)
+        if keep: g['mats']['c'] = keep
+        if not g['mats']['m']: del g['mats']['m']

@@ -52,7 +52,7 @@ for i in range(17):
     for j in range(14): a = j / 14 * math.tau; k = (1 - abs(u) ** 3.2 * .62); r.append(Vector((u * 4.6 * (1 + .05 * math.cos(2 * a)), 8.35 + math.sin(a) * 1.05 * k - .35 * (1 - u * u), -11.5 + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * 2.5 * (.93 + .07 * abs(u)))))
     PG.append(r)
 for c in (0, 1): z.add('blade', surf([f for i in range(c, 16, 2) for f in outward([[PG[i][j], PG[i][(j + 1) % 14], PG[i + 1][(j + 1) % 14], PG[i + 1][j]] for j in range(14)], (PG[i][0] + PG[i][7]) / 2)] + (outward([PG[0]], (0, 8, -11.5)) if not c else outward([PG[16]], (0, 8, -11.5))), (PLW, PLB)[c], 60))
-out['Bulldozer'] = z
+matte(z); out['Bulldozer'] = z
 
 # ------------------------------------------------------------------ Crane Fly: all legs and no hurry. What it lifts, it lifts whether or not it is occupied
 NETC = _t('#e0641c', '#ff9040'); f = Asset('CraneFly').seg('body', (0, 19.6, 0)).seg('head', (0, 18.8, -3.0), 'body').seg2('ant', (.9, 20.2, -5.8), 'head').seg('abdomen', (0, 19.8, 2.6), 'body').seg2('wing', (1.8, 21.0, .8), 'body').seg2('halter', (2.2, 19.6, 2.4), 'body').seg('cable', (0, 22.4, -10.2), 'body').seg('load', (0, 13.0, -10.2), 'cable').seg('door', (1.9, 6.0, -12.5), 'load').seg('paper', (-1.2, 3.8, -12.3), 'load')
@@ -97,7 +97,7 @@ DZ = -12.42; f.add('door', box((0, 5.75, DZ), (3.7, 6.6, .34), LOL, None, .1), '
 MN = [(math.cos(a) * .85, math.sin(a) * .85) for a in [math.radians(60 + i * 24) for i in range(11)]] + [(math.cos(a) * .62 + .42, math.sin(a) * .7) for a in [math.radians(280 - i * 25) for i in range(9)]]; f.add('door', _shape(outward([[Vector((-(x), 7.4 + y, DZ - .2)) for x, y in q_] for q_ in [[MN[i], MN[i + 1], MN[19 - i - 1] if 19 - i - 1 > i + 1 else MN[i + 1], MN[19 - i]] for i in range(9)]], (0, 7, 50)), CREAM))
 f.add('door', box((-1.35, 5.6, DZ - .3), (.36, .9, .3), STEEL), 'c'); f.add('door', box((-1.3, 6.45, DZ - .2), (.5, .3, .1), SIGN)) # engaged
 f.add('paper', strip([(-1.3, 4.2, -12.5), (-1.55, 3.0, -12.9), (-1.5, 1.6, -12.75), (-1.75, .6, -13.4), (-1.5, .1, -14.6)], [.95] * 3, .08, CREAM, (1, 0, .1), 12))
-resize(f, ['head', 'antR', 'antL'], 1.38, (0, 19.0, -3.0), (0, 19.2, -3.4)); out['CraneFly'] = f
+matte(f, (LO, LOL)); resize(f, ['head', 'antR', 'antL'], 1.38, (0, 19.0, -3.0), (0, 19.2, -3.4)); out['CraneFly'] = f
 _b = pathlib.Path(__file__).parent / 'creatures_dig_boss.py'
 if _b.exists(): exec(compile(_b.read_text(), 'creatures_dig_boss.py', 'exec'))
 finish(out, dict(Bulldozer=20, CraneFly=30, HydraulicHydra=72), sys.argv, BG)

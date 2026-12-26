@@ -69,4 +69,4 @@ for q, sg, col in ((1, 'R', LIME), (-1, 'L', PINK)):
     BK = [(3.4, 5.2), (-1.0, 8.6), (-5.4, 7.2), (-7.4, 3.6), (-6.2, .9), (-2.6, .5)]; PB = catmull([(a, b, 0) for a, b in BK], 12); W = 11.5; o = [(strip([(0, b, a) for a, b in BK], [W] * 6, 1.1, col, (1, 0, 0), 12, 50), 'c'), (strip([(0, b * .9 + .3, a * .84 + .3) for a, b in BK], [W * .9] * 6, .3, BUCK, (1, 0, 0), 9, 50), 'm')] + [(plate([(p.x, p.y) for p in PB] + [(1.0, 1.8), (3.0, 3.4)], .9, col, YZ, (e * W * .5, 0, 0)), 'c') for e in (1, -1)]
     o += [(tooth(((i - 1.5) * W / 3.6, 1.1, -3.0), 1.9, 3.8, rot(0, 180, 0) @ rot(-14, 0, 0)), 'c') for i in range(4)] + [t for e in (1, -1) for t in headlamp((e * W * .27, 8.1, -5.6), 1.7, rot(14, -e * 6, 0), TARL, LAMPW, e * 16, 1.3)]
     put(y, 'shin' + sg, place(o, (FT.x, 0, FT.z), rot(0, -q * 8, 0))); put(y, 'shin' + sg, pin(tuple(FT + Vector((0, .3, 0))), 1.6, 6.0, TARL, Mx))
-resize(y, list(y.order), .95, (0, 0, 0), (0, 0, 0)); print('track pitch', PITCH * .95, TRACK); out['HydraulicHydra'] = y
+matte(y, (MACH,)); resize(y, list(y.order), .95, (0, 0, 0), (0, 0, 0)); print('track pitch', PITCH * .95, TRACK); out['HydraulicHydra'] = y
