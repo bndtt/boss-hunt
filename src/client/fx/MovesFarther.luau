@@ -457,7 +457,8 @@ return function(kit: any): { [string]: Move }
 			local offer = if round > 0.3 and round < 0.72 then math.clamp(math.min(round - 0.3, 0.72 - round) * 11, 0, 1) else 0
 			offer = offer * offer * (3 - 2 * offer) * calm
 			local doubt = offer * sin(t * 2.1)
-			local drum = (if round > 0.74 or round < 0.26 then 1 else 0.25) * calm
+			-- the fingers calm down while the hand is out, and only little by little
+			local drum = (1 - 0.75 * math.clamp(math.min(round - 0.24, 0.76 - round) * 11, 0, 1)) * calm
 			p.chair = T(0, sin(t * 0.7) * 0.12 * calm, 0) * A(w * sin(g * 2) * 1.6 + sin(t * 0.7) * 0.5 * calm, w * sin(g) * 3, w * sin(g) * 3.4)
 			p.coat = T(0, sin(t * 0.9) * 0.18, 0) * A(-offer * 5 + sin(t * 0.9) * 0.9 - w * (3 + sin(g * 2 - 0.6) * 2), offer * -6 + sin(t * 0.4) * 3 * calm, -w * sin(g - 0.4) * 3)
 			p.collar = T(0, 0, -offer * 0.7) * A(-offer * 9 + sin(t * 0.9 - 0.5) * 1.6 + w * sin(g * 2 - 0.9) * 2, offer * -9 + sin(t * 0.33) * 13 * calm * (1 - offer), sin(t * 0.5) * 5 * calm + doubt * 2 - w * sin(g - 0.7) * 3)
