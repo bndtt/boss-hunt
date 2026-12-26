@@ -147,6 +147,12 @@ local Config = {
 		{ id = "LevelCroc", name = "Level Croc", hp = 1.23e47, absorb = 2.3e38, gold = 1.77e17 },
 		{ id = "RushHour", name = "Rush Hour", hp = 2.8e47, absorb = 9.7e38, gold = 2.3e17 },
 		{ id = "IronHorse", name = "The Iron Horse", hp = 7.6e47, absorb = 2.3e39, gold = 3.5e17 },
+		{ id = "Tarsier", name = "Sleepless Tarsier", hp = 1.06e48, absorb = 2.4e39, gold = 4.5e17 },
+		{ id = "Toucant", name = "Toucan't", hp = 2.9e48, absorb = 4e39, gold = 5.9e17 },
+		{ id = "Seedcopter", name = "Seedcopter", hp = 6.3e48, absorb = 6.4e39, gold = 7.7e17 },
+		{ id = "TouchUp", name = "Touch-Up Chameleon", hp = 1.17e49, absorb = 1.02e40, gold = 1e18 },
+		{ id = "Rosette", name = "Rosette Panther", hp = 2.7e49, absorb = 4.3e40, gold = 1.3e18 },
+		{ id = "LongNap", name = "The Hundred-Year Nap", hp = 7.3e49, absorb = 1.03e41, gold = 1.95e18 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -295,6 +301,12 @@ local Config = {
 			power = 2.1e38,
 			species = { "Baggage", "Punchpecker", "PorterCamel", "LevelCroc", "RushHour" },
 			boss = "IronHorse",
+		},
+		{
+			id = "Canopy",
+			power = 9e39,
+			species = { "Tarsier", "Toucant", "Seedcopter", "TouchUp", "Rosette" },
+			boss = "LongNap",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

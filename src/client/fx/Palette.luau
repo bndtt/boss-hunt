@@ -159,5 +159,11 @@ Palette.soul = {
 	LevelCroc = { asset = "SoulWhistle", scale = 0.8, sway = true },
 	RushHour = { asset = "SoulWhistle", scale = 0.8, sway = true },
 	IronHorse = { asset = "SoulBoiler", scale = 0.72, sway = true },
+	Tarsier = { asset = "SoulRaindrop", scale = 0.8, sway = true },
+	Toucant = { asset = "SoulRaindrop", scale = 0.8, sway = true },
+	Seedcopter = { asset = "SoulRaindrop", scale = 0.8, sway = true },
+	TouchUp = { asset = "SoulRaindrop", scale = 0.8, sway = true },
+	Rosette = { asset = "SoulRaindrop", scale = 0.8, sway = true },
+	LongNap = { asset = "SoulCocoaPod", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
