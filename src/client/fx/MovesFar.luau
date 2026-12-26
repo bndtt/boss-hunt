@@ -732,7 +732,7 @@ return function(kit: any): { [string]: Move }
 			p.broom = A(-w * 7 + sin(t * 1.1) * 3 * calm + sin(t * 9) * 0.6 * w, sin(t * 0.6) * 9 * calm, sin(t * 0.9) * 5 + w * sin(g) * 9)
 			p.straw = A(sin(t * 6) * 3 * (0.4 + w), sin(t * 4.3) * 5 * (0.4 + w), 0)
 			p.body = A(w * 6 - sin(t * 1.1) * 2 * calm, 0, -sin(t * 0.9) * 4 - w * sin(g) * 7)
-			p.head = A(sin(t * 1.0) * 3 - w * 2, back * 48 + sin(t * 0.7) * 12 * calm * (1 - back), sin(t * 0.8) * 4 - back * 6)
+			p.head = A(sin(t * 1.0) * 3 - w * 2, back * 44 + sin(t * 0.7) * 12 * calm * (1 - back), sin(t * 0.8) * 4 - back * 6)
 			local flick = math.max(0, sin(t * 1.6)) ^ 10
 			p.earR, p.earL = A(0, 0, -flick * 18), A(0, 0, math.max(0, sin(t * 1.3 + 2)) ^ 10 * 18)
 			p.hat = A(sin(t * 1.0 - 0.6) * 3 + w * 5, 0, sin(t * 0.8 - 0.6) * 4)

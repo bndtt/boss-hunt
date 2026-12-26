@@ -163,6 +163,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	CarouselHare = { height = 24.2, radius = 3.6, long = 22, burst = Color3.fromRGB(255, 220, 160) },
 	FirehoopLion = { height = 23.6, radius = 5.2, long = 26, span = 9.8, burst = Color3.fromRGB(255, 150, 60) },
 	BigTop = { height = 62, radius = 25, span = 38, burst = Color3.fromRGB(255, 110, 90) },
+	Potsnapper = { height = 8.6, radius = 4.6, span = 6.4, burst = Color3.fromRGB(255, 206, 140) },
+	ChopstickInsect = { height = 13, radius = 5, long = 24, span = 8.5, burst = Color3.fromRGB(255, 130, 90) },
+	SunnySideUp = { height = 18.6, radius = 5, span = 8.4, burst = Color3.fromRGB(255, 196, 60) },
+	DimSumo = { height = 21, radius = 5.6, span = 8.9, burst = Color3.fromRGB(255, 236, 206) },
+	Yakitori = { height = 25, radius = 6, long = 30, span = 13.5, burst = Color3.fromRGB(255, 150, 60) },
+	NoodleDoo = { height = 63, radius = 19, long = 71, span = 37, burst = Color3.fromRGB(255, 220, 120) },
 }
 Creatures.info = INFO
 
@@ -340,6 +346,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	CarouselHare = { stride = 18 },
 	FirehoopLion = { leg = 9.2, swing = 17 },
 	BigTop = { stride = 34 },
+	Potsnapper = { stride = 9 },
+	ChopstickInsect = { leg = 7.4, swing = 15 },
+	SunnySideUp = { stride = 16 },
+	DimSumo = { leg = 5.8, swing = 18 },
+	Yakitori = { leg = 8.4, swing = 17 },
+	NoodleDoo = { leg = 22.5, swing = 12, bend = -1 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
@@ -1817,9 +1829,11 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		return 0, 0
 	end,
 }
--- the regions from the Storm Isles on have a file of their own: a test hands every file over as one argument, 128 KB at most
-for name, move in require(script.Parent.MovesFar)({ A = A, T = T, legs = legs, crawl = crawl, sweep = sweep, raised = raised, gait = GAIT, HOP = HOP }) do
-	MOVES[name] = move
+-- the regions from the Storm Isles and from Simmerwater on have files of their own: a test hands every file over as one argument, 128 KB at most
+for _, file in { script.Parent.MovesFar, script.Parent.MovesFarther } do
+	for name, move in require(file)({ A = A, T = T, legs = legs, crawl = crawl, sweep = sweep, raised = raised, gait = GAIT, HOP = HOP }) do
+		MOVES[name] = move
+	end
 end
 
 local Creature = {}
