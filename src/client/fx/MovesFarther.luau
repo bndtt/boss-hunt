@@ -350,11 +350,11 @@ return function(kit: any): { [string]: Move }
 				return x * x * (3 - 2 * x)
 			end
 			for i, name in { "A", "B", "C", "D", "E", "F", "G", "H", "I" } do
-				local fall = smooth((round - 0.39 - i * 0.014) / 0.06) * (1 - smooth((round - 0.66 - (9 - i) * 0.02) / 0.08))
+				local fall = smooth((round - 0.39 - i * 0.014) / 0.08) * (1 - smooth((round - 0.66 - (9 - i) * 0.02) / 0.11))
 				local step = g - i * 0.8
 				local hop = math.max(0, sin(step))
 				p["tile" .. name] = T(0, hop * w * 1.2, -cos(step) * w * 0.7)
-					* A(fall * 51 * calm + (if i == 1 then totter * calm else 0) - w * 4 + cos(step) * w * 11, sin(t * 0.8 - i * 0.55) * 3 * calm * (1 - fall) + sin(step * 0.5) * w * 7, sin(t * 0.7 - i * 0.7) * 1.2 * calm + sin(step * 0.5 + 0.6) * w * 5)
+					* A(fall * 44 * calm + (if i == 1 then totter * calm else 0) - w * 4 + cos(step) * w * 11, sin(t * 0.8 - i * 0.55) * 3 * calm * (1 - fall) + sin(step * 0.5) * w * 7, sin(t * 0.7 - i * 0.7) * 1.2 * calm + sin(step * 0.5 + 0.6) * w * 5)
 			end
 			local alarm = (if round > 0.26 and round < 0.72 then math.min(1, (round - 0.26) * 14, (0.72 - round) * 14) else 0) * calm
 			local frown = math.max(0, sin(t * 0.9)) ^ 6
