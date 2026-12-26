@@ -5,7 +5,7 @@ How regions 6 to 21 were made on 2026-12-25, one after the other. **Keep to the 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
 ## Order of work
-1. **Worktree:** `git worktree add .tmp/wt/<name> -b <name> main`, and work only there. Rojo sends every file of the main folder to Studio at once.
+1. **Worktree:** reuse `.tmp/wt/worlds` while it is clean and equal to `main` (otherwise `git worktree add .tmp/wt/<name> -b <name> main`), and work only there. Rojo sends every file of the main folder to Studio at once.
 2. **Theme:** another palette, time of day and skyline than its neighbours. Six creatures with six different silhouettes and ways of moving (walks, crawls, hops, floats, rolls, flies). One idea per creature that fits in a sentence.
 3. **Creatures:** `assets/blender/creatures_<theme>1.py` (the first three) and `2.py` (the two strongest and the boss). `sh tools/blender.sh creatures_<theme>1.py -- look back Name` only draws, without `look` it exports. Look at every picture; `sh tools/closeup.sh out.png <file> <Name> "x y z  x y z" ...` shows a face large.
 4. **Walks:** `src/client/fx/Creatures.luau`: one line each in `INFO` and `GAIT`; one function each in `src/client/fx/MovesFar.luau`. Then `python3 tools/soles.py`, `sh tests/walk.sh` three times (it starts at random moments), and pictures of the walk: `sh tests/strips.sh all > .tmp/poses.txt; python3 tools/walkstrips.py .tmp/poses.txt Name ...` → `assets/preview/walk/`.
@@ -13,8 +13,8 @@ A region = 5 creatures and a boss with walks, one shared soul and one boss soul,
 6. **Scenery and gate:** `assets/blender/scenery_<theme>.py`, with `region_kit` for stairs, sockets and pictures. Pieces: 2 tall, 3 to 4 low and 2 big per step, two cliffs, ledge, lamp, 2 to 3 far pieces, one great building for `behind`, and the gate.
 7. **Data:** `src/client/fx/regions/<Id>.luau` (look, light), `src/shared/regions/<Id>.luau` (ground), and once `python3 tools/region_add.py <Id> <SharedSoul> <BossSoul> "Id=Name" x6`: that writes the numbers below into `Config.luau` and the souls into `Palette.luau`. **Don't touch `OPEN`.**
 8. **Check:** `sh tools/region_build.sh <Id> <theme> [night]`, `python3 tools/region_cost.py`, `sh tests/all.sh`.
-9. **Commit, then in the main folder** `git merge --ff-only <name>`. Rojo passes it on.
-10. **Studio:** from the main folder, with Studio in Edit mode: `sh tools/region_studio.sh <n> .tmp/x.png` (all steps, gate, boss from two sides; about two minutes). Studio decides about light: try moods live with `tools/region_mood.py` while Play runs. The first photo of a run often still has the light of the region before, and `step1` looks past the houses of the region before.
+9. **Commit, then** `git -C ../../.. merge --ff-only worlds` from the worktree. Rojo passes it on.
+10. **Studio:** also from the worktree, with Studio in Edit mode: `sh tools/region_studio.sh <n> .tmp/x.png` (all steps, gate, boss from two sides; about two minutes). Studio decides about light: try moods live with `tools/region_mood.py` while Play runs. The first photo of a run often still has the light of the region before, and `step1` looks past the houses of the region before.
 11. **Notes:** `GAME_STATE.md`, `docs/CONTRACT.md` (ids), `HANDOFF.md`, wiki `boss-hunt-design` and `boss-hunt-ideas`.
 
 ## Sizes
@@ -31,7 +31,7 @@ Steps from one creature to the next, starting at the boss before. Not simulated;
 | absorb x | 1.05 | 1.65 | 1.6 | 1.6 | 4.2 | 2.4 |
 | gold x | 1.3 | 1.3 | 1.3 | 1.3 | 1.3 | 1.5 |
 
-Power lock: x43 the region before. Number names go up to Qid (`ui/Format.luau`), which lasts until about region 25.
+Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.luau`). Health grows about 95 times per region: the boss of region 24 has about 73 Qid, **the one of region 25 about 7,000, so add `"Sxd"` to `SUFFIXES` with that region**.
 
 ## Traps
 - **Haze does nothing without a Sky object** (Roblox ignores the whole Atmosphere). So `air`, `decay`, `haze` and `density` only work in a region whose mood has `sky = "paper"` (plain white) or `"day"` (the usual blue). Every other region was made to look right with perfectly clear air: in the Forest haze would even hide the palace on the summit. **Real fog = `"paper"` with a mid-grey `air` (166, 176, 182), haze 4, density 0.42** (Storm Isles); with `"day"` the same fog turns blue and looks like Underwater.
@@ -56,7 +56,7 @@ Power lock: x43 the region before. Number names go up to Qid (`ui/Format.luau`),
 - Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
 - Pieces along the road are seen from +z: a face on a lamp or stair post needs a half turn.
 - Chinese and Japanese folklore is fine. **No figures of a living religion, no totem poles, no sun with rays, no blood.** All designs original.
-
+- **Room in the source files:** the tests hand every file over as one argument, 128 KB at most. `MovesFar.luau` has 72 KB and grows about 8 KB a region: from about region 28 on the walks need a third file, hooked in at the end of `MOVES` in `Creatures.luau` like `MovesFar`. All files together have room for some twenty more regions.
 - **`base` in `INFO` is a scale, not a height above the ground:** 3.4 made a flying cat 3.4 times as large.
 - **Never write `t * (something with w)`:** the angle jumps as soon as it starts walking. Keep the speed fixed and change only the size of the movement.
 - **The scenery file may take about 1,250 KB** (nine files). A painted ring on a pot costs 8 triangles per side, a bevelled box 44 instead of 12: give small and repeated things neither.

@@ -1,20 +1,33 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 22:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 22:15. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
-**Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
+**Build region 22, then keep going: more worlds, more creatures.** Artemis, 2026-12-25, after the report on regions 18 to 21: "keep going with more regions and mobs". Names and looks are yours ("surprise me"), so don't ask, build. Finish one region before the next, keep them locked, **no new mechanics and no new weapons**. Artemis playtests later.
 
-- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Sixteen regions were made with it, about 30 minutes each.
-- **Region 21, Gleamdeep, is the last one. Region 22 has not been started.** Neighbours should differ in light: 19 is burnt orange dusk, 20 a pale jade morning, 21 a dark cave. Not used yet: rain, a rainforest, a railway, origami, a circus.
-- After each region: commit, fast-forward `main`, look at it in Studio, update this file and `GAME_STATE.md`, and show Artemis the Studio photos.
+**Start here**
+1. Read `docs/new_region.md`: the whole recipe with sizes, numbers and traps. Then read the files of one finished region: `gleam_kit.py`, `creatures_gleam1.py`, `creatures_gleam2.py`, `souls_gleam.py`, `scenery_gleam.py` in `assets/blender/`, the last functions in `src/client/fx/MovesFar.luau`, and `Gleam.luau` in both `regions` folders. That is all you need to know.
+2. Work in the worktree `.tmp/wt/worlds` (branch `worlds`, clean, equal to `main`). Begin every command with `cd` to it: the shell sometimes wakes up in another folder.
+3. Order that worked, about 30 minutes a region: kit and three creatures → look → two strongest and the boss → look → walks and `walk.sh` → souls → scenery and gate in one file → look → data, `region_add.py`, weigh → all tests → commit → `git -C ../../.. merge --ff-only worlds` → `region_studio.sh` → fix the light → notes.
+4. Studio must say `Mode: Edit` (`python3 tools/studio.py info`) before you photograph. If Artemis is playing, wait or go on in Blender.
+5. After each region: commit, `GAME_STATE.md`, `docs/CONTRACT.md`, the table below, the wiki, and show Artemis the photo with one line per creature.
+
+**Ideas for the next ones, not discussed with Artemis; change or drop them freely.** Neighbours should differ in light: 19 is burnt orange dusk, 20 a pale jade morning, 21 a dark cave.
+| | Idea | Creatures | Boss |
+|---|---|---|---|
+| 22 | **Origami islands**, windy and bright, everything folded from patterned paper (low poly is made for it; keep away from the Ink Scroll's black and white) | fortune-teller frog that bites, paper-plane swift, paper-chain centipede, box armadillo that folds flat, thousand-crane stag | a pop-up book that opens into a dragon |
+| 23 | **The last stop**, a railway station in a desert of stars, lit carriage windows | suitcase crab, ticket-punch bird, luggage-trolley hound, sleeping-car caterpillar, a station clock that runs on its hands | the last train, a locomotive that swallowed its own track |
+| 24 | **Rainforest canopy**, wet green noon, giant leaves, orchids | poison frog painted like a warning sign, leaf chameleon, seed-pod monkey, bromeliad jaguar, sloth with a garden on its back | a tree that has been a giant sloth all along |
+| 25 | **The big top**, a circus at night under strings of lamps (not neon, that is the Arcade) | popcorn hedgehog, unicycle seal, cannonball badger, trapeze gibbon, lion that tames people | the tent itself, walking on its ropes |
+
+**Seen often already,** so think twice: tall wading birds, turtles and crabs, snakes, knights and samurai, golems, things in a top hat, ghosts.
 
 ## Right now
 **The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Sixteen more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley, Gleamdeep** (96 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Until the playtest and the ChatGPT talk: only regions and creatures, no new mechanics** (Artemis, 2026-12-25). Names and looks are the agent's choice; weapons for the new regions come later, after Artemis' feedback on the current ones.
-- **Merge in a separate folder.** Rojo sends every file in `src` to Studio at once, conflict markers included. Use a worktree under `.tmp/wt` (the last one is `worlds`, equal to `main`) and fast-forward `main` when the tests pass. The other worktrees in `.tmp/wt` belong to finished helpers and are all merged; they can go (`git worktree remove`), about 2.9 GB.
+- **Merge in a separate folder.** Rojo sends every file in `src` to Studio at once, conflict markers included. Use a worktree under `.tmp/wt` (the last one is `worlds`, equal to `main`) and fast-forward `main` when the tests pass. The other worktrees in `.tmp/wt` belong to finished helpers and are all merged; they can go (`git worktree remove`), about 3.3 GB.
 - **Git:** private GitHub repository `bndtt/boss-hunt` (remote `origin`), first pushed 2026-12-25 at Artemis' request so ChatGPT can read `GAME_STATE.md`. Only `main` is pushed. Artemis says when to push, at the end of each session.
 - **Mouse stuck on one side of Studio?** Close and reopen Studio (`tools/reopen.sh`, with Artemis' OK), then Artemis reconnects Rojo. That fixed it on 2026-12-25.
 - **Mouse and keyboard:** ask Artemis before using them.
@@ -94,7 +107,7 @@ Updated 2026-12-25, 22:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - `Save.VERSION` is 2 once a save holds attachments or daily tasks. Older code refuses newer saves.
 
 ## Next steps, in order
-1. **Go on with new regions for as long as Artemis hasn't playtested** (see "Your job now").
+1. **Go on with new regions, starting with 22, for as long as Artemis hasn't playtested** (see "Your job now").
 2. Artemis' playtest feedback, and the brief from ChatGPT. Both go before new regions as soon as they arrive.
 3. Longer regions, together with the new things to do.
 4. The list under "Not checked yet".
