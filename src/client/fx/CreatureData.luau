@@ -180,7 +180,7 @@ local info: Rows = {
 	Inchworm = { height = 12, radius = 4, long = 34, burst = Color3.fromRGB(255, 220, 70) },
 	MixedFeelings = { height = 15.5, radius = 5.2, span = 7.6, burst = Color3.fromRGB(110, 200, 255) },
 	Bulldozer = { height = 17.5, radius = 6, long = 25, span = 9.3, burst = Color3.fromRGB(255, 140, 60) },
-	CraneFly = { height = 28.7, radius = 7, long = 32, span = 16.8, base = 0.85, burst = Color3.fromRGB(255, 96, 80) },
+	CraneFly = { height = 28.7, radius = 7, long = 32, span = 16.8, base = 0.9, burst = Color3.fromRGB(255, 96, 80) },
 	HydraulicHydra = { height = 63, radius = 18, long = 61, span = 42, burst = Color3.fromRGB(255, 206, 60) },
 }
 local gait: Rows = {

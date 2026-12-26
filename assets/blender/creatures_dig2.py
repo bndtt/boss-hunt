@@ -84,7 +84,7 @@ for q, sg in ((1, 'R'), (-1, 'L')):
         def banded(sgm, P, r0, r1, n, odd=0): # red and white, as everything is that low aircraft might meet
             C_ = catmull(P, n)
             for i in range(n): f.add(sgm, tube([C_[i], C_[i + 1]], [r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n], (SIGN, CREAM)[(i + odd) % 2], 6, 1, 1, V3))
-        banded('hip' + nm + sg, [b, (b + k) / 2 + Vector((0, 1.2, 0)), k], .5, .42, 4); f.add('knee' + nm + sg, ball(tuple(k), .62, MACH, None, 1), 'c'); banded('knee' + nm + sg, [k, (k + an) / 2 + Vector((q * .5, 0, 0)), an, to], .4, .24, 7, 1); f.add('knee' + nm + sg, ball(tuple(to), (.5, .34, .6), TAR, None, 1))
+        banded('hip' + nm + sg, [b, (b + k) / 2 + Vector((0, 1.2, 0)), k], .64, .54, 4); f.add('knee' + nm + sg, ball(tuple(k), .8, MACH, None, 1), 'c'); banded('knee' + nm + sg, [k, (k + an) / 2 + Vector((q * .5, 0, 0)), an, to], .52, .34, 7, 1); f.add('knee' + nm + sg, ball(tuple(to), (.62, .4, .72), TAR, None, 1))
 f.add('head', tube([(0, 17.0, -5.6), (0, 16.0, -6.4), (0, 14.9, -6.3)], [.42, .3, .36], TARL, 7, 5, 1, (1, 0, 0)))
 # the hook, and what hangs on it
 TX = Vector((0, 22.5, -10.2)); f.add('cable', box(tuple(TX), (2.3, .7, 1.8), SIGN, None, .1), 'c'); [f.add('cable', strut(TX + Vector((q * .55, 0, 0)), (q * .4, 14.4, -10.2), .13, TARL)) for q in (1, -1)]

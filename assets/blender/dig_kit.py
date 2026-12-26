@@ -7,7 +7,7 @@ from weather_kit import puffs, drop
 from world_kit import Limb, tree_of, Look, paint, stroke
 V3 = (0, 0, 1)
 MACH, MACHD, MACHL = _t('#c07408', '#ffcf34'), _t('#8c4c08', '#dc9a1c'), _t('#dc9c30', '#ffe680')
-ORNG, ORNGD, SIGN = _t('#b03c0c', '#ff8c34'), _t('#742408', '#cc5a1c'), _t('#9c1828', '#f8584c')
+ORNG, ORNGD, SIGN = _t('#a43204', '#f8781c'), _t('#702004', '#c4500c'), _t('#9c1828', '#f8584c')
 SKYB, SKYD, TEAL, TEALD = _t('#1660a8', '#68c0f8'), _t('#103c74', '#3480c8'), _t('#0c6c74', '#48ccc0'), _t('#084450', '#1c8890')
 LIME, LIMED, PINK, PLUM = _t('#56880c', '#c4e044'), _t('#345c10', '#80ac28'), _t('#b02c68', '#ff84b0'), _t('#54307c', '#a878dc')
 CREAM, CREAMD, CONC, CONCD = _t('#c4a888', '#fff0d6'), _t('#9c7c64', '#dcc4a4'), _t('#6c84a4', '#c0d0e4'), _t('#465c80', '#8ca4c4')
