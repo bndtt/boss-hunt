@@ -1,4 +1,5 @@
 """The Hydraulic Hydra: rules the Big Dig. Take one arm off it and it orders two. Run from creatures_dig2.py."""
+MACH = _t('#b46804', '#f4b81c') # a third darker than the other yellow: nothing else here stands so much in the sun
 y = Asset('HydraulicHydra'); BUCK, GUM, TNG = _t('#4c1420', '#8c2c38'), _t('#5c1828', '#a83c48'), _t('#b83460', '#ff7ca0')
 PITCH = tracks(y, 'track', [14.6], 5.3, -9.5, 12.5, 4.6, 8.2, 10, TAR, TARL, ORNG, MACH, None)
 y.seg('base', (0, 6, 1.5)).seg('house', (0, 10.5, 2.0), 'base').seg('tail', (0, 13.5, 15), 'house')

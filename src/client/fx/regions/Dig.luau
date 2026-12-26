@@ -22,7 +22,7 @@ return {
 		"hookL", "farcrane", "farcraneR", "fartower", "farsilo", "truck", "cliffS", "cliffT",
 	},
 	stairs = "stairs",
-	behind = { seg = "truck", back = 208, up = -1, scale = 1.3 },
+	behind = { seg = "truck", back = 208, up = -1, scale = 1.45 },
 	gate = { asset = "DigGate", lit = rgb(255, 226, 130) },
-	mood = { sky = "paper", ambient = rgb(162, 156, 150), outdoor = rgb(170, 168, 164), air = rgb(92, 164, 232), decay = rgb(255, 220, 176), haze = 2.4, density = 0.27, clock = 9.4, brightness = 1.3 },
+	mood = { sky = "paper", ambient = rgb(152, 146, 138), outdoor = rgb(162, 158, 152), air = rgb(60, 144, 236), decay = rgb(196, 222, 250), haze = 2.4, density = 0.26, clock = 10.2, brightness = 1.15 },
 }
