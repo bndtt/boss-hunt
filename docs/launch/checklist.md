@@ -31,6 +31,7 @@ The wiki said both 100 and 500 engaged players. **The current number is 100.** I
 - [ ] **Saving works** (part 4). Without it, everyone loses everything when a server closes.
 - [ ] A complete play from the first Jelly Spirit to the Volcano Dragon without errors.
 - [ ] Unfinished things stay off: Underwater and Heavenly Palace, weapon attachments, daily tasks.
+- [ ] **The locked regions are not in the published file.** 34 regions (6 to 39) are built and locked. While they are in the place file it has 80.1 MB, and Roblox publishes places up to 100 MB; players would not download them (`Locked.server.luau` removes them when a server starts), but they are close to filling the file. This step isn't set up yet: the agent has to make a build that leaves out their files (meshes, `fx/regions`, `shared/regions`), and test that build from the first to the fifth region. If you want to open a region later as an update, it goes in with the next publish. 👤 decides how, 🤖 does it.
 - [ ] Your gear button (dev menu) shows only for you. The code allows it in Studio and for the owner's account; check it with a friend's account in the private test.
 
 ## 3. Publish privately for the first time 👤
