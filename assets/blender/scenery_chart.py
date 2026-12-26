@@ -11,7 +11,7 @@ S = Asset('ChartScenery')
 def seg(n): S.seg(n, (0, 0, 0)); return n
 def A_(nm, shapes, mt='m'): [S.add(nm, s, mt) for s in shapes]
 # wide pale things burn out in Studio, so the paper is darker here than on the creatures
-PAP, PAPD, LINE, GLOWC = ('#a88454', '#e4cc9c'), ('#8a683c', '#c8a470'), ('#8c5424', '#c88c40'), '#e88a14'
+PAP, PAPD, LINE, GLOWC = ('#a88454', '#e4cc9c'), ('#8a683c', '#c8a470'), ('#8c5424', '#c88c40'), '#d8780e'
 ROOFS = [OX, TERRA, ROSE]; SHD, SHO = ('#7c4a3c', '#cc9270'), ('#94602c', '#dca864') # the shady side of a mountain
 def house(at, w, h, d, turn=0, wall=PAP, roof=OX, chimney=False): # as small as a town on a map
     at = Vector(at); m = rot(0, turn, 0); P = lambda x, y, z: at + m @ Vector((x, y, z)); a, b, e = w / 2, d / 2, w * .1; r = h + d * .55

@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "mountain", back = 208, up = -1, scale = 1.05 },
 	gate = { asset = "ChartGate", lit = rgb(255, 204, 96) },
-	mood = { sky = "paper", ambient = rgb(168, 152, 132), outdoor = rgb(180, 164, 142), air = rgb(214, 184, 136), decay = rgb(236, 158, 104), haze = 2.3, density = 0.29, clock = 16.8, brightness = 1.35 },
+	mood = { sky = "paper", ambient = rgb(168, 152, 132), outdoor = rgb(180, 164, 142), air = rgb(196, 181, 146), decay = rgb(252, 196, 138), haze = 2.5, density = 0.3, clock = 16.7, brightness = 1.35 },
 }
