@@ -12,7 +12,7 @@ BUN = _t('#e6c8a6', '#fffef8', .3)
 BODY = blob([ball((0, 8.6, .2), (5.7, 4.6, 5.0), BUN), ball((0, 12.0, .3), (4.5, 3.0, 3.7), BUN), ball((0, 6.6, .8), (4.7, 3.0, 4.3), BUN)], .3, 1100, 5); TR = tree_of(BODY); b.add('chest', BODY); L0 = Look((0, 8.8, -5))
 def disc(x, y, r, n=9): return [(x + math.cos(i / n * math.tau) * r, y + math.sin(i / n * math.tau) * r) for i in range(n)]
 for x, y in ((0, .62), (.62, 0), (0, -.62), (-.62, 0)): b.add('chest', paint(disc(x, y - .2, .46, 8), L0, TR, CHILLI, .07, .8)) # the red stamp every good bun has
-for i in range(11): b.add('chest', stroke([(-.5, 3.6), (-.2, 2.2), (.35, .9), (.9, -.1)], [.34, .24, .13, .03], Look((0, 11.6, .2), i / 11 * 360 + 8, 38), TR, _t('#cf9c74', '#eec8a0'), .05, 6)) # pleats run together under the head
+for i in range(11): b.add('chest', stroke([(-.5, 3.0), (0, 1.2), (.6, -.6), (1.3, -2.3)], [.3, .25, .15, .03], Look((0, 11.6, .2), i / 11 * 360 + 8, 38), TR, _t('#d8ae88', '#f0d2b0'), .05, 7)) # pleats run together under the head
 b.add('head', bao((0, 14.9, -.6), 3.3, rot(5, 0, 0), 27, .84, 9, BUN, .6)); HT = tree_of(b.segs['head']['mats']['m'][0]); LH = Look((0, 14.7, -4))
 b.add('knot', blob([ball((0, 18.0, -.3), (.75, .5, .75), BUN), ball((0, 19.0, -.1), (1.15, .95, 1.2), BUN), ball((0, 19.3, -1.1), (.75, .5, .95), BUN)], .14, 260, 3)); b.add('knot', ring(.72, .24, CLOTHR, (0, 17.95, -.3), None, 11, 5))
 for q in (1, -1):

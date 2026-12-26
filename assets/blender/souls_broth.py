@@ -10,7 +10,7 @@ def dense(bm, cuts=1): bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cut
 s = Asset('SoulBao'); PL = 10
 def wob(a, y): k = smooth(.2, 2.4, y); return 1 + .1 * k * math.cos((a + 1.3 * k) * PL)
 BU = lathe([(.02, -2.1), (1.9, -2.05), (2.85, -1.2), (3.1, 0), (2.75, 1.05), (2.0, 1.85), (1.1, 2.5), (.72, 3.0), (.8, 3.5), (.02, 3.8)], W, 30, hard=70, wob=wob)
-def bun_c(p, n, i): k = smooth(.2, 2.4, p[1]); c = mix(rgb('#e8b888'), rgb('#fffaee'), .56 + .34 * n[1] - .14 * n[2]); c = mix(c, rgb('#c88454'), .8 * k * (.5 - .5 * math.cos((math.atan2(p[2], p[0]) + 1.3 * k) * PL))); return mix(c, rgb('#e8443c'), smooth(.62, .5, math.hypot(p[0], p[1] + .1)) * (p[2] < 0))
+def bun_c(p, n, i): k = smooth(.2, 2.4, p[1]); c = mix(rgb('#e8b888'), rgb('#fffaee'), .56 + .34 * n[1] - .14 * n[2]); c = mix(c, rgb('#c88454'), .8 * k * (.5 - .5 * math.cos((math.atan2(p[2], p[0]) + 1.3 * k) * PL))); return c
 shatter(s, dense(BU.bm), 16, 11, bun_c, '#ffe2b0', .98); s.seg('core', (0, 0, 0)); [s.add('core', ball((math.cos(i * 2.4) * .8, -.6 + i * .3, math.sin(i * 2.4) * .8), .8, W, sub=1, hard=20), 'g') for i in range(6)]; s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
 adds(s, 'd1', [lathe([(4.4, -3.8), (4.6, -3.6), (4.6, -1.7), (4.1, -1.5), (4.1, -2.1), (.02, -2.2)], BAMB, 22, hard=30)] + [ring(4.62, .24, BAMB2, (0, y, 0), None, 22, 5) for y in (-3.5, -1.8)] + [box((math.sin(a) * 4.66, -2.65, -math.cos(a) * 4.66), (.5, 1.5, .2), BAMB2, rot(0, -math.degrees(a), 0)) for a in [i / 12 * math.tau for i in range(12)]] + [box((x, -2.05, 0), (.5, .16, 2 * math.sqrt(16 - x * x) * .97), BAMB2) for x in (-3, -2, -1, 0, 1, 2, 3)])
 adds(s, 'd1', chopstick((6.4, .2, -3.4), (-3.6, -2.7, -5.6), .26, LACR, GOLDM, 6) + chopstick((6.0, .6, -4.2), (-4.2, -2.8, -4.9), .26, LACR, GOLDM, 6))
