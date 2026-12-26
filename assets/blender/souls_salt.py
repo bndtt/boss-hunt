@@ -8,7 +8,7 @@ def fine(sh, cuts=1): bmesh.ops.subdivide_edges(sh.bm, edges=sh.bm.edges[:], cut
 
 # ---- the five creatures: a comet that has come down too often. Plump as a cushion, turned away and tilted, its long mended tail far
 # outside the rune circle: a flat star in front of that circle would be a pentagram
-s = Asset('SoulMendedStar'); RS, TS, SM = 4.1, 2.2, rot(8, 24, 14)
+s = Asset('SoulMendedStar'); RS, TS, SM = 4.2, 2.2, rot(8, 4, 20)
 def plump(k=1.0): # five soft lobes instead of five points
     sh = ball((0, 0, 0), 1, W, None, 3)
     for v in sh.bm.verts:
@@ -35,7 +35,7 @@ for u, w, c, tz in ((5.0, 2.1, PLUM, -8), (7.9, 1.5, IVO, 10)): # the patches ru
     c0 = TD * u + TN * (.10 * u * math.sin(u * .52)) + Vector((0, 0, 1.4)); m = rot(0, 0, math.degrees(math.atan2(TD.y, TD.x)) + tz); s.add('d1', box(tuple(c0 + Vector((0, 0, -.62))), (1.15, w * 1.75, .3), c, m, .1))
     for k in (-1, 1):
         for j in range(4): p = c0 + m @ Vector((k * .58, (j - 1.5) * w * .42, -.76)); s.add('d1', bar(p - m @ Vector((.3, 0, 0)), p + m @ Vector((.3, 0, 0)), .14, BRSL, .12))
-s.add('d1', ring(.5, .15, BRS, tuple(SY * 3.95 + Vector((0, .3, 0))), rot(90, 24, 14), 12, 5), 'c') # its bow
+s.add('d1', ring(.5, .15, BRS, tuple(SY * 3.95 + Vector((0, .3, 0))), rot(90, 4, 20), 12, 5), 'c') # its bow
 KN = SY * 3.95 + Vector((-.15, .85, -.1))
 for q in (1, -1): s.add('d1', tube([KN, KN + Vector((q * .8, .7, -.1)), KN + Vector((q * 1.6, .45, -.15)), KN + Vector((q * 1.3, -.25, -.15)), KN], [.16, .34, .4, .3, .14], COR, 6, 10, .5, V3)); s.add('d1', tube([KN, KN + Vector((q * .5, -.5, -.6)), KN + Vector((q * 1.0, -1.5, -.8))], [.14, .26, .2], CORD, 6, 5, .5, V3))
 s.add('d1', ball(tuple(KN), (.34, .34, .3), CORD, None, 1))
