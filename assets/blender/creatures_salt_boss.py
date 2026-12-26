@@ -58,4 +58,4 @@ for x, y, z in ((18.8, 20.6, -12.6), (-18.8, 20.6, -12.6)): put(b, 'body', lamp(
 # stars it has mended, on a string between the telescopes
 b.seg('string', (0, 38, -11), 'body'); S0, S1 = Vector((-16.6, 38.0, -10.8)), Vector((16.6, 38.0, -10.8)); SG = lambda u: S0.lerp(S1, u) + Vector((0, -3.4 * math.sin(math.pi * u), -4.0 * math.sin(math.pi * u))); [b.add('body', rod((q * 15.4, 28.0, -10.2), (q * 16.7, 38.6, -10.8), .3, BRSD, 5, .22)) for q in (1, -1)]; b.add('string', tube([SG(i / 16) for i in range(17)], [.17] * 3, IVO, 4, 16, 1, (0, 1, 0)))
 for i, u in enumerate((.1, .26, .42, .58, .74, .9)): p = SG(u); r = (2.0, 2.5, 2.1)[i % 3]; put(b, 'string', [(rod(p, p - Vector((0, 1.2, 0)), .1, IVO, 4), 'm')] + mended(tuple(p - Vector((0, 1.0 + r, 0))), r, rot(0, (u - .5) * -50, (-8, 6, 10)[i % 3]), (3, None, 1, 4, 2, None)[i]))
-P = np.concatenate([[R(v.co) for v in sh.bm.verts] for s in b.segs.values() for L in s['mats'].values() for sh in L]); print('boss', P.min(0).round(1), P.max(0).round(1)); out['Telescopine'] = b
+resize(b, list(b.order), 1.05, (0, 0, 0), (0, 0, 0)); out['Telescopine'] = b
