@@ -243,5 +243,11 @@ Palette.soul = {
 	LawnMoa = { asset = "SoulOrangery", scale = 0.8, sway = true },
 	Yewnicorn = { asset = "SoulOrangery", scale = 0.8, sway = true },
 	DeadEnd = { asset = "SoulMaze", scale = 0.72, sway = true },
+	ScreechCowl = { asset = "SoulAttic", scale = 0.8, sway = true },
+	CleanSweep = { asset = "SoulAttic", scale = 0.8, sway = true },
+	Catwalk = { asset = "SoulAttic", scale = 0.8, sway = true },
+	FlyingButtress = { asset = "SoulAttic", scale = 0.8, sway = true },
+	WaterStrider = { asset = "SoulAttic", scale = 0.8, sway = true },
+	Rookery = { asset = "SoulNest", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

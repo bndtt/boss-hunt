@@ -231,6 +231,12 @@ local Config = {
 		{ id = "LawnMoa", name = "Lawn Moa", hp = 6.6e74, absorb = 3e61, gold = 4.9e27 },
 		{ id = "Yewnicorn", name = "Yewnicorn", hp = 1.52e75, absorb = 1.27e62, gold = 6.4e27 },
 		{ id = "DeadEnd", name = "The Dead End", hp = 4.1e75, absorb = 3e62, gold = 9.6e27 },
+		{ id = "ScreechCowl", name = "Screech Cowl", hp = 5.7e75, absorb = 3.1e62, gold = 1.25e28 },
+		{ id = "CleanSweep", name = "Clean Sweep", hp = 1.55e76, absorb = 5.2e62, gold = 1.62e28 },
+		{ id = "Catwalk", name = "Catwalk", hp = 3.4e76, absorb = 8.3e62, gold = 2.1e28 },
+		{ id = "FlyingButtress", name = "Flying Buttress", hp = 6.3e76, absorb = 1.33e63, gold = 2.7e28 },
+		{ id = "WaterStrider", name = "Water Strider", hp = 1.45e77, absorb = 5.6e63, gold = 3.6e28 },
+		{ id = "Rookery", name = "The Rookery", hp = 3.9e77, absorb = 1.34e64, gold = 5.3e28 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -463,6 +469,12 @@ local Config = {
 			power = 1.59e61,
 			species = { "GrassHopper", "BoxJellyfish", "PrivetDetective", "LawnMoa", "Yewnicorn" },
 			boss = "DeadEnd",
+		},
+		{
+			id = "Eaves",
+			power = 6.8e62,
+			species = { "ScreechCowl", "CleanSweep", "Catwalk", "FlyingButtress", "WaterStrider" },
+			boss = "Rookery",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
