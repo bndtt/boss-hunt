@@ -200,7 +200,7 @@ local gait: Rows = {
 	HourGolem = { leg = 7.4, swing = 20 },
 	ClockworkEmpress = { leg = 12.1, swing = 15 },
 	Blot = { stride = 6 },
-	PaperTiger = { leg = 5.8, swing = 20 },
+	PaperTiger = { leg = 5.8, swing = 19 },
 	StampLion = { stride = 7 },
 	-- once round its roller, 1.75 high in the middle
 	ScrollSerpent = { stride = 11 },
