@@ -165,5 +165,11 @@ Palette.soul = {
 	TouchUp = { asset = "SoulRaindrop", scale = 0.8, sway = true },
 	Rosette = { asset = "SoulRaindrop", scale = 0.8, sway = true },
 	LongNap = { asset = "SoulCocoaPod", scale = 0.72, sway = true },
+	PopcornPoodle = { asset = "SoulPodium", scale = 0.8, sway = true },
+	LooseCannon = { asset = "SoulPodium", scale = 0.8, sway = true },
+	TrapezeLemur = { asset = "SoulPodium", scale = 0.8, sway = true },
+	CarouselHare = { asset = "SoulPodium", scale = 0.8, sway = true },
+	FirehoopLion = { asset = "SoulPodium", scale = 0.8, sway = true },
+	BigTop = { asset = "SoulSpinningTop", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

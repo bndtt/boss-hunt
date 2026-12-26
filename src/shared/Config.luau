@@ -153,6 +153,12 @@ local Config = {
 		{ id = "TouchUp", name = "Touch-Up Chameleon", hp = 1.17e49, absorb = 1.02e40, gold = 1e18 },
 		{ id = "Rosette", name = "Rosette Panther", hp = 2.7e49, absorb = 4.3e40, gold = 1.3e18 },
 		{ id = "LongNap", name = "The Hundred-Year Nap", hp = 7.3e49, absorb = 1.03e41, gold = 1.95e18 },
+		{ id = "PopcornPoodle", name = "Popcorn Poodle", hp = 1.02e50, absorb = 1.08e41, gold = 2.5e18 },
+		{ id = "LooseCannon", name = "Loose Cannon", hp = 2.8e50, absorb = 1.78e41, gold = 3.3e18 },
+		{ id = "TrapezeLemur", name = "Trapeze Lemur", hp = 6.1e50, absorb = 2.9e41, gold = 4.3e18 },
+		{ id = "CarouselHare", name = "Carousel Hare", hp = 1.12e51, absorb = 4.6e41, gold = 5.6e18 },
+		{ id = "FirehoopLion", name = "Firehoop Lion", hp = 2.6e51, absorb = 1.92e42, gold = 7.2e18 },
+		{ id = "BigTop", name = "The Wandering Big Top", hp = 7e51, absorb = 4.6e42, gold = 1.09e19 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -307,6 +313,12 @@ local Config = {
 			power = 9e39,
 			species = { "Tarsier", "Toucant", "Seedcopter", "TouchUp", "Rosette" },
 			boss = "LongNap",
+		},
+		{
+			id = "Circus",
+			power = 3.9e41,
+			species = { "PopcornPoodle", "LooseCannon", "TrapezeLemur", "CarouselHare", "FirehoopLion" },
+			boss = "BigTop",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
