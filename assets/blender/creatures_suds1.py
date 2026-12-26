@@ -37,7 +37,7 @@ adds(h, 'gust', [curl((0, HY + .5, -6.3), (0, .12, -1), 3.6, .95, (0, 1, 0), .34
 out['HareDryer'] = h
 
 # ------------------------------------------------------------------ Tap Dancer: hot on the left, cold on the right, and both feet in time. Has never once been turned off
-d = Asset('TapDancer').seg('body', (0, 6.6, 0)).seg('neck', (0, 10.6, 0), 'body').seg('head', (0, 15.0, -2.3), 'neck').seg('drip', (0, 12.2, -4.6), 'head').seg2('arm', (1.3, 9.6, 0), 'body').seg2('hand', (4.0, 8.4, -.4), 'arm').seg2('leg', (.85, 6.0, 0)).seg2('shin', (.95, 3.4, -.5), 'leg')
+d = Asset('TapDancer').seg('body', (0, 6.6, 0)).seg('neck', (0, 10.6, 0), 'body').seg('head', (0, 15.0, -2.3), 'neck').seg('drip', (0, 12.2, -4.6), 'head').seg2('arm', (1.3, 9.6, 0), 'body').seg2('hand', (4.0, 8.4, -.4), 'arm').seg2('leg', (.85, 6.0, 0)).seg2('shin', (.95, 3.45, -1.25), 'leg')
 d.add('body', lathe([(.02, 5.4), (.9, 5.4), (1.25, 5.8), (1.15, 6.3), (.95, 6.7), (1.05, 7.2), (1.55, 8.4), (1.75, 9.3), (1.6, 10.0), (1.2, 10.35), (.02, 10.4)], CHROME, 22, (0, 0, 0), None, 60), 'c')
 for i in range(3): d.add('body', ring(1.12 + .1 * i, .26, RASP, (0, 6.55 + .42 * i, 0), None, 20, 6)) # a cummerbund
 d.add('body', lathe([(1.35, 10.1), (1.5, 10.2), (1.5, 10.62), (1.3, 10.8), (1.0, 10.85)], CHROME, 20, (0, 0, 0), None, 30), 'c')
@@ -51,7 +51,7 @@ d.segs['drip']['pivot'] = (0, 12.4, -4.7); d.add('drip', drop((0, 11.55, -4.7), 
 for q, sg, col, dot in ((1, 'R', SKYB, IVOR), (-1, 'L', CORAL, IVOR)):
     d.add('arm' + sg, tube([(q * 1.2, 9.5, 0), (q * 2.4, 9.2, .1), (q * 3.5, 8.3, .1), (q * 4.0, 8.0, -.2)], [.55, .5, .46, .5], CHROME, 12, 8, 1, V3), 'c'); d.add('arm' + sg, ring(.62, .2, CHROME, (q * 1.6, 9.45, 0), rot(0, 0, 90 - q * 12), 14, 5), 'c')
     E_, H_ = Vector((q * 4.0, 8.0, -.2)), Vector((q * 5.6, 10.4, -1.2)); d.segs['hand' + sg]['pivot'] = tuple(E_); d.add('hand' + sg, ball(tuple(E_), .62, CHROME, None, 2), 'c'); d.add('hand' + sg, tube([tuple(E_), tuple(E_.lerp(H_, .5) + Vector((q * .2, -.15, 0))), tuple(H_)], [.46, .4, .44], CHROME, 12, 5, 1, V3), 'c'); put(d, 'hand' + sg, knob(tuple(H_ + (H_ - E_).normalized() * .35), 1.5, col, turn_to((H_ - E_) + Vector((0, .6, -1.6))), dot))
-    d.add('leg' + sg, tube([(q * .8, 6.0, 0), (q * .95, 4.8, -.35), (q * .95, 3.4, -.55)], [.6, .46, .42], PATENT, 12, 6, 1, V3), 'c'); d.add('shin' + sg, ball((q * .95, 3.4, -.55), .5, CHROME, None, 2), 'c'); d.add('shin' + sg, tube([(q * .95, 3.4, -.55), (q * 1.0, 2.1, -.1), (q * 1.0, .9, .15)], [.42, .4, .5], PATENT, 12, 6, 1, V3), 'c')
+    d.add('leg' + sg, tube([(q * .8, 6.0, 0), (q * .95, 4.8, -.8), (q * .95, 3.45, -1.25)], [.6, .46, .42], PATENT, 12, 6, 1, V3), 'c'); d.add('shin' + sg, ball((q * .95, 3.45, -1.25), .5, CHROME, None, 2), 'c'); d.add('shin' + sg, tube([(q * .95, 3.45, -1.25), (q * 1.0, 2.1, -.45), (q * 1.0, .9, .1)], [.42, .4, .5], PATENT, 12, 6, 1, V3), 'c')
     d.add('shin' + sg, blob([ball((q * 1.0, .72, .25), (.62, .6, .8), IVOR), tube([(q * 1.0, .75, .2), (q * 1.1, .5, -1.0), (q * 1.2, .42, -2.2)], [.6, .56, .5], PATENT, 9, 6, .8)], .1, 420, 1), 'c'); d.add('shin' + sg, plate([(-.42, .8), (-.6, -.2), (-.62, -2.0), (-.3, -2.8), (.3, -2.8), (.62, -2.0), (.6, -.2), (.42, .8)], .16, CHROME, rot(90, 0, 0), (q * 1.1, .08, 0), 0), 'c')
 out['TapDancer'] = d
 

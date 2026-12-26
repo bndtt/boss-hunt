@@ -934,5 +934,157 @@ return function(kit: any): { [string]: Move }
 			p.tuft = A(sin(t * 1.2) * 7, sin(t * 0.9) * 6, swim(3.8) * (8 + w * 2) + sin(t * 1.7) * 4)
 			return 0, 0
 		end,
+		HareDryer = function(t, w, p, g)
+			-- one hop, one rest, and the ears arrive later. Standing it switches itself on and has to hold itself down
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local low = (w - air) * 5
+			-- while the feet are down it is carried back with the ground, in the air it catches up
+			local slide = (1 - HOP) / 2 * (gait.HareDryer.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP))
+			local round = t * 0.1 % 1
+			local blow = math.clamp(math.min(round - 0.34, 0.8 - round) * 14, 0, 1) * calm
+			local gust = math.max(blow, air * 0.8)
+			local shiver = sin(t * 17) * blow
+			p.body = T(0, 0, slide * w + shiver * 0.05) * A(push * 8 * air - low + blow * 5 + sin(t * 1.3) * 1.2 * calm)
+			p.head = A(-push * 6 * air + low * 0.8 - blow * 3 + shiver * 0.5, sin(t * 0.55) * 20 * calm * (1 - blow), sin(t * 0.8) * 3 * calm)
+			p.gust = T(shiver * 0.1, sin(t * 11) * 0.08 * gust, 5.4 * (1 - gust) - sin(t * 7) * 0.35 * blow)
+			local twitchR, twitchL = math.max(0, sin(t * 2.1)) ^ 10 * calm, math.max(0, sin(t * 1.7 + 2)) ^ 10 * calm
+			-- up is negative: the ears point backwards
+			local ears = -push * 13 - w * 4 - blow * 15 + sin(t * 1.4) * 3 * calm
+			p.earAR, p.earAL = A(ears, 0, -twitchR * 12 - blow * 3), A(ears + sin(t * 1.4 + 0.6) * 2 * calm, 0, twitchL * 12 + blow * 3)
+			p.earBR, p.earBL = A(-push * 17 - w * 5 - blow * 11 + shiver * 3 + sin(t * 1.4 - 0.7) * 4 * calm), A(-push * 17 - w * 5 - blow * 11 - shiver * 3 + sin(t * 1.4 - 0.3) * 4 * calm)
+			p.armR, p.armL = A(push * 10 + blow * 16 + sin(t * 1.6) * 5 * calm), A(push * 10 + blow * 16 - sin(t * 1.6) * 5 * calm)
+			local leg, foot = -(push + 0.35) * 15 * air, -(push + 0.4) * 13 * air
+			p.legR, p.legL = A(leg + low - blow * 5), A(leg + low - blow * 5)
+			p.footR, p.footL = A(foot), A(foot)
+			p.cordA = A(-push * 7 + sin(t * 1.1) * 4 * calm, sin(t * 0.9) * 7 * calm, 0)
+			p.cordB = A(-push * 14 + w * 5 + sin(t * 1.1 - 0.8) * 7 * calm + shiver * 2, sin(t * 0.9 - 0.7) * 9 * calm, sin(t * 0.7) * 5)
+			return air * 2.3, 0
+		end,
+		TapDancer = function(t, w, p, g)
+			-- toe, heel, toe, heel. The drip keeps time, and at the end of the number both arms go up
+			local calm = 1 - w
+			local bob = legs("TapDancer", TWO, w, g, p)
+			local beat = t * 4.4
+			local round = t * 0.07 % 1
+			local finale = wave(round, 0.62, 0.9) * calm
+			local dance = calm * (1 - finale)
+			local right, left = math.max(0, sin(beat)) ^ 2 * dance, math.max(0, -sin(beat)) ^ 2 * dance
+			p.legR = (p.legR or CFrame.identity) * T(0, right * 0.3, 0) * A(right * 24, 0, 0)
+			p.shinR = (p.shinR or CFrame.identity) * A(-right * 32, 0, 0)
+			p.legL = (p.legL or CFrame.identity) * T(0, left * 0.3, 0) * A(left * 24, 0, 0)
+			p.shinL = (p.shinL or CFrame.identity) * A(-left * 32, 0, 0)
+			p.body = T(sin(beat) * -0.22 * dance, math.abs(cos(beat)) * -0.12 * dance, 0) * A(w * -4 + finale * 6, w * sin(g) * 7 + sin(t * 0.6) * 12 * calm, sin(beat) * 4 * dance + w * sin(g) * 3)
+			p.neck = A(-finale * 4 + w * 3, 0, -sin(beat - 0.5) * 5 * dance - w * sin(g - 0.4) * 4)
+			p.head = A(sin(beat * 2 - 0.6) * 3 * dance + finale * 14 - w * sin(g * 2) * 3, sin(t * 0.6 - 0.5) * 14 * calm, -sin(beat - 1) * 5 * dance)
+			-- the drop gathers in the spout, lets go and has reached the ground before the next one shows
+			local fall = t * 0.7 % 1
+			p.drip = if fall < 0.5 then T(0, 1.25 * (1 - math.min(1, fall * 2.6)), 0) else T(0, -((fall - 0.5) * 2) ^ 2 * 10.6, 0)
+			local swing = sin(beat - 0.4) * dance
+			p.armR = A(w * sin(g) * -20, 0, swing * 11 + finale * 26 + sin(t * 1.2) * 2)
+			p.armL = A(w * sin(g) * 20, 0, swing * 11 - finale * 26 - sin(t * 1.2) * 2)
+			p.handR = A(swing * 8 - w * sin(g - 0.5) * 12, 0, swing * 14 + finale * 16)
+			p.handL = A(-swing * 8 + w * sin(g - 0.5) * 12, 0, swing * 14 - finale * 16)
+			return bob, 0
+		end,
+		CombJelly = function(t, w, p, g)
+			-- draws all its combs together, lets go, and that is one stroke. Between two strokes it only hangs there and is beautiful
+			local calm = 1 - w
+			local function beat(late: number): number
+				return calm * sin(t * 1.5 - late) + w * sin(g * 2 - late)
+			end
+			p.cap = A(-w * 11 + sin(t * 0.7) * 3 * calm, sin(t * 0.3) * 24 * calm, sin(t * 0.55) * 4 * calm + w * sin(g) * 3)
+			p.frill = T(0, beat(0.5) * 0.28, 0) * A(sin(t * 0.9) * 1.5, beat(0.2) * 3, 0)
+			for i, name in { "A", "B", "C", "D", "E", "F" } do
+				local angle = 60 * i - 30
+				local late = 0.5 + i % 2 * 0.35
+				-- behind they trail, in front they keep out of its way
+				local trail = -cos(math.rad(angle)) * w * 11
+				p["comb" .. name] = outward(angle, 7 + beat(late) * 10 + trail) * A(0, sin(t * 0.8 + i * 1.3) * 14, 0)
+				p["tine" .. name] = outward(angle, beat(late + 0.9) * 14 - 3 + trail * 0.8) * A(0, sin(t * 0.8 + i * 1.3 - 0.8) * 17, 0)
+			end
+			for i, name in { "curlA", "curlB", "curlC" } do
+				p[name] = A(sin(t * 1.0 + i * 2) * 5 - w * 13, sin(t * 0.7 + i) * 30, sin(t * 0.9 + i * 1.6) * 5)
+			end
+			p.bow = A(beat(0.7) * 5, 0, sin(t * 0.9) * 3)
+			return -beat(1.1) * 0.75 + sin(t * 0.45) * 0.4 + 0.5, 0
+		end,
+		TerryDactyl = function(t, w, p, g)
+			-- slow wings, as heavy as wet towels are. Its head is a peg: clack, clack
+			local calm = 1 - w
+			local function beat(late: number): number
+				return calm * sin(t * 2.0 - late) + w * sin(g * 2 - late)
+			end
+			local round = t * 0.09 % 1
+			local clack = (wave(round, 0.2, 0.3) + wave(round, 0.31, 0.41) + wave(round, 0.7, 0.86) * 1.3) * calm
+			local stroke, tip = beat(0), beat(0.9)
+			local bank = sin(t * 0.4) * calm
+			p.body = A(-w * 8 + beat(1.6) * 2.5, bank * 26, bank * 8 + w * sin(g) * 3)
+			p.neck = A(beat(2.0) * 5 + w * 6 - clack * 3, bank * 9, 0)
+			p.head = A(-beat(2.4) * 4 + clack * 7 - w * 2, bank * 12 + sin(t * 0.7) * 5 * calm, sin(t * 0.6) * 7 * calm)
+			p.jaw = A(-clack * 17 - w * (1 + sin(g * 2)) * 2, 0, 0)
+			p.wingR, p.wingL = A(stroke * 5, stroke * -6, stroke * 18 - 1), A(stroke * 5, stroke * 6, -stroke * 18 + 1)
+			p.tipR, p.tipL = A(tip * 6, tip * -5, tip * 20 - 3), A(tip * 6, tip * 5, -tip * 20 + 3)
+			p.tail = A(beat(1.3) * 11 - w * 5, bank * -12, sin(t * 1.1) * 5)
+			p.footR, p.footL = A(beat(2.2) * 9 - w * 22, 0, 0), A(beat(2.7) * 9 - w * 22, 0, 0)
+			return -beat(0.9) * 1.1 + 0.6, 0
+		end,
+		MolarBear = function(t, w, p, g)
+			-- every step is felt by the whole bathroom. Standing it does its duty: left, right, and once behind the gold one
+			local calm = 1 - w
+			local bob = legs("MolarBear", PAIRS, w, g, p)
+			local round = t * 0.06 % 1
+			local clean = math.clamp(math.min(round - 0.16, 0.66 - round) * 10, 0, 1) * calm
+			local proud = wave(round, 0.72, 0.96) * calm
+			local scrub = sin(t * 6.2) * clean
+			p.body = T(0, sin(t * 0.8) * 0.09 * calm, 0) * A(w * sin(g * 2) * 1.2, w * sin(g) * 1.8, w * sin(g) * 2.4 + scrub * 0.4)
+			p.neck = A(sin(t * 0.8) * 1.2 * calm + w * (sin(g * 2 - 0.5) * 3 - 5) + proud * 7, sin(t * 0.4) * 9 * calm * (1 - clean), 0)
+			p.head = A(sin(t * 0.8 - 0.5) * 1.5 * calm + w * sin(g * 2 - 1) * 4 + proud * 9, sin(t * 0.4 - 0.4) * 13 * calm * (1 - clean) + w * sin(g) * 3 - scrub * 2, clean * sin(t * 0.9) * 8 - w * sin(g - 0.5) * 3)
+			p.jaw = A(-clean * 4 - proud * 5 - math.abs(scrub) * 1.5, 0, 0)
+			p.brush = T(scrub * 1.7, clean * 0.25, -clean * 0.2) * A(sin(t * 6.2 + 1) * clean * 3, 0, w * sin(g * 2 - 0.8) * 2.5 + sin(t * 0.7) * 1.5 * calm)
+			p.paste = T(0, math.abs(sin(g)) * 0.12 * w, 0) * A(0, 0, w * sin(g - 0.7) * 1.2)
+			local flick = math.max(0, sin(t * 1.7)) ^ 10
+			p.earR, p.earL = A(0, 0, -flick * 18 + scrub * 3), A(0, 0, (math.max(0, sin(t * 1.4 + 2)) ^ 10) * 18 + scrub * 3)
+			p.tail = A(0, sin(t * 4.2) * 14 * proud + w * sin(g * 2) * 9, 0)
+			return bob, 0
+		end,
+		RubberDuchess = function(t, w, p, g)
+			-- rubber does not walk, it is moved, and rocks a little on the way. The hair follows, then the ship. She fans herself: you may begin
+			local calm = 1 - w
+			local swell = calm * sin(t * 0.8) + w * sin(g * 2)
+			local after = calm * sin(t * 0.8 - 0.8) + w * sin(g * 2 - 0.8)
+			local late = calm * sin(t * 0.8 - 1.6) + w * sin(g * 2 - 1.6)
+			local side, sideLate = calm * sin(t * 0.55) + w * sin(g), calm * sin(t * 0.55 - 1) + w * sin(g - 1)
+			local round = t * 0.045 % 1
+			local curtsy, stare = wave(round, 0.12, 0.34) * calm, math.clamp(math.min(round - 0.46, 0.86 - round) * 9, 0, 1) * calm
+			p.skirt = T(0, swell * 0.12, 0) * A(0, side * 2.5, 0)
+			p.body = T(0, swell * 0.5 + 0.3, 0) * A(swell * 1.8 - curtsy * 8 - w * 2, side * 3 * calm, side * 2.2)
+			p.head = A(-swell * 1.5 - curtsy * 6 - stare * 5 + sin(t * 0.5) * 1.5, sin(t * 0.32) * 12 * calm * (1 - stare) + side * 2, sideLate * -2.6 + stare * 6)
+			p.jaw = A(-(wave(round, 0.5, 0.57) + wave(round, 0.58, 0.65)) * calm * 9 - 0.5 - w * (1 + sin(g * 2)) * 1.5, 0, 0)
+			p.wig = A(after * 1.6 - curtsy * 4, 0, sideLate * 2.4)
+			p.ship = T(0, late * 0.3, 0) * A(late * 5 - curtsy * 9, sin(t * 0.4) * 9, sin(t * 0.7 - 1.4) * 5 + w * sin(g - 1.6) * 6)
+			-- 0 = as drawn, half shut: she has seen better
+			local blink = math.max(0, sin(t * 0.9)) ^ 16
+			local lid = -blink * 34 + 6 - curtsy * 26 + stare * 5
+			p.lidR, p.lidL = turned(-33, lid, 0), turned(33, lid - stare * 9, 0)
+			p.curlR, p.curlL = A(after * 2 - curtsy * 5, 0, sideLate * 3), A(after * 2 - curtsy * 5, 0, sideLate * 3)
+			p.pearls = A(after * 1.6 + curtsy * 4, 0, sideLate * 1.6)
+			p.tail = A(late * 3, sin(t * 2.6) * 5 * curtsy + sideLate * 4, 0)
+			local flutter = sin(t * 4.6) * (0.25 + stare * 0.75) * calm
+			p.wingR = A(after * 2 + curtsy * 6, flutter * 3, side * 2 + stare * 5)
+			p.wingL = A(after * 3 + curtsy * 8, -curtsy * 9, -side * 3 - w * 4 - curtsy * 8)
+			p.fan = A(flutter * 4, flutter * 13 + w * sin(g * 2 - 1.2) * 7, sin(t * 0.7) * 4)
+			for i, name in { "duckA", "duckB", "duckC" } do
+				local bob = t * 1.5 + i * 2.1
+				p[name] = T(0, sin(bob) * 0.55 + w * math.abs(sin(g * 2 + i)) * 0.8, 0) * A(sin(bob - 0.6) * 6, sin(t * 0.6 + i * 1.7) * 26, cos(bob) * 5)
+			end
+			for i, name in { "bubA", "bubB", "bubC", "bubD" } do
+				p[name] = T(sin(t * 0.4 + i * 1.9) * 2.4, sin(t * 0.55 + i * 2.3) * 3, cos(t * 0.35 + i) * 2.2) * A(0, sin(t * 0.3 + i) * 12, sin(t * 0.5 + i) * 9)
+			end
+			return 0, 0
+		end,
 	} :: any
 end
