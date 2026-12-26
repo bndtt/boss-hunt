@@ -140,11 +140,13 @@ def rail(x, tilt):
 region_kit.stairs(S, ('#1c4c78', '#3c78a8'), ('#a8741c', '#d8a440'), ('#6a4634', '#a0765a'), rail)
 
 # ---- far off: rice mountains, and towers nobody has ever seen the lid of
-RCE = lambda p, n: mix(_t('#dcb89c', '#fff6e6', .3)(p, n), rgb('#e8a888'), .35 * smooth(20, -6, p[1]))
+RCE = lambda p, n: mix(_t('#c09880', '#f0d8bc', .3)(p, n), rgb('#d89880'), .35 * smooth(20, -6, p[1]))
 def peak(nm, x, H, w, d, z=0, turn=0):
     """A rice ball as large as a mountain: a rounded triangle, a strip of seaweed at its foot."""
     O = [(-1, .1), (-1.0, .2), (-.62, .66), (-.3, .95), (0, 1.0), (.3, .95), (.62, .66), (1.0, .2), (1, .1), (.86, 0), (-.86, 0), (-1, .1)]; m = rot(0, turn, 0); P = lambda px, py, k, t: Vector((x, -8, z)) + m @ Vector((px * w * k, (H + 8) * (.45 + (py - .45) * k), d * t))
-    S.add(nm, grid([[P(px, py, k, t) for px, py in O] for k, t in ((.02, -1.06), (.8, -1), (1, -.5), (1, .5), (.8, 1), (.02, 1.06))], RCE, 62, around=(x, (H - 8) / 2, z))); S.add(nm, box(tuple(Vector((x, -8 + (H + 8) * .31, z))), (w * .8, (H + 8) * .62, d * 2.14), NORI, m))
+    S.add(nm, grid([[P(px, py, k, t) for px, py in O] for k, t in ((.02, -1.06), (.8, -1), (1, -.5), (1, .5), (.8, 1), (.02, 1.06))], RCE, 62, around=(x, (H - 8) / 2, z))); 
+    half = lambda py: next(a + (b_ - a) * (py - y0) / (y1 - y0) for (a, y0), (b_, y1) in zip(((1, .1), (1, .2), (.62, .66)), ((1, .2), (.62, .66), (.3, .95))) if py <= y1 or y1 > .9)
+    S.add(nm, grid([[P(sx * half(py), py, 1, 0) * 1 + m @ Vector((sx * .5, 0, sz * d * 1.07)) for sx, sz in ((-1, -.52), (-.8, -1), (.8, -1), (1, -.52), (1, .52), (.8, 1), (-.8, 1), (-1, .52), (-1, -.52))] for py in (.02, .2, .56)], NORI, 40, around=(x, 10, z)))
 nm = seg('farpeak'); peak(nm, 1, 58, 14.6, 5.6); peak(nm, -9.0, 33, 10, 5.0, 3.0, 12); adds(nm, [ball((x, y, z), (k, k * .42, k * .7), STEAMC, None, 1) for x, y, z, k in ((8, 24, -4, 6), (-8, 31, -3, 5.4), (2, 5, -6, 7))])
 nm = seg('farpeak2'); peak(nm, -1, 44, 13.6, 5.4); adds(nm, [ball((x, y, z), (k, k * .42, k * .7), STEAMC, None, 1) for x, y, z, k in ((-7, 20, -3, 5.6), (8, 12, -4, 6))])
 nm = seg('fartower')

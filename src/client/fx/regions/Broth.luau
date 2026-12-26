@@ -1,4 +1,4 @@
--- Simmerwater: a floating market at sunrise, on a river that happens to be soup. The sky is apricot below and lilac above.
+-- Simmerwater: a floating market at sunrise, on a river that happens to be soup. The sun is just up: cream overhead, coral along the horizon.
 -- Its five steps: dumpling dock, sushi pier, the broth itself, Steam Street, Grill Row. At the end stands breakfast: a bowl as
 -- large as a hill, and what looks like the sun coming up in it is the egg.
 local rgb = Color3.fromRGB
@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "bowl", back = 206, up = -1, scale = 1.05 },
 	gate = { asset = "BrothGate", lit = rgb(255, 176, 60) },
-	mood = { sky = "paper", ambient = rgb(150, 122, 128), outdoor = rgb(160, 134, 136), air = rgb(255, 190, 158), decay = rgb(184, 150, 206), haze = 2.5, density = 0.29, clock = 7.6, brightness = 1.7 },
+	mood = { sky = "paper", ambient = rgb(108, 95, 110), outdoor = rgb(116, 101, 118), air = rgb(238, 156, 122), decay = rgb(140, 120, 196), haze = 2.2, density = 0.3, clock = 6.6, brightness = 1.1 },
 }
