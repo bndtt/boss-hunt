@@ -386,7 +386,7 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	WateringGander = { leg = 3.2, swing = 22, bend = -1 },
 	LightningBug = { stride = 15 },
 	Windbag = { stride = 17 },
-	RainbowsEnd = { leg = 3.9, swing = 25 },
+	RainbowsEnd = { leg = 3.6, swing = 20 },
 	ColdDraft = { leg = 12.4, swing = 15 },
 	Thunderhead = { stride = 46 },
 	PearlCrab = { leg = 2.8, swing = 18 },
