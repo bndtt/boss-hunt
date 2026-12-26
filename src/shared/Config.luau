@@ -135,6 +135,12 @@ local Config = {
 		{ id = "DrillBeetle", name = "Drillhorn Beetle", hp = 1.35e43, absorb = 1.15e35, gold = 5.7e15 },
 		{ id = "OpalAxolotl", name = "Opal Axolotl", hp = 3.1e43, absorb = 4.8e35, gold = 7.4e15 },
 		{ id = "Motherlode", name = "The Motherlode", hp = 8.4e43, absorb = 1.16e36, gold = 1.11e16 },
+		{ id = "Chatterfrog", name = "Chatterfrog", hp = 1.18e44, absorb = 1.22e36, gold = 1.44e16 },
+		{ id = "Chainipede", name = "Chainipede", hp = 3.2e44, absorb = 2e36, gold = 1.88e16 },
+		{ id = "HomeworkHawk", name = "Homework Hawk", hp = 7e44, absorb = 3.2e36, gold = 2.4e16 },
+		{ id = "Boxadillo", name = "Boxadillo", hp = 1.29e45, absorb = 5.1e36, gold = 3.2e16 },
+		{ id = "Flockephant", name = "Flockephant", hp = 3e45, absorb = 2.2e37, gold = 4.1e16 },
+		{ id = "OnceDragon", name = "Once Upon a Dragon", hp = 8e45, absorb = 5.2e37, gold = 6.2e16 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -271,6 +277,12 @@ local Config = {
 			power = 1.12e35,
 			species = { "Geodehog", "MinecartMole", "GlassBat", "DrillBeetle", "OpalAxolotl" },
 			boss = "Motherlode",
+		},
+		{
+			id = "Origami",
+			power = 4.8e36,
+			species = { "Chatterfrog", "Chainipede", "HomeworkHawk", "Boxadillo", "Flockephant" },
+			boss = "OnceDragon",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

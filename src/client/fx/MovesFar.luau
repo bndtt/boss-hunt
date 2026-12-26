@@ -1082,5 +1082,147 @@ return function(kit: any): { [string]: Move }
 			p.motes = T(0, sin(t * 0.6) * 1.6 + bristle * 2, 0) * A(0, t * 11 % 360, 0)
 			return bob, 0
 		end,
+		Chatterfrog = function(t, w, p, g)
+			-- up and down, left and right, up and down: eeny, meeny
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local slide = (1 - HOP) / 2 * (gait.Chatterfrog.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local low = w - air
+			p.body = T(0, -low * 0.25 + sin(t * 1.6) * 0.08 * calm, slide) * A(push * 13 * air + sin(t * 1.1) * 1.5 * calm, sin(t * 0.6) * 7 * calm, 0)
+			local wide = 0.5 + 0.5 * sin(t * 4.2)
+			local up, side = -19 + 25 * wide, 15 * (1 - wide)
+			p.mouthUR, p.mouthUL = A(up, -side, 0), A(up, side, 0)
+			p.mouthDR, p.mouthDL = A(-up, -side, 0), A(-up, side, 0)
+			p.tongue = T(0, 0, (1 - wide) * 1.5) * A(sin(t * 2.9) * 5 * wide, sin(t * 1.7) * 7 * wide, 0)
+			p.hopR, p.hopL = A(-(push + 0.5) * 24 * air, 0, 0), A(-(push + 0.5) * 24 * air, 0, 0)
+			p.frontR, p.frontL = A((0.4 - push) * 22 * air, 0, air * 12), A((0.4 - push) * 22 * air, 0, -air * 12)
+			p.hearts = T(0, sin(t * 1.2) * 0.35 + air * 0.8, slide) * A(0, t * 30 % 360, 0)
+			return air * 3, 0
+		end,
+		Chainipede = function(t, w, p, g)
+			local calm = 1 - w
+			-- every link hands the step on to the next
+			local list = {}
+			for i, name in { "A", "B", "C", "D", "E", "F" } do
+				table.insert(list, { "leg" .. name .. "R", (i - 1) * 2.2 })
+				table.insert(list, { "leg" .. name .. "L", (i - 1) * 2.2 + math.pi })
+				local late = (i - 1) * 0.75
+				p["ring" .. name] = T(sin(t * 0.9 - late) * 0.3 * calm + w * sin(g - late) * 0.3, math.max(0, sin(t * 1.5 - late)) * 0.35 * calm + w * raised(g * 2 - late * 2) * 0.4, 0) * A(0, sin(t * 0.9 - late) * 5 * calm + w * sin(g - late) * 6, sin(t * 1.1 - late) * 6)
+			end
+			crawl("Chainipede", list, w, g, p)
+			local party = math.max(0, sin(t * 0.75)) ^ 6 * calm
+			p.neckA = T(0, sin(t * 1.5 + 0.6) * 0.12, 0) * A(sin(t * 1.2) * 3 - party * 7 - w * 4, sin(t * 0.7) * 9 * calm + w * sin(g + 0.5) * 6, sin(t * 0.9) * 5)
+			p.neckB = A(sin(t * 1.2 - 0.6) * 4 + party * 9, sin(t * 0.7 - 0.5) * 9 * calm, sin(t * 0.9 - 0.6) * 6)
+			p.head = A(sin(t * 1.2 - 1.1) * 4 + party * 7, sin(t * 0.7 - 1) * 14 * calm, sin(t * 1.8) * 7)
+			-- the blower goes off, and comes back to ask for more
+			p.blow = T(0, party * 0.2, 1.1 - party * 3.4) * A(party * sin(t * 15) * 3, 0, 0)
+			p.hat = A(sin(t * 1.8 - 0.6) * 4 - party * 8, 0, sin(t * 1.6) * 5)
+			p.curlR, p.curlL = A(sin(t * 2.0) * 8 - w * 8, sin(t * 1.4) * 8, -4 - party * 14), A(sin(t * 2.0 + 0.8) * 8 - w * 8, sin(t * 1.4 + 1) * 8, 4 + party * 14)
+			p.tail = A(sin(t * 2.4) * 9, sin(t * 3.1) * 16, 0)
+			p.bits = T(0, sin(t * 0.9) * 0.6 + party * 1.6, 0) * A(0, t * 24 % 360, 0)
+			return 0, 0
+		end,
+		HomeworkHawk = function(t, w, p, g)
+			-- three quick strokes, then it remembers that it is an aeroplane and just sails
+			local calm = 1 - w
+			local flap = math.clamp(sin(t * 0.7) * 2.2, 0, 1)
+			local beat, late = sin(t * 5.4) * flap, sin(t * 5.4 - 0.9) * flap
+			local sail = 1 - flap
+			p.body = A(-w * 7 + sin(t * 0.7 + 0.6) * 9 - beat * 2, sin(t * 0.5) * 8 * calm, sin(t * 0.9) * 13 * sail + w * sin(g) * 6)
+			p.head = A(sin(t * 0.7) * -5 + w * 5, sin(t * 0.6) * 24 * calm, -sin(t * 0.9) * 9 * sail)
+			p.beak = A(-math.max(0, sin(t * 1.6)) ^ 8 * 7, 0, 0)
+			p.wingAR, p.wingAL = A(0, 0, beat * 21 + sail * 3), A(0, 0, -beat * 21 - sail * 3)
+			p.wingBR, p.wingBL = A(0, 0, late * 24 - sail * (2 - sin(t * 9) * 1.5)), A(0, 0, -late * 24 + sail * (2 - sin(t * 9) * 1.5))
+			p.tail = A(-beat * 7 + sin(t * 1.1) * 6, 0, -sin(t * 0.9) * 14)
+			p.legs = A(sin(t * 1.3) * 7 + w * 12, sin(t * 0.8) * 6, sin(t * 1.1) * 5)
+			p.sums = T(0, sin(t * 0.8) * 0.8, 0) * A(0, t * 21 % 360, 0)
+			return -beat * 0.5 + sin(t * 0.7) * 0.9, 0
+		end,
+		Boxadillo = function(t, w, p, g)
+			-- somebody knocks: in goes the head, shut go the flaps, and nobody is at home. It walks on like that, if it has to:
+			-- opening up at the first step would throw the flaps about
+			local calm = 1 - w
+			local round = t * 0.075 % 1
+			local function ramp(from: number, to: number): number
+				local x = math.clamp((round - from) * 9, 0, 1) - math.clamp((round - to) * 9, 0, 1)
+				return x * x * (3 - 2 * x)
+			end
+			local gone, shut, lid = ramp(0.5, 0.86), ramp(0.57, 0.79), ramp(0.62, 0.74)
+			local bob = legs("Boxadillo", PAIRS, w, g, p)
+			local peek = math.max(0, sin(t * 0.9)) ^ 6 * (1 - gone)
+			p.body = T(0, -gone * 1.7 * calm + sin(t * 1.3) * 0.08, 0) * A(w * sin(g * 2) * 2, w * sin(g) * 3, w * sin(g) * 3.5)
+			p.head = T(0, -gone * 0.3, gone * 8.6) * A(sin(t * 1.4) * 4 * (1 - gone) + peek * 9 - w * 3, sin(t * 0.7) * 17 * calm * (1 - gone), sin(t * 1.0) * 4 * (1 - gone))
+			p.jaw = A(-1 - math.max(0, sin(t * 1.7)) ^ 4 * 8 * (1 - gone))
+			p.earR, p.earL = A(gone * 64 + sin(t * 2.1) * 4, 0, -math.max(0, sin(t * 1.3)) ^ 12 * 14), A(gone * 64 + sin(t * 2.1 + 1) * 4, 0, math.max(0, sin(t * 1.1 + 2)) ^ 12 * 14)
+			local loose = (1 - shut) * (3 + w * 3)
+			p.flapR, p.flapL = A(0, shut * 133 + loose * sin(t * 1.8), 0), A(0, -shut * 133 - loose * sin(t * 1.8 + 0.7), 0)
+			p.flapT = T(0, 0, -lid * 0.6) * A(-lid * 121 + (1 - lid) * (sin(t * 1.5) * 3 + w * sin(g * 2) * 5), 0, 0)
+			p.flapB = T(0, 0, -lid * 0.6) * A(lid * 121 + (1 - lid) * (sin(t * 1.5 + 1) * 3 - w * sin(g * 2) * 5), 0, 0)
+			for i = 0, 3 do
+				p["band" .. i] = T(0, math.max(0, sin(t * 1.2 - i * 0.7)) * 0.16 * (1 - gone) + w * raised(g * 2 - i * 0.6) * 0.2, 0) * A(sin(t * 1.2 - i * 0.7) * 1.2 * (1 - gone), 0, 0)
+			end
+			p.tailA, p.tailB = A(gone * 9 + sin(t * 1.0) * 4, sin(t * 1.2) * 11 * (1 - gone) + w * sin(g - 0.5) * 9, 0), A(sin(t * 1.0 - 0.6) * 5, sin(t * 1.2 - 0.8) * 15 * (1 - gone) + w * sin(g - 1.1) * 12, 0)
+			p.stamps = T(0, sin(t * 0.9) * 0.5, 0) * A(0, t * 18 % 360, 0)
+			return bob, 0
+		end,
+		Flockephant = function(t, w, p, g)
+			-- they breathe out of step; it takes a moment before the news from the front has reached the tail
+			local calm = 1 - w
+			local bob = legs("Flockephant", PAIRS, w, g, p)
+			local round = t * 0.07 % 1
+			local call = if round > 0.55 and round < 0.85 then sin((round - 0.55) / 0.3 * math.pi) ^ 2 * calm else 0
+			p.body = A(sin(t * 0.8) * 1.2 * calm + w * sin(g * 2) * 1.2 - call * 2, w * sin(g) * 2, w * sin(g) * 2.6)
+			p.coat = T(0, sin(t * 3.3) * 0.12 + call * 0.5, 0) * A(sin(t * 2.1) * 1.3, sin(t * 0.9) * 2.4, sin(t * 2.7) * 1.4)
+			p.head = A(sin(t * 0.8 - 0.5) * 3 + call * 13 + w * sin(g * 2 - 0.5) * 2, sin(t * 0.5) * 11 * calm * (1 - call), sin(t * 0.6) * 3)
+			local swing = sin(t * 1.0) * 6 + w * sin(g) * 5
+			p.trunkA = A(call * 34 + sin(t * 0.9) * 6, swing, 0)
+			p.trunkB = A(call * 38 + sin(t * 0.9 - 0.7) * 9, swing, 0)
+			p.trunkC = A(call * 30 + sin(t * 0.9 - 1.4) * 13, swing, 0)
+			local flap = sin(t * 2.4) * (9 + call * 9)
+			p.earR, p.earL = A(0, flap + call * 7, sin(t * 2.4 - 0.5) * 4), A(0, -flap - call * 7, -sin(t * 2.4 - 0.5) * 4)
+			p.tail = A(sin(t * 1.6) * 7, 0, sin(t * 2.0) * 15 + w * sin(g) * 8)
+			p.loose = T(0, sin(t * 0.8) * 1.3 + call * 2, 0) * A(0, -t * 27 % 360, 0)
+			-- the one that wanted a giraffe keeps pulling upwards
+			local tug = math.max(0, sin(t * 0.9)) ^ 4
+			p.giraffe = T(0, 0.3 + tug * 1.7 + sin(t * 5) * 0.12, 0) * A(-tug * 14, sin(t * 0.6) * 38, sin(t * 5) * 4)
+			return bob, 0
+		end,
+		OnceDragon = function(t, w, p, g)
+			-- hauls his book along by the elbows. The knight goes flat whenever he is looked at
+			local calm = 1 - w
+			local bob = legs("OnceDragon", TWO, w, g, p)
+			local round = t * 0.06 % 1
+			local function wave(from: number, to: number): number
+				return if round > from and round < to then sin((round - from) / (to - from) * math.pi) ^ 2 * calm else 0
+			end
+			local read, roar = wave(0.12, 0.45), wave(0.55, 0.9)
+			p.book = T(0, w * raised(g * 2) * 0.25, 0) * A(w * sin(g * 2) * 0.5, w * sin(g) * 1.6, 0)
+			local page = math.max(0, sin(t * 0.8)) ^ 3 * 2 + roar * 2.5
+			p.leafR, p.leafL = A(0, 0, page), A(0, 0, -math.max(0, sin(t * 0.8 + 1.4)) ^ 3 * 2 - roar * 2.5)
+			-- the scenery folds away and pops up again
+			local pop = roar * 38
+			p.castle, p.woods = A(pop + sin(t * 1.1) * 1.4, 0, sin(t * 0.9) * 1.2), A(pop * 0.8 + sin(t * 1.1 + 1) * 1.8, 0, sin(t * 0.9 + 0.7) * 1.6)
+			p.knight = A(read * 74 + sin(t * 9) * 1.6 * (1 - read), 0, sin(t * 1.3) * 4 * (1 - read))
+			p.roses = A(sin(t * 1.4) * 3 + pop * 0.4, 0, sin(t * 1.2) * 4)
+			p.mark = A(sin(t * 1.2) * 3 - w * 5, w * sin(g - 0.5) * 7, 0)
+			p.chest = T(0, roar * 1.2 - read * 0.6, 0) * A(sin(t * 0.8) * 1.2 - w * 2 + roar * 3 - read * 3, w * sin(g) * 2.4, w * sin(g) * 1.6)
+			p.neckA = A(sin(t * 0.8 - 0.5) * 2.5 + roar * 9 - read * 13, sin(t * 0.45) * 7 * calm * (1 - read) + read * 9 - w * sin(g) * 2, 0)
+			p.neckB = A(sin(t * 0.8 - 1) * 3 + roar * 8 - read * 15, sin(t * 0.45 - 0.5) * 9 * calm * (1 - read) + read * 9, 0)
+			p.head = A(sin(t * 0.8 - 1.5) * 3 - roar * 13 - read * 7 + w * 2, sin(t * 0.45 - 0.9) * 11 * calm * (1 - read) + read * sin(t * 1.7) * 7, read * 5 + sin(t * 0.6) * 2)
+			p.jaw = A(-2 - roar * 19 - math.max(0, sin(t * 0.9)) ^ 4 * 4)
+			p.fire = T(0, -roar * 1.4, 1.2 - roar * 10.5) * A(0, 0, sin(t * 8) * 7 * roar)
+			p.specs = T(0, -read * 0.35, -read * 1.3) * A(-read * 5, 0, sin(t * 0.7) * 1.5)
+			p.curlR, p.curlL = A(sin(t * 1.3) * 5, sin(t * 1.0) * 9, sin(t * 1.5) * 5), A(sin(t * 1.3 + 0.7) * 5, -sin(t * 1.0 + 0.7) * 9, -sin(t * 1.5 + 0.7) * 5)
+			p.earR, p.earL = A(0, sin(t * 1.2) * 7 - roar * 16, roar * 6), A(0, -sin(t * 1.2 + 0.8) * 7 + roar * 16, -roar * 6)
+			local beat, late = sin(t * 0.9), sin(t * 0.9 - 0.8)
+			p.wingAR, p.wingAL = A(0, beat * 5 - roar * 10 + w * 5, beat * 4 + roar * 5), A(0, -beat * 5 + roar * 10 - w * 5, -beat * 4 - roar * 5)
+			p.wingBR, p.wingBL = A(0, late * 6 - roar * 9 + w * 6, late * 3), A(0, -late * 6 + roar * 9 - w * 6, -late * 3)
+			p.tailA, p.tailB, p.tailC = A(sin(t * 0.7) * 1.5, sin(t * 0.6) * 4 - w * sin(g) * 3, 0), A(sin(t * 0.7 - 0.7) * 3, sin(t * 0.6 - 0.7) * 7, 0), A(sin(t * 0.7 - 1.4) * 5 + roar * 9, sin(t * 0.6 - 1.4) * 10, 0)
+			p.dust = T(0, sin(t * 0.6) * 1.5 + roar * 2, 0) * A(0, t * 12 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end

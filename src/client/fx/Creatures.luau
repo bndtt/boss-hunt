@@ -139,6 +139,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	DrillBeetle = { height = 13.8, radius = 5, long = 25, span = 7.7, burst = Color3.fromRGB(110, 255, 180) },
 	OpalAxolotl = { height = 19.6, radius = 5.2, long = 37, span = 12.4, burst = Color3.fromRGB(255, 170, 215) },
 	Motherlode = { height = 56, radius = 17, long = 80, span = 20, burst = Color3.fromRGB(230, 120, 255) },
+	Chatterfrog = { height = 8, radius = 3.6, long = 12, span = 5.6, burst = Color3.fromRGB(180, 240, 100) },
+	Chainipede = { height = 13.6, radius = 3.4, long = 27, span = 4.8, base = 0.9, burst = Color3.fromRGB(255, 200, 90) },
+	HomeworkHawk = { height = 14.4, radius = 3, span = 12.6, burst = Color3.fromRGB(255, 90, 90) },
+	Boxadillo = { height = 14.6, radius = 5.4, long = 28, span = 7, burst = Color3.fromRGB(240, 190, 120) },
+	Flockephant = { height = 25, radius = 6.4, long = 34, span = 13.6, burst = Color3.fromRGB(130, 200, 255) },
+	OnceDragon = { height = 61, radius = 20, long = 44, span = 38, burst = Color3.fromRGB(255, 120, 100) },
 }
 Creatures.info = INFO
 
@@ -291,6 +297,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	DrillBeetle = { leg = 6, swing = 15 },
 	OpalAxolotl = { leg = 5.1, swing = 18 },
 	Motherlode = { leg = 18.6, swing = 12 },
+	Chatterfrog = { stride = 9 },
+	Chainipede = { leg = 3.5, swing = 20 },
+	HomeworkHawk = { stride = 14 },
+	Boxadillo = { leg = 4.4, swing = 21 },
+	Flockephant = { leg = 11, swing = 14 },
+	OnceDragon = { leg = 25, swing = 8, bend = -1 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },
