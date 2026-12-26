@@ -961,5 +961,126 @@ return function(kit: any): { [string]: Move }
 			p.cups = T(0, sin(t * 0.7) * 1, 0) * A(0, t * 13 % 360, 0)
 			return bob, 0
 		end,
+		Geodehog = function(t, w, p, g)
+			-- sniffs, hears something, is a stone. Waits. Is a hedgehog again
+			local calm = 1 - w
+			local round = t * 0.09 % 1
+			local tuck = (math.clamp((round - 0.55) * 9, 0, 1) - math.clamp((round - 0.86) * 9, 0, 1)) * calm
+			tuck = math.max(0, tuck)
+			tuck = tuck * tuck * (3 - 2 * tuck)
+			local bob = legs("Geodehog", PAIRS, w, g, p)
+			local shiver = tuck * sin(t * 21) * 0.05
+			p.body = T(shiver, -tuck * 0.75, 0) * A(w * sin(g * 2) * 2.4 + tuck * 5, 0, w * sin(g) * 5)
+			p.head = T(0, -tuck * 0.5, tuck * 1.9) * A(sin(t * 1.5) * 4 * (1 - tuck) - tuck * 24 - w * 4, sin(t * 0.8) * 21 * calm * (1 - tuck), sin(t * 1.0) * 4)
+			p.nose = T(0, sin(t * 7) * 0.06 * (1 - tuck), 0) * A(sin(t * 7) * 7 * (1 - tuck), 0, 0)
+			p.earR, p.earL = A(0, 0, -tuck * 30 + sin(t * 1.3) * 5), A(0, 0, tuck * 30 - sin(t * 1.3 + 1) * 5)
+			local up = 0.05 + tuck * 0.42 + w * raised(g * 2) * 0.12
+			p.spA = T(0, up, up * 0.3) * A(0, 0, sin(t * 1.1) * 1.5 + w * sin(g - 0.6) * 3)
+			p.spB = T(0, up * 0.6 + sin(t * 1.2) * 0.04, up * 0.3) * A(0, 0, -sin(t * 1.1) * 1.5 - w * sin(g - 0.6) * 3)
+			p.dust = T(0, sin(t * 1.4) * 0.4 + tuck * 0.8, 0) * A(0, t * 26 % 360, 0)
+			return bob, 0
+		end,
+		MinecartMole = function(t, w, p, g)
+			local calm = 1 - w
+			local roll = -math.deg(g) % 360
+			p.wheelFR, p.wheelFL, p.wheelBR, p.wheelBL = A(roll), A(roll), A(roll), A(roll)
+			local bump = w * math.abs(sin(g * 1.5)) * 0.16
+			p.cart = T(0, bump, 0) * A(sin(t * 1.2) * 1 * calm + w * sin(g * 1.5) * 2.4, 0, w * sin(g) * 2.6)
+			-- the canary leans, he turns
+			local lean = sin(t * 0.8)
+			p.mole = A(-w * 9 + sin(t * 1.1) * 2 * calm, lean * 13, -lean * 4)
+			p.head = A(sin(t * 1.3) * 4 + w * 6, sin(t * 0.8 - 0.5) * 20, lean * 6)
+			p.snout = A(sin(t * 5) * 6, 0, sin(t * 3.4) * 24)
+			local dig = math.max(0, sin(t * 0.55)) ^ 4 * calm
+			p.armR = A(dig * (14 + 18 * sin(t * 6)) + w * sin(g * 1.5) * 6, 0, sin(t * 1.0) * 3)
+			p.pick = A(dig * 10 * sin(t * 6 - 0.6) + sin(t * 1.2) * 3, 0, 0)
+			p.armL = A(sin(t * 1.0 + 1) * 5, 0, -3 - sin(t * 0.9) * 3)
+			p.load = T(0, bump * 1.6, 0) * A(0, 0, w * sin(g * 1.5 - 0.5) * 2)
+			p.cage = A(sin(t * 1.9) * 8 - w * 9, 0, sin(t * 1.5) * 9 - lean * 6)
+			p.bird = T(0, math.max(0, sin(t * 2.3)) ^ 6 * 0.18, 0) * A(0, -lean * 48, 0)
+			return 0, 0
+		end,
+		GlassBat = function(t, w, p, g)
+			-- slow beats, so that the light has time to come through
+			local calm = 1 - w
+			local beat = calm * sin(t * 2.0) + w * sin(g * 2)
+			local late = calm * sin(t * 2.0 - 0.8) + w * sin(g * 2 - 0.8)
+			p.body = A(-w * 13 + sin(t * 0.9) * 3 * calm, sin(t * 0.5) * 9 * calm, sin(t * 0.8) * 4 + w * sin(g) * 5)
+			p.head = A(sin(t * 1.0) * 4 + w * 9, sin(t * 0.6) * 20 * calm, sin(t * 0.7) * 6)
+			p.jaw = A(-2 - math.max(0, sin(t * 1.1)) ^ 6 * 18)
+			local flick = math.max(0, sin(t * 1.7)) ^ 10
+			p.earR, p.earL = A(0, 0, -flick * 18 + sin(t * 1.2) * 4), A(0, 0, math.max(0, sin(t * 1.4 + 2)) ^ 10 * 18 - sin(t * 1.2) * 4)
+			p.wingAR, p.wingAL = A(0, 9 + beat * 9, beat * 23 + 3), A(0, -9 - beat * 9, -beat * 23 - 3)
+			p.wingBR, p.wingBL = A(0, 5 + late * 9, late * 24), A(0, -5 - late * 9, -late * 24)
+			p.tail = A(sin(t * 1.3) * 10 + w * 12, sin(t * 0.9) * 12, 0)
+			p.lamp = A(sin(t * 1.7) * 9 + w * 17, 0, sin(t * 1.4) * 10)
+			p.motes = T(0, sin(t * 0.8) * 0.7, 0) * A(0, t * 17 % 360, 0)
+			return -beat * 0.6 + sin(t * 0.9) * 0.3, 0
+		end,
+		DrillBeetle = function(t, w, p, g)
+			-- the drill never quite stops
+			local calm = 1 - w
+			crawl("DrillBeetle", SIX, w, g, p)
+			local rev = math.max(0, sin(t * 0.6)) ^ 3 * calm
+			local shake = (rev * 0.09 + w * 0.02) * sin(t * 23)
+			p.body = T(shake, sin(t * 0.9) * 0.14 * calm + w * raised(g * 2) * 0.2, 0) * A(sin(t * 0.9) * 1 * calm + w * sin(g * 2) * 1.4 + rev * 3, w * sin(g) * 3, w * sin(g) * 2)
+			p.head = A(sin(t * 0.9 + 0.5) * 2 - rev * 5, sin(t * 0.55) * 11 * calm * (1 - rev) - w * sin(g - 0.4) * 4, sin(t * 0.7) * 2)
+			local axis = A(-68)
+			p.drill = axis * A(0, t * 118 % 360, 0) * axis:Inverse()
+			p.jawR, p.jawL = A(0, 5 + sin(t * 1.6) * 9 + rev * 8, 0), A(0, -5 - sin(t * 1.6) * 9 - rev * 8, 0)
+			-- lifts its emerald to let the heat out
+			local open = rev * 15 + math.max(0, sin(t * 1.3)) * 2
+			p.wingR, p.wingL = A(open * 0.6, open, open * 0.7), A(open * 0.6, -open, -open * 0.7)
+			p.engine = T(0, shake * 0.8 + rev * 0.12, 0)
+			p.exhaust = T(shake, 0, 0) * A(sin(t * 1.4) * 2, 0, 0)
+			p.feelR, p.feelL = A(sin(t * 1.8) * 9, sin(t * 1.3) * 11, 0), A(sin(t * 1.8 + 1.3) * 9, sin(t * 1.3 + 1.6) * 11, 0)
+			local frame = math.floor(t * 9)
+			p.sparks = T(sin(frame * 12.9) * 0.5, sin(frame * 37.7) * 0.4, sin(frame * 78.2) * 0.4)
+			return 0, 0
+		end,
+		OpalAxolotl = function(t, w, p, g)
+			-- "Is it warm? Is it round? Does it hurt?"
+			local calm = 1 - w
+			crawl("OpalAxolotl", PAIRS, w, g, p)
+			local bend = w * sin(g) * 8 + sin(t * 0.5) * 4 * calm
+			p.body = T(0, sin(t * 1.0) * 0.16, 0) * A(0, bend * 0.4, w * sin(g) * 2.4)
+			local round = t * 0.08 % 1
+			local ask = if round > 0.3 and round < 0.8 then sin((round - 0.3) / 0.5 * math.pi) ^ 2 * calm else 0
+			p.head = A(sin(t * 0.9) * 2.5 + ask * 11, -bend * 0.7 + sin(t * 0.6) * 9 * calm * (1 - ask), ask * 13 * sin(t * 0.9) + sin(t * 0.7) * 2)
+			p.jaw = A(-1 - ask * (9 + 5 * sin(t * 6)) - math.max(0, sin(t * 0.8)) ^ 4 * 4)
+			local blink = math.max(0, sin(t * 0.77)) ^ 30
+			p.eyes = T(0, ask * 0.12, blink * 0.5)
+			local fan = sin(t * 1.4) * 6 + ask * 9
+			p.gillR, p.gillL = A(sin(t * 1.1) * 4 - w * 6, -4 - fan, fan * 0.7), A(sin(t * 1.1 + 0.8) * 4 - w * 6, 4 + fan, -fan * 0.7)
+			p.hat = T(0, ask * 0.1, 0) * A(sin(t * 0.9 - 0.7) * 3, 0, sin(t * 0.7 - 0.6) * 4 - ask * 6)
+			p.crest = A(0, 0, sin(t * 1.0 - 0.6) * 2 - w * sin(g - 0.5) * 3)
+			p.tailA, p.tailB = A(sin(t * 0.7) * 3, sin(t * 0.8) * 12 * calm - w * sin(g - 0.6) * 16, 0), A(sin(t * 0.7 - 0.7) * 4, sin(t * 0.8 - 0.8) * 18 * calm - w * sin(g - 1.3) * 22, 0)
+			p.orbs = T(0, sin(t * 0.7) * 1.1, 0) * A(0, t * 14 % 360, 0)
+			return 0, 0
+		end,
+		Motherlode = function(t, w, p, g)
+			-- walks upright with its hands together, like somebody who has come to give something back
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("Motherlode", TWO, w, g, p)
+			local round = t * 0.065 % 1
+			local offer = if round > 0.25 and round < 0.6 then sin((round - 0.25) / 0.35 * math.pi) ^ 2 * calm else 0
+			local bristle = if round > 0.68 and round < 0.94 then sin((round - 0.68) / 0.26 * math.pi) ^ 2 * calm else 0
+			p.hips = A(sin(t * 0.7) * 0.8 * calm - w * 1.5, w * s * 5, w * sin(g) * 3)
+			p.chest = T(0, bristle * 0.5, 0) * A(sin(t * 0.7 - 0.4) * 1.4 * calm - offer * 6 + bristle * 6 - w * 2, -w * s * 3 + sin(t * 0.4) * 3 * calm, -w * sin(g) * 2)
+			p.neck = A(sin(t * 0.7 - 0.8) * 2.4 - offer * 6 + bristle * 7, sin(t * 0.45) * 9 * calm * (1 - offer), 0)
+			p.head = A(sin(t * 0.7 - 1.2) * 3 - offer * 8 + bristle * 9 + w * 3, sin(t * 0.45 - 0.5) * 14 * calm * (1 - offer), offer * 9 + sin(t * 0.6) * 2)
+			p.jaw = A(-1 - bristle * 13 - math.max(0, sin(t * 0.9)) ^ 4 * 5)
+			-- the tongue tastes the air for iron
+			local lick = math.max(0, sin(t * 1.3)) ^ 3
+			p.tongue = T(0, 0, 1.6 - lick * 2.4) * A(sin(t * 5) * 5 * lick, sin(t * 3.1) * 11 * lick, 0)
+			p.crown = A(sin(t * 0.8) * 1.6, 0, sin(t * 0.7 - 0.6) * 2.2 + offer * 4)
+			local give = offer * 11 - bristle * 7
+			p.armR, p.armL = A(sin(t * 0.8) * 2 + give, 0, sin(t * 0.6) * 1.5 + bristle * 6), A(sin(t * 0.8) * 2 + give, 0, -sin(t * 0.6) * 1.5 - bristle * 6)
+			p.foreR, p.foreL = A(sin(t * 0.8 - 0.5) * 2 + give * 0.6, 0, 0), A(sin(t * 0.8 - 0.5) * 2 + give * 0.6, 0, 0)
+			p.cart = T(0, offer * 3.4 + sin(t * 0.8 - 0.3) * 0.4 - bristle * 1.2, -offer * 3 + bristle * 1.4) * A(sin(t * 0.9) * 2, 0, sin(t * 0.7) * 2 + w * sin(g) * 3)
+			p.tailA, p.tailB, p.tailC = A(sin(t * 0.6) * 2, sin(t * 0.55) * 7 * calm - w * sin(g) * 6, 0), A(sin(t * 0.6 - 0.6) * 3 - bristle * 5, sin(t * 0.55 - 0.7) * 10 * calm - w * sin(g - 0.6) * 9, 0), A(sin(t * 0.6 - 1.2) * 4 - bristle * 9, sin(t * 0.55 - 1.4) * 14 * calm - w * sin(g - 1.2) * 12, 0)
+			p.motes = T(0, sin(t * 0.6) * 1.6 + bristle * 2, 0) * A(0, t * 11 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end

@@ -129,6 +129,12 @@ local Config = {
 		{ id = "BlossomJar", name = "Blossom Jar", hp = 1.42e41, absorb = 2.6e33, gold = 1.03e15 },
 		{ id = "TeeterTower", name = "Teetering Tower", hp = 3.3e41, absorb = 1.08e34, gold = 1.34e15 },
 		{ id = "DragonTeapot", name = "The Thousand-Year Teapot", hp = 8.8e41, absorb = 2.6e34, gold = 2e15 },
+		{ id = "Geodehog", name = "Geodehog", hp = 1.23e42, absorb = 2.7e34, gold = 2.6e15 },
+		{ id = "MinecartMole", name = "Minecart Mole", hp = 3.3e42, absorb = 4.5e34, gold = 3.4e15 },
+		{ id = "GlassBat", name = "Stained-Glass Bat", hp = 7.3e42, absorb = 7.2e34, gold = 4.4e15 },
+		{ id = "DrillBeetle", name = "Drillhorn Beetle", hp = 1.35e43, absorb = 1.15e35, gold = 5.7e15 },
+		{ id = "OpalAxolotl", name = "Opal Axolotl", hp = 3.1e43, absorb = 4.8e35, gold = 7.4e15 },
+		{ id = "Motherlode", name = "The Motherlode", hp = 8.4e43, absorb = 1.16e36, gold = 1.11e16 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -259,6 +265,12 @@ local Config = {
 			power = 2.6e33,
 			species = { "RainyPig", "NestingPanda", "ChinaBull", "BlossomJar", "TeeterTower" },
 			boss = "DragonTeapot",
+		},
+		{
+			id = "Gleam",
+			power = 1.12e35,
+			species = { "Geodehog", "MinecartMole", "GlassBat", "DrillBeetle", "OpalAxolotl" },
+			boss = "Motherlode",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

@@ -133,6 +133,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	BlossomJar = { height = 27.6, radius = 6.8, span = 9.4, burst = Color3.fromRGB(255, 190, 220) },
 	TeeterTower = { height = 28, radius = 4.6, span = 11.3, burst = Color3.fromRGB(255, 160, 130) },
 	DragonTeapot = { height = 54, radius = 18, long = 72, span = 24, burst = Color3.fromRGB(120, 180, 255) },
+	Geodehog = { height = 7.6, radius = 3.2, long = 10.5, burst = Color3.fromRGB(200, 120, 255) },
+	MinecartMole = { height = 11.4, radius = 3.2, burst = Color3.fromRGB(255, 220, 100) },
+	GlassBat = { height = 14.4, radius = 3, span = 11.1, burst = Color3.fromRGB(255, 110, 170) },
+	DrillBeetle = { height = 13.8, radius = 5, long = 25, span = 7.7, burst = Color3.fromRGB(110, 255, 180) },
+	OpalAxolotl = { height = 19.6, radius = 5.2, long = 37, span = 12.4, burst = Color3.fromRGB(255, 170, 215) },
+	Motherlode = { height = 56, radius = 17, long = 80, span = 20, burst = Color3.fromRGB(230, 120, 255) },
 }
 Creatures.info = INFO
 
@@ -278,6 +284,13 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	BlossomJar = { leg = 6, swing = 15 },
 	TeeterTower = { leg = 2.4, swing = 26 },
 	DragonTeapot = { leg = 19, swing = 12 },
+	Geodehog = { leg = 2, swing = 25 },
+	-- once round its wheels, 1 high in the middle
+	MinecartMole = { stride = 6.3 },
+	GlassBat = { stride = 13 },
+	DrillBeetle = { leg = 6, swing = 15 },
+	OpalAxolotl = { leg = 5.1, swing = 18 },
+	Motherlode = { leg = 18.6, swing = 12 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },

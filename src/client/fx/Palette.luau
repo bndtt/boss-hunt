@@ -141,5 +141,11 @@ Palette.soul = {
 	BlossomJar = { asset = "SoulTeabowl", scale = 0.8, sway = true },
 	TeeterTower = { asset = "SoulTeabowl", scale = 0.8, sway = true },
 	DragonTeapot = { asset = "SoulGingerjar", scale = 0.72, sway = true },
+	Geodehog = { asset = "SoulGeode", scale = 0.8, sway = true },
+	MinecartMole = { asset = "SoulGeode", scale = 0.8, sway = true },
+	GlassBat = { asset = "SoulGeode", scale = 0.8, sway = true },
+	DrillBeetle = { asset = "SoulGeode", scale = 0.8, sway = true },
+	OpalAxolotl = { asset = "SoulGeode", scale = 0.8, sway = true },
+	Motherlode = { asset = "SoulBrilliant", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
