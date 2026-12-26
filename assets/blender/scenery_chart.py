@@ -1,4 +1,4 @@
-"""The scenery Off the Map and its boss gate: finished coast, engraved sea, unclimbed mountains, surveyors' camp, not drawn yet; at the end a mountain that is only half there.
+"""The scenery Off the Map and its boss gate: finished coast, surveyors' camp, unclimbed mountains, engraved sea, not drawn yet; at the end a mountain that is only half there.
 blender -b --factory-startup --python-exit-code 1 -P assets/blender/scenery_chart.py [-- look]"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from kit import *
@@ -62,7 +62,7 @@ nm = seg('fieldL') # somebody's fields, seen from far too high up
 for i, (x, z, c_) in enumerate(((-1.3, -.8, OCHRE), (1.2, -.7, MOSSL), (-1.2, 1.1, MOSS), (1.3, 1.2, TERRA))): A_(nm, [engraved(on_quad((x - 1.15, .3, z - .8), (x + 1.15, .3, z - .8), (x + 1.05, .3, z + .8), (x - 1.05, .3, z + .8), 0), 1, 4, c_, UMBER, lambda u, v: .3, False, None, (0, 1, 0)), box((x, .14, z), (2.3, .28, 1.6), t_(UMBER))])
 A_(nm, tree((0, .2, 0), 2.6, .8, MOSS, 3, UMBER, 6, 3))
 
-# ---- step 2, the engraved sea
+# ---- step 4, the engraved sea
 nm = seg('mastT'); m = rot(0, 0, 7); PM = lambda x, y, z=0: m @ Vector((x, y, z)); A_(nm, [tube([PM(0, -1), PM(0, 17.4)], [.5, .26], t_(UMBER), 7, 1, 1, V3), tube([PM(-4.6, 12.6), PM(4.6, 12.6)], [.26, .26], t_(UMBER), 5, 1, 1, (0, 1, 0)), lathe([(.9, 14.0), (1.3, 15.4), (1.2, 15.5), (.02, 14.2)], t_(UMBER), 9, (0, 0, 0), m, 30), plate([(0, 0), (4.2, -.9), (0, -1.9)], .16, t_(OX), m, tuple(PM(0, 17.2)))])
 SL = lambda u, v: PM(-4.2 + 8.4 * u, 12.4 - 7.4 * v * (1 - .2 * math.sin(math.pi * u)), -.4 - 1.9 * math.sin(math.pi * v) * (.6 + .4 * math.sin(math.pi * u))); A_(nm, [engraved(SL, 6, 7, PAP, OX, lambda u, v: .42, False, None, (0, 0, -1)), engraved(lambda u, v: SL(u, v) + Vector((0, 0, .15)), 6, 3, PAPD, OX, lambda u, v: 0, False, None, (0, 0, 1))]); A_(nm, billow(on_wall((-4.4, -.2, -1.6), rot(0, 6, 0)), 0, 5.4, 4.4, TEAL, PAP, .12, .26) + billow(on_wall((.2, -.2, -2.0), rot(0, -8, 0)), 0, 4.8, 3.6, AQUA, PAP, .12, .26))
 nm = seg('spoutT') # there she blows. She is never there when you look
@@ -84,7 +84,7 @@ nm = seg('peakL'); A_(nm, peak((-.7, 0, .2), 3.6, 1.6, PAP, SHO, 2, 1.3, 4) + pe
 nm = seg('pineL'); A_(nm, pine((-.6, 0, 0), 3.8, 1.1, TEAL, 2, 7) + pine((1.0, 0, -.3), 2.7, .85, MOSSD, 2, 6))
 nm = seg('rockL'); A_(nm, sum((slices(rock((x, h / 2, z), (w, h, d), INK, i + 2, 14), .55, [PAPD, OCHRE, TERRA][i:i + 2], .9, None, None, 0, GOLD, 9) for i, (x, z, w, h, d) in enumerate(((-.7, 0, 2.6, 2.2, 2.2), (1.3, -.3, 1.8, 1.5, 1.7)))), []))
 
-# ---- step 4, the surveyors' camp. They have been at lunch for some time
+# ---- step 2, the surveyors' camp. They have been at lunch for some time
 nm = seg('rodT'); A_(nm, rod_((-1.6, 0, .3), 17, .32, 8, (OX, PAP), TEAL) + rod_((1.9, 0, -.4), 13, .28, 6, (TEAL, PAP), OX) + [tube([(-1.6, 11.5, .3), (.2, 10.2, 0), (1.9, 10.0, -.4)], [.07] * 3, t_(GOLD), 3, 4, 1, (0, .1, 1))])
 nm = seg('scopeT'); TP = Vector((0, 9.4, 0)); A_(nm, [tube([TP, (math.sin(a) * 4.0, 0, -math.cos(a) * 4.0)], [.34, .26], t_(UMBER), 6, 1, 1, V3) for a in (0.4, 2.5, 4.6)] + [lathe([(.02, -.6), (.9, -.6), (.9, .6), (.02, .6)], t_(GOLD), 10, tuple(TP), None, 30)]); d_ = Vector((-.25, .52, -.82)).normalized(); mt_ = turn_to(d_); A_(nm, [lathe([(.02, -5), (.8, -5), (.95, -4.6), (.72, -4.4), (.78, -1.2), (1.0, -1.1), (1.0, -.7), (1.05, 3.0), (1.28, 3.1), (1.28, 3.5), (1.3, 6.4), (1.55, 6.5), (1.55, 7.2), (1.2, 7.2), (.02, 6.8)], lambda p, n, d_=d_: t_(GOLD)(p, n) if (Vector(p) - Vector((0, 10.6, 0))).dot(d_) < -1.0 or (Vector(p) - Vector((0, 10.6, 0))).dot(d_) > 3.05 else t_(OX)(p, n), 13, (0, 10.6, 0), mt_, 30)])
 nm = seg('armilB'); C_ = Vector((0, 8.0, 0)); A_(nm, [lathe([(3.4, 0), (3.4, .6), (1.6, 1.2), (.7, 2.0), (.6, 2.8), (1.1, 3.0), (.02, 3.1)], t_(UMBER), 14, (0, 0, 0), None, 30)] + [ring(5.0, .3, t_(GOLD), tuple(C_), m_, 30, 4, 60, 1.6) for m_ in (rot(90, 0, 0), rot(0, 0, 90) @ rot(0, 0, 0), rot(0, 0, 24))] + [ring(4.3, .2, t_(OX), tuple(C_), rot(66, 24, 0), 26, 4), ring(3.7, .18, t_(TEAL), tuple(C_), rot(40, 60, 0), 24, 4), tube([C_ - Vector((2.1, 5.2, 0)), C_ + Vector((2.1, 5.2, 0))], [.14, .14], t_(GOLD), 5, 1, 1, V3)] + [engraved(on_lathe([(.05, -1.6), (1.2, -1.05), (1.6, 0), (1.2, 1.05), (.05, 1.6)], tuple(C_), rot(0, 0, -22)), 12, 5, TEAL, PAP, lambda u, v: .18)] + sum((country(on_ball(C_, 1.6, d, 0), coast(i + 3, .75, 12, .3), [c], .06, .08, INKP, 2) for i, (d, c) in enumerate((((.2, .3, -1), MOSS), ((-1, -.1, -.4), OCHRE), ((.9, -.2, .3), MOSSL)))), []))
