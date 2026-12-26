@@ -156,7 +156,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	Seedcopter = { height = 16, radius = 3.4, span = 9.6, burst = Color3.fromRGB(255, 120, 130) },
 	TouchUp = { height = 18.6, radius = 5, long = 24.4, span = 5.9, burst = Color3.fromRGB(150, 240, 80) },
 	Rosette = { height = 15, radius = 4.4, long = 38, burst = Color3.fromRGB(255, 110, 190) },
-	LongNap = { height = 63, radius = 18, long = 39, span = 25, burst = Color3.fromRGB(170, 240, 110) },
+	LongNap = { height = 63, radius = 18, long = 39, span = 31, burst = Color3.fromRGB(170, 240, 110) },
 }
 Creatures.info = INFO
 
