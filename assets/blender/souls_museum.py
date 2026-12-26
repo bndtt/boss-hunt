@@ -15,7 +15,7 @@ def lean(sh):
     for v in sh.bm.verts: q = Vector(R(v.co)); k = smooth(1.6, 5.3, q.y); v.co = B((q.x + 1.7 * k * k, q.y - .7 * k * k, q.z - .3 * k))
     return sh
 def paintc(p, n, i): k = int(math.floor((math.atan2(n[2], n[0]) - TW(p[1])) / TWC)) // 2 % 5; lo, hi = COLS[k]; return mix(lo, hi, .5 + .4 * n[1] - .2 * n[2])
-shatter(s, fine(lean(DR)).bm, 17, 5, paintc, '#fff2d0', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, -.3, 0), (2.2, 2.4, 2.2), W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
+DP = fine(lean(DR)); [setattr(v, 'co', v.co * .84) for v in DP.bm.verts]; shatter(s, DP.bm, 15, 5, lambda p, n, i: paintc(tuple(x / .84 for x in p), n, i), '#fff2d0', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, -.3, 0), (1.9, 2.1, 1.9), W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
 PM = rot(-6, 8, 0); PC = Vector((-1.5, -.7, 3.3)); PW = lambda x, y, z=0: PC + PM @ Vector((x, y, z)); HO = [(math.cos(t) * 1.25 - 5.1, math.sin(t) * .95 - 3.2) for t in [i / 14 * math.tau for i in range(14)]]
 OUT = soft([(-7.6, 1.2), (-6.2, 4.6), (-2.8, 6.9), (1.6, 7.2), (5.6, 5.6), (7.9, 2.0), (7.8, -2.2), (5.6, -5.4), (1.8, -6.6), (-1.6, -5.4), (-3.0, -4.7), (-4.6, -5.4), (-6.6, -4.8), (-7.7, -2.2)], 4)
 for x in cut([OUT, HO], .7, grain('#9c5c24', '#f0bc74', .7), PM, tuple(PC), WODD): s.add('d1', x)
