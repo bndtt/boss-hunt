@@ -4,13 +4,13 @@ from broth_kit import grid, sheet, facing, turn_to, beam, pole, grain, _t, V3, U
 from baize_kit import mark, disc, HEART, DIAM, P_, BRASS, BRASS2, COPPER, COPPER2, INKC, shift
 from region_kit import star
 PAPER, PAPER2, PAPER3 = _t('#ccb084', '#fff0ce', .32), _t('#b8986a', '#efd6a4', .36), _t('#9c7c54', '#d8b884', .36)
-WAX, WAXD, WAXL, WAXM = _t('#7c0a1c', '#ee3438'), _t('#4a0818', '#a41c30'), _t('#d03040', '#ff9a84'), _t('#6c0a1c', '#cc2834')
+WAX, WAXD, WAXL, WAXM = _t('#7c0a1c', '#ee3438'), _t('#4a0818', '#a41c30'), _t('#e07868', '#ffd0bc'), _t('#800c1e', '#e23238')
 KRAFT, KRAFT2, KRAFTD = _t('#8a5630', '#e0a868', .46, .2), _t('#744424', '#c48a50', .46, .2), _t('#4a2a1a', '#8a5838')
 INKB, INKD, INKL, SLATE = _t('#16225c', '#4660c4'), _t('#0c1238', '#2c3a84'), _t('#3450a8', '#86a8f4'), _t('#26304c', '#6c7ca4')
 STRING, STRW, STRR = _t('#a07c4c', '#f0d8a4'), _t('#ccb084', '#fff0d0', .3), _t('#9c1020', '#f44040')
 LEATH, LEATH2, WOODP, WOODP2 = _t('#6c3818', '#c88448'), _t('#46220f', '#8c5428'), grain('#5a3020', '#b0744a', .9), grain('#38201c', '#7a5040', .9)
 TEAL, MUST, GREENS, ROSES, LILAC = _t('#0c5a6a', '#3cb4b8'), _t('#b4700c', '#ffc83c'), _t('#1c6a3c', '#68c070'), _t('#b83c58', '#ff94a0'), _t('#5c4a9c', '#a898ec')
-GLOW, GLOW2, GLASSB = '#e8901c', '#ffc860', _t('#3c6cb0', '#c4e8ff', .3)
+GLOW, GLOW2, GLASSB = '#d8780e', '#e8901c', _t('#3c6cb0', '#c4e8ff', .3)
 def adds(a, sg, shapes, mt='m'): [a.add(sg, s, mt) for s in shapes]
 def face(N, U=(0, 1, 0)):
     """The turn for a mark on a surface that looks along N, its top towards U."""

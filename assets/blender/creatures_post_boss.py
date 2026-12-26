@@ -81,12 +81,12 @@ b.add('head', blob([ball((0, 45.6, -3.4), (3.3, 3.0, 3.0), FUZ), ball((0, 44.2, 
 def night(p, n): return mix(rgb('#0a0c2a'), rgb('#26348c'), smooth(-.5, .9, n[1]))
 for q, sg in ((1, 'R'), (-1, 'L')):
     m = rot(0, q * -30, 0); P = P_((q * 2.3, 45.6, -4.9), m); b.add('eye' + sg, ball((q * 2.3, 45.6, -4.9), (1.9, 2.15, 1.7), night, m, 2)); b.add('eye' + sg, ring(1.75, .26, BRASS, tuple(P(0, 0, -.6)), m @ rot(90, 0, 0), 16, 4))
-    [b.add('eye' + sg, box(tuple(P(x, y, -1.62)), (.42, .5, .16), '#ffb43c', m), 'g') for x in (-.27, .27) for y in (-.62, 0)]; b.add('eye' + sg, ball(tuple(P(-.6, .95, -1.42)), .26, '#ffffff', None, 1))
+    [b.add('eye' + sg, box(tuple(P(x, y, -1.62)), (.4, .48, .16), '#c8680c', m), 'g') for x in (-.27, .27) for y in (-.62, 0)]; b.add('eye' + sg, ball(tuple(P(-.6, .95, -1.42)), .26, '#ffffff', None, 1))
     b.add('quill' + sg, tube([(q * 1.6, 47.6, -4.2), (q * 2.1, 48.8, -4.6)], [.7, .5], FUZ2, 7, 2))
     for s in quill((q * 2.1, 48.4, -4.5), (q * 15.6, 63.4, -8.6), 3.4, (q * -2.6, 4.2, 0), Vector((.72, -.68, 0)) if q > 0 else Vector((-.72, -.68, 0)), PAPER, _t('#24389c', '#6c8cf0'), 14, False): b.add('quill' + sg, s)
 b.add('head', tube([(0, 43.6, -6.0), (0, 42.6, -7.0), (0, 41.4, -7.0), (0, 40.9, -6.4), (0, 41.4, -5.9), (0, 41.9, -6.2)], [.34, .3, .27, .24, .2, .16], BRASS, 6, 16, 1, (1, 0, 0)))
 # the lantern, and four thin legs that will not let go of it
-LM, LG = lantern((0, 30.6, -11.0), 5.0, 13.4, '#ffb84a', BRASS2, 8); adds(b, 'lamp', LM); adds(b, 'lamp', LG, 'g'); adds(b, 'lamp', [ring(1.9, .5, BRASS, (0, 31.2, -11.0), rot(90, 0, 0), 14, 5), lathe([(5.5, 0), (5.7, .4), (5.5, .8)], BRASS, 16, (0, 17.4, -11.0)), ball((0, 16.6, -11), 1.1, BRASS, None, 1)])
+LM, LG = lantern((0, 30.6, -11.0), 5.0, 13.4, '#dc7e10', BRASS2, 8); adds(b, 'lamp', LM); adds(b, 'lamp', LG, 'g'); adds(b, 'lamp', [ring(1.9, .5, BRASS, (0, 31.2, -11.0), rot(90, 0, 0), 14, 5), lathe([(5.5, 0), (5.7, .4), (5.5, .8)], BRASS, 16, (0, 17.4, -11.0)), ball((0, 16.6, -11), 1.1, BRASS, None, 1)])
 for a in [i / 8 * math.tau + math.tau / 16 for i in range(8)]: b.add('lamp', plate(DIAM, .16, WAX, rot(0, math.degrees(-a) , 0) @ Matrix.Diagonal((.9, 1.2, 1)), (math.sin(a) * 4.9, 27.5, -11 - math.cos(a) * 4.9)))
 for q, sg in ((1, 'R'), (-1, 'L')):
     b.add('gripA' + sg, tube([(q * 2.6, 37.4, -3.4), (q * 4.9, 36.4, -8.0), (q * 3.6, 33.4, -10.6), (q * 1.6, 31.6, -11.1)], [.9, .6, .45, .42], VLV2, 7, 9)); b.add('gripB' + sg, tube([(q * 2.6, 34.0, -3.0), (q * 6.9, 31.8, -6.6), (q * 6.9, 27.6, -9.8), (q * 5.2, 24.8, -11.2)], [.9, .6, .45, .34], VLV2, 7, 9)); [b.add(s, ball(p, .62, BRASS, None, 1)) for s, p in (('gripA' + sg, (q * 4.9, 36.3, -8.2)), ('gripB' + sg, (q * 7.0, 31.4, -7.0)))]
