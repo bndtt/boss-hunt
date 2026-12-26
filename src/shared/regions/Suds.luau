@@ -1,10 +1,10 @@
 -- The ground the server lays in Sudsea: tiles under a little water, warmer where the towels lie, deep where the foam is.
 local rgb = Color3.fromRGB
 return {
-	steps = { rgb(74, 160, 164), rgb(116, 176, 158), rgb(146, 128, 178), rgb(196, 152, 124), rgb(92, 142, 170) },
-	patch = rgb(150, 194, 188),
-	wild = rgb(62, 132, 142),
-	stone = rgb(96, 164, 160),
+	steps = { rgb(92, 188, 196), rgb(136, 196, 174), rgb(158, 138, 192), rgb(206, 164, 134), rgb(102, 158, 190) },
+	patch = rgb(168, 212, 206),
+	wild = rgb(74, 156, 168),
+	stone = rgb(112, 184, 180),
 	stone2 = rgb(176, 84, 92),
 	path = rgb(178, 158, 134),
 	path2 = rgb(196, 92, 96),

@@ -17,8 +17,9 @@ def P_(nm, things): put(S, nm, things)
 # large pale things burn out in Studio: the foam and the enamel out here are deeper than they should look
 def FO(p, n): return tuple(x * .9 for x in FOAM(p, n))
 def FOB(p, n): return mix(rgb('#58a0ac'), rgb('#98ccc8'), .5 - .4 * n[2])
-ENAM, ENAMD, T1, T2, T3, GROUT = _t('#a49c8c', '#e8dcc8'), _t('#7c8c8c', '#b8ccc4'), _t('#2c9c94', '#74d0c0'), _t('#147c8c', '#48bcc4'), _t('#0c5c74', '#2c94a4'), _t('#5c9ca0', '#a8d4cc')
+ENAM, ENAMD, T1, T2, T3, GROUT = _t('#a49c8c', '#e0d4be'), _t('#7c8c8c', '#b8ccc4'), _t('#2c9c94', '#74d0c0'), _t('#147c8c', '#48bcc4'), _t('#0c5c74', '#2c94a4'), _t('#5c9ca0', '#a8d4cc')
 BRASSB, WICK, WICKD, LAMPB, FC = _t('#a8680c', '#ffd868'), grain('#9c6430', '#ecc088', 2), grain('#6c4020', '#b4844c', 2), '#f0a838', [_t('#5ca4b0', '#c4e0dc'), _t('#8c80b4', '#d8c8dc'), _t('#64ac9c', '#c8e0c8'), _t('#b48898', '#e4ccc8')]
+FS = [lambda p, n, c=c, k=k: mix(FO(p, n), c(p, n), k) for c, k in zip(FC, (.8, .42, .5, .45))] # the same, almost lost in the foam: far away full tints look like a heap of pebbles
 def foam(parts, k=1.0, tris=300, base=FOB): return suds(parts, .34 * k, tris, base, FO, 1)
 def loose(spots, seed=0, sub=1): return fizz(spots, seed, sub, FC)
 def froth(R_, n, k, seed=1, tris=130, z=1.0, high=.8): # foam at the foot of a thing, with a few loose bubbles in it
@@ -142,7 +143,7 @@ for x, k in ((-22.4, 1.5), (-13.4, 1.05), (-8.2, 1.05), (17.6, 1.5)): A_(nm, dk(
 P_(nm, bottle((9.4, 11.2, .4), 2.1, 8.6, LILA, IVOR, 'drop', LILAD, None, False, 8))
 nm = seg('ledgeS'); n = 8; w = 26.8 / n; A_(nm, tiled((13.4, -.4, -.9), (-w, 0, 0), (0, 2.5, 0), n, 2, None, [T2, T1], None, .035, GROUT) + [surf([[Vector((-13.4, y0, z0)), Vector((-13.4, y1, z1)), Vector((13.4, y1, z1)), Vector((13.4, y0, z0))] for (y0, z0), (y1, z1) in zip([(4.4, -.8), (4.5, -1.7), (5.1, -2.2), (5.8, -1.9), (6.05, -1.0), (6.05, 5.6)], [(4.5, -1.7), (5.1, -2.2), (5.8, -1.9), (6.05, -1.0), (6.05, 5.6), (5.8, 6.2)])], lambda p, q: mix(ENAMD(p, q), ENAM(p, q), smooth(-.5, .3, q[1])), 60)])
 A_(nm, [foam([(-8.6, 6.0, -.4, (2.2, 1.2, 1.6)), (-10.2, 5.8, -1.0, (1.3, 1.0, 1.2)), (-7.0, 5.7, -1.0, (1.3, 1.0, 1.2)), (-8.8, 4.5, -2.0, (1.1, 1.3, .8)), (-8.6, 3.0, -1.7, (.8, 1.1, .7)), (6.4, 6.0, .2, (1.8, 1.1, 1.5)), (7.9, 5.7, -.6, (1.2, .9, 1.1)), (6.8, 4.6, -2.0, (.9, 1.2, .7))], .9, 190)] + loose([(-6.0, 6.5, -.8, .5), (-10.8, 6.6, -.6, .42), (8.8, 6.4, -.4, .45)], 3) + dk((0, 6.0, .4), .95, rot(0, 0, 0)))
-nm = seg('lampS'); P_(nm, [(lathe([(1.4, 0), (1.4, .4), (.7, .9), (.42, 1.6), (.34, 9.0), (.8, 9.6), (.9, 10.0), (.02, 10.1)], CHROME, 8, hard=35), 'c'), (ring(.62, .2, CHROME, (0, 4.6, 0), None, 8, 3), 'c'), (ball((0, 11.3, 0), 1.4, LAMPB, None, 2), 'g')]); A_(nm, [ball((0, 12.75, 0), .34, CHROME, None, 1)] + loose([(1.0, .4, -.9, .5), (-.9, .3, -1.1, .4), (.2, .3, -1.6, .34)], 2))
+nm = seg('lampS'); P_(nm, [(lathe([(1.4, 0), (1.4, .4), (.7, .9), (.42, 1.6), (.34, 9.0), (.8, 9.6), (.9, 10.0), (.02, 10.1)], CHROME, 8, hard=35), 'c'), (ring(.62, .2, CHROME, (0, 4.6, 0), None, 8, 3), 'c'), (ball((0, 11.3, 0), 1.4, _t('#d89c68', '#ffecc8', .5), None, 2), 'c')]); A_(nm, [ball((0, 12.75, 0), .34, CHROME, None, 1)] + loose([(1.0, .4, -.9, .5), (-.9, .3, -1.1, .4), (.2, .3, -1.6, .34)], 2))
 def rail(x, tilt):
     for q in (1, -1):
         S.add('stairs', tube([(x * q, 3.4, .4), (x * q, 6.2, -7.6), (x * q, 9.4, -16.4)], [.5] * 3, CHROME, 8, 2, 1, (1, 0, 0)), 'c')
@@ -152,7 +153,7 @@ region_kit.stairs(S, ('#a8384c', '#d86c6c'), ('#a89c88', '#c4b8a4'), ('#4c9c98',
 
 # ---- far off
 nm = seg('farfoam') # a mountain of it, and every bubble still whole
-A_(nm, [suds([(0, 8, 0, (15, 6.4, 6.6)), (-12, 7, 0, (8, 5.4, 5)), (13, 7, 0, (8, 5.4, 5)), (-5, 18, 0, (10, 8, 6.4)), (7, 16, .3, (9, 7, 6)), (1, 28, 0, (8.4, 7, 6)), (-1, 36, 0, (5.6, 5, 4.8))], 1.8, 330, FOB, FO, 1)] + [ball((x, y, z), k, FC[c], None, 2, 80) for x, y, z, k, c in ((-14, 13, -1, 5.6, 1), (14.6, 12.4, -.6, 5.0, 3), (-6, 27, -1.6, 5.8, 0), (8.6, 25.4, -.8, 5.2, 2), (1.4, 18, -3.6, 5.4, 3), (4.4, 36, -.6, 4.4, 1), (-3.6, 41.4, .4, 4.0, 2), (1.4, 45.6, 0, 3.0, 0), (-3, 24, 4.4, 5.2, 1))])
+A_(nm, [suds([(0, 8, 0, (15, 6.4, 6.6)), (-12, 7, 0, (8, 5.4, 5)), (13, 7, 0, (8, 5.4, 5)), (-5, 18, 0, (10, 8, 6.4)), (7, 16, .3, (9, 7, 6)), (1, 28, 0, (8.4, 7, 6)), (-1, 36, 0, (5.6, 5, 4.8))], 1.8, 330, FOB, FO, 1)] + [ball((x, y, z), k, FS[c], None, 2, 80) for x, y, z, k, c in ((-13, 13.4, -1, 5.0, 1), (13.4, 12.4, -.6, 4.8, 3), (-6.4, 26, -1.6, 5.0, 0), (7.6, 24.4, -.8, 4.8, 2), (1.0, 18.6, -3.6, 4.6, 3), (4.0, 35, -.6, 4.0, 1), (-3.2, 40, .4, 3.6, 2), (1.0, 44, 0, 2.8, 0), (-3, 23, 4.0, 4.6, 1))])
 nm = seg('farbubble'); P_(nm, bubble((-3, 27, 0), 9.4, 3) + bubble((8.6, 43, 1.0), 5.6) + bubble((-7.6, 49, 0), 3.6) + bubble((4, 57, 0), 2.6) + bubble((11, 22, -1), 3.0))
 nm = seg('farbottle'); P_(nm, bottle((-5.6, 9, 0), 6.6, 40, CORAL, IVOR, 'shell', CORALD, None, True, 10, True) + bottle((8.4, 9, .4), 5.2, 28, MINTD, SUN, 'wave', TURQD, None, False, 10, True)); A_(nm, [foam([(-6, 10, 0, (9, 4.4, 6)), (7, 9.6, 0, (8, 4, 6)), (15, 8, 0, (4.4, 3.4, 4.4)), (-14, 8, 0, (4.4, 3.4, 4.4)), (0, 12.6, -4, (3.6, 3, 2.6))], 3.4, 220)])
 nm = seg('fartap') # somewhere a tap has been left running since the beginning of the world

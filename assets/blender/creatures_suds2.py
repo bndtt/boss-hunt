@@ -47,7 +47,7 @@ out['TerryDactyl'] = t
 # ------------------------------------------------------------------ Molar Bear: the white of its coat is enamel. Brushes twice a day, four minutes, all of it
 b = Asset('MolarBear'); b.seg('body', (0, 12.5, 0)).seg('paste', (0, 19.5, 1), 'body').seg('neck', (0, 14.6, -7.0), 'body').seg('head', (0, 16.0, -9.6), 'neck').seg('jaw', (0, 14.0, -12.0), 'head').seg('brush', (0, 13.6, -14.4), 'head').seg2('ear', (2.3, 19.4, -9.6), 'head').seg('tail', (0, 13.6, 8.6), 'body')
 for F_, z in (('F', -5.0), ('B', 5.4)): b.seg2('leg' + F_, (4.0, 9.6, z))
-ENAM = lambda p, n: mix(mix(rgb('#a8a49c'), rgb('#f6efdf'), .5 + .42 * n[1] - .14 * n[2]), rgb('#9cc4bc'), .5 * smooth(.1, -.8, n[1])); ROOT_ = _t('#c0a070', '#f4e2b4')
+ENAM = lambda p, n: mix(mix(rgb('#948c84'), rgb('#e6dcc6'), .5 + .42 * n[1] - .14 * n[2]), rgb('#8cbcb4'), .5 * smooth(.1, -.8, n[1])); ROOT_ = _t('#c0a070', '#f4e2b4')
 # the crown of a tooth: four cusps, a cross of valleys between them, waisted at the gum
 cr = blob([box((0, 14.0, .2), (12.2, 7.6, 17.6), ENAM, None, 2.6)] + [ball((q * 3.2, 17.5, z), (3.1, 2.7, 3.7), ENAM, None, 3) for q in (1, -1) for z in (-4.3, 4.4)] + [ball((q * 3.7, 10.6, z), (3.4, 3.4, 3.6), ENAM, None, 3) for q in (1, -1) for z in (-4.7, 5.0)], .42, 3000, 5); b.add('body', cr, 'c')
 for q in (1, -1):

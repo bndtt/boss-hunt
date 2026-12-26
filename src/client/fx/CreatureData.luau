@@ -163,7 +163,7 @@ local info: Rows = {
 	CombJelly = { height = 18.5, radius = 5.6, base = 0.96, burst = Color3.fromRGB(206, 160, 255) },
 	TerryDactyl = { height = 19.7, radius = 5, base = 0.88, long = 24.3, span = 19.6, burst = Color3.fromRGB(255, 176, 120) },
 	MolarBear = { height = 21.7, radius = 7.4, base = 1.14, long = 28, span = 10.7, burst = Color3.fromRGB(200, 255, 236) },
-	RubberDuchess = { height = 64.2, radius = 19, long = 61, span = 36, burst = Color3.fromRGB(255, 226, 110) },
+	RubberDuchess = { height = 66.1, radius = 19, long = 61, span = 36, burst = Color3.fromRGB(255, 226, 110) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
