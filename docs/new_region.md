@@ -113,6 +113,7 @@ Power lock: x43 the region before. Number names go up to Ocd (1e57, `ui/Format.l
 - Chess pieces are as wide as two thirds of their height: on the skyline squeeze them sideways (`SLIM`), or they stand in the road.
 - **Draughts in stacks of two colours look like betting chips.** One colour per stack, two high at most.
 - A soul sways about 30 degrees to either side and never turns round: what matters must be on its front (-z), left and right alike.
+- **`walk.sh` watches each creature for about ten seconds from a random moment.** A strength that switches in one step (`if round > 0.74 then 1 else 0.25`) in a round of 24 seconds slips through most runs: Nobody's fingers failed only in the fourth. Let every switch ramp up (`math.clamp(math.min(round - a, b - round) * 11, 0, 1)`), and look for `if round` in your walks before landing. `all.sh` prints only the last line of each test and always ends with 0: read the numbers, and run `walk.sh` alone for the name.
 - `no lit monitor: no screenshot`: the screens have gone to sleep. Don't wake them; go on with something else and try again later.
 
 ## Before one opens
