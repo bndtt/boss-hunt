@@ -164,6 +164,12 @@ local info: Rows = {
 	TerryDactyl = { height = 19.7, radius = 5, base = 0.88, long = 24.3, span = 19.6, burst = Color3.fromRGB(255, 176, 120) },
 	MolarBear = { height = 21.7, radius = 7.4, long = 28, span = 10.7, burst = Color3.fromRGB(200, 255, 236) },
 	RubberDuchess = { height = 66.1, radius = 19, long = 61, span = 36, burst = Color3.fromRGB(255, 226, 110) },
+	Topogopher = { height = 10, radius = 4.4, long = 11, burst = Color3.fromRGB(196, 214, 116) },
+	Globetrotter = { height = 17.4, radius = 5, base = 0.9, burst = Color3.fromRGB(96, 204, 196) },
+	Frillseeker = { height = 21.5, radius = 4.4, long = 20, span = 8.2, base = 0.88, burst = Color3.fromRGB(255, 204, 96) },
+	Narwhere = { height = 20.3, radius = 6, long = 34, span = 9.6, burst = Color3.fromRGB(112, 208, 204) },
+	Cartogiraffe = { height = 30.5, radius = 4.4, long = 20, base = 0.92, burst = Color3.fromRGB(250, 226, 168) },
+	Anonymoose = { height = 71, radius = 20, long = 67, span = 40, base = 0.88, burst = Color3.fromRGB(255, 196, 96) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -338,5 +344,11 @@ local gait: Rows = {
 	TerryDactyl = { stride = 21 },
 	MolarBear = { leg = 9.4, swing = 17 },
 	RubberDuchess = { stride = 34 },
+	Topogopher = { stride = 9 },
+	Globetrotter = { stride = 12, swing = 15 },
+	Frillseeker = { leg = 7.2, swing = 22 },
+	Narwhere = { stride = 22 },
+	Cartogiraffe = { leg = 13.4, swing = 13 },
+	Anonymoose = { leg = 17, swing = 14 },
 }
 return { info = info, gait = gait }

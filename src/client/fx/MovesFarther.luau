@@ -5,6 +5,7 @@ type Pose = { [string]: CFrame }
 type Move = (number, number, Pose, number) -> (number, number)
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
+local AMBLE = { { "legFL", 0 }, { "legBL", 0 }, { "legFR", math.pi }, { "legBR", math.pi } }
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
 local EIGHT = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legDL", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi }, { "legDR", math.pi } }
 local SPRAWL = { { "legFR", 0 }, { "legBL", 0 }, { "legFL", math.pi }, { "legBR", math.pi } }
@@ -1085,6 +1086,143 @@ return function(kit: any): { [string]: Move }
 				p[name] = T(sin(t * 0.4 + i * 1.9) * 2.4, sin(t * 0.55 + i * 2.3) * 3, cos(t * 0.35 + i) * 2.2) * A(0, sin(t * 0.3 + i) * 12, sin(t * 0.5 + i) * 9)
 			end
 			return 0, 0
+		end,
+		Topogopher = function(t, w, p, g)
+			-- goes down with its hill and comes up with it again, a step at a time. Somebody has to put the mountains where they belong
+			local calm = 1 - w
+			local round = t * 0.07 % 1
+			local dive = wave(round, 0.12, 0.36) * calm
+			for i, name in { "A", "B", "C", "D", "E", "F" } do
+				local lag = i * 0.6
+				p["ring" .. name] = T(calm * sin(t * 0.7 - lag) * 0.05, calm * sin(t * 1.4 - lag) * 0.07 * (if i == 1 then 0 else 1) - dive * (i - 1) * 0.62 + (if i == 1 then 0 else w * raised(g - lag) * 0.45), -w * sin(g - lag) * 0.42)
+			end
+			local up = raised(g - 3.9)
+			p.body = T(0, -dive * 5.6 + w * (up * 1.5 - 1.2) + sin(t * 1.5) * 0.07, -w * sin(g - 3.9) * 0.42) * A(-w * 5 + dive * 6, sin(t * 0.55) * 14 * calm * (1 - dive), sin(t * 0.8) * 2 * calm + w * sin(g - 3.9) * 3)
+			p.head = A(sin(t * 1.4 - 0.5) * 3 + w * (3 - up * 6), sin(t * 0.55 - 0.5) * 20 * calm * (1 - dive), sin(t * 0.9) * 5 * calm)
+			p.jaw = A(-math.max(0, sin(t * 7)) * 5 * math.max(0, sin(t * 0.9)), 0, 0)
+			local flick = math.max(0, sin(t * 1.7)) ^ 12 * 20
+			p.earR, p.earL = A(0, 0, sin(t * 1.2) * 4 - flick), A(0, 0, -sin(t * 1.2 + 1) * 4 + flick)
+			p.pawR, p.pawL = A(sin(t * 1.3) * 3 + w * up * 12 + dive * 24, 0, sin(t * 1.1) * 2), A(sin(t * 1.3 + 1.2) * 3 + w * up * 12 + dive * 24, 0, -sin(t * 1.1 + 1) * 2)
+			p.flag = A(w * sin(g - 2.4) * 7, sin(t * 1.9) * 12, sin(t * 1.6) * 5)
+			return 0, 0
+		end,
+		Globetrotter = function(t, w, p, g)
+			-- the world goes forward, so its feet go backward. It has seen everything once already
+			crawl("Globetrotter", SIX, w, -g, p)
+			local calm = 1 - w
+			local round = t * 0.06 % 1
+			local scout = wave(round, 0.15, 0.6) * calm
+			p.globe = A(-g / (2 * math.pi) * (gait.Globetrotter.stride or 0) / 5.2 * 57.296 + sin(t * 0.7) * 5 * calm, 0, 0)
+			local tip = calm * sin(t * 0.7 - 0.7)
+			p.body = T(0, sin(t * 1.4) * 0.08 * calm + w * raised(g * 2) * 0.16, tip * 0.25) * A(-tip * 2.5 + scout * 11 + w * sin(g * 2) * 2, sin(t * 0.45) * 12 * calm + w * sin(g) * 3, sin(t * 0.8) * 2 * calm + w * sin(g) * 4)
+			p.head = A(sin(t * 1.1) * 5 - scout * 4, sin(t * 0.6) * 15 * calm - w * sin(g) * 3, sin(t * 0.9) * 5 * calm)
+			p.feelR = A(sin(t * 2.3) * 9 - w * 9, sin(t * 1.7) * 9, sin(t * 1.9) * 9 - scout * 6)
+			p.feelL = A(sin(t * 2.3 + 1.4) * 9 - w * 9, sin(t * 1.7 + 2) * 9, sin(t * 1.9 + 1) * 9 + scout * 6)
+			-- the covers lift for a moment: it could fly. It would rather go on foot
+			local open = wave(round, 0.68, 0.84) * calm
+			p.shellR, p.shellL = A(open * 15, open * 19, open * 21 + sin(t * 1.4) * 0.8), A(open * 15, -open * 19, -open * 21 - sin(t * 1.4) * 0.8)
+			return 0, 0
+		end,
+		Frillseeker = function(t, w, p, g)
+			-- stands about with a folded compass. Opens it, screams, runs. North is wherever it is going
+			local calm = 1 - w
+			local bob = legs("Frillseeker", TWO, w, g, p)
+			local round = t * 0.07 % 1
+			local flare = if round > 0.45 and round < 0.8 then math.clamp(math.min(round - 0.45, 0.8 - round) * 13, 0, 1) else 0
+			flare = flare * flare * (3 - 2 * flare) * calm
+			local s = sweep(g)
+			p.body = T(0, sin(t * 1.5) * 0.08 * calm, 0) * A(-w * 13 + flare * 5 + sin(t * 1.5) * 1.2 * calm + w * sin(g * 2) * 2.5, w * s * 9 + sin(t * 0.5) * 7 * calm * (1 - flare), -w * s * 4)
+			p.head = A(w * 11 + flare * 4 + sin(t * 1.5 - 0.6) * 2 * calm, -w * s * 9 + sin(t * 0.62) * 22 * calm * (1 - flare), sin(t * 0.8) * 7 * calm * (1 - flare) + flare * sin(t * 9) * 1.5)
+			p.jaw = A(-2 - flare * 24 - w * (9 + sin(g * 2) * 4) - math.max(0, sin(t * 2.1)) ^ 8 * 6 * calm, 0, 0)
+			for i, name in { "A", "B", "C", "D", "E", "F", "G", "H" } do
+				local angle = (i - 1) * 45
+				local fold = 43 * (calm - flare) + w * (10 + sin(g * 2 - i * 0.8) * 7) + sin(t * 1.1 + i * 0.8) * 2.5 + flare * sin(t * 11 + i * 2) * 1.5
+				p["fr" .. name] = A(0, 0, -angle) * A(fold, 0, 0) * A(0, 0, angle)
+			end
+			for i, sg in { "R", "L" } do
+				local side = if i == 1 then 1 else -1
+				p["arm" .. sg] = A(sin(t * 1.2 + i) * 4 * calm - flare * 8 + side * w * s * 20, 0, side * (flare * 32 + w * (30 + sin(g * 2 + i) * 12)))
+				p["hand" .. sg] = A(sin(t * 1.7 + i) * 7 * calm + flare * 14 + w * sin(g * 2 + i * 2) * 20, 0, side * w * 10)
+			end
+			p.tailA = A(sin(t * 0.9) * 3 + w * (8 + sin(g * 2 - 0.5) * 4) - flare * 6, sin(t * 0.8) * 8 * calm - w * s * 12, 0)
+			p.tailB = A(sin(t * 0.9 - 0.7) * 4 - w * 5, sin(t * 0.8 - 0.8) * 10 * calm - w * sin(g - 0.7) * 13, 0)
+			p.tailC = A(sin(t * 0.9 - 1.4) * 6 - w * 9, sin(t * 0.8 - 1.6) * 13 * calm - w * sin(g - 1.4) * 15, 0)
+			return bob, 0
+		end,
+		Narwhere = function(t, w, p, g)
+			-- leaps out of a sea that is only drawn, and goes back in without a splash. Only the needle knows where it wants to be
+			local calm = 1 - w
+			local function swim(lag: number): number
+				return calm * sin(t * 0.9 - lag) + w * sin(g - lag)
+			end
+			local beat, late, later, last = swim(0), swim(0.8), swim(1.6), swim(2.4)
+			local yaw = 34 * calm + 17 * w + sin(t * 0.35) * 7 * calm
+			p.body = T(0, beat * (0.7 + w * 1.0) + 0.5, 0) * A(-late * (5 + w * 7), yaw, sin(t * 0.6) * 4 * calm + w * sin(g * 0.5) * 5)
+			p.tusk = A(late * (3 + w * 4), -yaw * 0.4 + sin(t * 0.5) * 3, 0)
+			p.rear = A(later * (6 + w * 5), -yaw * 0.25, 0)
+			p.fluke = A(last * (13 + w * 7), 0, 0)
+			p.spout = T(0, sin(t * 2.6) * 0.3, 0) * A(-late * 4, sin(t * 0.7) * 10, sin(t * 1.7) * 4)
+			p.flipR = A(late * 9, 0, sin(t * 0.9 - 0.4) * 8 * calm - w * later * 14)
+			p.flipL = A(late * 9, 0, -sin(t * 0.9 - 0.9) * 8 * calm + w * later * 14)
+			for i, name in { "A", "B", "C" } do
+				local side = if i == 2 then -1 else 1
+				p["sea" .. name] = T(0, sin(t * 1.1 + i * 2.1) * 0.35 - 0.3 + w * sin(g + i * 2.1) * 0.8 - w * 0.5, 0) * A(0, side * (sin(t * 0.4 + i) * 12 + w * sin(g + i) * 5), 0)
+			end
+			return 0, 0
+		end,
+		Cartogiraffe = function(t, w, p, g)
+			-- ambles: both points on one side, then both on the other. Now and then it bows and measures the same step again
+			local calm = 1 - w
+			local bob = legs("Cartogiraffe", AMBLE, w, g, p)
+			local round = t * 0.05 % 1
+			local bow = if round > 0.1 and round < 0.56 then math.clamp(math.min(round - 0.1, 0.56 - round) * 7, 0, 1) else 0
+			bow = bow * bow * (3 - 2 * bow) * calm
+			local s = sweep(g)
+			p.body = T(0, sin(t * 1.0) * 0.07 * calm, 0) * A(sin(t * 0.8) * 0.6 * calm + w * sin(g * 2) * 0.8 - bow * 2, w * s * 2.5, w * s * 2.2)
+			p.neckA = A(sin(t * 0.8 - 0.4) * 1.5 - bow * 31 + w * (sin(g * 2 - 0.6) * 3 - 4), sin(t * 0.4) * 5 * calm * (1 - bow) - w * s * 2, -w * s * 1.5)
+			p.neckB = A(sin(t * 0.8 - 0.9) * 2 - bow * 21 + w * (sin(g * 2 - 1.2) * 3 - 1), sin(t * 0.4 - 0.5) * 9 * calm * (1 - bow), sin(t * 0.55) * 3 * calm)
+			p.head = A(sin(t * 0.8 - 1.4) * 3 + bow * 19 + w * (4 - sin(g * 2 - 1.8) * 3), sin(t * 0.4 - 1) * 15 * calm * (1 - bow) + bow * sin(t * 1.2) * 11, sin(t * 0.55 - 0.6) * 5 * calm)
+			p.jaw = A(-1 - (0.5 + 0.5 * sin(t * 2.4)) * 4 * (1 - bow), sin(t * 1.2) * 6 * (1 - bow), 0)
+			for i, sg in { "R", "L" } do
+				local side = if i == 1 then 1 else -1
+				p["ear" .. sg] = A(0, side * sin(t * 1.3 + i) * 6, side * (sin(t * 1.1 + i) * 5 - math.max(0, sin(t * 0.9 + i * 2)) ^ 12 * 24))
+				p["legF" .. sg] *= A(bow * math.max(0, side * sin(t * 1.5)) * 9, 0, 0)
+			end
+			p.tail = A(sin(t * 0.9) * 5 + w * 6, 0, sin(t * 1.1) * 13 * calm + w * sin(g - 0.7) * 10)
+			p.brush = A(sin(t * 1.1 - 0.8) * 10, 0, sin(t * 1.1 - 0.9) * 15 * calm + w * sin(g - 1.4) * 14)
+			return bob, 0
+		end,
+		Anonymoose = function(t, w, p, g)
+			-- chews. Looks up. Goes on chewing. Every now and then it bellows, and a sea or two runs over
+			local calm = 1 - w
+			local bob = legs("Anonymoose", PAIRS, w, g, p)
+			local round = t * 0.042 % 1
+			local graze = if round > 0.06 and round < 0.42 then math.clamp(math.min(round - 0.06, 0.42 - round) * 8, 0, 1) else 0
+			graze = graze * graze * (3 - 2 * graze) * calm
+			local roar = if round > 0.6 and round < 0.86 then math.clamp(math.min(round - 0.6, 0.86 - round) * 9, 0, 1) else 0
+			roar = roar * roar * (3 - 2 * roar) * calm
+			local s = sweep(g)
+			local breath = sin(t * 0.8)
+			p.body = T(0, breath * 0.16 * calm, 0) * A(roar * 1.5 + w * sin(g * 2) * 0.8, w * s * 2, w * s * 1.8)
+			local dip, turn = -graze * 14 + roar * 9 + breath * 0.8 + w * (sin(g * 2 - 0.6) * 1.6 - 2), sin(t * 0.33) * 6 * calm * (1 - roar) - w * s * 2
+			p.neck = A(dip, turn, 0)
+			local nod, roll = -graze * 7 + roar * 8 + sin(t * 0.8 - 0.7) * 1.2 + w * sin(g * 2 - 1.2) * 1.8, sin(t * 0.5) * 2.5 * calm + roar * sin(t * 3.1) * 2.2 - w * s * 1.5
+			p.head = A(nod, sin(t * 0.33 - 0.5) * 7 * calm * (1 - roar) + graze * sin(t * 0.9) * 4, roll)
+			local chew = (1 - roar) * (0.5 + 0.5 * sin(t * 2.2))
+			p.jaw = A(-1 - chew * 5 - roar * (17 + sin(t * 7) * 1.5), sin(t * 1.1) * 4 * (1 - roar), 0)
+			p.sheet = A(sin(t * 1.4) * 5 + chew * 4 + roar * 9 - w * 7 - (dip + nod) * 0.6, sin(t * 0.9) * 7, sin(t * 1.1) * 4 - roll)
+			p.bell = A(-(dip) * 0.7 + sin(t * 1.3) * 6 * calm + w * sin(g * 2 - 1) * 7, 0, sin(t * 1.7) * (6 * calm + roar * 8) + w * sin(g - 0.9) * 12)
+			for i, sg in { "R", "L" } do
+				local side = if i == 1 then 1 else -1
+				p["ear" .. sg] = A(0, side * sin(t * 0.9 + i) * 7, side * (sin(t * 1.0 + i) * 5 - math.max(0, sin(t * 0.7 + i * 2)) ^ 12 * 22 - roar * 12))
+				p["ant" .. sg] = A(sin(t * 0.8 - 1) * 0.6, 0, side * (breath * 0.6 + roar * 2.5))
+				-- water falls straight down, whatever the head does
+				p["fallA" .. sg] = A(-(dip + nod) * 0.8 + sin(t * 2.1 + i) * 2, 0, -roll * 0.9 + sin(t * 1.6 + i) * 2.5)
+				p["fallB" .. sg] = A(-(dip + nod) * 0.8 + sin(t * 2.1 + i + 1) * 2.5, 0, -roll * 0.9 + sin(t * 1.6 + i + 1) * 3)
+			end
+			p.tail = A(sin(t * 1.0) * 6, 0, sin(t * 2.0) * 16 * calm + w * sin(g - 0.5) * 12)
+			p.gulls = T(0, sin(t * 0.6) * 1.2 + roar * 3, 0) * A(sin(t * 0.4) * 4, -t * 17, 0)
+			return bob, 0
 		end,
 	} :: any
 end
