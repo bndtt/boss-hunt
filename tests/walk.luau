@@ -1,4 +1,4 @@
--- sh tests/walk.sh
+-- sh tests/walk.sh, or for the quickest turns of some alone: sh tests/walk.sh snap:Name,Name:60
 -- Every creature must move its limbs when it is carried over the ground, and its feet must keep up with the ground.
 local Roblox = require("./roblox")
 local arguments = { ... }
@@ -22,7 +22,11 @@ end
 CFrame.fromOrientation = rotation
 
 local passed, failed = 0, 0
+local snapsOnly = (({ ... })[1] :: string):match("^snap:") ~= nil
 local function test(name: string, body: () -> ())
+	if snapsOnly and not name:match("snaps") then
+		return
+	end
 	Roblox.errors = {}
 	local ok, problem = xpcall(body, debug.traceback)
 	if ok and #Roblox.errors > 0 then
@@ -49,6 +53,16 @@ for name in Creatures.info do
 	table.insert(species, name)
 end
 table.sort(species)
+-- sh tests/walk.sh snap:PaperTiger,Blot:60 = only the quickest turn of these, sixty times over: a run of all starts at one random moment
+local only, times = (arguments[1] :: string):match("^snap:([%w,]+):(%d+)$")
+if only then
+	species = {}
+	for name in only:gmatch("%w+") do
+		for _ = 1, tonumber(times) :: number do
+			table.insert(species, name)
+		end
+	end
+end
 
 local SPEED, FRAME = 5, 1 / 60
 local function build(name: string, size: number?): any
@@ -96,7 +110,7 @@ test("every species of the game has a walk", function()
 		assert(Creatures.gait[region.boss], `{region.boss} has no gait`)
 	end
 	for _, name in species do
-		assert(Creatures.gait[name], `{name} has no line in GAIT (fx/Creatures.luau)`)
+		assert(Creatures.gait[name], `{name} has no line in GAIT (fx/CreatureData.luau)`)
 	end
 end)
 
@@ -234,7 +248,7 @@ test("starting and stopping never snaps a limb", function()
 			carry(creature, 1.3, SPEED, calm)
 			carry(creature, 0.7, 0, calm)
 		end
-		if arguments[1] == "poses" then
+		if arguments[1] == "poses" or only then
 			print(string.format("%-14s fastest turn %.1f degrees in a frame: %s", name, worst, where))
 		end
 		if worst > 9 then

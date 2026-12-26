@@ -9,7 +9,7 @@ import numpy as np
 
 from walkmesh import ROOT, load
 
-creatures = (ROOT / "src/client/fx/Creatures.luau").read_text()
+creatures = "".join((ROOT / "src/client/fx" / f).read_text() for f in ("Creatures.luau", "CreatureData.luau"))
 SPRAWL = {"Scarab", "PearlCrab", "Scorpion", "FireLizard", "TideKraken", "GraveToad", "SkullSpider", "TuskSeal", "ClockworkEmpress", "PeonySnapper", "OrchidMantis", "LighthouseCrab", "DrownedJunk", "BirthdayBehemoth", "SqueezeCroc", "DrillBeetle", "OpalAxolotl", "Chainipede", "LevelCroc", "TouchUp", "ChopstickInsect", "EarlyRiser", "ItsyPiper"}
 names = [n for n in re.findall(r"^\t(\w+) = \{ leg = ", creatures, re.M) if n not in SPRAWL]
 

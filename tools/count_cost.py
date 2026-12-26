@@ -116,7 +116,7 @@ def main():
     o = ask.parse_args()
 
     found = models(o.root)
-    info = (o.root / "src/client/fx/Creatures.luau").read_text()
+    info = "".join((o.root / "src/client/fx" / f).read_text() for f in ("Creatures.luau", "CreatureData.luau"))
     creatures = set(re.findall(r"^\t(\w+) = \{ height", info, re.M))
     kinds = collections.defaultdict(list)
     for asset, pieces in found.items():
