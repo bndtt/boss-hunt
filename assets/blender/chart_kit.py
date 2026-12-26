@@ -179,7 +179,7 @@ def face_(polys, m): # everything towards m's -z
     d = m @ Vector((0, 0, -1)); o = []
     for p in polys: n = (p[1] - p[0]).cross(p[2] - p[0]); o.append(p if n.dot(d) > 0 else p[::-1])
     return o
-def peak(at, h, w, col=PARCH, dark=PARCHD, seed=1, d=None, lines=5, ink=INKP, snow=None, back=True, turn=0, light=0.0):
+def peak(at, h, w, col=PARCH, dark=PARCHD, seed=1, d=None, lines=5, ink=('#54302a', '#86564a'), snow=None, back=True, turn=0, light=0.0):
     """One of the little pointed mountains of an old map: a light side, a side in lines, a crooked ridge between them."""
     q = random.Random(seed); at = Vector(at); d = d or w * .8; m = rot(0, turn, 0); j = lambda k: q.uniform(-k, k); T = Vector((w * .08 + j(.08) * w, h, 0)); N = 4
     def side(x, kx, ky): return [Vector((x, 0, 0)), Vector((x * (.62 + kx), h * (.36 + ky), 0)), Vector((x * .26 + j(.05) * w, h * .74, 0)), T]

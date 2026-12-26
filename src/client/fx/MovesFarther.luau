@@ -1193,7 +1193,7 @@ return function(kit: any): { [string]: Move }
 			return bob, 0
 		end,
 		Anonymoose = function(t, w, p, g)
-			-- chews. Looks up. Goes on chewing. Every now and then it bellows, and a sea or two runs over
+			-- chews. Looks up. Goes on chewing. Every now and then it lowers its antlers and bellows, and a sea or two runs over
 			local calm = 1 - w
 			local bob = legs("Anonymoose", PAIRS, w, g, p)
 			local round = t * 0.042 % 1
@@ -1204,9 +1204,9 @@ return function(kit: any): { [string]: Move }
 			local s = sweep(g)
 			local breath = sin(t * 0.8)
 			p.body = T(0, breath * 0.16 * calm, 0) * A(roar * 1.5 + w * sin(g * 2) * 0.8, w * s * 2, w * s * 1.8)
-			local dip, turn = -graze * 14 + roar * 9 + breath * 0.8 + w * (sin(g * 2 - 0.6) * 1.6 - 2), sin(t * 0.33) * 6 * calm * (1 - roar) - w * s * 2
+			local dip, turn = -graze * 14 - roar * 5 + breath * 0.8 + w * (sin(g * 2 - 0.6) * 1.6 - 2), sin(t * 0.33) * 6 * calm * (1 - roar) - w * s * 2
 			p.neck = A(dip, turn, 0)
-			local nod, roll = -graze * 7 + roar * 8 + sin(t * 0.8 - 0.7) * 1.2 + w * sin(g * 2 - 1.2) * 1.8, sin(t * 0.5) * 2.5 * calm + roar * sin(t * 3.1) * 2.2 - w * s * 1.5
+			local nod, roll = -graze * 7 - roar * 4 + sin(t * 0.8 - 0.7) * 1.2 + w * sin(g * 2 - 1.2) * 1.8, sin(t * 0.5) * 2.5 * calm + roar * sin(t * 3.1) * 2.2 - w * s * 1.5
 			p.head = A(nod, sin(t * 0.33 - 0.5) * 7 * calm * (1 - roar) + graze * sin(t * 0.9) * 4, roll)
 			local chew = (1 - roar) * (0.5 + 0.5 * sin(t * 2.2))
 			p.jaw = A(-1 - chew * 5 - roar * (17 + sin(t * 7) * 1.5), sin(t * 1.1) * 4 * (1 - roar), 0)
