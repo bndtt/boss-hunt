@@ -48,11 +48,14 @@ def bow(at, r0, r1, a0, a1, th, m=None, n=18, cols=BOWC, sag=0.0):
         for i in range(n): mid = (sum(G[i], Vector()) + sum(G[i + 1], Vector())) / 8; F_ += outward([[G[i][j], G[i][(j + 1) % 4], G[i + 1][(j + 1) % 4], G[i + 1][j]] for j in range(4)], mid)
         F_ += outward([G[0]], G[1][0]) + outward([G[n]], G[n - 1][0]); out.append(surf(F_, col, 40))
     return out
-def gauge(at, r, m=None, angle=130, rim=BRASSW, seg=16):
+def gauge(at, r, m=None, angle=130, rim=BRASSW, seg=16, ticks=True):
     """A pressure gauge looking along m's -z; the needle at `angle` (0 = up, clockwise)."""
-    at, m = Vector(at), m or Matrix.Identity(3); P = lambda x, y, z: tuple(at + m @ Vector((x, y, z)) * r); a = math.radians(angle); o = [lathe([(.02, -.3 * r), (1.0 * r, -.3 * r), (1.12 * r, 0), (1.12 * r, .24 * r), (.94 * r, .3 * r), (.9 * r, .16 * r), (.02, .16 * r)], lambda p, n, c=at, k=r * .92: ENCREAM(p, n) if (Vector(p) - c - m @ Vector((0, 0, -1)) * (Vector(p) - c).dot(m @ Vector((0, 0, -1)))).length < k else rim(p, n), seg, tuple(at), m @ rot(-90, 0, 0), 30)]
-    o += [box(P(math.sin(b) * .7, math.cos(b) * .7, -.19), (.09 * r, .22 * r, .05 * r), INKW if k < 6 else ENRED, m @ rot(0, 0, -math.degrees(b))) for k, b in enumerate([math.radians(-130 + 32.5 * j) for j in range(9)])]
-    s, c = math.sin(a), math.cos(a); o.append(_shape(outward([[P(s * .66, c * .66, -.26), P(c * .12 - s * .2, -s * .12 - c * .2, -.26), P(-c * .12 - s * .2, s * .12 - c * .2, -.26)]], at + m @ Vector((0, 0, r))), ENRED)); return o + [faced(P(0, 0, -.2), .14 * r, rim, m, 7, .1 * r)]
+    at, m = Vector(at), m or Matrix.Identity(3); P = lambda x, y, z: at + m @ Vector((x, y, z)) * r; s, c = math.sin(math.radians(angle)), math.cos(math.radians(angle)); back = P(0, 0, 1); n = m @ Vector((0, 0, -1))
+    o = [lathe([(1.0 * r, -.3 * r), (1.12 * r, 0), (1.12 * r, .24 * r), (.94 * r, .3 * r), (.9 * r, .16 * r), (.02, .16 * r)], lambda p, q, k=r * .92: ENCREAM(p, q) if (Vector(p) - at - n * (Vector(p) - at).dot(n)).length < k else rim(p, q), seg, tuple(at), m @ rot(-90, 0, 0), 30)]
+    if ticks: # two triangles each: gauges are everywhere
+        for k, b in enumerate([math.radians(-130 + 32.5 * j) for j in range(9)]): u, v = math.sin(b), math.cos(b); o.append(_shape(outward([[P(u * .58 - v * .05, v * .58 + u * .05, -.19), P(u * .58 + v * .05, v * .58 - u * .05, -.19), P(u * .82 + v * .05, v * .82 - u * .05, -.19), P(u * .82 - v * .05, v * .82 + u * .05, -.19)]], back), rgb(INKW) if k < 6 else ENRED))
+    o = [Shape(q.bm, q.color if callable(q.color) else (lambda p, n_, c_=q.color: c_), q.hard) for q in o]
+    return o + [_shape(outward([[P(s * .66, c * .66, -.26), P(c * .13 - s * .2, -s * .13 - c * .2, -.26), P(-c * .13 - s * .2, s * .13 - c * .2, -.26)]], back), ENRED), octa(P(0, 0, -.24), .14 * r, rim, 1)]
 def peg(at, k, m=None, col=WOODW): at, m = Vector(at), m or Matrix.Identity(3); return [box(tuple(at + m @ Vector((q * .16 * k, 0, 0))), (.2 * k, 1.5 * k, .3 * k), col, m @ rot(0, 0, q * 5)) for q in (1, -1)] # a clothes peg
 def bag(at, r, col=SACKC, m=None, seg=9, tie=ROPEW): # a tied sack hanging from `at`
     return [lathe([(.5 * r, 0), (.14 * r, -.36 * r), (.62 * r, -.72 * r), (1.0 * r, -1.4 * r), (1.02 * r, -1.95 * r), (.7 * r, -2.4 * r), (.02, -2.5 * r)], col, seg, at, m, 60), ring(.2 * r, .1 * r, tie, tuple(Vector(at) + (m or Matrix.Identity(3)) @ Vector((0, -.38 * r, 0))), m, 8, 4)]

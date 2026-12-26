@@ -13,7 +13,7 @@ def jar(p, n, i): # a landscape in a preserving jar: sky above, a bank of cloud 
 shatter(s, fine(lathe(JR, W, 20, (0, 0, 0), None, 40)).bm, 16, 7, jar, '#d8f0ff', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, -.4, 0), (1.7, 2.2, 1.7), W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
 adds(s, 'd1', [lathe([(2.35, 2.95), (2.5, 3.05), (2.5, 3.75), (2.3, 3.95), (.9, 4.15), (.02, 4.2), (.02, 2.95)], COPPER, 22, (0, 0, 0), None, 35), ring(2.5, .17, BRASSW, (0, 3.2, 0), None, 24, 5), ring(2.35, .24, ENRED, (0, 2.8, 0), None, 24, 6)]); adds(s, 'd1', [tube([(q * 2.4, 3.1, 0), (q * 3.5, 3.3, 0), (q * 3.75, 1.9, 0), (q * 3.25, .7, 0)], [.17] * 4, BRASSW, 6, 9) for q in (1, -1)]) # lid, rubber ring, clip
 s.add('d1', ring(3.2, .2, COPPER, (0, -3.2, 0), None, 28, 6)); adds(s, 'd1', [ball((math.cos(a) * 3.0, -3.75, math.sin(a) * 3.0), .42, COPPERD, None, 1) for a in (.6, 2.7, 4.7)])
-for i in range(9): # nine sunrays, no: nine drops of a good shower, on a bow
+for i in range(9): # nine drops of a good shower
     a = math.radians(-112 + 28 * i); c = Vector((math.sin(a) * 5.9, .7 + math.cos(a) * 5.8, .1)); nm = f'f{i + 1}'; k = .46 + .09 * (i % 2); s.seg(nm, tuple(c)); s.add(nm, lathe([(.02, 1.9 * k), (.3 * k, 1.1 * k), (.8 * k, .3 * k), (.95 * k, -.2 * k), (.65 * k, -.8 * k), (.02, -1.05 * k)], W, 10, tuple(c), None, 60), 'g')
 adds(s, 'd2', bow((0, .4, -.6), 4.1, 5.0, 12, 168, .5, None, 22)); [s.add('d2', puffs([(q * 4.5 + x, 1.1 + y, -.6 + z, r) for x, y, z, r in ((0, 0, 0, .8), (.8, -.15, 0, .55), (-.8, -.15, 0, .58), (.2, .5, 0, .55), (0, -.1, .4, .6))], .16, 200, CLOUDW, None, 1)) for q in (1, -1)]
 
