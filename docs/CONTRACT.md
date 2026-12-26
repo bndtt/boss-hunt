@@ -49,6 +49,7 @@ Broth (Simmerwater): `Potsnapper`, `ChopstickInsect`, `SunnySideUp`, `DimSumo`, 
 Mirror (The Mirror Flats): `Skipstone`, `EarlyRiser`, `SwanAnother`, `NobodysReflection`, `MolaMola`, boss `FataMorgana`.
 Baize (The Long Game): `UsualSuspects`, `DominoEffect`, `CardShark`, `Knightmare`, `Kangaroll`, boss `Nobody`.
 Weather (The Weather Works): `WateringGander`, `LightningBug`, `Windbag`, `RainbowsEnd`, `ColdDraft`, boss `Thunderhead`.
+Post (The Night Post): `SnailMail`, `PostScript` (shown as "P.S."), `SealApproval`, `OverdueBill`, `GuessWho`, boss `ReturnSender`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
