@@ -193,6 +193,12 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	OverdueBill = { height = 21, radius = 4.4, long = 19.6, span = 17.6, burst = Color3.fromRGB(255, 196, 90) },
 	GuessWho = { height = 26.4, radius = 5.4, long = 26.6, span = 11.4, burst = Color3.fromRGB(236, 184, 120) },
 	ReturnSender = { height = 65, radius = 14, long = 25, span = 45, burst = Color3.fromRGB(255, 200, 110) },
+	WildHaggis = { height = 9.5, radius = 3.2, long = 11, burst = Color3.fromRGB(236, 158, 92) },
+	WoollyJumper = { height = 14.8, radius = 3, long = 16, burst = Color3.fromRGB(250, 236, 204) },
+	ItsyPiper = { height = 20.3, radius = 5, long = 20, span = 9.7, burst = Color3.fromRGB(190, 132, 220) },
+	Moohair = { height = 20.6, radius = 5, long = 25, span = 11.4, burst = Color3.fromRGB(250, 160, 80) },
+	PlaidEagle = { height = 28.8, radius = 4, long = 14, span = 21, burst = Color3.fromRGB(240, 130, 80) },
+	LochMess = { height = 63.6, radius = 23, long = 65, span = 42, burst = Color3.fromRGB(110, 214, 190) },
 }
 Creatures.info = INFO
 
@@ -401,6 +407,12 @@ local GAIT: { [string]: { leg: number?, swing: number?, stride: number?, bend: n
 	OverdueBill = { stride = 20 },
 	GuessWho = { leg = 10.4, swing = 17 },
 	ReturnSender = { stride = 34 },
+	WildHaggis = { leg = 3.1, swing = 21 },
+	WoollyJumper = { stride = 8 },
+	ItsyPiper = { leg = 8, swing = 14 },
+	Moohair = { leg = 8, swing = 18 },
+	PlaidEagle = { stride = 22 },
+	LochMess = { stride = 40 },
 	PearlCrab = { leg = 2.8, swing = 18 },
 	LanternFish = { stride = 12 },
 	SeaHorse = { stride = 9 },

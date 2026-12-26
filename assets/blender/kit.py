@@ -13,6 +13,7 @@ def smooth(a, b, x): t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 
 
 class Shape:
     """A bmesh in Blender axes with one colour function (called with Roblox-axis position and normal)."""
+    pal = None # colours per face: [f(p, n, k)...], chosen by the face layer 'c'; k comes from the vertex layer 'k' (see skin() in moor_kit)
     def __init__(s, bm, color, hard=40): s.bm, s.color, s.hard = bm, color if callable(color) else (lambda p, n, c=(rgb(color) if isinstance(color, str) else color): c), hard
 
 def _bm(): return bmesh.new()
@@ -130,7 +131,7 @@ def blob(shapes, voxel=0.18, tris=900, relax=6, soft=0.35, hard=70):
 def mirror(shape):
     bm = shape.bm.copy(); f = shape.color
     for v in bm.verts: v.co.x = -v.co.x
-    bmesh.ops.reverse_faces(bm, faces=bm.faces); return Shape(bm, lambda p, n: f((-p[0], p[1], p[2]), (-n[0], n[1], n[2])), shape.hard)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces); out = Shape(bm, lambda p, n: f((-p[0], p[1], p[2]), (-n[0], n[1], n[2])), shape.hard); out.pal = shape.pal; return out
 
 class Asset:
     def __init__(s, name): s.name, s.segs, s.order = name, {}, []
@@ -154,10 +155,11 @@ class Asset:
                     if sharp: bmesh.ops.split_edges(bm, edges=sharp)
                     bm.normal_update(); base = len(V); bm.verts.index_update()
                     for v in bm.verts: V.append(R(v.co))
+                    fl, kl = (bm.faces.layers.int['c'], bm.verts.layers.float['k']) if sh.pal else (None, None)
                     for f in bm.faces:
                         ids, cols = [], []
                         for v in f.verts:
-                            p, n = R(v.co), R(v.normal); c = sh.color(p, n)
+                            p, n = R(v.co), R(v.normal); c = sh.pal[f[fl]](p, n, v[kl]) if sh.pal else sh.color(p, n)
                             if ao and mat == 'm': k = .80 + .20 * smooth(-.9, .7, n[1]); c = tuple(x * k for x in c)
                             ids.append(base + v.index); cols.append(tuple(int(round(max(0, min(1, x)) * 63)) for x in c))
                         F.append(ids); Q.append(cols)

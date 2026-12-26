@@ -6,6 +6,7 @@ type Move = (number, number, Pose, number) -> (number, number)
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
+local EIGHT = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legDL", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi }, { "legDR", math.pi } }
 local SPRAWL = { { "legFR", 0 }, { "legBL", 0 }, { "legFL", math.pi }, { "legBR", math.pi } }
 
 -- 0 outside from..to, a soft hill between them.
@@ -783,6 +784,155 @@ return function(kit: any): { [string]: Move }
 			p.gripAR, p.gripAL = A(sin(t * 0.8) * 1.5 + seek * 4, 0, 0), A(sin(t * 0.8) * 1.5 + seek * 4, 0, 0)
 			p.gripBR, p.gripBL = A(sin(t * 0.8 - 0.4) * 2 + seek * 4, sin(t * 0.65) * 3, 0), A(sin(t * 0.8 - 0.4) * 2 + seek * 4, sin(t * 0.65) * 3, 0)
 			return -beat(0.8) * 1.3 + sin(t * 0.5) * 0.6 + 1.2, 0
+		end,
+		WildHaggis = function(t, w, p, g)
+			-- trots round a hill that isn't there. Standing on the flat it has to think about which way is up
+			local calm = 1 - w
+			local bob = legs("WildHaggis", PAIRS, w, g, p)
+			local round = t * 0.08 % 1
+			local shake, sniff = wave(round, 0.08, 0.32) * calm, wave(round, 0.45, 0.85) * calm
+			local roll = sin(t * 0.8) * 3 * calm + w * (sin(g) * 4 - 4)
+			p.body = T(0, sin(t * 1.7) * 0.07 * calm + w * raised(g * 2) * 0.2, 0) * A(w * sin(g * 2) * 3, shake * sin(t * 8) * 7 + w * sweep(g) * 4, roll)
+			p.face = A(sniff * (sin(t * 5) * 3 - 6) + sin(t * 1.4) * 3 - w * 3, sin(t * 0.6) * 15 * calm * (1 - shake) - shake * sin(t * 8 - 0.7) * 8, -roll * 0.6 + sin(t * 0.9) * 4 * calm)
+			p.tuft = A(sin(t * 1.8) * 6 - w * (9 + sin(g * 2 - 0.8) * 9), 0, shake * sin(t * 8 - 1) * 16 + w * sin(g - 0.7) * 8)
+			p.tail = A(sin(t * 1.5) * 5 + w * sin(g * 2 - 0.9) * 8, sin(t * 2.6) * 9 * calm + shake * sin(t * 8 - 1.4) * 12 + w * sin(g - 0.8) * 9, 0)
+			local flick = math.max(0, sin(t * 1.3)) ^ 12 * 24
+			p.earR = A(0, w * 8, sin(t * 1.1) * 5 + flick + w * sin(g * 2 - 0.6) * 12 + shake * sin(t * 8 - 1) * 12)
+			p.earL = A(0, -w * 8, -sin(t * 1.1 + 1) * 5 - w * sin(g * 2 - 0.6) * 12 + shake * sin(t * 8 - 1) * 12)
+			return bob, 0
+		end,
+		WoollyJumper = function(t, w, p, g)
+			-- all four feet at once, straight up, and not a word about it. Now and then also without going anywhere
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local slide = (1 - HOP) / 2 * (gait.WoollyJumper.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local round = t * 0.1 % 1
+			local jump = (wave(round, 0.16, 0.3) + wave(round, 0.3, 0.44) + wave(round, 0.74, 0.88)) * calm
+			local up = air + jump
+			local chew = calm * (1 - jump)
+			p.body = T(0, 0, slide) * A(push * 13 * air, jump * sin(t * 2.2) * 13, jump * sin(t * 1.7) * 5)
+			p.neck = A(-push * 7 * w + sin(t * 1.2) * 2 * calm, 0, 0)
+			p.head = A(-push * 6 * air + up * 5 + sin(t * 1.2 - 0.5) * 3 * calm, sin(t * 0.55) * 24 * chew, sin(t * 0.8) * 5 * chew)
+			p.fleece = T(0, push * 0.14 - jump * 0.1, 0) * A(push * 5 + sin(t * 1.3) * 1.5, 0, sin(t * 1.0) * 2)
+			p.tail = A(up * 26, sin(t * 6) * 9 * calm, 0)
+			for i, sg in { "R", "L" } do
+				local s = if i == 1 then 1 else -1
+				p["ear" .. sg] = A(0, 0, s * (up * 25 - push * 9 + sin(t * 1.1 + i) * 4 + math.max(0, sin(t * 1.7 + i * 2)) ^ 10 * 18 * calm))
+				p["legF" .. sg], p["shinF" .. sg] = A(up * 34, 0, 0), A(-up * 62, 0, 0)
+				p["legB" .. sg], p["shinB" .. sg] = A(up * 26, 0, 0), A(-up * 48, 0, 0)
+			end
+			return air * 5 + jump * 3.4, 0
+		end,
+		ItsyPiper = function(t, w, p, g)
+			-- plays while it walks. Eight legs leave two hands free
+			crawl("ItsyPiper", EIGHT, w, g, p)
+			local calm = 1 - w
+			local beat = sin(t * 3.2)
+			local round = t * 0.06 % 1
+			local lift = if round < 0.62 then math.clamp(math.min(round, 0.62 - round) * 9, 0, 1) else 0
+			local play = math.max(w * 0.8, lift)
+			p.body = T(0, sin(t * 1.1) * 0.2 * calm + w * sin(g * 2) * 0.16, 0) * A(sin(t * 0.8) * 2 * calm + w * sin(g * 2) * 1.6, w * sin(g) * 3, sin(t * 0.7) * 2 * calm + w * sin(g) * 2.6)
+			p.head = A(play * (4 + math.max(0, beat) * 3) - 3, sin(t * 0.5) * 14 * calm * (1 - play * 0.7), sin(t * 0.8) * 5 * play)
+			-- the elbow squeezes the bag, the drones answer
+			p.bag = T(0, sin(t * 1.6) * 0.12, 0) * A(play * sin(t * 1.6) * 4 + w * sin(g * 2 - 0.6) * 2.5 + sin(t * 0.9) * 1.5, sin(t * 0.6) * 4 * calm - w * sin(g - 0.5) * 4, sin(t * 0.8 - 0.6) * 3 + w * sin(g - 0.5) * 3)
+			p.chanter = A(play * sin(t * 1.6 - 0.5) * 4, sin(t * 0.8) * 3, 0)
+			p.palpR = A(play * math.max(0, sin(t * 6.1)) * 8 + sin(t * 1.3) * 2, play * sin(t * 4.3) * 4, 0)
+			p.palpL = A(play * math.max(0, sin(t * 5.3 + 2)) * 8 + sin(t * 1.3 + 1) * 2, -play * sin(t * 4.7 + 1) * 4, 0)
+			local gnash = math.max(0, sin(t * 0.9)) ^ 6 * 9
+			p.fangR, p.fangL = A(-gnash, 0, gnash), A(-gnash, 0, -gnash)
+			-- one foot keeps the time
+			p.legAR = p.legAR * A(0, 0, math.max(0, beat) ^ 2 * 7 * lift * calm)
+			return 0, 0
+		end,
+		Moohair = function(t, w, p, g)
+			-- a hill that has decided to move. The wool arrives a little later than the cow
+			local calm = 1 - w
+			local bob = legs("Moohair", PAIRS, w, g, p)
+			local round = t * 0.045 % 1
+			local graze, toss = wave(round, 0.08, 0.5) * calm, wave(round, 0.6, 0.8) * calm
+			local sway = w * sin(g) * 3.5 + sin(t * 0.6) * 0.7 * calm
+			p.body = T(0, sin(t * 0.9) * 0.1 * calm, 0) * A(w * sin(g * 2) * 1.2, w * sweep(g) * 3, sway)
+			p.head = A(-graze * 17 + toss * 13 + w * (sin(g * 2) * 3 - 3) + sin(t * 0.7) * 1.5, sin(t * 0.38) * 9 * calm - w * sweep(g) * 3, -sway * 0.7 + toss * sin(t * 2.6) * 7)
+			local chew = 1 - toss
+			p.jaw = A(-3 - (0.5 + 0.5 * sin(t * 2.8)) * 5 * chew - toss * 11, sin(t * 1.4) * 7 * chew, 0)
+			p.fringe = A(sin(t * 1.3) * 3 + toss * 13 - graze * 4 + w * sin(g * 2 - 0.8) * 6, 0, toss * sin(t * 2.6 - 0.8) * 9 - w * sin(g - 0.7) * 4 + sin(t * 0.9) * 2)
+			p.pomR, p.pomL = A(sin(t * 1.9) * 7, 0, sin(t * 1.5) * 8 + w * sin(g - 1) * 14), A(sin(t * 1.9 + 1) * 7, 0, sin(t * 1.5 + 0.7) * 8 + w * sin(g - 1) * 14)
+			for i, sg in { "R", "L" } do
+				local s = if i == 1 then 1 else -1
+				p["ear" .. sg] = A(0, 0, s * (sin(t * 1.0 + i) * 5 + math.max(0, sin(t * 0.83 + i * 2)) ^ 12 * 22) - w * sin(g - 0.5) * 5)
+				for k, name in { "A", "B", "C" } do
+					local lag = 0.5 + k * 0.55
+					-- never inwards by much: under the wool there is a cow
+					p["hair" .. name .. sg] = A(w * sin(g * 2 - lag) * (1.5 + k) + sin(t * 0.9 - lag) * (0.7 + k * 0.5), 0, s * (1 + k * 0.9) + w * -sin(g - lag) * (1.2 + k * 1.5) + sin(t * 1.1 - lag + i) * (0.6 + k * 0.5))
+				end
+			end
+			p.bib = A(sin(t * 1.0) * 1.6 + w * (3 + sin(g * 2 - 0.9) * 5), 0, -w * sin(g - 0.8) * 5 + sin(t * 0.8) * 1.5)
+			p.rump = A(sin(t * 1.0 + 1) * 1.6 + w * (sin(g * 2 - 0.9) * 4 - 2), 0, -w * sin(g - 0.8) * 5 + sin(t * 0.8 + 1) * 1.5)
+			p.tail = A(sin(t * 0.9) * 5 - 3, 0, sin(t * 1.6) * 17 * calm + w * sin(g - 0.6) * 11)
+			return bob, 0
+		end,
+		PlaidEagle = function(t, w, p, g)
+			-- stands on the wind. When it gets cold up there it pulls its plaid round itself
+			local calm = 1 - w
+			local round = t * 0.05 % 1
+			local wrap = if round > 0.5 and round < 0.86 then math.clamp(math.min(round - 0.5, 0.86 - round) * 7, 0, 1) else 0
+			wrap = wrap * wrap * (3 - 2 * wrap) * calm
+			local open = 1 - wrap
+			local beat, late, last = sin(t * 2.3), sin(t * 2.3 - 0.8), sin(t * 2.3 - 1.6)
+			local bank = sin(t * 0.6) * 5 * calm + w * sin(g) * 6
+			p.body = T(sin(t * 0.6) * 0.8 * calm, 0, 0) * A(-w * 17 - beat * 1.5 * open - wrap * 5, sin(t * 0.4) * 7 * calm, -bank)
+			p.head = A(w * 14 + beat * 1.5 * open + sin(t * 0.7) * 3 - wrap * 6, sin(t * 0.47) * 21 * calm, bank * 0.8 + sin(t * 0.9) * 3)
+			p.jaw = A(-1 - math.max(0, sin(t * 0.8)) ^ 8 * 17, 0, 0)
+			for i, sg in { "R", "L" } do
+				local s = if i == 1 then 1 else -1
+				p["wing" .. sg] = A(late * 3, s * (wrap * 27 - w * 6 - beat * 3 * open), s * (beat * (11 + w * 4) * open - wrap * 15 + 2))
+				p["tip" .. sg] = A(last * 4, s * (wrap * 47 - w * 8), s * (late * (13 + w * 4) * open - wrap * 9 + sin(t * 5.1 + i) * 1.2))
+				p["talon" .. sg] = A(-w * 31 + sin(t * 1.1 + i) * 5, 0, s * 2)
+				p["claw" .. sg] = A(-w * 19 + sin(t * 1.1 + i - 0.7) * 7 - beat * 2, 0, 0)
+			end
+			p.kilt = A(w * 11 - late * 5 + sin(t * 1.4) * 3, 0, -bank * 1.5 + sin(t * 0.9) * 4)
+			return -beat * 0.8 * open + sin(t * 0.5) * 0.7 + 0.8, 0
+		end,
+		LochMess = function(t, w, p, g)
+			-- waves. Nobody is quite sure whether it means hello. On the way the humps go under and come up again, one after the other
+			local calm = 1 - w
+			local round = t * 0.045 % 1
+			local roar = if round > 0.52 and round < 0.84 then math.clamp(math.min(round - 0.52, 0.84 - round) * 8, 0, 1) else 0
+			roar = roar * roar * (3 - 2 * roar) * calm
+			local hello = if round < 0.44 then math.clamp(math.min(round, 0.44 - round) * 8, 0, 1) else 0
+			hello = hello * hello * (3 - 2 * hello) * calm
+			-- a wave that runs back along it: how far along, in radians
+			local function swim(lag: number): number
+				return calm * sin(t * 0.8 - lag) + w * sin(g - lag)
+			end
+			local sway, late, later = calm * sin(t * 0.55) + w * sin(g), calm * sin(t * 0.55 - 0.8) + w * sin(g - 0.8), calm * sin(t * 0.55 - 1.6) + w * sin(g - 1.6)
+			p.pool = T(0, sin(t * 0.9) * 0.18, 0) * A(0, sin(t * 0.3) * 5, 0)
+			p.body = T(0, sin(t * 0.7) * 0.4, 0) * A(roar * 2 + sin(t * 0.7) * 0.6, sway * 2, sway * 1.2)
+			p.neckA = A(sin(t * 0.6) * 1.5 + roar * 5 - w * 3, sway * 5, -sway * 4)
+			p.neckB = A(sin(t * 0.6 - 0.6) * 2 + roar * 5 - w * 3, late * 6, late * 4)
+			p.neckC = A(sin(t * 0.6 - 1.2) * 2.5 - roar * 7 + w * 2, late * 5 - sway * 2, later * 4)
+			p.head = A(sin(t * 0.6 - 1.8) * 2 - roar * 7 + w * 4 - hello * 3, -late * 6 + sin(t * 0.37) * 8 * calm * (1 - roar), hello * sin(t * 1.3) * 7 - later * 3)
+			p.jaw = A(-1 - roar * (19 + sin(t * 6) * 2) - math.max(0, sin(t * 0.8)) ^ 6 * 5 - hello * 5, 0, 0)
+			-- the needles rattle when it is cross
+			local rattle = roar * sin(t * 13) * 2.2
+			p.crestA = A(roar * 5 + sin(t * 0.9) * 1.5, 0, rattle)
+			p.crestB = A(roar * 6 + sin(t * 0.9 - 0.5) * 1.5, 0, -rattle)
+			p.crestC = A(roar * 7 + sin(t * 0.9 - 1) * 1.5, 0, rattle)
+			p.horns = A(sin(t * 1.4) * 4 - w * sin(g * 2) * 4, 0, sin(t * 1.1) * 4 + later * 3)
+			local wag = sin(t * 2.4)
+			p.flipR = A(sin(t * 0.8) * 2 - roar * 12, roar * 9, hello * 7 + sin(t * 0.7) * 2 - roar * 11 + w * sin(g) * 5)
+			p.mittR = A(sin(t * 0.8 - 0.7) * 3 - roar * 17 + w * sin(g - 0.6) * 6, 0, hello * wag * 15 - roar * 7 + sin(t * 0.7 - 0.7) * 3)
+			local pull = w * raised(g)
+			p.flipL = T(0, pull * 3.5, -w * sweep(g) * 5) * A(pull * 5, sin(t * 0.5) * 1.5 * calm, -pull * 4)
+			p.mittL = A(math.max(0, sin(t * 1.1)) ^ 3 * 5 * calm + pull * 13, 0, 0)
+			p.humpR = T(0, swim(0) * (0.7 + w * 2.6) - w * 2.6 - 0.7, 0) * A(0, 0, swim(0.6) * 1.5)
+			p.humpL = T(0, swim(1.9) * (0.7 + w * 2.6) - w * 2.6 - 0.7, 0) * A(0, 0, swim(2.5) * 1.5)
+			p.tail = A(sin(t * 0.6) * 2, 0, swim(2.8) * (4 + w * 2))
+			p.tuft = A(sin(t * 1.2) * 7, sin(t * 0.9) * 6, swim(3.8) * (8 + w * 2) + sin(t * 1.7) * 4)
+			return 0, 0
 		end,
 	} :: any
 end
