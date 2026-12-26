@@ -51,6 +51,7 @@ Baize (The Long Game): `UsualSuspects`, `DominoEffect`, `CardShark`, `Knightmare
 Weather (The Weather Works): `WateringGander`, `LightningBug`, `Windbag`, `RainbowsEnd`, `ColdDraft`, boss `Thunderhead`.
 Post (The Night Post): `SnailMail`, `PostScript` (shown as "P.S."), `SealApproval`, `OverdueBill`, `GuessWho`, boss `ReturnSender`.
 Moor (Thistledown Moor): `WildHaggis`, `WoollyJumper`, `ItsyPiper`, `Moohair`, `PlaidEagle`, boss `LochMess`.
+Suds (Sudsea): `HareDryer`, `TapDancer`, `CombJelly`, `TerryDactyl`, `MolarBear`, boss `RubberDuchess`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
