@@ -70,7 +70,7 @@ for F_, z, zk in (('F', -3.6, -4.8), ('B', 5.8, 4.7)):
 for i in range(12): a = i * 2.4; l.add('sparks', octa((math.cos(a) * (5.5 + .35 * i % 3), 13 + 8.5 * math.sin(a), -6.2 + 2.4 * math.sin(i * 1.7)), .2 + .05 * (i % 3), FIREY, 1.4), 'g')
 out['FirehoopLion'] = l
 
-# ------------------------------------------------------------------ The Wandering Big Top (boss): nobody ever puts it up in the evening, and nobody takes it down. It walks in its sleep
+# ------------------------------------------------------------------ The Wandering Big Top (boss): nobody ever puts it up, and nobody takes it down. It goes to the next meadow by itself
 w = Asset('BigTop').seg('crown', (0, 42, 0)).seg('flag', (0, 61, 0), 'crown').seg('light', (0, 40, 0), 'crown').seg('bar', (0, 33, -8), 'light').seg('motes', (0, 20, 0))
 N = 12; A0 = -math.pi / N; LIN = _t('#a8501c', '#ffc868'); GOLDS = _t('#b87414', '#ffe08c')
 def at(a, r, y): return Vector((math.sin(a) * r, y, -math.cos(a) * r))
@@ -84,7 +84,7 @@ for i in range(N): # twelve lobes that breathe
     adds(w, sg, gores(P_, N, (SCAR if red else CREAMC,), sub=5, a0=A0, sag=-.075, lining=LIN, only=(i,), span=1.16 if red else 1.02)); adds(w, sg, valance(25.8 * k, 26.7, 4.6, N, (CREAMC if red else SCAR,), a0=A0, flare=.05, pts=8, only=(i,)))
     E_ = [at(a + (-.5 + .5 * (1 - math.cos(t))) * math.tau / N, 25.9 * k * (1 + .05 * (.5 + .5 * math.sin(t))), 26.7 - 4.6 * (.5 + .5 * math.sin(t))) for t in [math.pi * j / 8 for j in range(9)]]; w.add(sg, tube([tuple(p) for p in E_], [.34] * 9, BRASS, 5, 12, 1, V3)); w.add(sg, lathe([(.02, .9), (.5, .6), (.6, .1), (.9, -2.2), (.02, -2.0)], GOLDS, 8, tuple(at(a, 27.4 * k, 21.4)), None, 40)); w.add(sg, tube([tuple(at(a + (u - .5) * math.tau / N, 26.0 * k, 26.9)) for u in (0, .5, 1)], [.36] * 3, BRASS, 5, 5, 1, (0, 1, .01)))
     if red: [w.add(sg, octa(at(a + s_ * math.pi / N * 1.1, r * k + .45, y + .3), .5, BULB), 'g') for s_ in (1, -1) for r, y in ((19.2, 40.2), (22.5, 36.0), (24.8, 31.2))]
-# it sleeps; now and then it opens both eyes
+# the lids are shut here; in the game it looks at you and blinks slowly
 for q, sg, host in ((1, 'R', 'lobe2'), (-1, 'L', 'lobe12')):
     a = q * math.radians(30); C = at(a, 23.6, 35.4); m = rot(-14, -math.degrees(a), 0); w.seg('lid' + sg, tuple(C), host); P = lambda x, y, z: tuple(C + m @ Vector((x, y, z)))
     adds(w, host, [ball(P(0, 0, 0), (4.1, 4.1, 2.6), '#ffe9b8', m, 3), ring(4.28, .46, BRASS, P(0, 0, -.1), m @ rot(90, 0, 0), 26, 5)]); w.add(host, ball(P(-q * .3, -.3, -1.2), (2.5, 2.7, 1.6), '#e88a14', m, 3), 'g'); w.add(host, ball(P(-q * .3, -.3, -1.9), (.74, 2.0, 1.1), INKC, m, 2)); w.add(host, ball(P(-q * .3 + .8, .8, -2.5), .42, '#ffffff', None, 1), 'g')
@@ -114,5 +114,12 @@ for k in range(6):
 # an empty trapeze under the lamps
 adds(w, 'bar', [tube([(q * 2.4, 33, -8.0), (q * 2.4, 18.6, -8.4)], [.17] * 2, CREAMC, 4, 2, 1, V3) for q in (1, -1)] + [rod((-3.3, 18.6, -8.4), (3.3, 18.6, -8.4), .38, BRASS, 7)])
 [w.add('motes', star4(at(j * 2.4, 15 + j % 4 * 3, 5 + j * 4.6), .9, FIREY, rot(0, 45 * j, 0)), 'g') for j in range(10)]
+WIDE = 1.16 # the canvas is wider than it is high, or it looks like an umbrella
+for g_ in w.segs.values():
+    x, y, z = g_['pivot']; g_['pivot'] = (x * WIDE, y, z * WIDE)
+    for L_ in g_['mats'].values():
+        for i, sh in enumerate(L_):
+            for v in sh.bm.verts: v.co.x *= WIDE; v.co.y *= WIDE
+            L_[i] = Shape(sh.bm, lambda p, n, f=sh.color: f((p[0] / WIDE, p[1], p[2] / WIDE), n), sh.hard)
 out['BigTop'] = w
 finish(out, dict(CarouselHare=22, FirehoopLion=23, BigTop=62), sys.argv, (.10, .014, .03))

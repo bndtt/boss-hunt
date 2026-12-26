@@ -162,7 +162,7 @@ local INFO: { [string]: { height: number, radius: number, burst: Color3, base: n
 	TrapezeLemur = { height = 24.6, radius = 3.8, span = 8.4, burst = Color3.fromRGB(120, 235, 215) },
 	CarouselHare = { height = 24.2, radius = 3.6, long = 22, burst = Color3.fromRGB(255, 220, 160) },
 	FirehoopLion = { height = 23.6, radius = 5.2, long = 26, span = 9.8, burst = Color3.fromRGB(255, 150, 60) },
-	BigTop = { height = 62, radius = 22, span = 33, burst = Color3.fromRGB(255, 110, 90) },
+	BigTop = { height = 62, radius = 25, span = 38, burst = Color3.fromRGB(255, 110, 90) },
 }
 Creatures.info = INFO
 

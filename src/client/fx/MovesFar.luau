@@ -1619,9 +1619,10 @@ return function(kit: any): { [string]: Move }
 				p["lobe" .. i] = hinge((i - 1) * 30, 1.5 + open * 5 + sin(t * 0.9 + i * 1.3) * 0.7, 0)
 			end
 			local round = t * 0.045 % 1
-			local x = math.clamp((round - 0.5) * 9, 0, 1) - math.clamp((round - 0.82) * 14, 0, 1)
+			-- one long, slow blink
+			local x = 1 - math.clamp((round - 0.4) * 11, 0, 1) + math.clamp((round - 0.56) * 11, 0, 1)
 			local awake = x * x * (3 - 2 * x)
-			p.lidR, p.lidL = hinge(30, awake * 74 + sin(t * 1.1) * 1.2, 0), hinge(-30, awake * 70 + sin(t * 1.1) * 1.2, 0)
+			p.lidR, p.lidL = hinge(30, awake * 122 + sin(t * 1.1) * 4, 0), hinge(-30, awake * 118 + sin(t * 1.1 + 0.4) * 4, 0)
 			p.light = T(0, beat(0.7) * 0.5, 0) * A(sin(t * 0.7) * 4 - w * 5, sin(t * 0.4) * 8, sin(t * 0.8 + 1) * 4)
 			p.bar = A(sin(t * 1.3) * 15, 0, sin(t * 0.9) * 4)
 			for i = 1, 8 do

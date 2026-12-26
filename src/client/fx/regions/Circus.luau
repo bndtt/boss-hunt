@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "stage", back = 212, up = -1, scale = 1.05 },
 	gate = { asset = "CircusGate", lit = rgb(255, 200, 110) },
-	mood = { sky = "paper", ambient = rgb(140, 124, 128), outdoor = rgb(148, 130, 136), air = rgb(96, 14, 38), decay = rgb(170, 60, 60), haze = 3, density = 0.31, clock = 13.4, brightness = 1.5 },
+	mood = { sky = "paper", ambient = rgb(145, 127, 131), outdoor = rgb(151, 133, 139), air = rgb(76, 14, 42), decay = rgb(150, 66, 76), haze = 3, density = 0.31, clock = 13.4, brightness = 1.3 },
 }
