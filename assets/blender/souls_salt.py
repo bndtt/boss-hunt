@@ -6,31 +6,43 @@ from salt_kit import *
 from salt_kit import _t
 def fine(sh, cuts=1): bmesh.ops.subdivide_edges(sh.bm, edges=sh.bm.edges[:], cuts=cuts, use_grid_fill=True); return sh
 
-# ---- the five creatures: a star that has been broken before, and mended. It opens along other lines this time
-s = Asset('SoulMendedStar'); RS, KS, TS, ES, ODD = 6.3, .5, 2.3, .42, 1
-O = [Vector((math.sin(i * math.pi / 5) * RS * (KS if i % 2 else 1), math.cos(i * math.pi / 5) * RS * (KS if i % 2 else 1), 0)) for i in range(10)]; F = []
-for sg in (-1, 1):
-    e = Vector((0, 0, sg * ES)); top = Vector((0, 0, sg * TS)); F += [[O[i] + e, O[(i + 1) % 10] + e, top] for i in range(10)]
-F += [[O[i] - Vector((0, 0, ES)), O[(i + 1) % 10] - Vector((0, 0, ES)), O[(i + 1) % 10] + Vector((0, 0, ES)), O[i] + Vector((0, 0, ES))] for i in range(10)]
-ST = surf(outward(F, (0, 0, 0)), W, 20)
-def point_of(p): a = math.atan2(p[0], p[1]) % math.tau; return int(((a + math.pi / 5) % math.tau) / (math.tau / 5)), ((a + math.pi / 5) % (math.tau / 5)) / (math.tau / 5) - .5
-def goldc(p, n, i):
-    k, _ = point_of(p); r = math.hypot(p[0], p[1]); a = k * math.tau / 5; side = n[0] * math.cos(a) - n[1] * math.sin(a); lit = .5 - .36 * max(-1, min(1, side * 5)) * (1 if p[2] < 0 else -1) + .16 * n[1]
-    a, b_ = ('#0c5c6c', '#7ce4d4') if k == ODD and r > 3.35 else ('#a8580c', '#ffd850'); return mix(rgb(a), rgb(b_), lit)
-shatter(s, fine(ST, 2).bm, 17, 8, goldc, '#fff0b8', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, 0, 0), (2.3, 2.3, 1.1), W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
-zf = lambda x, y: (lambda r, k: TS - (TS - ES) * min(1, r / (RS * k)))(math.hypot(x, y), 1 - (1 - KS) * min(1, abs(point_of((x, y))[1]) * 2) ** .62) # height of its surface
-ang = ODD * math.tau / 5; D_, S_ = Vector((math.sin(ang), math.cos(ang), 0)), Vector((math.cos(ang), -math.sin(ang), 0))
-for sg in (-1, 1): # brass bands where the spare point has been put on, and staples along an old crack
-    for q in (-1.05, 0, 1.05): a, b_ = D_ * 2.5 + S_ * q, D_ * 4.2 + S_ * q * .55; s.add('d1', bar(a + Vector((0, 0, sg * (zf(a.x, a.y) + .3))), b_ + Vector((0, 0, sg * (zf(b_.x, b_.y) + .3))), .42, BRSD, .3)); [s.add('d1', ball(tuple(v + Vector((0, 0, sg * (zf(v.x, v.y) + .5)))), .22, BRSL, None, 1), 'c') for v in (a, b_)]
-    CR = [Vector(v) for v in ((-3.9, 1.35, 0), (-2.7, .5, 0), (-1.9, .75, 0), (-.9, -.45, 0), (-.2, -.3, 0), (.5, -1.6, 0), (1.3, -2.3, 0))]; s.add('d1', tube([v + Vector((0, 0, sg * (zf(v.x, v.y) + .22))) for v in CR], [.1, .15, .15, .1], '#5a2408', 4, 14, 1, (0, 1, .01)))
-    for i in range(5): v = CR[i].lerp(CR[i + 1], .5); t_ = (CR[i + 1] - CR[i]).normalized(); w_ = Vector((-t_.y, t_.x, 0)) * .62; s.add('d1', bar(v - w_ + Vector((0, 0, sg * (zf(v.x, v.y) + .34))), v + w_ + Vector((0, 0, sg * (zf(v.x, v.y) + .34))), .2, BRSL, .2), 'c')
-s.add('d1', ring(.62, .17, BRS, (0, 6.75, 0), rot(90, 0, 0), 12, 5), 'c'); s.add('d1', tube([(0, 7.2, 0), (.1, 8.2, .05), (-.05, 9.4, 0)], [.13] * 3, IVO, 5, 5, 1, V3)); 
-for q in (1, -1): s.add('d1', tube([(0, 7.35, 0), (q * .7, 7.8, -.1), (q * 1.1, 7.35, -.15), (q * .5, 7.2, -.1), (0, 7.35, 0)], [.12] * 4, IVO, 5, 9, 1, V3)); s.add('d1', tube([(0, 7.3, 0), (q * .5, 6.9, -.7), (q * .8, 6.1, -1.0)], [.12, .11, .09], IVO, 5, 5, 1, V3))
-for i in range(9): # nine small ones on threads, waiting for their turn
-    x = -5.6 + 1.4 * i; y = -4.0 - 1.3 * (.5 + .5 * math.cos(i * 2.2)) - .9 * (1 - abs(x) / 5.6); z = -.9 if i % 2 else .7; r = .66 if i % 2 else .82; nm = f'f{i + 1}'; s.seg(nm, (x, y, z)); [s.add(nm, v, 'g') for v in fstar((x, y, z), r, rot(0, (i - 4) * 9, (i % 3 - 1) * 14), .36, .48, W, W, None)]
-    top = min(-1.2, -1.9 + .1 * abs(x)) if abs(x) < 4 else .3 if abs(x) < 5 else 1.75; s.add('d1', rod((x, y + r * .9, z), (x, top, z * .6), .05, IVO, 3))
-for x, y, z, r in ((-6.6, 3.8, .4, .5), (6.9, 4.4, -.5, .62), (6.2, -1.6, 1.2, .4), (-6.8, -1.2, -1.0, .44)): adds(s, 'd2', fstar((x, y, z), r, rot(0, x * 9, 12), .36, .46, STR, STRD, None)) # d2 goes round
-resize(s, list(s.segs), .8, (0, 0, 0), (0, 1.25, 0))
+# ---- the five creatures: a comet that has come down too often. Plump as a cushion, turned away and tilted, its long mended tail far
+# outside the rune circle: a flat star in front of that circle would be a pentagram
+s = Asset('SoulMendedStar'); RS, TS, SM = 4.1, 2.2, rot(8, 24, 14)
+def plump(k=1.0): # five soft lobes instead of five points
+    sh = ball((0, 0, 0), 1, W, None, 3)
+    for v in sh.bm.verts:
+        q = Vector(R(v.co)); a = math.atan2(q.x, q.y); w = .5 + .5 * math.cos(5 * a); f = .66 + .34 * w ** .8; r = math.hypot(q.x, q.y); v.co = B(SM @ Vector((q.x * f * RS * k, q.y * f * RS * k, q.z * TS * k * (1 - .32 * r * r))))
+    return sh
+ST = plump(); STT = tree_of(ST); SF, SX, SY = SM @ Vector((0, 0, -1)), SM @ Vector((1, 0, 0)), SM @ Vector((0, 1, 0))
+def goldc(p, n, i): q = SM.inverted() @ Vector(p); odd = q.x > 0 and abs(math.atan2(q.x, q.y) - math.tau / 5) < math.pi / 5 and math.hypot(q.x, q.y) > 1.9; lit = .5 + .42 * n[1] - .16 * n[2]; return mix(rgb('#0c6070' if odd else '#b0600c'), rgb('#84e8d8' if odd else '#ffdc5c'), lit)
+shatter(s, ST.bm, 16, 8, goldc, '#fff0b8', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, 0, 0), (1.9, 1.9, 1.5), W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
+class Front: # paint on the side that looks at you
+    at = Vector((0, 0, 0)); d, u, v = -SF, SX, SY
+    hit = Look.hit
+FL = Front(); on = lambda outline, col, lift=.36: s.add('d1', paint(outline, FL, STT, col, lift, .8))
+def plaster(x, y, turn, k=1.0, col=COR): # a sticking plaster with a pad and four holes
+    c, d = math.cos(math.radians(turn)), math.sin(math.radians(turn)); T = lambda O: [(x + (a * c - b * d) * k, y + (a * d + b * c) * k) for a, b in O]; E = [(math.cos(t) * .42 + (.85 if math.cos(t) > 0 else -.85), math.sin(t) * .42) for t in [i / 12 * math.tau + .13 for i in range(12)]]
+    on(T(E), col); on(T([(-.4, -.36), (.4, -.36), (.4, .36), (-.4, .36)]), IVO, .5)
+plaster(-.75, .95, -28); plaster(1.0, -1.35, 24, .9, IVO)
+CR = [(-2.3, -.5), (-1.5, -.75), (-.9, -.4), (-.1, -.7), (.6, -.2), (1.5, -.3)]; s.add('d1', stroke(CR, [.05, .13, .16, .13, .05], FL, STT, '#5a2408', .34, 10))
+for i in range(4): x, y = (CR[i][0] + CR[i + 1][0]) / 2, (CR[i][1] + CR[i + 1][1]) / 2; on([(x - .1, y - .5), (x + .1, y - .5), (x + .1, y + .5), (x - .1, y + .5)], BRSL, .46)
+# the tail: three strands, patched where it tore off
+TD = Vector((.74, .66, .12)).normalized(); TN = Vector((-.66, .74, 0)).normalized(); AX = [TD * u + TN * (.10 * u * math.sin(u * .52)) for u in (1.6, 4.2, 6.8, 9.4, 12.0)]
+for q, c, r0, u1, dz in ((0, STR, 1.7, 1.0, 1.5), (1.45, COR, 1.15, .84, 1.8), (-1.5, TEA, 1.2, .76, 1.8)):
+    P = [v * (u1 if i else 1) + TN * q * (.62 + .3 * i / 4) + Vector((0, 0, dz)) for i, v in enumerate(AX)]; s.add('d1', tube(P, [r0, r0 * .98, r0 * .8, r0 * .5, .04], c, 9, 14, .5, (0, 0, 1)), 'c')
+for u, w, c, tz in ((5.0, 2.1, PLUM, -8), (7.9, 1.5, IVO, 10)): # the patches run across it
+    c0 = TD * u + TN * (.10 * u * math.sin(u * .52)) + Vector((0, 0, 1.4)); m = rot(0, 0, math.degrees(math.atan2(TD.y, TD.x)) + tz); s.add('d1', box(tuple(c0 + Vector((0, 0, -.62))), (1.15, w * 1.75, .3), c, m, .1))
+    for k in (-1, 1):
+        for j in range(4): p = c0 + m @ Vector((k * .58, (j - 1.5) * w * .42, -.76)); s.add('d1', bar(p - m @ Vector((.3, 0, 0)), p + m @ Vector((.3, 0, 0)), .14, BRSL, .12))
+s.add('d1', ring(.5, .15, BRS, tuple(SY * 3.95 + Vector((0, .3, 0))), rot(90, 24, 14), 12, 5), 'c') # its bow
+KN = SY * 3.95 + Vector((-.15, .85, -.1))
+for q in (1, -1): s.add('d1', tube([KN, KN + Vector((q * .8, .7, -.1)), KN + Vector((q * 1.6, .45, -.15)), KN + Vector((q * 1.3, -.25, -.15)), KN], [.16, .34, .4, .3, .14], COR, 6, 10, .5, V3)); s.add('d1', tube([KN, KN + Vector((q * .5, -.5, -.6)), KN + Vector((q * 1.0, -1.5, -.8))], [.14, .26, .2], CORD, 6, 5, .5, V3))
+s.add('d1', ball(tuple(KN), (.34, .34, .3), CORD, None, 1))
+for i in range(9): # nine sparks that it scatters behind it
+    u = 3.6 + 1.12 * i; sd = (1, -1)[i % 2] * (2.75 - .11 * i); c = TD * u + TN * (sd + .10 * u * math.sin(u * .52)) + Vector((0, 0, -.5)); nm = f'f{i + 1}'; s.seg(nm, tuple(c)); s.add(nm, octa(tuple(c), .56 if i % 2 else .68, W, 1.5), 'g')
+for x, y, z, r in ((-5.6, 3.4, .4, .5), (4.4, -4.2, -.5, .6), (-4.6, -3.6, 1.2, .42)): s.add('d2', octa((x, y, z), r, STR, 1.4))
+resize(s, list(s.segs), .86, (0, 0, 0), (-1.6, -.5, 0))
 
 # ---- The Great Telescopine: rolled up, but not asleep
 t = Asset('SoulTelescopine'); RB = 3.5
