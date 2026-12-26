@@ -1,6 +1,6 @@
 # Building a new region
 
-How regions 6 to 20 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: Kintsugi Valley (`*porcelain*`), the newest, with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
+How regions 6 to 21 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: Gleamdeep (`*gleam*`), the newest and lightest, underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
@@ -63,6 +63,10 @@ Power lock: x43 the region before. Number names go up to Qid (`ui/Format.luau`),
 - **Far pieces more than about 16 thick become a wall beside the road.** Slim and tall works.
 - Painting on a curved shape: `tree_of(shape)`, `Look(middle, turn)`, then `flower`, `swirl`, `crack` or `paint` from `porcelain_kit` and `world_kit`. Large marks need more `lift`, or they sink into the curve.
 - `sky = "paper"` only takes the colour of `air` from about haze 2.2 on; below that it is white.
+- **A cave:** `"paper"` with a very dark `air` (44, 26, 84), haze 3.2, density 0.33, but `clock` at midday and brightness 1.2. The haze becomes a dark ceiling and everything near stays readable; with `clock` at night the ground goes black.
+- **Large glowing areas burn out.** Of a wing or a window wall let only the small pieces glow and give the rest plain full colours.
+- Pastel creatures bleach to white in Studio: write them two steps deeper than they should look.
+- Scales, tiles, feathers over a limb: `hide()` in `creatures_gleam2.py`. Which side they land on depends on the limb's `up`; look from the front and the back.
 - Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow.
 
 ## Before one opens

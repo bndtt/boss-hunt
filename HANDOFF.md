@@ -1,16 +1,16 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 21:40. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 22:05. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
 **Keep building new worlds and creatures.** Artemis, 2026-12-25: "keep building new worlds and mobs, i will play test later". Names and looks are yours ("just build, surprise me"), finish one region before the next, keep them locked, **no new mechanics and no new weapons**.
 
-- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Fifteen regions were made with it, about 30 minutes each.
-- **Region 20, Kintsugi Valley, is the last one. Region 21 has not been started.** Neighbours should differ in light: 18 is blazing noon, 19 burnt orange dusk, 20 a pale jade morning.
+- **How: `docs/new_region.md`**, the whole recipe with sizes, numbers and traps. Sixteen regions were made with it, about 30 minutes each.
+- **Region 21, Gleamdeep, is the last one. Region 22 has not been started.** Neighbours should differ in light: 19 is burnt orange dusk, 20 a pale jade morning, 21 a dark cave. Not used yet: rain, a rainforest, a railway, origami, a circus.
 - After each region: commit, fast-forward `main`, look at it in Studio, update this file and `GAME_STATE.md`, and show Artemis the Studio photos.
 
 ## Right now
-**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Fifteen more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley** (90 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
+**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Sixteen more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley, Gleamdeep** (96 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Until the playtest and the ChatGPT talk: only regions and creatures, no new mechanics** (Artemis, 2026-12-25). Names and looks are the agent's choice; weapons for the new regions come later, after Artemis' feedback on the current ones.
@@ -35,7 +35,7 @@ Updated 2026-12-25, 21:40. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 4. **Trading: yes.** The rules are still open. It needs real saving first.
 5. **Pushing:** Artemis says when, at the end of a session.
 
-## The fifteen locked regions
+## The sixteen locked regions
 | | Creatures | Boss | Look |
 |---|---|---|---|
 | 6 Underworld | Candle Imp, Grave Toad, Ferryman, Skull Spider, Soul Warden | Soul Judge | night, teal fire, red lilies |
@@ -53,10 +53,11 @@ Updated 2026-12-25, 21:40. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 | 18 Safari Symphony (`Savanna`) | Maraca Meerkat, Squeezebox Croc, Harp Gazelle, Timpani Rhino, Cello Giraffe | The Grand Maestro | blazing noon, every plant an instrument |
 | 19 Pumpkin Hollow (`Hollow`) | Trick Bucket, Broom Bandit, Two-Ply Mummy, Runaway Coach, Willow Witch | The Crooked Manor | Halloween village, burnt orange dusk |
 | 20 Kintsugi Valley (`Porcelain`) | Rainy-Day Pig, Nesting Panda, China Shop Bull, Blossom Jar, Teetering Tower | The Thousand-Year Teapot | blue-and-white china mended with gold, jade sky |
+| 21 Gleamdeep (`Gleam`) | Geodehog, Minecart Mole, Stained-Glass Bat, Drillhorn Beetle, Opal Axolotl | The Motherlode | underground, violet dark, crystals and lanterns |
 
 - **Done for each:** scenery, gate, light, creatures with walks, a shared soul and a boss soul (both open with the usual "shards fly"; no trick of their own, because nine boss rarities may change the opening).
 - **Missing before one can open:** a shop weapon and a boss weapon (twice as strong each time) with finishing scenes, a power check of its first numbers with `tools/sim_economy.luau`, music, and the tests that count on five regions.
-- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` opens it, photographs it and locks it again; it also works from the worktree, once `main` has the new files. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden,storm,sugar,amber,arcade,pillow,savanna,hollow,porcelain}*.jpg`; souls: `studio_souls_10_16.jpg`, `studio_souls_17_20.jpg`.
+- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` opens it, photographs it and locks it again; it also works from the worktree, once `main` has the new files. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden,storm,sugar,amber,arcade,pillow,savanna,hollow,porcelain,gleam}*.jpg`; souls: `studio_souls_10_16.jpg`, `studio_souls_17_21.jpg`.
 - **Players don't download them:** `src/server/Locked.server.luau` removes the models of locked regions when the server starts. Checked in Studio.
 - **Designs left out on purpose:** figures close to a living religion (a four-armed monk), a totem pole, a fan that looked like the Rising Sun flag.
 
@@ -69,7 +70,7 @@ Updated 2026-12-25, 21:40. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 6. Selling a world-boss summon for Robux may count as a paid random item, because the soul's rarity is random.
 
 ## Checked in Studio, 2026-12-25
-- **The fifteen locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
+- **The sixteen locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
 - **Whole road through all five regions** by real server requests (`road_run`): 239 catches, all five bosses, no fault in the game. The script's very first check asks before its jump has reached the server and may print one `far`.
 - Underwater and Heaven: scenery, gates, their ten creatures and two bosses, full scenes of the four new weapons, the souls of the Sea Dragon King, Star Emperor, Thunder God and Phoenix. Pictures: `assets/preview/studio_*.jpg`.
 - Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
@@ -85,7 +86,8 @@ Updated 2026-12-25, 21:40. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Known problems
 - Saved power and gold stop at 9e15 (`LARGEST` in `src/server/Save.luau`), and one Fortune Cat is worth 1.8e16. Harmless while saving is off and region 9 is locked; raise it before that region opens.
-- A standing foot still slips 12 to 33% of the ground covered.
+- A standing foot still slips 12 to 33% of the ground covered; with very short legs (Trick Bucket, Rainy-Day Pig, Geodehog and others) about half.
+- `tests/walk.sh` starts at random moments and about once in ten runs reports the Wild Boar's `legFR` at 9.3 degrees in one frame, just over the limit of 9. It paws the ground a little too fast when it sets off; older than these regions, not fixed.
 - Roblox needs "Allow Mesh / Image APIs" on, and an ID-verified owner, or no model appears in the published game.
 - A script that times every hit perfectly wins about 17 times a minute; the fastest honest player about 13. All attacks tried: `docs/security_review.md`.
 - Gold: about 694K left after Lava, 3.6M after Underwater, 20M after Heaven, unless attachments are switched on.
