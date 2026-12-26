@@ -26,6 +26,7 @@ for i in range(9): # nine seeds, off with the wind
     a = math.radians(-112 + 28 * i); c = Vector((math.sin(a) * 6.2, .9 + math.cos(a) * 6.0, .2)); nm = f'f{i + 1}'; k = .8 + .14 * (i % 2); s.seg(nm, tuple(c)); m = rot(0, 0, 14 * math.sin(i * 2.1))
     for j in range(5): b = math.radians(-72 + 36 * j); e = m @ Vector((math.sin(b), math.cos(b), 0)); s.add(nm, tube([c, c + e * k * .6, c + e * k], [.03, .07, .13], W, 4, 2, 1, V3), 'g')
     s.add(nm, tube([c, c - m @ Vector((0, k * .75, 0))], [.05, .05], W, 4, 1, 1, V3), 'g'); s.add(nm, octa(c - m @ Vector((0, k * .85, 0)), .13, W, 2.0), 'g')
+resize(s, list(s.segs), .8, (0, 0, 0), (0, -.5, 0)) # the brush stood higher than the picture of the opening
 
 # ---- the Loch Mess Monster: wound up again, for the time being
 t = Asset('SoulLochMess'); SK, SKD, SKL = ('#0e4c50', '#4cb4a0'), ('#0a3040', '#2c7c84'), ('#2c7c74', '#9ce0c0'); ROWS = {2: [HEATH, CREAM], 3: [CREAM, HEATH], 5: [MUST, SK]}
