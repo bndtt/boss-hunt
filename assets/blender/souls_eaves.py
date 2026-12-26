@@ -23,7 +23,7 @@ def house(p, n, i):
     if p[1] < -.75 or (p[1] < -.3 and n[1] < -.3): return mix(rgb('#b07858'), rgb('#ffe4b8'), .55 + .3 * n[1] - .25 * n[2])
     k = (p[1] + .6) / .82; return mix(rgb('#8c2c1c'), rgb('#ff9858'), .3 + .42 * (k % 1 < .5) + .25 * n[1] - .12 * n[2])
 shatter(s, HS.bm, 16, 4, house, '#ffe0b0', .98); s.seg('core', (0, 0, 0)); s.add('core', ball((0, -1.2, 0), (1.9, 2.3, 1.9), W, sub=2, hard=10), 'g'); s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0))
-put(s, 'd1', window((0, -3.5, -2.95), 2.1, 2.7, None, 'arch', WIN, CRM, .3, .3, 1, True)) # the window it is all about
+put(s, 'd1', window((0, -3.5, -2.95), 2.1, 2.7, None, 'arch', W, CRM, .3, .3, 1, True)) # the window it is all about
 for q in (1, -1): # shutters
     m = rot(0, q * 34, 0); A0 = Vector((q * 1.35, -2.2, -3.0)); s.add('d1', box(tuple(A0 + m @ Vector((q * .7, -.1, 0))), (1.3, 2.7, .24), VERD, m, .05)); [s.add('d1', box(tuple(A0 + m @ Vector((q * .7, y, -.16))), (.95, .26, .1), VERDD, m)) for y in (-1.0, -.5, 0, .5, 1.0)]
 adds(s, 'd1', stack((-2.6, .4, .9), 1.35, 4.6, 1.35, None, 1, BRICKS, PLASO, 3, 10, 1.3, .5)); s.add('d1', smoke((-2.6, 6.1, .9), 5.2, 1.15, (-.6, 0, .2), 5, 360))
