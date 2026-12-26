@@ -15,7 +15,7 @@ return {
 	ledge = "ledgeW",
 	lamp = "lampW",
 	far = { "fartower", "farstack", "fartower", "farballoon" },
-	small = 18,
+	small = 22,
 	flat = {
 		"canL", "bootL", "puffL", "valveL", "dripL", "basketL", "pegL", "soapL", "sackL", "pinL", "vaneL", "potL", "brushL", "spoolL", "boltL", "jarL", "stormL", "gaugeL",
 		"fartower", "farstack", "farballoon", "works", "cliffW", "cliffX",

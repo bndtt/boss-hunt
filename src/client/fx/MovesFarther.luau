@@ -518,7 +518,7 @@ return function(kit: any): { [string]: Move }
 			p.head = A(w * 11 + sin(t * 1.4) * 4, sin(t * 0.9) * 19 * calm + turn * 9, sin(t * 1.1) * 6)
 			-- the bulb is heavy and always comes last
 			p.bulb = A(-w * 13 + sin(t * 1.3 - 1) * 5, 0, turn * 11 + sin(t * 1.7 - 1) * 6)
-			p.spark = T(sin(t * 23) * 0.09, sin(t * 19) * 0.09, 0) * A(-26, 0, 0) * A(0, t * 34 % 360, 0) * A(26, 0, 0)
+			p.spark = T(sin(t * 23) * 0.12, sin(t * 19) * 0.12, sin(t * 27) * 0.12) * A(-26, 0, 0) * A(0, sin(t * 8) * 4, 0) * A(26, 0, 0)
 			local beat, late = sin(t * 13), sin(t * 13 - 1.1)
 			local crackle = math.max(0, sin(t * 1.9)) ^ 3 * sin(t * 15) * 7
 			for i, sg in { "R", "L" } do

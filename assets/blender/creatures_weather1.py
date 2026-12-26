@@ -44,11 +44,11 @@ for q, sg in ((1, 'R'), (-1, 'L')):
         b.add(sg2 + sg, surf(outward([[mid + nn * 2, O[i] + nn, O[(i + 1) % 10] + nn] for i in range(10)], mid - nn * 4) + outward([[mid - nn * 2, O[i] - nn, O[(i + 1) % 10] - nn] for i in range(10)], mid + nn * 4), WING, 30)); b.add(sg2 + sg, tube([p0, p0 + d * .5 + s * w * .78, p1 + s * w * .1], [.2, .16, .08], COPPER, 5, 8)); b.add(sg2 + sg, tube([p0, p0 + d * .5, p0 + d * .86 - s * w * .1], [.14, .1, .05], COPPER, 4, 6))
     for sg2, P in (('armA', [(1.1, 10.2, -1.2), (2.3, 9.2, -2.2), (1.9, 8.2, -3.1), (1.6, 7.7, -3.2)]), ('armB', [(1.3, 9.7, -.3), (2.9, 8.5, -.9), (2.7, 6.9, -1.0), (2.5, 6.3, -1.4)])): b.add(sg2 + sg, tube([(q * x, y, z) for x, y, z in P], [.26, .2, .17, .24], PLUM, 6, 9))
 AX = Vector((0, -.9, .44)).normalized(); MA = turn_to(AX, (1, 0, 0)); O_ = Vector((0, 9.5, .75)); LP = lambda r, h: O_ + MA @ Vector((r, h, 0))
-b.add('bulb', lathe([(.02, -.4), (1.35, -.4), (1.5, 0), (1.5, .7), (1.3, .95)], COPPER, 16, tuple(O_), MA, 30)); PB = [(1.05, .9), (1.5, 1.5), (2.2, 2.6), (2.45, 3.7), (2.2, 4.8), (1.55, 5.7), (1.15, 6.2)]; b.add('bulb', lathe([(.02, .9)] + PB + [(.02, 6.2)], LAMPY, 18, tuple(O_), MA, 60))
+b.add('bulb', lathe([(.02, -.4), (1.35, -.4), (1.5, 0), (1.5, .7), (1.3, .95)], COPPER, 16, tuple(O_), MA, 30)); PB = [(1.05, .9), (1.5, 1.5), (2.2, 2.6), (2.45, 3.7), (2.2, 4.8), (1.55, 5.7), (1.15, 6.2)]; b.add('bulb', lathe([(.02, .9)] + [(r * .84, h) for r, h in PB] + [(.02, 6.2)], LAMPY, 18, tuple(O_), MA, 60))
 for j in range(6): a = (j + .5) / 6 * math.tau; b.add('bulb', tube([O_ + MA @ Vector((math.cos(a) * (r + .2), h, math.sin(a) * (r + .2))) for r, h in PB], [.15] * 7, COPPER, 5, 10, 1, tuple(MA @ Vector((-math.sin(a), 0, math.cos(a)))))) # a lamp cage
 b.add('bulb', ring(2.62, .16, COPPER, tuple(LP(0, 3.7)), MA, 20, 4)); b.add('bulb', lathe([(1.2, 6.05), (1.32, 6.15), (1.32, 6.5), (1.1, 6.62), (1.26, 6.78), (1.2, 7.05), (1.0, 7.15), (1.1, 7.35), (.9, 7.7), (.02, 7.95)], COPPERD, 14, tuple(O_), MA, 30))
-for a in (0, 60, 120, 180, 240, 300): # the lightning, still a little cross about the cage
-    d = MA @ Vector((math.cos(math.radians(a)), 0, math.sin(math.radians(a)))); b.add('spark', bolt(O_ + MA @ Vector((0, 2.1, 0)) + d * 2.12, O_ + MA @ Vector((0, 5.4, 0)) + d * 2.1, .9, '#fff0b0', 2, tuple(d.cross(AX)), .62), 'g')
+for a in (0, 60, 120, 180, 240, 300): # the lightning, one flash between every two bars, still a little cross about the cage
+    d = MA @ Vector((math.cos(math.radians(a)), 0, math.sin(math.radians(a)))); b.add('spark', bolt(O_ + MA @ Vector((0, 2.1, 0)) + d * 2.1, O_ + MA @ Vector((0, 5.4, 0)) + d * 2.0, .8, '#fff0b0', 2, tuple(d.cross(AX)), .3, .5), 'g')
 b.segs['spark']['pivot'] = tuple(LP(0, 3.7)); out['LightningBug'] = b
 
 # ------------------------------------------------------------------ Windbag: sixty pounds of west wind, sewn up by hand. Talks a great deal
