@@ -176,6 +176,12 @@ local info: Rows = {
 	Lladder = { height = 28, radius = 5.4, base = 0.8, long = 18, span = 5.8, burst = Color3.fromRGB(255, 226, 190) },
 	Nightjar = { height = 21.2, radius = 5.4, base = 0.86, long = 15.1, span = 23.6, burst = Color3.fromRGB(150, 130, 255) },
 	Telescopine = { height = 66.4, radius = 20, long = 84.5, span = 42.7, burst = Color3.fromRGB(255, 200, 120) },
+	JackHamster = { height = 12.2, radius = 3.4, span = 4.4, burst = Color3.fromRGB(255, 170, 80) },
+	Inchworm = { height = 12, radius = 4, long = 34, burst = Color3.fromRGB(255, 220, 70) },
+	MixedFeelings = { height = 15.5, radius = 5.2, span = 7.6, burst = Color3.fromRGB(110, 200, 255) },
+	Bulldozer = { height = 17.5, radius = 6, long = 25, span = 9.3, burst = Color3.fromRGB(255, 140, 60) },
+	CraneFly = { height = 28.7, radius = 7, long = 32, span = 16.8, base = 0.85, burst = Color3.fromRGB(255, 96, 80) },
+	HydraulicHydra = { height = 63, radius = 18, long = 61, span = 42, burst = Color3.fromRGB(255, 206, 60) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -362,5 +368,11 @@ local gait: Rows = {
 	Lladder = { leg = 8.6, swing = 17 },
 	Nightjar = { stride = 24 },
 	Telescopine = { leg = 9.5, swing = 15 },
+	JackHamster = { stride = 9 },
+	Inchworm = { stride = 10.8 },
+	MixedFeelings = { stride = 12 },
+	Bulldozer = { stride = 14 },
+	CraneFly = { stride = 20 },
+	HydraulicHydra = { leg = 16, swing = 21 },
 }
 return { info = info, gait = gait }

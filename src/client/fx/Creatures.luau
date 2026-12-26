@@ -1576,9 +1576,9 @@ for name, at in { legBR = g, legBL = g + math.pi } do
 		return 0, 0
 	end,
 }
--- the regions from the Storm Isles and from Simmerwater on have files of their own: a test hands every file over as one argument, 128 KB at most
-for _, file in { script.Parent.MovesFar, script.Parent.MovesFarther } do
-	for name, move in require(file)({ A = A, T = T, legs = legs, crawl = crawl, sweep = sweep, raised = raised, gait = GAIT, HOP = HOP }) do
+-- the regions from the Storm Isles, from Simmerwater and from the Big Dig on have files of their own: a test hands every file over as one argument, 128 KB at most
+for _, file in { script.Parent.MovesFar, script.Parent.MovesFarther, script.Parent.MovesFarthest } do
+	for name, move in require(file)({ A = A, T = T, legs = legs, crawl = crawl, sweep = sweep, raised = raised, gait = GAIT, HOP = HOP, stride = strideOf }) do
 		MOVES[name] = move
 	end
 end
