@@ -23,7 +23,7 @@ def half(sgn, H, y0):
         th = math.atan2(max(.001, 2.5 - p[2]) / 6.6, p[0] / 6.3); w = math.cos(th * PL * 2); r = math.hypot(p[0] / 6.3, (2.5 - p[2]) / 6.6); k = smooth(.5, .92, r); q = mix(DOUGH(p, n), rgb('#c8875c'), .8 * k * (.5 - .5 * w)); q = mix(q, rgb('#ffe9b8'), .5 * smooth(.95, 1.05, r))
         return mix(q, SEAR(p, n), smooth(2.3, 1.1, p[1] + .22 * math.sin(p[0] * 2.1 + p[2] * 1.4)) * (sgn < 0))
     rows = [[pt(t, s, False) for t in ths] for s in S_] + [[pt(t, s, True) for t in ths] for s in reversed(S_)]
-    return [grid(rows[:len(S_)], c, 60), grid(rows[len(S_):], INSIDE, 60), grid([rows[len(S_) - 1], rows[len(S_)]], DOUGH, 60)]
+    M_ = (0, 3 + sgn, -1); return [grid(rows[:len(S_)], c, 60, around=M_), grid(rows[len(S_):], INSIDE, 60, around=M_, inside=True), grid([rows[len(S_) - 1], rows[len(S_)]], DOUGH, 60, around=M_)]
 adds(b, 'low', half(-1, 2.5, 3.0)); adds(b, 'top', half(1, 3.9, 3.0)); b.add('body', tube([(-3.4, 3.0, 2.7), (0, 3.0, 2.8), (3.4, 3.0, 2.7)], [.1, .42, .1], DOUGH2, 7, 8))
 MEAT = lambda p, n: mix(_t('#a8502c', '#f0a468')(p, n), rgb('#6cc044'), .85 * smooth(.72, .84, math.sin(p[0] * 3.7 + 1.3 * math.sin(p[2] * 3.1)) * math.cos(p[2] * 3.3)))
 b.add('fill', blob([ball((0, 2.7, .2), (3.3, 1.2, 2.3), MEAT), ball((-1.7, 3.0, -.4), (1.4, .9, 1.3), MEAT), ball((1.8, 3.0, -.2), (1.4, .9, 1.4), MEAT)], .2, 420, 2)); [adds(b, 'fill', onion((x, y, z), .5, rot(rx, 0, rz), 8)) for x, y, z, rx, rz in ((-2.3, 3.9, -1.0, -24, 12), (2.4, 3.85, -.9, -20, -16))]
@@ -60,7 +60,7 @@ for i in range(LB): # the edge of the egg swims
         u = j / 6; r = 4.1 + (L - 4.1) * u; w = (1.0 + .55 * u - 1.05 * max(0, u - .62) ** 1.3 * 2.0) * 2.35; row, rowl = [], []
         for k in range(9): v = k / 4 - 1; rr = r - .9 * (abs(v) ** 2.5) * u; y = 13.65 - 1.9 * u ** 1.7 + .2 * math.sin(v * 5 + i) * u; p = d * rr + s * v * w + Vector((0, y, 0)); row.append(p); rowl.append(p - Vector((0, .5 * (1 - .6 * u), 0)))
         top.append(row); low.append(rowl)
-    b.add(nm, grid(top, white, 70)); b.add(nm, grid(low, _t('#dca880', '#ffeeda', .2), 70)); b.add(nm, grid([[t[-1] for t in top], [t[-1] for t in low]], EGGW)); b.add(nm, grid([[t[0] for t in top], [t[0] for t in low]], EGGW)); b.add(nm, grid([top[-1], low[-1]], _t('#a8501c', '#f0a84c')))
+    b.add(nm, grid(top, white, 70, UP)); b.add(nm, grid(low, _t('#dca880', '#ffeeda', .2), 70, (0, -1, 0))); b.add(nm, grid([[t[-1] for t in top], [t[-1] for t in low]], EGGW, to=tuple(s))); b.add(nm, grid([[t[0] for t in top], [t[0] for t in low]], EGGW, to=tuple(-s))); b.add(nm, grid([top[-1], low[-1]], _t('#a8501c', '#f0a84c'), to=tuple(d)))
 def bacon(P, w0, seed): # a rasher, waving. Wide in x and folded back and forth
     C = catmull(P, 18); fr, bk = [], []
     for i, p in enumerate(C): u = i / 18; w = w0 * (1 - .35 * u) * (1 if i else .7); z = .55 * math.sin(i * 1.25 + seed); row = [p + Vector((x * w, .3 * math.sin(i * 1.25 + seed + x), z * (1 if x > 0 else -.5) + .3 * x)) for x in (-1, -.55, -.1, .35, 1)]; fr.append([q + Vector((0, 0, -.08)) for q in row]); bk.append([q + Vector((0, 0, .08)) for q in row])
@@ -70,7 +70,7 @@ def bac(x0, w):
     return f
 for i, (x, z, a) in enumerate(((-1.5, -.7, 0), (1.5, -.3, 2), (0, 1.3, 4))):
     P = [(x, 13.6, z), (x * 1.2, 10.8, z), (x * 1.0 + .3, 7.4, z + .3), (x * 1.3, 3.4, z)]; fr, bk = bacon(P, 1.15, a)
-    for k, (i0, i1) in enumerate(((0, 6), (6, 12), (12, 18))): nm = f'bac{"ABC"[i]}{k + 1}'; b.seg(nm, tuple(catmull(P, 18)[i0]), f'bac{"ABC"[i]}{k}' if k else 'bell'); b.add(nm, grid(fr[i0:i1 + 1], bac(x * 1.1, 1.0), 70)); b.add(nm, grid(bk[i0:i1 + 1], bac(x * 1.1, 1.0), 70))
+    for k, (i0, i1) in enumerate(((0, 6), (6, 12), (12, 18))): nm = f'bac{"ABC"[i]}{k + 1}'; b.seg(nm, tuple(catmull(P, 18)[i0]), f'bac{"ABC"[i]}{k}' if k else 'bell'); b.add(nm, grid(fr[i0:i1 + 1], bac(x * 1.1, 1.0), 70, (0, 0, -1))); b.add(nm, grid(bk[i0:i1 + 1], bac(x * 1.1, 1.0), 70, V3))
 for g in range(6): # threads of noodle round them
     a = (g + .5) / 6 * math.tau; d = Vector((math.sin(a), 0, -math.cos(a))); s = Vector((-d.z, 0, d.x)); L = (12.4, 10.6, 12.0, 11.2, 12.8, 10.4)[g]
     for k in range(2): b.seg(f'thr{"ABCDEF"[g]}{k + 1}', tuple(d * 4.2 + Vector((0, 13.3 - L * .5 * k, 0))), f'thr{"ABCDEF"[g]}1' if k else 'bell')

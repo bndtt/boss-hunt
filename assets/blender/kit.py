@@ -17,9 +17,13 @@ class Shape:
 
 def _bm(): return bmesh.new()
 def rot(rx=0, ry=0, rz=0): return Matrix.Rotation(math.radians(ry), 3, 'Y') @ Matrix.Rotation(math.radians(rx), 3, 'X') @ Matrix.Rotation(math.radians(rz), 3, 'Z')
+def _outward(bm):
+    """Blender's own recalculation now and then turns a closed shape inside out; in Roblox that is a hole. The volume tells."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < -1e-9: bmesh.ops.reverse_faces(bm, faces=bm.faces)
 def _place(bm, fn):
     for v in bm.verts: v.co = B(fn(Vector(v.co)))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    _outward(bm)
 
 def ball(c, r, color, rot_=None, sub=None, hard=60):
     bm = _bm(); big = r if isinstance(r, (int, float)) else max(r); sub = sub or (3 if big > .9 else 2); sub = min(sub, 1 if big < .16 else 2 if big < .9 else 3); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1); r = (r, r, r) if isinstance(r, (int, float)) else r; m = rot_ or Matrix.Identity(3); c = Vector(c)
@@ -47,7 +51,7 @@ def tube(pts, radii, color, seg=10, n=14, flat=1.0, up=(0, 1, 0), hard=50, twist
         rings.append(ring)
     for a, b in zip(rings, rings[1:]):
         for j in range(seg): bm.faces.new((a[j], a[(j+1) % seg], b[(j+1) % seg], b[j]))
-    bm.faces.new(rings[0]); bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+    bm.faces.new(rings[0]); bm.faces.new(rings[-1]); _outward(bm); return Shape(bm, color, hard)
 
 def lathe(profile, color, seg=20, at=(0, 0, 0), m=None, hard=35, wob=None):
     """profile = [(radius, height)...] spun about y."""
@@ -59,7 +63,7 @@ def lathe(profile, color, seg=20, at=(0, 0, 0), m=None, hard=35, wob=None):
         rings.append(ring)
     for a, b in zip(rings, rings[1:]):
         for j in range(seg): bm.faces.new((a[j], a[(j+1) % seg], b[(j+1) % seg], b[j]))
-    bm.faces.new(rings[0]); bm.faces.new(rings[-1]); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+    bm.faces.new(rings[0]); bm.faces.new(rings[-1]); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); _outward(bm); return Shape(bm, color, hard)
 
 def box(c, size, color, m=None, bevel=0.0, taper=1.0, hard=30):
     bm = _bm(); bmesh.ops.create_cube(bm, size=1); m = m or Matrix.Identity(3); c = Vector(c)
@@ -73,7 +77,7 @@ def rock(c, size, color, seed=0, n=16, m=None, hard=12):
         v = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))); k = max(abs(v.x), abs(v.y), abs(v.z)); v = v / k * rnd.uniform(.82, 1); L = v.length; v *= min(1, 1.35 / L)
         bm.verts.new(B(c + m @ Vector((v.x * size[0] / 2, v.y * size[1] / 2, v.z * size[2] / 2))))
     r = bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.delete(bm, geom=[g for g in set(r['geom_interior'] + r['geom_unused']) if isinstance(g, bmesh.types.BMVert)], context='VERTS')
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+    _outward(bm); return Shape(bm, color, hard)
 
 def plate(outline, thick, color, m=None, at=(0, 0, 0), ridge=0.0, hard=20, center=None):
     """Flat outline in x/y with thickness in z; ridge > 0 lifts the middle into a blade-like spine."""
@@ -86,7 +90,7 @@ def plate(outline, thick, color, m=None, at=(0, 0, 0), ridge=0.0, hard=20, cente
             for i in range(n): bm.faces.new((ring[i], ring[(i+1) % n], inner[(i+1) % n], inner[i]))
             bm.faces.new(inner)
     else: bm.faces.new(top); bm.faces.new(bot)
-    bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+    bmesh.ops.triangulate(bm, faces=bm.faces); _outward(bm); return Shape(bm, color, hard)
 
 def ring(R_, r, color, at=(0, 0, 0), m=None, seg=20, rs=5, hard=70, squash=1):
     bm = _bm(); m = m or Matrix.Identity(3); at = Vector(at); G = []
@@ -97,7 +101,7 @@ def ring(R_, r, color, at=(0, 0, 0), m=None, seg=20, rs=5, hard=70, squash=1):
         G.append(row)
     for i in range(seg):
         for j in range(rs): bm.faces.new((G[i][j], G[(i+1) % seg][j], G[(i+1) % seg][(j+1) % rs], G[i][(j+1) % rs]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+    _outward(bm); return Shape(bm, color, hard)
 
 def _obj(bm, name='t'):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
@@ -201,7 +205,7 @@ class Asset:
 _m = {}
 def MATS(k):
     if k in _m: return _m[k]
-    mt = bpy.data.materials.new(k); mt.use_nodes = True; nt = mt.node_tree; b = nt.nodes['Principled BSDF']; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; nt.links.new(a.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55
+    mt = bpy.data.materials.new(k); mt.use_nodes = True; mt.use_backface_culling = True; nt = mt.node_tree; b = nt.nodes['Principled BSDF']; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; nt.links.new(a.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55
     if k == 'g': nt.links.new(a.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2.2
     if k == 'c': b.inputs['Roughness'].default_value = .12
     _m[k] = mt; return mt

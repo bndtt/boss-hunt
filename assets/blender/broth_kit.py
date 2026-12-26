@@ -18,13 +18,17 @@ def turn_to(d, up=V3):
     d = Vector(d).normalized(); s = d.cross(Vector(up))
     if s.length < 1e-3: s = d.cross(Vector((1, 0, 0)))
     s.normalize(); return Matrix((s, d, s.cross(d))).transposed()
-def grid(rows, color, hard=60, close=False):
-    """A skin over rows of points of equal length. close = the last row joins the first (a hollow shell with an inside and an outside)."""
+def grid(rows, color, hard=60, to=None, around=None, inside=False):
+    """A skin over rows of points of equal length. Roblox draws only the front of a face, so an open skin says where it looks:
+    to = a direction, or around = a point it looks away from (inside: towards it)."""
     bm = bmesh.new(); V_ = [[bm.verts.new(B(p)) for p in r] for r in rows]
-    if close: V_.append(V_[0])
     for a, b in zip(V_, V_[1:]):
         for i in range(len(a) - 1): bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
+    if to or around:
+        t = sum(f.normal.dot(B(to) if to else f.calc_center_median() - B(around)) * f.calc_area() for f in bm.faces)
+        if (t < 0) != inside: bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.normal_update()
+    return Shape(bm, color, hard)
 def pole(p0, p1, r, col=BAMB, sides=6, taper=1.0): return tube([p0, p1], [r, r * taper], col, sides, 1, 1, V3)
 def beam(p0, p1, w, col=WOODC): p0, p1 = Vector(p0), Vector(p1); return box(tuple((p0 + p1) / 2), (w, (p1 - p0).length, w), col, turn_to(p1 - p0))
 def chopstick(p0, p1, r, col=LACR, band=GOLDM, seg=5):
@@ -70,8 +74,8 @@ def nigiri(at, k, m=None, belt=True, top='salmon'):
     out = [ball(P(0, .36, 0), (.55 * k, .5 * k, 1.02 * k), RICE, m, 2, 30)]; rows = []
     for i in range(23):
         z = -1.26 + 2.52 * i / 22; e = 1 - .34 * abs(i / 11 - 1) ** 6; dip = .3 * max(0, abs(z) - .7) ** 1.5; rows.append([Vector(P(x * .66 * e, y - dip, z)) for x, y in ((-1, .48), (-.94, .7), (-.6, .9), (0, .97), (.6, .9), (.94, .7), (1, .48), (.5, .64), (-.5, .64), (-1, .48))])
-    out += [grid(rows, fish, 40), grid([[Vector(P(x * .66 * .7, y - .17, z)) for x, y in ((-1, .52), (-.6, .88), (0, .95), (.6, .88), (1, .52))] for z in (-1.26,)] + [[Vector(P(x * .4, .56, -1.2)) for x in (-1, -.6, 0, .6, 1)]], SALM)]
-    belt and out.append(grid([[Vector(P(math.sin(a) * .71, .4 + math.cos(a) * .61, z)) for a in [j / 14 * math.tau for j in range(15)]] for z in (-.2, .2)], NORI, 50)); return out
+    out += [grid(rows, fish, 40, around=P(0, .6, 0))] + [grid([[Vector(P(x * .66 * .7, y - .17, z)) for x, y in ((-1, .52), (-.6, .88), (0, .95), (.6, .88), (1, .52))], [Vector(P(x * .4, .56, z * .95)) for x in (-1, -.6, 0, .6, 1)]], SALM, to=tuple(m @ Vector((0, 0, z)))) for z in (-1.26, 1.26)]
+    belt and out.append(grid([[Vector(P(math.sin(a) * .71, .4 + math.cos(a) * .61, z)) for a in [j / 14 * math.tau for j in range(15)]] for z in (-.2, .2)], NORI, 50, around=P(0, .4, 0))); return out
 CHK = lambda p, n: mix(_t('#8c3c10', '#f0a040')(p, n), rgb('#4a1c10'), .6 * smooth(.72, .95, math.sin((p[0] * .8 + p[1] + p[2]) * 3.4)))
 def skewer(p0, d, r, n=5, start=1.4, thick=.24, tip=2.0, seg=9):
     """A skewer from p0 along d with grilled chicken and leek on it."""
@@ -104,9 +108,7 @@ def hull(at, L, w, h, col, trim=LACR, m=None, rise=.5, n=8):
     for i in range(n + 1):
         u = 2 * i / n - 1; k = max(.02, 1 - abs(u) ** 2.6); y = rise * h * abs(u) ** 3 * 2; x = u * L / 2; W_ = w / 2 * k; P = lambda z, yy: at + m @ Vector((x * (1 + .06 * yy / h), y * (.4 + .6 * yy / h) + yy, z))
         out.append([P(-W_, h), P(-W_ * .74, h * .36), P(-W_ * .3, 0), P(W_ * .3, 0), P(W_ * .74, h * .36), P(W_, h)]); ins.append([P(-W_ * .9, h), P(-W_ * .66, h * .34), P(W_ * .66, h * .34), P(W_ * .9, h)]); edge[0].append(tuple(P(-W_ * .96, h * 1.02))); edge[1].append(tuple(P(W_ * .96, h * 1.02)))
-    o = grid(out, col, 40); i_ = grid(ins, WOODC, 40); c = at + m @ Vector((0, h * .8, 0))
-    for sh, s in ((o, 1), (i_, -1)): # outside looks out, inside looks in
-        t = sum((f.normal.dot(f.calc_center_median() - B(c)) * f.calc_area() for f in sh.bm.faces)); sh.bm.normal_update(); t = sum((f.normal.dot(f.calc_center_median() - B(c)) * f.calc_area() for f in sh.bm.faces)); t * s < 0 and bmesh.ops.reverse_faces(sh.bm, faces=sh.bm.faces)
+    c = tuple(at + m @ Vector((0, h * .8, 0))); o, i_ = grid(out, col, 40, around=c), grid(ins, WOODC, 40, around=c, inside=True)
     return [o, i_] + [tube(e, [h * .09] * 3, trim, 4, n, 1, tuple(m @ Vector((0, 0, 1)))) for e in edge]
 def lantern(at, r, col='#e0660c', cap=WOODD, seg=8): at = Vector(at); return lathe([(.5 * r, -1.1 * r), (r, -.4 * r), (r, .4 * r), (.5 * r, 1.1 * r)], col, seg, tuple(at), None, 60), [lathe([(.02, .02), (.55 * r, 0), (.55 * r, .24 * r), (.02, .3 * r)], cap, seg, tuple(at + Vector((0, y * r, 0)))) for y in (1.05, -1.32)] # (glowing, matte)
 def adds(a, sg, shapes, mt='m'): [a.add(sg, s, mt) for s in shapes]
