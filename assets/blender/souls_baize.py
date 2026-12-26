@@ -11,7 +11,7 @@ s = Asset('SoulDie'); DM = rot(-26, 0, 0) @ rot(0, 45, 0); E = 5.0
 D = box((0, 0, 0), (E, E, E), W, DM, .7, 1.0, 50)
 def die_c(p, n, i): return mix(rgb('#8a0c1c'), rgb('#ff4c40'), .5 + .36 * n[1] - .16 * n[2])
 shatter(s, dense(D.bm, 2), 15, 5, die_c, '#ffd8b0', .98); s.seg('core', (0, 0, 0)); [s.add('core', ball((math.cos(i * 2.4) * .8, -.8 + i * .32, math.sin(i * 2.4) * .8), .8, W, sub=1, hard=20), 'g') for i in range(6)]; s.seg('d1', (0, 0, 0)); s.seg('d2', (0, 0, 0)); k = 0
-for num, fm in ((5, rot(0, 0, 0)), (3, rot(0, 90, 0)), (1, rot(90, 0, 0))):
+for num, fm in ((5, rot(0, 0, 0)), (3, rot(0, -90, 0)), (1, rot(90, 0, 0))):
     for x, y in PIPS[num]:
         k += 1; nm = f'f{k}'; m = DM @ fm; c = m @ Vector((x * 1.36, y * 1.36, -E / 2)); r = .52 if num > 1 else .95; s.add('d1', lathe([(.02, .02), (r * .94, .02), (r * .9, .27), (.02, .28)], CARDW, 12, tuple(c), m @ rot(-90, 0, 0), 40)); s.seg(nm, tuple(c)); s.add(nm, lathe([(r, .2), (r, .4), (r * .7, .54), (.02, .58)], W, 12, tuple(c), m @ rot(-90, 0, 0), 60), 'g')
 # a leather tray lined with baize, and what else is on the table
