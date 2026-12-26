@@ -836,5 +836,130 @@ return function(kit: any): { [string]: Move }
 			p.tail = A(sin(t * 0.9) * 4 + w * sin(g * 2 - 0.8) * 4, sin(t * 0.7) * 7 - s * 6, 0)
 			return bob, 0
 		end,
+		RainyPig = function(t, w, p, g)
+			-- every step rattles. It stops to count, and starts again
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("RainyPig", PAIRS, w, g, p)
+			p.body = A(w * sin(g * 2) * 2.4 + sin(t * 1.2) * 1 * calm, 0, s * 4)
+			local count = math.max(0, sin(t * 0.65)) ^ 3 * calm
+			p.head = A(sin(t * 1.1) * 3 * calm - w * sin(g * 2) * 3 - count * 7, sin(t * 0.6) * 16 * calm * (1 - count), count * 9 + sin(t * 0.8) * 3)
+			p.jaw = T(0, -math.max(0, sin(t * 1.7)) * 0.06, 0)
+			local flap = math.max(0, sin(t * 1.5)) ^ 8
+			p.earR, p.earL = A(w * sin(g * 2) * 9 - flap * 16, 0, 0), A(w * sin(g * 2 + 0.4) * 9, 0, 0)
+			local hop = math.max(0, sin(t * 2.6)) ^ 2 * (0.3 + 0.7 * count) + w * math.abs(sin(g)) * 0.5
+			p.coin = T(0, hop * 0.75, 0) * A(sin(t * 1.9) * 7, 0, 0)
+			p.tail = A(sin(t * 2.4) * 12, 0, sin(t * 3.1) * 22)
+			p.change = T(0, sin(t * 1.6) * 0.4 + hop * 0.4, 0) * A(0, t * 33 % 360, 0)
+			return bob, 0
+		end,
+		NestingPanda = function(t, w, p, g)
+			-- the lid comes off, another panda looks out, his lid comes off as well
+			local calm = 1 - w
+			local round = t * 0.085 % 1
+			local function step(from: number): number
+				local up = math.clamp((round - from) * 7, 0, 1) - math.clamp((round - 0.8) * 7, 0, 1)
+				up = math.max(0, up) * calm
+				return up * up * (3 - 2 * up)
+			end
+			local one, two = step(0.2), step(0.42)
+			-- walks like a wardrobe being moved: from edge to edge
+			local lean = w * sin(g)
+			p.root = T(lean * 0.3, math.abs(lean) * 0.55, 0) * A(sin(t * 0.9) * 1.6 * calm - w * 3, w * cos(g) * 15 + sin(t * 0.5) * 7 * calm, lean * 10 + sin(t * 0.7) * 2.4 * calm)
+			p.top = T(sin(t * 1.3) * 0.12 * one, one * 6.4 + w * raised(g * 2) * 0.35, 0) * A(-one * 9, sin(t * 0.8) * 12 * one, sin(t * 1.1) * 5 * one)
+			p.midtop = T(0, two * 3.6, 0) * A(-two * 7, sin(t * 0.7 + 1) * 13 * one, sin(t * 1.2 + 1) * 5 * two)
+			p.tiny = T(0, two * 0.5 + two * math.abs(sin(t * 3.2)) * 0.45, 0) * A(0, sin(t * 0.9) * 24 * two, 0)
+			p.petals = T(0, sin(t * 0.7) * 0.8, 0) * A(0, t * 15 % 360, 0)
+			return 0, 0
+		end,
+		ChinaBull = function(t, w, p, g)
+			-- holds his breath. Everything on him leans one way, he leans the other
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("ChinaBull", PAIRS, w, g, p)
+			local wob = sin(t * 0.9) * calm + s
+			p.body = A(w * sin(g * 2) * 0.8, 0, -wob * 1.4)
+			p.plates = A(sin(t * 1.1) * 1.4, sin(t * 0.7) * 5, wob * 3.4)
+			p.pot = T(wob * -0.16, 0, 0) * A(sin(t * 1.1 - 0.6) * 2, sin(t * 0.6) * 9, wob * 4.4 + sin(t * 1.7) * 1.2)
+			p.steam = T(0, sin(t * 1.3) * 0.25, 0) * A(0, sin(t * 0.8) * 14, 0)
+			-- one careful look at each cup
+			local look = sin(t * 0.55)
+			p.neck = A(sin(t * 0.8) * 1.6 + w * 2, look * 7 * calm, 0)
+			p.head = A(sin(t * 0.8 + 0.5) * 1.8, look * 11 * calm, look * 3 * calm + s * -1.5)
+			p.brows = T(0, 0.12 + math.abs(look) * 0.18 + math.max(0, sin(t * 1.3)) ^ 6 * 0.2, 0)
+			p.jaw = A(-2 - math.max(0, sin(t * 0.5)) ^ 6 * 9)
+			p.cupR, p.cupL = A(sin(t * 1.6) * 4, 0, -look * 4 * calm + sin(t * 2.1) * 3 + s * 5), A(sin(t * 1.6 + 1) * 4, 0, -look * 4 * calm + sin(t * 2.1 + 1.4) * 3 + s * 5)
+			local flick = math.max(0, sin(t * 1.4)) ^ 10
+			p.earR, p.earL = A(0, 0, -flick * 20 + sin(t) * 4), A(0, 0, sin(t + 1) * 4)
+			p.tail = A(4 + sin(t * 1.2) * 5, sin(t * 1.5) * 12, 0)
+			return bob, 0
+		end,
+		BlossomJar = function(t, w, p, g)
+			local calm, s = 1 - w, sweep(g)
+			local bob = legs("BlossomJar", TWO, w, g, p)
+			-- it is a warm day; he waters himself
+			local round = t * 0.07 % 1
+			local pour = if round > 0.35 and round < 0.85 then math.min(1, sin((round - 0.35) / 0.5 * math.pi) * 1.6) * calm else 0
+			pour = pour * pour * (3 - 2 * pour)
+			p.body = A(sin(t * 0.8) * 1.4 * calm - w * 3, w * s * 6, w * sin(g) * 5 + sin(t * 0.6) * 1.6 * calm - pour * 4)
+			p.face = T(0, sin(t * 0.9) * 0.06 + pour * 0.12, 0)
+			p.treeA = A(sin(t * 0.9) * 2 - w * 4, sin(t * 0.5) * 4, sin(t * 0.7) * 2.6 - w * sin(g - 0.6) * 4)
+			p.treeB, p.treeC = A(sin(t * 1.1 - 0.6) * 3, 0, sin(t * 0.9 - 0.7) * 4), A(sin(t * 1.0 + 0.8) * 3, 0, sin(t * 0.8 + 0.6) * 4 - w * sin(g - 1) * 3)
+			local peck = math.max(0, sin(t * 1.2)) ^ 8
+			p.bird = T(0, math.max(0, sin(t * 0.7 + 2)) ^ 12 * 0.5, 0) * A(-peck * 24, sin(t * 0.55) * 36, 0)
+			p.armR, p.armL = A(sin(t * 0.8) * 4 + w * s * 14 + pour * 34, 0, 3 + sin(t * 0.7) * 2 + pour * 12), A(sin(t * 0.8 + 1) * 4 - w * s * 14 + pour * 12, 0, -3 - sin(t * 0.7 + 1) * 2 - pour * 8)
+			p.foreR, p.foreL = A(sin(t * 0.8 - 0.6) * 5 + pour * 34, 0, 0), A(sin(t * 0.8 + 0.4) * 6 + pour * 16 + sin(t * 2.4) * 8 * pour, 0, 0)
+			p.can = A(sin(t * 1.5) * 6 - pour * 34 - w * s * 9, 0, sin(t * 1.2) * 6)
+			p.petals = T(0, sin(t * 0.6) * 1.2, 0) * A(0, t * 14 % 360, 0)
+			return bob, 0
+		end,
+		TeeterTower = function(t, w, p, g)
+			-- every cup hears late what the one below it is doing. Now and then the news is very bad
+			local calm = 1 - w
+			local fright = math.max(0, sin(t * 0.42)) ^ 5 * calm
+			local size = 1.5 + fright * 1.9
+			local bob = legs("TeeterTower", TWO, w, g, p)
+			local function sway(late: number): number
+				return calm * sin(t * 1.25 - late) + w * sin(g - late)
+			end
+			p.base = A(sin(t * 0.9) * 0.8, w * sweep(g) * 7, sway(0) * 2.4)
+			for i = 1, 7 do
+				p["c" .. i] = A(sin(t * 0.95 - i * 0.5) * (0.7 + fright), sin(t * 0.7 - i * 0.6) * 5, sway(i * 0.55) * size)
+			end
+			p.lid = T(0, 0.04 + fright * math.abs(sin(t * 9)) * 0.16, 0) * A(0, 0, sway(4.4) * 3)
+			p.bird = T(0, fright * 0.9 + math.abs(sin(t * 1.4)) * 0.1, 0) * A(0, sin(t * 0.6) * 30, -sway(4.4) * 6)
+			p.eyes = T(-sway(1.4) * 0.13, 0.03 + fright * 0.09, 0)
+			-- the pole tilts against the lean
+			p.pole = A(sin(t * 1.0) * 1.2, sin(t * 0.8) * 2, -sway(0.7) * (4 + fright * 6))
+			p.armR, p.armL = A(0, sin(t * 0.8) * 2, -sway(0.7) * 2.4), A(0, sin(t * 0.8) * 2, -sway(0.7) * 2.4)
+			p.drops = T(0, sin(t * 1.3) * 0.5 + fright * 0.9, 0) * A(0, -t * 21 % 360, 0)
+			return bob, 0
+		end,
+		DragonTeapot = function(t, w, p, g)
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("DragonTeapot", PAIRS, w, g, p)
+			-- it comes to the boil about every fifteen seconds
+			local round = t * 0.062 % 1
+			local boil = if round > 0.5 and round < 0.88 then sin((round - 0.5) / 0.38 * math.pi) ^ 2 * calm else 0
+			p.body = T(0, boil * 0.3 * math.abs(sin(t * 7)), 0) * A(w * sin(g * 2) * 1 + sin(t * 0.7) * 0.6 * calm, 0, s * 2 + boil * sin(t * 8) * 0.8)
+			p.lid = T(0, 0.1 + boil * (1.2 + 0.9 * math.abs(sin(t * 7.5))) + w * math.abs(s) * 0.3, 0) * A(boil * sin(t * 6) * 4, sin(t * 0.4) * 5, boil * sin(t * 7) * 5 - s * 1.4)
+			p.knob = A(0, sin(t * 0.5) * 8, 0)
+			p.steam = T(0, sin(t * 1.1) * 0.6 + boil * 3.6, 0) * A(0, t * 24 % 360, 0)
+			-- the middle one pours and will not be hurried; the tea hangs straight whatever he does
+			local nod, turn = sin(t * 0.6) * 1.6 + w * sin(g * 2 - 0.5) * 1.2, sin(t * 0.38) * 4 * calm
+			p.neckCA, p.neckCB = A(nod, turn, 0), A(nod * 0.8, turn * 0.7, 0)
+			p.headC = A(sin(t * 0.7) * 1.6 - 1, 0, sin(t * 0.5) * 2)
+			p.jawC = A(-9 - math.abs(sin(t * 0.9)) * 2)
+			p.tea = A(-nod * 1.8 - sin(t * 0.7) * 1.6 + 1, 0, -sin(t * 0.5) * 2)
+			-- the outer two discuss it
+			local talk, reply = math.max(0, sin(t * 0.8)) ^ 2, math.max(0, -sin(t * 0.8)) ^ 2
+			p.neckRA, p.neckRB = A(sin(t * 0.75) * 4 + boil * 7, sin(t * 0.5) * 8, sin(t * 0.6) * 3 - s * 2), A(sin(t * 0.75 - 0.7) * 6 + boil * 6, sin(t * 0.5 - 0.6) * 10, 0)
+			p.headR = A(sin(t * 0.9) * 4 + talk * 6, 16 * talk + sin(t * 0.6) * 7, talk * 6)
+			p.jawR = A(-5 - talk * (12 + 7 * sin(t * 9)) - boil * 12)
+			p.neckLA, p.neckLB = A(sin(t * 0.75 + 1.7) * 4 + boil * 7, sin(t * 0.5 + 1.4) * 8, sin(t * 0.6 + 1.2) * 3 - s * 2), A(sin(t * 0.75 + 1) * 6 + boil * 6, sin(t * 0.5 + 0.8) * 10, 0)
+			p.headL = A(sin(t * 0.9 + 1.6) * 4 + reply * 6, -16 * reply + sin(t * 0.6 + 1) * 7, -reply * 6)
+			p.jawL = A(-5 - reply * (12 + 7 * sin(t * 10)) - boil * 12)
+			p.handleA, p.handleB = A(sin(t * 0.6) * 2, sin(t * 0.7) * 4 - s * 3, 0), A(sin(t * 0.6 - 0.7) * 4, sin(t * 0.7 - 0.7) * 8 - w * sin(g - 0.7) * 5, 0)
+			p.cups = T(0, sin(t * 0.7) * 1, 0) * A(0, t * 13 % 360, 0)
+			return bob, 0
+		end,
 	} :: any
 end
