@@ -1,6 +1,7 @@
 #!/bin/sh
 # sh tests/all.sh [n]: every test, one line each; takes about three minutes. With a number: on a copy in .tmp/copy with that
 # many regions open. Above 5 the tests that count on five regions, or on a weapon per region, fail until those exist.
+[ "$LOCK_HEAVY" ] || exec sh "$(dirname "$0")/../tools/lock.sh" HEAVY "$0" "$@"
 cd "$(dirname "$0")/.." || exit 1
 if [ -n "$1" ]; then
 	rm -rf .tmp/copy && mkdir -p .tmp/copy && cp -r src tests tools docs .tmp/copy/ && cd .tmp/copy || exit 1

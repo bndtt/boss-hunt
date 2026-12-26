@@ -1,6 +1,7 @@
 #!/bin/sh
 # tools/region_build.sh <Region> <file tag> [night]: exports scenery_<tag>.py, checks it open and closed, and draws eight
 # pictures of the whole region without Studio: .tmp/<tag>.png
+[ "$LOCK_HEAVY" ] || exec sh "$(dirname "$0")/lock.sh" HEAVY "$0" "$@"
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p .tmp
 B="nice -n 19 systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 blender -b --factory-startup --python-exit-code 1 -P"

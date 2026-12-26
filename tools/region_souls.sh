@@ -1,6 +1,7 @@
 #!/bin/sh
 # tools/region_souls.sh <region number> <creature> <boss> out.jpg: both souls of a locked region while they open, at the
 # highest rarity. Studio must be in Edit mode; the region is locked again afterwards. Two minutes.
+[ "$LOCK_STUDIO" ] || exec sh "$(dirname "$0")/lock.sh" STUDIO "$0" "$@"
 cd "$(dirname "$0")/.." || exit 1
 python3 tools/studio.py info 2>&1 | grep -q 'Mode: Edit' || { echo "Studio is not in Edit mode"; exit 1; }
 sh tools/studio_open.sh "$1"

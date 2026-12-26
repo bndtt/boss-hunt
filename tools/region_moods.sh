@@ -1,6 +1,7 @@
 #!/bin/sh
 # tools/region_moods.sh <region number> <view> out.png "mood" ...: opens a locked region in Studio, tries moods live on one view
 # (written as in tools/region_mood.py) and locks it again. Studio must be in Edit mode. Two minutes.
+[ "$LOCK_STUDIO" ] || exec sh "$(dirname "$0")/lock.sh" STUDIO "$0" "$@"
 cd "$(dirname "$0")/.." || exit 1
 python3 tools/studio.py info 2>&1 | grep -q 'Mode: Edit' || { echo "Studio is not in Edit mode"; exit 1; }
 n=$1; v=$2; o=$3; shift 3

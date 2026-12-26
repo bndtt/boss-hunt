@@ -1,9 +1,25 @@
 """Talk to the Studio window that has a Boss Hunt place open (run Luau, start/stop Play, screenshots). No publishing, no input."""
-import argparse, json, pathlib, queue, re, subprocess, sys, threading, time, tomllib
+import argparse, fcntl, json, os, pathlib, queue, re, subprocess, sys, threading, time, tomllib
 CONFIG = pathlib.Path('/home/artemis/.codex-account-b/config.toml')
 VERSIONS = pathlib.Path('/home/artemis/.var/app/org.vinegarhq.Vinegar/data/vinegar/versions')
 LOGS = pathlib.Path('/home/artemis/.var/app/org.vinegarhq.Vinegar/data/vinegar/appdata/Roblox/logs')
 ALLOWED = {'list_roblox_studios', 'get_studio_state', 'execute_luau', 'start_stop_play'}
+
+def wait_for_studio(limit=540):
+    """Two builders, one Studio window: whoever imports this module keeps the lock until its script ends (see tools/lock.sh)."""
+    if os.environ.get('LOCK_STUDIO'): return
+    git = subprocess.check_output(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], text=True, cwd=pathlib.Path(__file__).parent)
+    path = pathlib.Path(git.strip()).parent / '.tmp/locks/studio.lock'; path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(path, 'a+'); end = time.monotonic() + limit; told = False
+    while True:
+        try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); break
+        except BlockingIOError:
+            if not told: told = True; print('waiting for the STUDIO lock:', path.read_text().strip(), file=sys.stderr)
+            if time.monotonic() > end: raise SystemExit('Studio is still in use by the other builder')
+            time.sleep(1)
+    f.truncate(0); f.write(f'{pathlib.Path(__file__).parents[1].name}, {time.strftime("%H:%M:%S")}, {" ".join(sys.argv)[:80]}\n'); f.flush()
+    return f
+LOCK = wait_for_studio()
 
 class Studio:
     def __enter__(self):

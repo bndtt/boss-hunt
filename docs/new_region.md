@@ -18,6 +18,13 @@ A region = 5 creatures and a boss with walks, one shared soul and one boss soul,
     Also `sh tools/lineup.sh <theme> [r g b]`: every creature once, large, in `assets/preview/<theme>_creatures.jpg` (Blender). Look at it for outlines: head, limbs and the one idea must be clear without the details.
 11. **Notes:** `GAME_STATE.md`, `docs/CONTRACT.md` (ids), `HANDOFF.md`, wiki `boss-hunt-design` and `boss-hunt-ideas`.
 
+## Two builders at once
+Each builder has a worktree and a branch of its own (`.tmp/wt/worlds` and `.tmp/wt/worlds2`) and builds one region from start to finish. Two things must never happen twice at the same moment, because this PC has no swap and Studio is one window. The scripts see to it themselves:
+- **Heavy jobs wait for each other** (Blender, `region_build.sh`, `all.sh`, `walk.sh`, `strips.sh`), and so does **everything that uses Studio** (each script that imports `tools/studio.py`). They wait up to nine minutes, so give the command ten. The locks are files in `.tmp/locks` of the main folder, see `tools/lock.sh`; they go when the script ends, also after a crash. A new script of that kind needs the same first line.
+- **One builder lands at a time:** `sh tools/turn.sh take <name>`, later `give <name>`; `who` says whose turn it is. This one is yours until you give it back.
+
+What belongs to your region alone (its Blender files, meshes, two region files) you make at any time. Everything shared (`Config`, `Palette`, `Creatures`, `MovesFar`, `Soles`, `soles.py`, the notes) goes in during your turn: commit, `git rebase main`, and where both added lines keep both; run `python3 tools/soles.py` again instead of merging its file. **Only then run `region_add.py`:** it counts on from the last region in `Config.luau`, so the order of landing decides the number. Then tests, `git -C ../../.. merge --ff-only <branch>`, Studio, notes, and give the turn back. Don't keep it while modelling.
+
 ## Sizes
 - Creatures 8 to 24 studs high, rising with their place; boss 55 to 64, at most about 45 to each side. They face -z, feet at y = 0.
 - Triangles: creatures 3,500 to 14,000, boss up to 31,000, gate 8,000 to 13,000. **Whole region 160,000 to 255,000.** Cliffs, ledge, lamp and far pieces stand there 20 to 40 times: 500 to 1,300 each.

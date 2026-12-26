@@ -1,5 +1,6 @@
 #!/bin/sh
 # Rebuilds and reopens the Boss Hunt place in Studio. Refuses if the open Studio belongs to another project.
+[ "$LOCK_STUDIO" ] || exec sh "$(dirname "$0")/lock.sh" STUDIO "$0" "$@"
 cd "$(dirname "$0")/.." || exit 1
 title=$(hyprctl clients -j | python3 -c "import json,sys; print(next((c['title'] for c in json.load(sys.stdin) if 'Roblox Studio' in c['title']),''))")
 case "$title" in ""|*BossHunt*) ;; *) echo "Studio has something else open: $title"; exit 1;; esac
