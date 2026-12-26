@@ -21,7 +21,7 @@ return {
 		"farisle", "farisle2", "farcloud", "daybreak", "cliffM", "cliffN",
 	},
 	stairs = "stairs",
-	behind = { seg = "daybreak", back = 214, up = -1, scale = 1.05 },
+	behind = { seg = "daybreak", back = 214, up = -1, scale = 1.2 },
 	gate = { asset = "MirrorGate", lit = rgb(255, 214, 140) },
 	mood = { sky = "paper", ambient = rgb(150, 140, 168), outdoor = rgb(156, 148, 176), air = rgb(188, 172, 214), decay = rgb(244, 190, 170), haze = 2.6, density = 0.3, clock = 8.2, brightness = 1.3 },
 }

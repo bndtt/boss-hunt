@@ -6,7 +6,7 @@ return {
 	wild = rgb(112, 112, 160),
 	stone = rgb(158, 150, 184),
 	stone2 = rgb(64, 66, 122),
-	path = rgb(106, 122, 172),
+	path = rgb(116, 126, 164),
 	path2 = rgb(58, 62, 120),
 	seat = rgb(204, 156, 84),
 	pools = { [3] = { color = rgb(92, 164, 196) } },
