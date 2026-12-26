@@ -1,6 +1,6 @@
 # Building a new region
 
-How regions 6 to 21 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: Gleamdeep (`*gleam*`), the newest and lightest, underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
+How regions 6 to 22 were made on 2026-12-25, one after the other. **Keep to the shape below: it is all data, so a new region needs no new game code.** Best examples to copy: the Foldaway Isles (`*origami*`), the newest and by far the lightest, flat facets with drawn edges under a blue sky; Gleamdeep (`*gleam*`), underground; Kintsugi Valley (`*porcelain*`), with brushwork painted onto curved shapes; Pumpkin Hollow (`*hollow*`) for lit windows at dusk; the Safari Symphony (`*savanna*`) for a clear day. New creature files start with `from sculpt import *`, which brings every shared helper.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
 
@@ -14,7 +14,7 @@ A region = 5 creatures and a boss with walks, one shared soul and one boss soul,
 7. **Data:** `src/client/fx/regions/<Id>.luau` (look, light), `src/shared/regions/<Id>.luau` (ground), and once `python3 tools/region_add.py <Id> <SharedSoul> <BossSoul> "Id=Name" x6`: that writes the numbers below into `Config.luau` and the souls into `Palette.luau`. **Don't touch `OPEN`.**
 8. **Check:** `sh tools/region_build.sh <Id> <theme> [night]`, `python3 tools/region_cost.py`, `sh tests/all.sh`.
 9. **Commit, then** `git -C ../../.. merge --ff-only worlds` from the worktree. Rojo passes it on.
-10. **Studio:** also from the worktree, with Studio in Edit mode: `sh tools/region_studio.sh <n> .tmp/x.png` (all steps, gate, boss from two sides; about two minutes). Studio decides about light: try moods live with `tools/region_mood.py` while Play runs. The first photo of a run often still has the light of the region before, and `step1` looks past the houses of the region before.
+10. **Studio:** also from the worktree, with Studio in Edit mode: `sh tools/region_studio.sh <n> .tmp/x.png` (all steps, gate, boss from two sides; about two minutes). Studio decides about light: try moods live with `sh tools/region_moods.sh <n> boss .tmp/m.png "mood" "mood"`, and look at both souls with `sh tools/region_souls.sh <n> <Creature> <Boss> .tmp/s.jpg`. The first photo of a run often still has the light of the region before, and `step1` looks past the houses of the region before.
 11. **Notes:** `GAME_STATE.md`, `docs/CONTRACT.md` (ids), `HANDOFF.md`, wiki `boss-hunt-design` and `boss-hunt-ideas`.
 
 ## Sizes
@@ -56,7 +56,7 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - Pale neon burns out to white in the dark, orange to yellow. Two steps darker, or matte with a glowing rim.
 - Pieces along the road are seen from +z: a face on a lamp or stair post needs a half turn.
 - Chinese and Japanese folklore is fine. **No figures of a living religion, no totem poles, no sun with rays, no blood.** All designs original.
-- **Room in the source files:** the tests hand every file over as one argument, 128 KB at most. `MovesFar.luau` has 72 KB and grows about 8 KB a region: from about region 28 on the walks need a third file, hooked in at the end of `MOVES` in `Creatures.luau` like `MovesFar`. All files together have room for some twenty more regions.
+- **Room in the source files:** the tests hand every file over as one argument, 128 KB at most. `MovesFar.luau` has 82 KB and grows about 9 KB a region: from about region 28 on the walks need a third file, hooked in at the end of `MOVES` in `Creatures.luau` like `MovesFar`. All files together have room for some twenty more regions.
 - **`base` in `INFO` is a scale, not a height above the ground:** 3.4 made a flying cat 3.4 times as large.
 - **Never write `t * (something with w)`:** the angle jumps as soon as it starts walking. Keep the speed fixed and change only the size of the movement.
 - **The scenery file may take about 1,250 KB** (nine files). A painted ring on a pot costs 8 triangles per side, a bevelled box 44 instead of 12: give small and repeated things neither.
@@ -67,6 +67,9 @@ Power lock: x43 the region before. Number names go up to Qid (1e48, `ui/Format.l
 - **Large glowing areas burn out.** Of a wing or a window wall let only the small pieces glow and give the rest plain full colours.
 - Pastel creatures bleach to white in Studio: write them two steps deeper than they should look.
 - Scales, tiles, feathers over a limb: `hide()` in `creatures_gleam2.py`. Which side they land on depends on the limb's `up`; look from the front and the back.
+- **Flat, drawn style:** `fold()` in `origami_kit.py` gives every facet its own tone, a pale edge and a printed pattern for 7 to 30 triangles, so a creature needs only 3,000 to 5,000. It works for anything cut, folded, tiled or boarded. Outlines need no order (`outward()` turns them), a loose sheet needs `back`.
+- **A part that turns further than about 75 degrees must not depend on `w`:** at the first step it would swing back within a quarter of a second. Let it finish its movement while walking (Boxadillo's flaps).
+- **White and cream in the shade turn grey in Studio.** Write their dark tone light and warm (`#d8c096`, not `#b8a07c`) and give the mood a warm `ambient` around 165.
 - Lit windows: `#e88a14` glows warm orange, `#ffc34a` burns out to pale yellow.
 
 ## Before one opens

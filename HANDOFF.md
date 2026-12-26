@@ -1,29 +1,29 @@
 # Boss Hunt: handoff
 
-Updated 2026-12-25, 22:15. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
+Updated 2026-12-25, 22:45. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
-**Build region 22, then keep going: more worlds, more creatures.** Artemis, 2026-12-25, after the report on regions 18 to 21: "keep going with more regions and mobs". Names and looks are yours ("surprise me"), so don't ask, build. Finish one region before the next, keep them locked, **no new mechanics and no new weapons**. Artemis playtests later.
+**Build region 23, then keep going: more worlds, more creatures.** Artemis, 2026-12-25, after the report on regions 18 to 21: "keep going with more regions and mobs". Names and looks are yours ("surprise me"), so don't ask, build. Finish one region before the next, keep them locked, **no new mechanics and no new weapons**. Artemis playtests later.
 
 **Start here**
-1. Read `docs/new_region.md`: the whole recipe with sizes, numbers and traps. Then read the files of one finished region: `gleam_kit.py`, `creatures_gleam1.py`, `creatures_gleam2.py`, `souls_gleam.py`, `scenery_gleam.py` in `assets/blender/`, the last functions in `src/client/fx/MovesFar.luau`, and `Gleam.luau` in both `regions` folders. That is all you need to know.
+1. Read `docs/new_region.md`: the whole recipe with sizes, numbers and traps. Then read the files of one finished region: `origami_kit.py`, `creatures_origami1.py`, `creatures_origami2.py`, `souls_origami.py`, `scenery_origami.py` in `assets/blender/`, the last functions in `src/client/fx/MovesFar.luau`, and `Origami.luau` in both `regions` folders. That is all you need to know.
 2. Work in the worktree `.tmp/wt/worlds` (branch `worlds`, clean, equal to `main`). Begin every command with `cd` to it: the shell sometimes wakes up in another folder.
 3. Order that worked, about 30 minutes a region: kit and three creatures → look → two strongest and the boss → look → walks and `walk.sh` → souls → scenery and gate in one file → look → data, `region_add.py`, weigh → all tests → commit → `git -C ../../.. merge --ff-only worlds` → `region_studio.sh` → fix the light → notes.
 4. Studio must say `Mode: Edit` (`python3 tools/studio.py info`) before you photograph. If Artemis is playing, wait or go on in Blender.
 5. After each region: commit, `GAME_STATE.md`, `docs/CONTRACT.md`, the table below, the wiki, and show Artemis the photo with one line per creature.
 
-**Ideas for the next ones, not discussed with Artemis; change or drop them freely.** Neighbours should differ in light: 19 is burnt orange dusk, 20 a pale jade morning, 21 a dark cave.
+**Ideas for the next ones, not discussed with Artemis; change or drop them freely.** Neighbours should differ in light: 20 is a pale jade morning, 21 a dark cave, 22 a bright blue afternoon.
 | | Idea | Creatures | Boss |
 |---|---|---|---|
-| 22 | **Origami islands**, windy and bright, everything folded from patterned paper (low poly is made for it; keep away from the Ink Scroll's black and white) | fortune-teller frog that bites, paper-plane swift, paper-chain centipede, box armadillo that folds flat, thousand-crane stag | a pop-up book that opens into a dragon |
 | 23 | **The last stop**, a railway station in a desert of stars, lit carriage windows | suitcase crab, ticket-punch bird, luggage-trolley hound, sleeping-car caterpillar, a station clock that runs on its hands | the last train, a locomotive that swallowed its own track |
 | 24 | **Rainforest canopy**, wet green noon, giant leaves, orchids | poison frog painted like a warning sign, leaf chameleon, seed-pod monkey, bromeliad jaguar, sloth with a garden on its back | a tree that has been a giant sloth all along |
 | 25 | **The big top**, a circus at night under strings of lamps (not neon, that is the Arcade) | popcorn hedgehog, unicycle seal, cannonball badger, trapeze gibbon, lion that tames people | the tent itself, walking on its ropes |
+| 26 | **The floating market**, sunrise on a river of soup, boats, steam, savoury food (sweets are the Sugar Dynasty) | dumpling clam, chilli-pepper salamander, noodle squid, steamer-basket stack, rice-cooker bear | a hot pot that boils over |
 
 **Seen often already,** so think twice: tall wading birds, turtles and crabs, snakes, knights and samurai, golems, things in a top hat, ghosts.
 
 ## Right now
-**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Sixteen more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley, Gleamdeep** (96 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
+**The road has five regions, playable in Studio: Forest, Desert, Lava, Underwater, Heaven.** 30 creatures, 12 weapons, three world bosses, a rich farm village. **Seventeen more regions are built and locked: Underworld, Celestial, Frozen Peaks, Spirit Festival, Clockwork City, Ink Scroll, Giant's Garden, Storm Isles, Sugar Dynasty, Amber Age, Midnight Arcade, Pillow Kingdom, Safari Symphony, Pumpkin Hollow, Kintsugi Valley, Gleamdeep, Foldaway Isles** (102 creatures, see below). Nothing is published, nothing survives the server closing. Everything is on `main`, pushed to GitHub on 2026-12-25 with seven locked regions, so ChatGPT can read about them. Everything after that is only local; the next push needs a new OK from Artemis.
 
 - **Studio** is open on `~/Documents/BossHunt/BossHunt.rbxl`, Rojo on port 34873. After a PC restart, start Rojo again (wiki `boss-hunt-tech`); Artemis types 34873 over 34872 and clicks Connect. After closing Studio, run `tools/build.sh` before opening the place.
 - **Until the playtest and the ChatGPT talk: only regions and creatures, no new mechanics** (Artemis, 2026-12-25). Names and looks are the agent's choice; weapons for the new regions come later, after Artemis' feedback on the current ones.
@@ -48,7 +48,7 @@ Updated 2026-12-25, 22:15. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 4. **Trading: yes.** The rules are still open. It needs real saving first.
 5. **Pushing:** Artemis says when, at the end of a session.
 
-## The sixteen locked regions
+## The seventeen locked regions
 | | Creatures | Boss | Look |
 |---|---|---|---|
 | 6 Underworld | Candle Imp, Grave Toad, Ferryman, Skull Spider, Soul Warden | Soul Judge | night, teal fire, red lilies |
@@ -67,10 +67,11 @@ Updated 2026-12-25, 22:15. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 | 19 Pumpkin Hollow (`Hollow`) | Trick Bucket, Broom Bandit, Two-Ply Mummy, Runaway Coach, Willow Witch | The Crooked Manor | Halloween village, burnt orange dusk |
 | 20 Kintsugi Valley (`Porcelain`) | Rainy-Day Pig, Nesting Panda, China Shop Bull, Blossom Jar, Teetering Tower | The Thousand-Year Teapot | blue-and-white china mended with gold, jade sky |
 | 21 Gleamdeep (`Gleam`) | Geodehog, Minecart Mole, Stained-Glass Bat, Drillhorn Beetle, Opal Axolotl | The Motherlode | underground, violet dark, crystals and lanterns |
+| 22 Foldaway Isles (`Origami`) | Chatterfrog, Chainipede, Homework Hawk, Boxadillo, Flockephant | Once Upon a Dragon | bright blue afternoon, everything folded from printed paper |
 
 - **Done for each:** scenery, gate, light, creatures with walks, a shared soul and a boss soul (both open with the usual "shards fly"; no trick of their own, because nine boss rarities may change the opening).
 - **Missing before one can open:** a shop weapon and a boss weapon (twice as strong each time) with finishing scenes, a power check of its first numbers with `tools/sim_economy.luau`, music, and the tests that count on five regions.
-- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` opens it, photographs it and locks it again; it also works from the worktree, once `main` has the new files. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden,storm,sugar,amber,arcade,pillow,savanna,hollow,porcelain,gleam}*.jpg`; souls: `studio_souls_10_16.jpg`, `studio_souls_17_21.jpg`.
+- **Look at them in Studio:** `sh tools/region_studio.sh 12 .tmp/x.png` opens it, photographs it and locks it again; it also works from the worktree, once `main` has the new files. Photos: `assets/preview/studio_{underworld,celestial,frozen,festival,clockwork,ink,garden,storm,sugar,amber,arcade,pillow,savanna,hollow,porcelain,gleam,origami}*.jpg`; souls: `studio_souls_10_16.jpg`, `studio_souls_17_21.jpg`, `studio_origami_souls.jpg`. Both souls of a region: `sh tools/region_souls.sh 22 Chatterfrog OnceDragon .tmp/s.jpg`.
 - **Players don't download them:** `src/server/Locked.server.luau` removes the models of locked regions when the server starts. Checked in Studio.
 - **Designs left out on purpose:** figures close to a living religion (a four-armed monk), a totem pole, a fan that looked like the Rising Sun flag.
 
@@ -83,13 +84,13 @@ Updated 2026-12-25, 22:15. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 6. Selling a world-boss summon for Robux may count as a paid random item, because the soul's rarity is random.
 
 ## Checked in Studio, 2026-12-25
-- **The sixteen locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
+- **The seventeen locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
 - **Whole road through all five regions** by real server requests (`road_run`): 239 catches, all five bosses, no fault in the game. The script's very first check asks before its jump has reached the server and may print one `far`.
 - Underwater and Heaven: scenery, gates, their ten creatures and two bosses, full scenes of the four new weapons, the souls of the Sea Dragon King, Star Emperor, Thunder God and Phoenix. Pictures: `assets/preview/studio_*.jpg`.
 - Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
 
 ## Not checked yet
-- In the locked regions: walking through by hand, the other souls and bosses in a fight, a farm full of the new giants, frame rate. Counted: 160,000 to 260,000 triangles for a whole region, Heaven has 209,000. The darker stairs of regions 11 and 12, changed after their photos, were only seen in Blender.
+- In the locked regions: walking through by hand, the other souls and bosses in a fight, a farm full of the new giants, frame rate. Counted: 155,000 to 260,000 triangles for a whole region, Heaven has 209,000. The darker stairs of regions 11 and 12, changed after their photos, were only seen in Blender.
 - The new world bosses being hit, falling, and living on a farm. The shared souls of the ten new creatures. The four new weapons in the hand while walking. Bubbles and light rays with a player standing in Underwater.
 - A full trident scene right after buying it: its water model loads late, and until then the short scene plays.
 - Fight cameras against the new gate and trees in the village; a giant landing on a farm.
@@ -107,7 +108,7 @@ Updated 2026-12-25, 22:15. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - `Save.VERSION` is 2 once a save holds attachments or daily tasks. Older code refuses newer saves.
 
 ## Next steps, in order
-1. **Go on with new regions, starting with 22, for as long as Artemis hasn't playtested** (see "Your job now").
+1. **Go on with new regions, starting with 23, for as long as Artemis hasn't playtested** (see "Your job now").
 2. Artemis' playtest feedback, and the brief from ChatGPT. Both go before new regions as soon as they arrive.
 3. Longer regions, together with the new things to do.
 4. The list under "Not checked yet".
@@ -118,7 +119,7 @@ Updated 2026-12-25, 22:15. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 - Compile check and place file: `tools/build.sh`.
 - A scene in Studio: `python3 tools/show.py out.png "strike TideTrident SeaDragonKing full boss 0 0 0 1 Underwater" 1.3 1.9 2.9` (also `open|absorb|farm <creature> <rarity 1-7> <size 1-4>`). A scene without Studio: `sh tools/storyboard.sh <weapon> <creature> <full|short|windup>`.
 - One Blender file: `sh tools/blender.sh creatures_storm1.py -- look back BottleImp`; one creature large, from any side: `sh tools/closeup.sh`; a sheet of pictures: `sh tools/sheet.sh .tmp/x.png BottleImp CaptainGull`.
-- A region's scenery: `sh tools/region_build.sh Frozen frozen [night]` exports, checks and draws it; `python3 tools/region_cost.py FrozenScenery .tmp/frozen.txt` says what weighs most. Light tried live: `tools/region_mood.py`.
+- A region's scenery: `sh tools/region_build.sh Frozen frozen [night]` exports, checks and draws it; `python3 tools/region_cost.py FrozenScenery .tmp/frozen.txt` says what weighs most. Light tried live: `sh tools/region_moods.sh`.
 - Places in Studio: `python3 tools/views.py out.png "spawn|0 9 30 0 14 -60" "do|herd walk Heaven"`. Far regions load only near the player: raise `regionScenery` and `regionNear` first.
 - Real play by script: the commands at the top of `src/client/dev/Showcase.client.luau`. World bosses come in list order: `world 3`, again for the next.
 - The whole road: `python3 tools/check.py road_run --fresh`, then again without `--fresh` until the last boss falls.
