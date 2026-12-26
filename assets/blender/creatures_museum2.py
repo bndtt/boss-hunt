@@ -60,7 +60,7 @@ cm('legB', bar((0, 20.4, .5), (0, .5, 8.4), 1.0, F_(RE), .8)); cm('legB', box((0
 cm('body', box((0, 21.0, -.3), (3.4, 1.6, 1.7), F_(YE))); cm('body', lathe([(.02, 0), (.7, 0), (.7, .5), (.3, .9), (.02, .9)], F_(CY), 8, (0, 21.8, -.3))); cm('body', box((0, 5.9, -3.2), (11.4, 1.0, 2.0), F_(YE))); cm('body', bar((0, 6.0, -1.8), (0, 20.6, -.6), .9, F_(RE), .7))
 CM = rot(-8, 0, 0); CC = Vector((0, 12.4, -3.1)); CW = lambda x, y, z=0: CC + CM @ Vector((x, y, z)); cm('canvas', box(tuple(CC), (12.0, 11.2, .7), F_(WH), CM), .2)
 p.add('canvas', raster(11.2, 10.4, .86, .4, CY, CM, CW(0, 0, -.38), lambda x, y: .35 + .75 * max(0, min(1, (1 - y) * .5)), lambda x, y: math.hypot(x, y) > 2.6)) # darker towards the bottom
-for O, c, z in ((burst(11, 3.9, 5.9, 3), RE, -.5), (burst(11, 3.1, 4.8, 8, .5), YE, -.74)): s_ = cut(O, .24, c, CM, CW(0, .3, z)); cm('burst', _join(s_) if False else s_, .13)
+for O, c, z in ((burst(11, 3.9, 5.9, 3), RE, -.5), (burst(11, 3.1, 4.8, 8, .5), YE, -.74)): s_ = cut(O, .24, c, CM, CW(0, .3, z)); cm('burst', s_, .13)
 p.add('burst', cut([(math.cos(t) * 2.15, math.sin(t) * 2.15) for t in [i / 18 * math.tau for i in range(18)]], .1, INKB, CM, CW(0, .3, -.92))[0])
 for i in range(8): # flaps of torn canvas
     t = i / 8 * math.tau + .2; d = Vector((math.cos(t), math.sin(t), 0)); s_ = Vector((-d.y, d.x, 0)); a, b, c = CW(*(d * 2.1 + s_ * .72 + Vector((0, .3, -.9)))), CW(*(d * 2.1 - s_ * .72 + Vector((0, .3, -.9)))), CW(*(d * 2.9 + Vector((0, .3, -2.2)))); N_ = (b - a).cross(c - a).normalized() * .07; p.add('burst', _shape(outward([[a + N_, b + N_, c + N_], [a - N_, b - N_, c - N_], [a + N_, c + N_, c - N_, a - N_], [b + N_, c + N_, c - N_, b - N_]], tuple((a + b + c) / 3)), F_(WH)))

@@ -5,7 +5,7 @@ import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys
 from kit import *
 from region_kit import *
 from museum_kit import *
-from museum_kit import _t, _shape
+from museum_kit import _t, _shape, _open
 import region_kit
 fresh()
 S = Asset('MuseumScenery'); W2 = 26.7
@@ -16,7 +16,6 @@ PARQ, MOONL = grain('#6c3c1c', '#c08448', .8), _t('#2c7c78', '#5cc4b0', .2)
 GLOWS = ['#d89818', '#d8445c', '#3c88e0', '#28a890', '#e06820']; WARM = '#d8780e'
 def flatp(O, z, col, at=(0, 0, 0), m=None, back=False): # one flat shape that looks along m's -z: two triangles fewer than corners
     m = m or I3; at = Vector(at); n = m @ Vector((0, 0, 1 if back else -1)); return _open([facing([at + m @ Vector((O[i][0], O[i][1], z)) for i in t], n) for t in tessellate_polygon([[Vector((x, y, 0)) for x, y in O]])], col if callable(col) else flatc(col))
-from museum_kit import _open
 def grad_(lo, hi, y0, y1): lo, hi = rgb(lo), rgb(hi); return lambda p, n: mix(lo, hi, smooth(y0, y1, p[1]))
 def at_(O, x, y, k=1.0, kx=None): return [(x + a * (kx or k), y + b * k) for a, b in O]
 def disc_(r, n=10, sy=1.0): return [(math.cos(i / n * math.tau) * r, math.sin(i / n * math.tau) * r * sy) for i in range(n)]
@@ -53,7 +52,7 @@ COB, MAG, ORA, LEM, TRQ, CRE, GRN, PLM = '#2340c4', '#e02c6c', '#ff7c14', '#ffc8
 def stem_(nm, x, z, h, C, m, th=.4): # a plant in seven snips
     A_(nm, cut([(-.35, 0), (.35, 0), (.24, h * .8), (-.24, h * .8)], th, C[0], m, (x, 0, z)), *[cut(petalc(h * .24, h * .075, n=2), th, C[1 + i % 2], m @ rot(0, 0, s * (62 - 7 * i)), Vector((x, h * (.12 + .15 * i), z)) + m @ Vector((s * .2, 0, -.3 * (1 + i % 2)))) for i in range(5) for s in (1, -1)], cut(petalc(h * .27, h * .09, n=2), th, C[3], m, (x, h * .76, z)))
 nm = seg('leafT'); stem_(nm, -1.8, 0, 26, (GRN, MAG, ORA, LEM), rot(0, 10, 0)); stem_(nm, 3.4, 1.2, 18, (PLM, TRQ, COB, CRE), rot(0, -24, 0))
-nm = seg('mobiT'); A_(nm, cut([(-3.4, 0), (3.4, 0), (.5, 2.0), (.35, 25), (-.35, 25), (-.5, 2.0)], .5, COB)); X = lambda x: x # everything hangs from something else
+nm = seg('mobiT'); A_(nm, cut([(-3.4, 0), (3.4, 0), (.5, 2.0), (.35, 25), (-.35, 25), (-.5, 2.0)], .5, COB)) # everything hangs from something else
 for x0, x1, y, c, hang in ((-7.2, 5.4, 25.0, INKB, ((-7.2, 5.0, MAG, 2.6, 0), (5.4, 2.6, LEM, 2.1, 1))), (-6.2, 3.4, 17.6, INKB, ((-6.2, 3.6, ORA, 2.0, 1), (3.4, 4.4, TRQ, 2.3, 2)))):
     A_(nm, tube([(x0, y - .7, -.6), ((x0 + x1) / 2, y + .5, -.6), (x1, y - .7, -.6)], [.13] * 3, c, 4, 6))
     for x, d, col, r, k in hang: A_(nm, rod((x, y - .7, -.6), (x, y - d, -.6), .08, INKB, 3), cut((pebble(r, k + 2), moonc(r, r * .55, 240), petalc(r * 2, r * .8))[k], .34, col, rot(0, 16 * (k - 1), 0), (x, y - d - (r if k < 2 else r * 2), -.6)))
@@ -233,8 +232,8 @@ for q in (1, -1):
     sg = 'doorR' if q > 0 else 'doorL'; XC = q * 6.55; clip = lambda O: [(max(.08, x), y) for x, y in O]; D = lambda O, z, c, sg=sg, q=q: G(sg, flatp([(q * x, y) for x, y in O], z, c)); G(sg, box((XC, 15, 1.2), (12.8, 29.6, .8), WODD))
     D([(.08, .4), (12.9, .4), (12.9, 29.6), (.08, 29.6)], .7, lambda p, n: mix(rgb('#1c1420'), rgb('#7c5030'), math.exp(-((p[0] + 6) ** 2 + (p[1] - 22) ** 2) / 90)))
     D([(.08, .4), (12.9, .4), (12.9, 8.6), (.08, 9.0)], .55, grad_('#4c1030', '#b03458', 1, 9)); [D([(x, .4), (x + .9, .4), (x + .6, 7.6), (x + .3, 7.6)], .48, '#6c1c40') for x in (1.6, 5.2, 8.6, 11.4)]
-    G(sg, lathe([(.02, 0), (6.4, 0), (8.6, .3), (9.6, .9), (9.8, .7), (8.6, -.2), (6.4, -.6), (.02, -.6)], MARB, 26, (0, 9.6, .4), rot(-82, 0, 0), 40)) if False else D([(.08, 7.2)] + [(math.sin(t) * 10.4, 9.8 - math.cos(t) * 2.6) for t in [math.pi * i / 10 for i in range(11)]][1:-1] + [(.08, 12.4)], .4, lambda p, n: mix(rgb('#74708c'), rgb('#f0e4d8'), smooth(8, -4, p[0]))); D([(.08, 8.2)] + [(math.sin(t) * 8.2, 9.9 - math.cos(t) * 1.7) for t in [math.pi * i / 10 for i in range(11)]][1:-1] + [(.08, 11.6)], .32, '#a49cb0')
-    HOLE = [(.08, 9.6), (2.4, 9.8), (3.0, 12.0), (5.6, 10.4), (6.0, 11.0), (3.2, 13.4), (6.6, 12.6), (6.8, 13.3), (3.3, 14.8), (3.0, 16.4), (5.4, 17.0), (7.4, 16.6), (9.8, 18.6), (11.2, 21.6), (10.8, 24.8), (9.4, 27.2), (9.2, 23.8), (8.2, 22.6), (7.6, 24.2), (7.8, 26.2), (6.2, 24.2), (6.0, 21.4), (6.8, 19.4), (5.4, 18.8), (2.6, 18.4), (1.9, 20.2), (2.6, 24.4), (4.0, 28.2), (1.7, 24.6), (.9, 21.4), (.08, 21.8)]; D(HOLE, .22, '#f4e4c0'); D([(x * .97 + .02, 9.6 + (y - 9.6) * .975 + .2) for x, y in HOLE], .14, CANV if False else '#e4cda0')
+    D([(.08, 7.2)] + [(math.sin(t) * 10.4, 9.8 - math.cos(t) * 2.6) for t in [math.pi * i / 10 for i in range(11)]][1:-1] + [(.08, 12.4)], .4, lambda p, n: mix(rgb('#74708c'), rgb('#f0e4d8'), smooth(8, -4, p[0]))); D([(.08, 8.2)] + [(math.sin(t) * 8.2, 9.9 - math.cos(t) * 1.7) for t in [math.pi * i / 10 for i in range(11)]][1:-1] + [(.08, 11.6)], .32, '#a49cb0')
+    HOLE = [(.08, 9.6), (2.4, 9.8), (3.0, 12.0), (5.6, 10.4), (6.0, 11.0), (3.2, 13.4), (6.6, 12.6), (6.8, 13.3), (3.3, 14.8), (3.0, 16.4), (5.4, 17.0), (7.4, 16.6), (9.8, 18.6), (11.2, 21.6), (10.8, 24.8), (9.4, 27.2), (9.2, 23.8), (8.2, 22.6), (7.6, 24.2), (7.8, 26.2), (6.2, 24.2), (6.0, 21.4), (6.8, 19.4), (5.4, 18.8), (2.6, 18.4), (1.9, 20.2), (2.6, 24.4), (4.0, 28.2), (1.7, 24.6), (.9, 21.4), (.08, 21.8)]; D(HOLE, .22, '#f4e4c0'); D([(x * .97 + .02, 9.6 + (y - 9.6) * .975 + .2) for x, y in HOLE], .14, '#e4cda0')
     G(sg, *[box((q * x, 15, .9), (1.0, 29.8, 1.5), GLD, None, .15) for x in (12.5,)], *[box((XC, y, .9), (12.9, 1.0, 1.5), GLD, None, .15) for y in (.7, 29.4)], ring(.9, .24, GLDL, (q * 1.7, 4.6, .1), rot(90, 0, 0), 10, 4))
     if q > 0: G(sg, flatp([(q * x, y) for x, y in soft([(8.4, 8.4), (10.2, 8.0), (12.0, 8.8), (12.0, 10.6), (10.4, 11.6), (8.6, 10.6)], 2)], .1, lambda p, n: mix(rgb('#c08408'), rgb('#ffec60'), smooth(12, 8.6, p[0]))))
     else: G(sg, *[flatp(disc_(.95, 9), .1 - .02 * i, c, (-8.8 - dx, 8.8 + dy, 0)) for i, (dx, dy, c) in enumerate(((0, 0, '#5c2c8c'), (1.5, .2, '#7c48b4'), (.7, 1.3, '#8c5cc4'), (2.2, 1.5, '#5c2c8c'), (1.4, 2.6, '#7c48b4'), (2.6, -.6, '#8c5cc4'), (.9, -1.3, '#5c2c8c')))])

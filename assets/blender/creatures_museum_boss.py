@@ -62,7 +62,7 @@ cs = Vector((-20.5, TY, .4)); b.add('thing', lathe([(.02, 0), (2.8, 0), (2.7, .7
 SP = Limb([(0, 15.5, 7), (0, 19.0, 2.0), (0, 24.5, -4.0), (0, 30.5, -9.0), (0, 35.5, -12.5)], [6.4, 7.4, 8.0, 7.0, 5.0], (1, 0, 0), 1.0, 18)
 b.add('body', tube([tuple(SP.pos(i / 7)) for i in range(8)], [SP.r(i / 7) for i in range(8)], lob, 18, 12, .92, (1, 0, 0), 60), 'c')
 for i in range(6): # the plates of the belly
-    u = .3 + .115 * i; t, sd, o_ = SP.frame(u); dn = o_ if o_.z < 0 else -o_; c = SP.pos(u); w_ = SP.r(u) * .72; b.add('body', ball(tuple(c + dn * SP.r(u) * .80), (w_, 1.7, 1.5), BEL, turn_to(t, (1, 0, 0)) if False else rot(-42, 0, 0), 2), 'c')
+    u = .3 + .115 * i; t, sd, o_ = SP.frame(u); dn = o_ if o_.z < 0 else -o_; c = SP.pos(u); w_ = SP.r(u) * .72; b.add('body', ball(tuple(c + dn * SP.r(u) * .80), (w_, 1.7, 1.5), BEL, rot(-42, 0, 0), 2), 'c')
 for q in (1, -1):
     for i in range(4): u = .34 + .15 * i; c = SP.pos(u); b.add('body', tube([c + Vector((q * SP.r(u) * .9, 1.0, 2)), c + Vector((q * (SP.r(u) + 1.4), 2.4, 1)), c + Vector((q * (SP.r(u) + 2.3), 4.2, -.4))], [1.1, .8, .05], LOBL, 6, 5), 'c') # spines down the sides
 # the collar of a gentleman of his day
