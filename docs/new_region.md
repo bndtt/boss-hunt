@@ -38,6 +38,7 @@ Power lock: x43 the region before. Number names go up to Qid (`ui/Format.luau`),
 - **The sky takes the colour of the haze** with `sky = "paper"`: pink (Sugar), gold (Amber), grey fog (Storm). Try it live with `tools/region_mood.py`; brightness 1.1 to 2, or whites burn out.
 - **Material `t` is only 22% see-through:** toys behind a pane can't be seen (leave the pane out), and a beam of light becomes a solid cone (leave it out too).
 - A colour function made in a loop uses the loop's last value: bind it, `lambda p, n, q=q: ...`.
+- **Blender draws both sides of a face, Roblox only the front.** Something see-through in a Studio photo = faces turned inwards; make sure they look outwards when the shape is built.
 - Nearly straight limbs snap: give them a real elbow or knee.
 - **Repeated pieces decide the weight:** cliffs 1,200 to 1,450 triangles, ledge 550 to 700, far pieces 400 to 1,000. `ball(sub=1)` is 20 to 80 triangles, `sub=2` 80 to 320.
 - Ground, path and stairs come out much brighter than written: the path below 190, stairs' light colour below 190.

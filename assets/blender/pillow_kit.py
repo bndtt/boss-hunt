@@ -18,7 +18,10 @@ def pillow(at, w, h, d, color=CREAMP, m=None, n=6, pinch=.12, hard=70):
             G[q].append(row)
         for a, b in zip(G[q], G[q][1:]):
             for j in range(n): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return Shape(bm, color, hard)
+    bm.normal_update(); mid = B(at) # recalc_face_normals turned some thin pillows inside out, and Roblox shows no back faces
+    for f in bm.faces:
+        if (f.calc_center_median() - mid).dot(f.normal) < 0: f.normal_flip()
+    return Shape(bm, color, hard)
 def patchwork(cell=2.0, cols=CLOTHS, seed=1, ox=0, oy=0, oz=0):
     """Colours in squares, for anything large enough to have vertices near the seams."""
     q = random.Random(seed); T_ = [q.randrange(len(cols)) for _ in range(512)]
