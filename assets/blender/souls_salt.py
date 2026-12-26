@@ -28,7 +28,8 @@ s.add('d1', ring(.62, .17, BRS, (0, 6.75, 0), rot(90, 0, 0), 12, 5), 'c'); s.add
 for q in (1, -1): s.add('d1', tube([(0, 7.35, 0), (q * .7, 7.8, -.1), (q * 1.1, 7.35, -.15), (q * .5, 7.2, -.1), (0, 7.35, 0)], [.12] * 4, IVO, 5, 9, 1, V3)); s.add('d1', tube([(0, 7.3, 0), (q * .5, 6.9, -.7), (q * .8, 6.1, -1.0)], [.12, .11, .09], IVO, 5, 5, 1, V3))
 for i in range(9): # nine small ones on threads, waiting for their turn
     x = -5.6 + 1.4 * i; y = -4.0 - 1.3 * (.5 + .5 * math.cos(i * 2.2)) - .9 * (1 - abs(x) / 5.6); z = -.9 if i % 2 else .7; r = .66 if i % 2 else .82; nm = f'f{i + 1}'; s.seg(nm, (x, y, z)); [s.add(nm, v, 'g') for v in fstar((x, y, z), r, rot(0, (i - 4) * 9, (i % 3 - 1) * 14), .36, .48, W, W, None)]
-    top = min(-1.2, -1.9 + .1 * abs(x)) if abs(x) < 4 else .3 if abs(x) < 5 else 1.75; s.add('d2', rod((x, y + r * .9, z), (x, top, z * .6), .05, IVO, 3))
+    top = min(-1.2, -1.9 + .1 * abs(x)) if abs(x) < 4 else .3 if abs(x) < 5 else 1.75; s.add('d1', rod((x, y + r * .9, z), (x, top, z * .6), .05, IVO, 3))
+for x, y, z, r in ((-6.6, 3.8, .4, .5), (6.9, 4.4, -.5, .62), (6.2, -1.6, 1.2, .4), (-6.8, -1.2, -1.0, .44)): adds(s, 'd2', fstar((x, y, z), r, rot(0, x * 9, 12), .36, .46, STR, STRD, None)) # d2 goes round
 resize(s, list(s.segs), .8, (0, 0, 0), (0, 1.25, 0))
 
 # ---- The Great Telescopine: rolled up, but not asleep
@@ -39,12 +40,13 @@ CO = [(PLUMD, IVO, PLUMD), (TEA, IVO, TEAD), (IVO, PLUMD, IVO), (PLUM, IVO, PLUM
 for i in range(9): # nine telescopes, and they shine when they have found something
     a = math.radians(-96 + 24 * i); d = Vector((math.sin(a), math.cos(a), -.1)).normalized(); o_ = Vector((0, .25, .9)); L = (7.6, 7.0)[i % 2] + (1.3 if i == 4 else 0); r1 = (.86, .72)[i % 2] + (.24 if i == 4 else 0); p0, p1 = o_ + d * 2.9, o_ + d * L; put(t, 'd1', scope(p0, p1, r1 * .55, r1, CO[i], 10, BRS, False, None)); nm = f'f{i + 1}'; c = p1 + d * .06; t.seg(nm, tuple(c)); t.add(nm, lathe([(.02, 0), (r1 * .98, 0), (r1 * .8, .16), (.02, .3)], W, 12, tuple(c), turn_to(d), 60), 'g')
 for i in range(12): # shorter ones behind, looking the other way
-    a = math.radians(-120 + 240 * i / 11); d = Vector((math.sin(a) * .8, math.cos(a) * .8, .75 + .3 * (i % 2))).normalized(); put(t, 'd2', scope(d * 3.1, d * (5.6 + .7 * (i % 3)), .3, .55, CO[(i * 2) % 9], 7, BRS, False, None))
+    a = math.radians(-120 + 240 * i / 11); d = Vector((math.sin(a) * .8, math.cos(a) * .8, .75 + .3 * (i % 2))).normalized(); put(t, 'd1', scope(d * 3.1, d * (5.6 + .7 * (i % 3)), .3, .55, CO[(i * 2) % 9], 7, BRS, False, None))
 for q_ in (1, -1):
     for i, (dy, L, r) in enumerate(((0, 3.3, .42), (-.34, 2.6, .36), (.2, 2.3, .3))): p = Vector((q_ * .45, -.75 + dy, -3.85 - .04 * i)); t.add('d1', tube([p, p + Vector((q_ * L * .36, -.42, -.12)), p + Vector((q_ * L * .74, -.42, .5)), p + Vector((q_ * L, .55 - .3 * i, 1.3))], [r * .8, r, r * .7, .03], (WOL, IVO)[i % 2], 8, 8, .75, V3)) # the moustache
     for i in range(4): p = Vector((q_ * (.65 + .42 * i), 1.75 + .1 * math.sin(i), -3.35 + .17 * i)); t.add('d1', tube([p + Vector((0, -.2, .1)), p + Vector((q_ * .2, .3, -.35)), p + Vector((q_ * .6, .8, -.2))], [.28, .3, .03], (IVO, WOL)[i % 2], 6, 5, .8, V3))
 t.add('d1', ball((0, -.05, -3.85), (.72, .54, .5), INKN, None, 2), 'c'); [t.add('d1', box((x, -1.75, -3.55), (.52, .95, .3), _t('#c06c14', '#ffc454'), rot(-14, 0, 0), .08), 'c') for x in (-.28, .28)]
 em = rot(0, 22, 0); e = Vector((-1.35, .95, -3.25)); t.add('d1', ball(tuple(e), (.66, .66, .42), _t('#c47c14', '#ffd45c'), em, 2), 'c'); t.add('d1', ball(tuple(e + em @ Vector((.04, -.02, -.25))), (.36, .4, .24), INKN, em, 2), 'c'); t.add('d1', ball(tuple(e + Vector((-.02, .32, -.02))), (.74, .46, .52), COAT if 'COAT' in globals() else PLUM, em, 2)); put(t, 'd1', scope((1.25, .9, -2.9), (1.55, .95, -5.0), .52, .8, (LEA, BRSL), 14, BRS, True, None))
+for x, y, z, r in ((-8.6, 5.4, .4, .6), (8.9, 6.4, -.5, .75), (8.2, -2.6, 1.2, .5), (-8.8, -2.2, -1.0, .55)): adds(t, 'd2', fstar((x, y, z), r, rot(0, x * 9, 12), .36, .46, STR, STRD, None))
 resize(t, list(t.segs), .8, (0, 0, 0), (0, -.6, 0))
 for a in (s, t): a.bake(); print(a.name, a.tris()); 'look' in sys.argv or a.export()
 s.to_scene((8, 5, 0)); t.to_scene((-8, 5, 0)); render(ROOT / 'assets/preview/souls_salt.png', (0, 8, -46), (0, 5, 0), lens=46, size=(1300, 760), ground=False)
