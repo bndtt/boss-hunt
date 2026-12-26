@@ -152,7 +152,7 @@ def rail(x, tilt):
     for q in (1, -1):
         F(S, 'stairs', boxp((x * q, 2.4, -8), (1.6, 1.0, 17.4), rot(tilt, 0, 0)), TEAL, edge=.12); F(S, 'stairs', boxp((x * q, 4.7, -8), (.5, .5, 17.2), rot(tilt, 0, 0)), CREAM.but('stripe', ('#b02838', '#f05a58'), 1.3, 45), edge=0)
         for k, z in enumerate((.2, -8.0, -16.2)): y = -z * 6 / 16; F(S, 'stairs', boxp((x * q, y + 2.2, z), (1.2, 6.0, 1.2)), CREAM, edge=.12); F(S, 'stairs', gem((x * q, y + 6.1, z), .95, .9, 1.2, 6), (SUN, CORAL, VIOLET)[k], edge=.1)
-region_kit.stairs(S, ('#a83240', '#e06a5c'), ('#a07018', '#d8a840'), ('#a09484', '#cec2ae'), rail)
+region_kit.stairs(S, ('#a83240', '#e06a5c'), ('#a07018', '#d8a840'), ('#94846c', '#b8a688'), rail)
 
 # ---- far off: clouds on strings, and the islands nobody has finished yet
 nm = seg('farcloud')

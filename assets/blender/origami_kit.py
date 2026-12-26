@@ -8,7 +8,7 @@ class Paper:
     """lo..hi = the colour from a shaded to a lit fold. pat = stripe, line, check, dot or tri, printed in ink (lo, hi), `size` studs apart, turned by `turn` degrees."""
     def __init__(s, lo, hi, pat=None, ink=('#d8ccb8', '#fffaf0'), size=1.0, turn=0): s.main, s.ink, s.pat, s.size, s.turn, s.a = _t(lo, hi), _t(*ink), pat, size, turn, (lo, hi, pat, ink, size, turn)
     def but(s, pat=None, ink=None, size=None, turn=0): return Paper(s.a[0], s.a[1], pat, ink or s.a[3], size or s.a[4], turn)
-CORAL, SUN, TEAL, COBALT, VIOLET, LEAF, ROSE, CREAM = Paper('#a82a34', '#ff8a72'), Paper('#c07a10', '#ffd95a'), Paper('#0c6a70', '#5cdcc8'), Paper('#1c3c9c', '#6ea6ff'), Paper('#4c2a94', '#b08cf4'), Paper('#2c7a30', '#a4e05c'), Paper('#b03a74', '#ffa6c8'), Paper('#b8a07c', '#fff0d2')
+CORAL, SUN, TEAL, COBALT, VIOLET, LEAF, ROSE, CREAM = Paper('#a82a34', '#ff8a72'), Paper('#c07a10', '#ffd95a'), Paper('#0c6a70', '#5cdcc8'), Paper('#1c3c9c', '#6ea6ff'), Paper('#4c2a94', '#b08cf4'), Paper('#2c7a30', '#a4e05c'), Paper('#b03a74', '#ffa6c8'), Paper('#d8c096', '#fff0d2')
 CARD, CARDD, RULED = Paper('#8a5a30', '#e6b078'), Paper('#64401f', '#b8834e'), Paper('#8c9cc0', '#eef2fa', 'line', ('#4a78cc', '#78a8f0'), .62)
 HUES = (CORAL, SUN, TEAL, VIOLET, LEAF, COBALT, ROSE)
 INKP = '#1c1630'; GOLDP = _t('#a4640c', '#ffdf6a')
