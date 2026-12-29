@@ -249,6 +249,12 @@ local Config = {
 		{ id = "Eightstorm", name = "Eightstorm", hp = 5.7e80, absorb = 2.7e66, gold = 8.6e29 },
 		{ id = "Rootwyrm", name = "Rootwyrm", hp = 1.31e81, absorb = 1.12e67, gold = 1.11e30 },
 		{ id = "Fenrir", name = "Fenrir", hp = 3.5e81, absorb = 2.7e67, gold = 1.67e30 },
+		{ id = "Briarclaw", name = "Briarclaw", hp = 4.9e81, absorb = 2.8e67, gold = 2.2e30 },
+		{ id = "Veilwing", name = "Veilwing", hp = 1.32e82, absorb = 4.7e67, gold = 2.8e30 },
+		{ id = "IvoryFang", name = "Ivory Fang", hp = 2.9e82, absorb = 7.5e67, gold = 3.7e30 },
+		{ id = "Siegetail", name = "Siegetail", hp = 5.4e82, absorb = 1.2e68, gold = 4.8e30 },
+		{ id = "Grovestrider", name = "Grovestrider", hp = 1.24e83, absorb = 5e68, gold = 6.2e30 },
+		{ id = "Heartwood", name = "Heartwood", hp = 3.3e83, absorb = 1.21e69, gold = 9.3e30 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -499,6 +505,12 @@ local Config = {
 			power = 1.25e66,
 			species = { "Grimhound", "DreadRaven", "Spearback", "Eightstorm", "Rootwyrm" },
 			boss = "Fenrir",
+		},
+		{
+			id = "Eden",
+			power = 5.4e67,
+			species = { "Briarclaw", "Veilwing", "IvoryFang", "Siegetail", "Grovestrider" },
+			boss = "Heartwood",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

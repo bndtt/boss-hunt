@@ -261,5 +261,11 @@ Palette.soul = {
 	Eightstorm = { asset = "SoulRunestone", scale = 0.8, sway = true },
 	Rootwyrm = { asset = "SoulRunestone", scale = 0.8, sway = true },
 	Fenrir = { asset = "SoulSunfang", scale = 0.72, sway = true },
+	Briarclaw = { asset = "SoulIronseed", scale = 0.8, sway = true },
+	Veilwing = { asset = "SoulIronseed", scale = 0.8, sway = true },
+	IvoryFang = { asset = "SoulIronseed", scale = 0.8, sway = true },
+	Siegetail = { asset = "SoulIronseed", scale = 0.8, sway = true },
+	Grovestrider = { asset = "SoulIronseed", scale = 0.8, sway = true },
+	Heartwood = { asset = "SoulHeartwood", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
