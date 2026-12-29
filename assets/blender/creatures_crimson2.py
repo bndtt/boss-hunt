@@ -61,7 +61,7 @@ out['ThunderNue'] = n
 w = Asset('SilkWidow').seg('body', (0, 10.5, 1)).seg('belly', (0, 12.6, 5.4), 'body').seg('torso', (0, 14.6, -2.4), 'body').seg('head', (0, 23.8, -3.4), 'torso').seg('hair', (0, 24.4, -1.8), 'head').seg2('arm', (2.7, 21.4, -2.6), 'torso').seg2('fore', (6.4, 19.4, -4.4), 'arm').seg('web', (0, 28.4, -2.4), 'torso')
 LS = [('A', -3.0, (8.4, 18.4, -8.4), (15.0, 0, -15.0)), ('B', -1.0, (10.4, 19.6, -3.4), (19.4, 0, -6.0)), ('C', 1.4, (10.4, 19.8, 2.6), (19.6, 0, 5.4)), ('D', 3.4, (8.8, 19.0, 8.6), (15.4, 0, 16.0))]
 [w.seg2('leg' + k, (3.0, 10.6, z)) for k, z, _, _ in LS]
-BLK, BLKL = _t('#181430', '#5c5684'), _t('#28224c', '#7c74a8'); RO, ROD, ROL = _t('#3c1480', '#8c50d8'), _t('#240c54', '#5c30a0'), _t('#6c3cb8', '#b890f4'); TEA, CRE = _t('#0c5c6c', '#3cb0b4'), _t('#b09c88', '#fff4e0'); SLK, SLKD = '#8c98f8', '#6c70e0'
+BLK, BLKL = _t('#181430', '#5c5684'), _t('#28224c', '#7c74a8'); RO, ROD, ROL = _t('#3c1480', '#8c50d8'), _t('#240c54', '#5c30a0'), _t('#6c3cb8', '#b890f4'); TEA, CRE = _t('#0c5c6c', '#3cb0b4'), _t('#b09c88', '#fff4e0'); SLK, SLKD = '#5c68d4', '#6c70e0'
 w.add('body', blob([ball((0, 10.6, .6), (3.8, 2.7, 4.4), BLK), ball((0, 10.4, -3.0), (2.9, 2.2, 2.0), BLK)], .4, 300, 2), 'c'); w.add('body', tube([(0, 11.4, 3.6), (0, 12.2, 5.4)], [1.7, 1.5], BLKL, 9, 2, 1, (1, 0, 0)))
 AB = lambda u, v, k=1.0: (math.sin(math.radians(u)) * math.sin(math.radians(v)) * 5.6 * k, 14.2 + math.cos(math.radians(u)) * math.sin(math.radians(v)) * 5.0 * k, 11.6 - math.cos(math.radians(v)) * 7.2 * k)
 w.add('belly', ball((0, 14.2, 11.6), (5.6, 5.0, 7.2), BLK, None, 3), 'c')

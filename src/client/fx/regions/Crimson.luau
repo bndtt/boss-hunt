@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "mountain", back = 270, up = -1, scale = 1.7 },
 	gate = { asset = "CrimsonGate", lit = rgb(110, 150, 255) },
-	mood = { sky = "paper", ambient = rgb(168, 146, 150), outdoor = rgb(160, 140, 146), air = rgb(206, 128, 74), decay = rgb(255, 170, 80), haze = 2.3, density = 0.29, clock = 17.4, brightness = 1.5 },
+	mood = { sky = "paper", ambient = rgb(170, 150, 156), outdoor = rgb(162, 142, 150), air = rgb(122, 53, 94), decay = rgb(255, 192, 54), haze = 2.6, density = 0.3, clock = 17.5, brightness = 1.7 },
 }

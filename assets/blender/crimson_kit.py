@@ -81,4 +81,4 @@ def web(at, m, r, n=11, rings=4, w=.1, sag=.12, inner=.16, seed=1): # a spider's
     for j in range(rings):
         u = inner + (.94 - inner) * j / max(1, rings - 1)
         for i in range(n): a, b, ka, kb = A[i], A[(i + 1) % n] + (math.tau if i == n - 1 else 0), R_[i] * u, R_[(i + 1) % n] * u; c = W((a + b) / 2, (ka + kb) / 2 * (1 - sag * 1.3)); line(W(a, ka), c, w); line(c, W(b, kb), w)
-    return _shape(F, '#8c98f8')
+    return _shape(F, '#5c68d4')
