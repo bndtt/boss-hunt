@@ -15,12 +15,12 @@ def veined(lo, hi, vein, f=.5, k=.40, w=.16):
     def c(p, n):
         a = abs(math.sin(p[0] * f * .9 + p[1] * f * .55 + 1.7 * math.sin(p[2] * f * .8 + p[1] * f * .3) + .6 * math.sin(p[0] * f * 2.1))); b = mix(lo, hi, .52 + k * n[1] - .13 * n[2]); return mix(ve, b, .45 + .55 * smooth(0, w, a))
     return c
-MAR, MARL, MARD = veined('#8c7c74', '#dccebc', '#7c7484'), _t('#a09084', '#ece0cc'), _t('#5c5468', '#a89c9c')
+MAR, MARL, MARD = veined('#80706a', '#c8b89c', '#74687c'), _t('#908074', '#d8c8ac'), _t('#5c5468', '#a89c9c')
 BRZ, BRZL, BRZD = _t('#6c340c', '#e09c3c'), _t('#a05c14', '#fcd070'), _t('#3c1c10', '#94581c')
 VERD, VERDD = _t('#14504c', '#58b4a0'), _t('#0c3038', '#2c7470')
 WINE, WINEL, WINED = _t('#4c0a24', '#a4284c'), _t('#781838', '#d45070'), _t('#2c0618', '#661430')
 IVO, IVOD = _t('#b8a888', '#f8ecd4'), _t('#5c5048', '#a89878')
-GLD, GLDL, GLDD = '#d8840c', '#f8c040', '#a0560c'   # the thread, and whatever burns under the marble
+GLD, GLDL, GLDD = '#c87008', '#dc8c10', '#a0560c'   # the thread, and whatever burns under the marble
 INK = '#0c0a18'
 row = lambda y, *p, back=1.6: [(x, y, z) for x, z in p] + [(0, y, back)]
 def two2(a, sg, T, mt='m'):
