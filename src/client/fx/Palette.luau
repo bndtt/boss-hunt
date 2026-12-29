@@ -297,5 +297,11 @@ Palette.soul = {
 	Oathbane = { asset = "SoulNightrose", scale = 0.8, sway = true },
 	Vespera = { asset = "SoulNightrose", scale = 0.8, sway = true },
 	Evernight = { asset = "SoulNightcrown", scale = 0.72, sway = true },
+	Vyrax = { asset = "SoulSkyseed", scale = 0.8, sway = true },
+	Dawnbearer = { asset = "SoulSkyseed", scale = 0.8, sway = true },
+	Gyrath = { asset = "SoulSkyseed", scale = 0.8, sway = true },
+	Mercurial = { asset = "SoulSkyseed", scale = 0.8, sway = true },
+	Paragon = { asset = "SoulSkyseed", scale = 0.8, sway = true },
+	Axiom = { asset = "SoulFirstThought", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

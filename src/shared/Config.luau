@@ -285,6 +285,12 @@ local Config = {
 		{ id = "Oathbane", name = "Oathbane", hp = 4.5e92, absorb = 2.1e76, gold = 2.6e34 },
 		{ id = "Vespera", name = "Vespera", hp = 1.03e93, absorb = 8.9e76, gold = 3.3e34 },
 		{ id = "Evernight", name = "Evernight", hp = 2.8e93, absorb = 2.1e77, gold = 5e34 },
+		{ id = "Vyrax", name = "Vyrax", hp = 3.9e93, absorb = 2.2e77, gold = 6.5e34 },
+		{ id = "Dawnbearer", name = "Dawnbearer", hp = 1.06e94, absorb = 3.6e77, gold = 8.5e34 },
+		{ id = "Gyrath", name = "Gyrath", hp = 2.3e94, absorb = 5.8e77, gold = 1.1e35 },
+		{ id = "Mercurial", name = "Mercurial", hp = 4.3e94, absorb = 9.3e77, gold = 1.43e35 },
+		{ id = "Paragon", name = "Paragon", hp = 9.9e94, absorb = 3.9e78, gold = 1.86e35 },
+		{ id = "Axiom", name = "Axiom", hp = 2.7e95, absorb = 9.4e78, gold = 2.8e35 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -571,6 +577,12 @@ local Config = {
 			power = 8e75,
 			species = { "Stonewrath", "Umbra", "Dirge", "Oathbane", "Vespera" },
 			boss = "Evernight",
+		},
+		{
+			id = "Xenith",
+			power = 3.4e77,
+			species = { "Vyrax", "Dawnbearer", "Gyrath", "Mercurial", "Paragon" },
+			boss = "Axiom",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
