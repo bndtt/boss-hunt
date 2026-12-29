@@ -120,7 +120,7 @@ def feather(p0, d, L, w, f, cols, notch=0.0, r=.45): # a kite-shaped feather wit
         for (x0, y0), (x1, y1) in zip(O, O[1:]):
             for z in (1, -1): F[0 if sg * z > 0 else 1].append(facing([p0 + d * y0 * L + f * z * w * .13 * (1 - y0 * .8), p0 + d * y0 * L + s * sg * x0 * w * .5, p0 + d * y1 * L + s * sg * x1 * w * .5] + ([p0 + d * y1 * L + f * z * w * .13 * (1 - y1 * .8)] if y1 < 1 else []), f * z))
     return [_shape(F[0], cols[0]), _shape(F[1], cols[1])]
-for i in range(9): a = math.radians(-76 + 19 * i); d = M @ Vector((math.sin(a), math.cos(a), 0)); tipc = lambda p, n, lo=rgb('#a8a0b4'), hi=rgb('#fbf6ee'), c=W(0, 2): mix(mix(lo, hi, .55 + .4 * n[1] - .2 * n[2]), rgb('#6c34c0'), smooth(4.9, 6.4, (Vector(p) - c).length)); [t.add('fan', s) for s in feather(W(math.sin(a) * .6, 1.9 + math.cos(a) * .6, .1 * (i % 2)), d, 5.4 + .9 * math.cos(a), 2.1, M @ Vector((0, 0, -1)), (tipc, tipc))]
+for i in range(9): a = math.radians(-76 + 19 * i); d = M @ Vector((math.sin(a), math.cos(a), 0)); tipc = lambda p, n, lo=rgb('#847c98'), hi=rgb('#d8cec8'), c=W(0, 2): mix(mix(lo, hi, .55 + .4 * n[1] - .2 * n[2]), rgb('#6c34c0'), smooth(4.9, 6.4, (Vector(p) - c).length)); [t.add('fan', s) for s in feather(W(math.sin(a) * .6, 1.9 + math.cos(a) * .6, .1 * (i % 2)), d, 5.4 + .9 * math.cos(a), 2.1, M @ Vector((0, 0, -1)), (tipc, tipc))]
 t.add('fan', lathe([(.02, 0), (1.3, 0), (1.05, .35), (.02, .5)], GILT, 10, tuple(W(0, 2.2, -.15)), M @ rot(-90, 0, 0), 30)); t.add('fan', ball(tuple(W(0, 2.2, -.6)), .42, SFL, None, 1), 'g'); t.add('fan', gust([W(-6.4, 4.4, -.7), W(-3.5, 9.4, -.9), W(1.5, 10.6, -.9), W(6.2, 8.2, -.7)], .5, '#2c9c94', 12, (0, 0, -1)), 'g')
 # legs: one drawn up, both on clogs with a single tooth
 for q, sg in ((1, 'R'), (-1, 'L')):
