@@ -21,7 +21,7 @@ return {
 		"farpeak", "farcrag", "fartower", "palace", "cliffR", "cliffS",
 	},
 	stairs = "stairs",
-	behind = { seg = "palace", back = 270, up = -1, scale = 1.6 },
+	behind = { seg = "palace", back = 270, up = -1, scale = 1.85 },
 	gate = { asset = "PerilsGate", lit = rgb(255, 170, 70) },
 	mood = { sky = "paper", ambient = rgb(150, 154, 166), outdoor = rgb(142, 148, 162), air = rgb(150, 166, 190), decay = rgb(214, 222, 232), haze = 2.6, density = 0.27, clock = 9.4, brightness = 1.15 },
 }

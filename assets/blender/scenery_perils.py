@@ -13,7 +13,7 @@ def seg(n): S.seg(n, (0, 0, 0)); return n
 def A_(nm, *things, a=S): one_(a, nm, *[t for t in things if t])
 Q = lambda s: random.Random(s)
 def snowy(base, at=.6): return lambda p, n: SNOW(p, n) if n[1] > at else base(p, n)
-RK, RKD, RKL = _t('#1c2a48', '#5c7494'), _t('#141d36', '#405878'), _t('#34486c', '#7c94b0')          # ink-blue rock
+RK, RKD, RKL = _t('#16244a', '#486088'), _t('#101a38', '#34496e'), _t('#24386a', '#5c769c')          # ink-blue rock
 STN, STND, STNL = _t('#34425c', '#7488a0'), _t('#222d46', '#52667f'), _t('#54667f', '#98a9bb')       # worked stone, cold and grey-blue
 ICE, ICED, ICEL = _t('#2c6484', '#7cb8cc'), _t('#1c4464', '#4c8ca8'), _t('#64a4bc', '#b8dce4')
 PIN, PINL = _t('#0c2c2c', '#2c6458'), _t('#164440', '#408070')
@@ -162,7 +162,7 @@ for nm, sd in (('cliffR', 3), ('cliffS', 11)):
     # the beam with the bells: it runs on into the next piece and the next, as far as the road goes
     ZB = -6.4; A_(nm, box((0, 14.2, ZB), (53.2, .9, 1.0), LAC), box((0, 15.0, ZB), (53.2, .5, 1.5), BLK), box((0, 15.4, ZB), (53.2, .35, 1.4), SNOW), [box((x, 6.8, ZB), (1.0, 14.2, 1.0), LAC) for x in (-13.3, 13.3)], [box((x, .7, ZB), (2.2, 1.8, 2.2), STN) for x in (-13.3, 13.3)], [box((x, 14.2, ZB), (1.5, 1.3, 1.5), BRZL) for x in (-13.3, 13.3)], [lbell((x, 13.0, ZB), r, h_) for x, r, h_ in [(-13.3 + 26.6 * j + dx, *((1.75, 5.0) if k_ == 0 else (1.4, 4.0) if k_ == 1 else (1.1, 3.1))) for j in (0, 1) for dx, k_ in ((-9.6, 1), (-5.2, 0), (5.2, 0), (9.6, 1))] if abs(x) < 26])
     A_(nm, *([beast((0, 9.8, -1.6), rot(4, 0, 0), 1.75, False, AMB, 1, OLD, 3, False), icicles([(-1.6, 8.0, -6.2), (0, 7.8, -6.8), (1.4, 8.0, -6.3)], 3, (2.2, 5.0), .42)] if R_ else [brazier((0, -.2, -5.8), 1.6, 5)]))
-    A_(nm, peak(-15 if R_ else 9, 15, 34, 48 if R_ else 58, sd, line=.42), peak(13 if R_ else -17, 17, 30, 60 if R_ else 42, sd + 4, line=.5, col=(RKL, RK)), flakes(16, (-26, 26), (18, 58), (-14, 8), .42, sd))
+    A_(nm, peak(-15 if R_ else 9, 15, 36, 34 if R_ else 42, sd, line=.56), peak(13 if R_ else -17, 17, 32, 43 if R_ else 31, sd + 4, line=.62, col=(RKL, RK)), flakes(16, (-26, 26), (18, 58), (-14, 8), .42, sd))
 nm = seg('ledgeR'); A_(nm, box((0, 2.0, .5), (26.6, 5.2, 1.8), OLD), box((0, 4.8, .3), (26.8, .7, 2.6), BRZ), box((0, 5.35, .4), (26.7, .5, 2.2), SNOW), box((0, .2, -.5), (26.7, 1.0, .9), STND), [flange([(x, .8, -.4), (x, 4.4, -.4)], (0, 0, -1), .6, 3, .22, BRZL) for x in (-8.87, 0, 8.87)], scrolls(lambda x, y: (x, 2.6 + y, -.42), (0, 0, -1), [(-11.1 + 4.43 * i, 0, 1.2, -math.pi / 2, 1 if i % 2 else -1) for i in range(6)], .22, BRZL, .24, 7), drift((-6.4, 5.4, .3), 4.0, 2.4, 1.0, 3), drift((7.0, 5.4, .4), 5.0, 2.3, .8, 7), icicles([(x, 4.5, -1.0) for x in (-10.4, -7.4, -4.2, 2.4, 5.4, 11.6)], 3, (.7, 1.7), .17))
 nm = seg('lampR'); A_(nm, box((0, .6, 0), (3.0, 1.4, 3.0), STND), pillar((0, 1.2, 0), (0, 1, 0), 5.0, .7, 7, LAC, OLD, BRZL)[:3], brazier((0, 5.6, 0), .95, 4), scrolls(lambda x, y: (x, 8.2 + y, -1.92), (0, 0, -1), [(q * .62, 0, .44, -math.pi / 2, q) for q in (1, -1)], .09, BRZL, .1, 7))
 def rail(x, tilt):
@@ -170,8 +170,8 @@ def rail(x, tilt):
 region_kit.stairs(S, ('#0e3c3c', '#2c7c70'), ('#6c4414', '#b08030'), ('#44546c', '#7c90a8'), rail)
 
 # ---- far off, in the colours of the snow-light
-nm = seg('farpeak'); FR, FRD = _t('#34486c', '#748cac'), _t('#283a5c', '#5c7494'); A_(nm, peak(0, 0, 31, 76, 2, -6, .5, (FR, FRD), 8, .06), peak(-9, -6, 17, 52, 5, -6, .55, (FRD, FR), 7), flakes(16, (-18, 18), (30, 88), (-14, 4), .5, 3))
-nm = seg('farcrag'); A_(nm, peak(0, 0, 24, 60, 7, -6, .52, (FRD, FR), 7, -.10), peak(8, -4, 16, 44, 9, -6, .5, (FR, FRD), 7), flakes(12, (-14, 14), (26, 74), (-12, 4), .5, 5))
+nm = seg('farpeak'); FR, FRD = _t('#2c4270', '#6480a8'), _t('#22345c', '#4c668e'); A_(nm, peak(0, 0, 31, 70, 2, -6, .60, (FR, FRD), 8, .06), peak(-9, -6, 17, 44, 5, -6, .62, (FRD, FR), 7), flakes(16, (-18, 18), (30, 88), (-14, 4), .5, 3))
+nm = seg('farcrag'); A_(nm, peak(0, 0, 24, 54, 7, -6, .62, (FRD, FR), 7, -.10), peak(8, -4, 16, 36, 9, -6, .6, (FR, FRD), 7), flakes(12, (-14, 14), (26, 74), (-12, 4), .5, 5))
 nm = seg('fartower'); y = -4; A_(nm, box((0, 1, 0), (18, 12, 18), FRD))
 for i, (w, h) in enumerate(((14, 13), (12, 12), (10, 11), (8, 10), (6, 9))): y0 = 7 + sum(((13, 12, 11, 10, 9)[:i])); A_(nm, box((0, y0 + h * .4, 0), (w * .72, h * .9, w * .72), _t('#6c3c4c', '#a8707c')), [(box((0, y0 + h * .42, 0), s_, '#a85c14'), 'm') for s_ in ((w * .30, h * .40, w * .76), (w * .76, h * .40, w * .30))], eaves((0, y0 + h * .82, 0), w * 1.5, w * 1.5, h * .30, h * .16, None, 0, .7, i + 2, _t('#34405c', '#60708c'), _t('#4c5c78', '#7c8ca4'), _t('#6c3c4c', '#a8707c'), .3, _t('#8c7450', '#c4ac7c'), 2, False, False, False))
 A_(nm, lathe([(.9, 62), (.5, 66), (1.1, 68), (.02, 74)], _t('#8c7450', '#c4ac7c'), 6, (0, 0, 0)))
@@ -192,7 +192,7 @@ yt = hall(150, 26, -6, 116, 62, ((104, 54, 26), (78, 42, 20), (52, 30, 17)), 9)
 # the great bell in its tower: it was to ring if the lock ever broke. It hangs still. Nobody was left to pull it
 BX, BZ_ = -112, 20; T(box((BX, 2, BZ_), (74, 16, 62), STN), box((BX, 10.4, BZ_), (76, 1.2, 64), SNOW), box((BX, 14, BZ_), (60, 8, 48), STNL), box((BX, 18.4, BZ_), (61.4, 1.0, 49.4), SNOW), [tube([(BX + a * 23, 17, BZ_ + c * 17), (BX + a * 22, 82, BZ_ + c * 16)], [2.8, 2.4], LAC, 9, 1, 1, V3) for a in (1, -1) for c in (1, -1)], [lathe([(3.8, 0), (3.6, 4), (2.9, 5)], OLD, 9, (BX + a * 23, 18, BZ_ + c * 17), None, 30) for a in (1, -1) for c in (1, -1)], [box((BX, y, BZ_ - 16), (52, 2.6, 3.0), BLK) for y in (76, 82)], box((BX, 80, BZ_), (50, 3, 36), LACD), bell((BX, 73, BZ_), 15.5, 40, rot(0, -14, 0), OLD, BRZL, BRZD, 2, 18), eaves((BX, 83, BZ_), 74, 58, 18, 6.4, None, 14, .6, 5, BLK, BLKL, LAC, .4, BRZL, 8), box((BX, 101, BZ_), (26, 12, 20), OLD), eaves((BX, 107, BZ_), 44, 36, 15, 5, None, 8, .6, 7, BLK, BLKL, LAC, .36, BRZL, 6))
 T([ding((x, -4, z), 6.4, 10, True, False, i, True, OLD, 12) for i, (x, z) in enumerate(((92, -50), (208, -50)))], [beast((x, 26, 6), rot(4, dx, 0), 7.0, True, AMB, True, OLD) for x, dx in ((36, 10),)], box((36, 6, 14), (52, 34, 14), OLD), eaves((36, 40, 14), 62, 26, 11, 4, None, 10, .6, 9, BLK, BLKL, LAC, .6)) # the wall between them, and the face that keeps it
-T([peak(x, z, w, h, i + 3, -8, .44, (RK, RKD) if i % 2 else (RKL, RK), 9, l_) for i, (x, z, w, h, l_) in enumerate(((-30, 60, 90, 150, .05), (74, 74, 100, 190, -.05), (232, 66, 110, 170, .04), (-176, 52, 90, 128, 0), (160, 92, 130, 230, .03), (-96, 84, 120, 176, .02)))]); T([pine((x, -4, z), h, 1.3, i + 2, 7, .28) for i, (x, z, h) in enumerate(((4, -14, 44), (62, -22, 36), (-60, -26, 40), (-160, -10, 46), (238, -18, 48), (222, -40, 30)))]); one_(S, nm, GN, mt='g')
+T([peak(x, z, w, h, i + 3, -8, .56, (RK, RKD) if i % 2 else (RKL, RK), 9, l_) for i, (x, z, w, h, l_) in enumerate(((-30, 60, 90, 150, .05), (74, 74, 100, 190, -.05), (232, 66, 110, 170, .04), (-176, 52, 90, 128, 0), (160, 92, 130, 230, .03), (-96, 84, 120, 176, .02)))]); T([pine((x, -4, z), h, 1.3, i + 2, 7, .28) for i, (x, z, h) in enumerate(((4, -14, 44), (62, -22, 36), (-60, -26, 40), (-160, -10, 46), (238, -18, 48), (222, -40, 30)))]); one_(S, nm, GN, mt='g')
 
 # ---- the gate: two towers cast like vessels, a door of red lacquer, and over it the mask that is there to be afraid of
 g = Asset('PerilsGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t: A_('frame', *t, a=g)
