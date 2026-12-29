@@ -141,7 +141,7 @@ Only when Artemis asks for more. Not discussed with Artemis; change or drop them
   - filled a farm with them, large ones side by side, flying ones among them;
   - measured the frame rate, least of all on a phone or with several players; or seen them on a phone screen at all;
   - simulated their first numbers. Health, soul power and gold only follow fixed steps from the region before.
-- **Close to the triangle limit of 255,000 for a whole region:** 29, 31, 32, 33, 35 and 37. Should a phone struggle, start there: fewer far pieces, lighter cliffs. The lightest are the Foldaway Isles (22) and the Mirror Flats (27); The Marble Run has about 197,000. Heaven, which is open, has 209,000.
+- **Close to the triangle limit of 255,000 for a whole region:** 29, 31, 32, 33, 35 and 37. Should a phone struggle, start there: fewer far pieces, lighter cliffs. The lightest are the Foldaway Isles (22) and the Mirror Flats (27); The Marble Run has about 197,000, Ragnarok 202,000. Heaven, which is open, has 209,000.
 - The darker stairs of regions 11 and 12, changed after their photos, were only seen in Blender.
 - The new world bosses being hit, falling, and living on a farm. The shared souls of the ten new creatures. The four new weapons in the hand while walking. Bubbles and light rays with a player standing in Underwater.
 - A full trident scene right after buying it: its water model loads late, and until then the short scene plays.

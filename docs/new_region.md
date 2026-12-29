@@ -222,6 +222,10 @@ Power lock: x43 the region before. Number names go up to Sptg (1e114, `ui/Format
 - **Hooves and feet belong in the same material as the rest of the shin** (`m`): `legs()` finds the foot from the shin's first mesh, and with a hoof of its own material the creature skates.
 - **Many legs can only be counted when they fan out:** each pair further to the side than the one before it, and one pair in the air (Eightstorm). A pair that never comes down is left out of the list for `legs()`.
 - **A dark creature against a dark sky** lives from its tips: fur dark at the root and nearly white at the tip, a pale ruff round the face, one light of its own in the mouth. Fur near a fire gets an orange tone; that looks like light and costs nothing.
+- **A black-teal night:** `"paper"` with `air` (6, 33, 44), `decay` (60, 130, 120), haze 2.9, density 0.3, `clock` 17.6, brightness 1.6, `ambient` (150, 156, 166): nearly black on one side, grey-green on the other. An orange `decay` paints half the sky brown and the other half blood red, at any hour; an ember glow has to come from things that burn.
+- **Northern lights** (`aurora()` in `scenery_ragna.py`): curtains on the pieces `big`, 62 to 74 above the ground, ten along the road are enough. Lower edge dark, then green, blue, and at the top the colour of the sky; at 100 and more nobody sees them.
+- **What burns behind the arena belongs beside the boss, not behind him:** the tree's fire was a crown on the wolf's head until the whole tree moved 76 to the side inside its own model.
+- **Of a glowing mane only every third lock glows,** the others wear the same colours without light; a coat of `#4c5a74` to `#a4b0c0` is a light grey horse in Studio, `#8490a4` to `#e8eef0` a white one.
 - **The skyline without Studio:** `region_build.sh <Id> <theme> 14,56,66` draws the region with a sky of that colour and lets far things fade into it, like the haze.
 - `cat > file` without anything behind it waits for ever in a command: the whole command hangs and nothing after it is written.
 
