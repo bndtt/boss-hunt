@@ -200,7 +200,7 @@ def crown(at, r, green=WOODG, seed=1, n=60, leaf=.8, rough=.3, sub=2, keep=None,
     s.bm.normal_update(); s.color = lambda p, n: mix(lo, hi, .44 + .34 * n[1] + .16 * (p[1] - at.y) / r[1] - .1 * n[2] + .35 * noise.noise(Vector(p) * f * 1.6)); return [s] + ([leaves(s, n, leaf, green, seed, 0, (15, 50), .42, keep)] if n else [])
 def water(P, w, seed=1, cols=None, th=.12, n=10, wide=(1, 0, 0)):
     """A stream that falls along P, w wide on the way: a pale sheet with brighter strands in it, seen from both sides. For material 'm'."""
-    q = random.Random(seed); C = catmull(P, n); W = [lerp_list(w, i / n) for i in range(n + 1)]; wd = Vector(wide).normalized(); fw = wd.cross(UP) * -1; fw = fw if fw.z <= 0 else -fw; cols = cols or (_t('#7cc4d0', '#d4f4f4'), _t('#c4ecec', '#f8fffc')); o = []
+    q = random.Random(seed); C = catmull(P, n); W = [lerp_list(w, i / n) for i in range(n + 1)]; wd = Vector(wide).normalized(); fw = wd.cross(UP) * -1; fw = fw if fw.z <= 0 else -fw; cols = cols or (_t('#4898b0', '#98d0dc'), _t('#78b8c8', '#c8e8ec')); o = []
     for k, (x0, x1, z) in enumerate(((-.5, .5, 0), (-.34, -.2, .08), (-.02, .1, .1), (.24, .32, .07))):
         F = []
         for i in range(n):
