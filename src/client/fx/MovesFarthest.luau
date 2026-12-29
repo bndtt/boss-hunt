@@ -2021,7 +2021,7 @@ return function(kit: any): { [string]: Move }
 			return bob, 0
 		end,
 		Aurumbra = function(t, w, p, g)
-			-- counts her eggs. Then she remembers that you are there, lifts her head, and the light behind her wings goes out
+			-- counts her eggs. Then she remembers that you are there, draws herself up, and looks down at you along her nose
 			local calm, s = 1 - w, w * sin(g)
 			local bob = legs("Aurumbra", PAIRS, w, g, p)
 			local round = t * 0.042 % 1
@@ -2029,9 +2029,9 @@ return function(kit: any): { [string]: Move }
 			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.8)
 			p.body = T(0, breath * 0.2 + rear * 0.6, 0) * A(rear * 1.5 + breath * 0.4 + w * sin(g * 2) * 0.9, s * 1.5, s * 1.4)
 			p.chest = A(breath * 0.9 + rear * 2.5 - count * 1.5, -s * 1.5, 0)
-			p.neckA = A(late * 1.2 + rear * 5 - count * 4 - w * 2, sin(t * 0.32) * 4 * calm * (1 - rear) + count * sin(t * 0.9) * 3 - s * 2, 0)
-			p.neckB = A(late * 1.4 + rear * 4 - count * 3 + w * sin(g * 2 - 0.6) * 1.5, sin(t * 0.32 - 0.4) * 5 * calm * (1 - rear) + count * sin(t * 0.9 - 0.4) * 5 - s * 2, 0)
-			p.head = A(late * 1.2 - rear * 5 - count * 5 + w * 2, sin(t * 0.32 - 0.8) * 6 * calm * (1 - rear) + count * sin(t * 0.9 - 0.8) * 7 - s * 2, count * sin(t * 0.9 - 1.2) * 4 + sin(t * 0.45) * 2 * calm)
+			p.neckA = A(late * 1.2 + rear * 4 - count * 4 - w * 2, sin(t * 0.32) * 4 * calm * (1 - rear) + count * sin(t * 0.9) * 3 - s * 2, 0)
+			p.neckB = A(late * 1.4 + rear * 2 - count * 3 + w * sin(g * 2 - 0.6) * 1.5, sin(t * 0.32 - 0.4) * 5 * calm * (1 - rear) + count * sin(t * 0.9 - 0.4) * 5 - s * 2, 0)
+			p.head = A(late * 1.2 - rear * 11 - count * 5 + w * 2, sin(t * 0.32 - 0.8) * 6 * calm * (1 - rear) + count * sin(t * 0.9 - 0.8) * 7 - s * 2, count * sin(t * 0.9 - 1.2) * 4 + sin(t * 0.45) * 2 * calm)
 			p.jaw = A(6 - math.max(0, late) * 4 - rear * 9 - rear * sin(t * 8) * 0.8 + count * 4 - w * 3, 0, 0)
 			local spread, air = rear * 8 + late * 1.8 - count * 3, sin(t * 0.8 - 1.5) * 2 + w * sin(g * 2 - 0.9) * 2.5
 			p.wingR, p.wingL = A(late * 1.2, rear * 7 - 2 + air, spread * 0.6 + w * 2), A(late * 1.2, -rear * 7 + 2 - air, -spread * 0.6 - w * 2)

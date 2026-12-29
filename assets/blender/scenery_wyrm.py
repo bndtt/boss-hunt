@@ -15,9 +15,9 @@ def seg(n): S.seg(n, (0, 0, 0)); return n
 def A_(nm, *T, mt='m', a=S): [a.add(nm, s, q) for s, q in flat(T, mt)]
 G_ = lambda nm, *t: A_(nm, *t, mt='g')
 # slate in the shade, bronze grass on top, old bone, gold; verdigris, wine and blue for what people left here
-RK, RKL, RKD = _t('#2c3054', '#947c80'), _t('#3c4064', '#b89884'), _t('#1c2040', '#5c546c'); GR, GRL, GRD = _t('#6c4410', '#d89c28'), _t('#8c6418', '#f0c04c'), _t('#443010', '#a87420'); BN, BNL, BND = _t('#5c4854', '#dcac6c'), _t('#745c5c', '#f0c888'), _t('#3c3448', '#a47c54')
+RK, RKL, RKD = _t('#2c3054', '#947c80'), _t('#3c4064', '#b89884'), _t('#1c2040', '#5c546c'); GR, GRL, GRD = _t('#6c4410', '#d89c28'), _t('#8c6418', '#f0c04c'), _t('#443010', '#a87420'); BN, BNL, BND = _t('#544056', '#c89858'), _t('#6c5058', '#dcb070'), _t('#383048', '#94683e')
 VER, VERL, VERD = _t('#0c3c48', '#388c90'), _t('#1c5c60', '#70c0b0'), _t('#082430', '#1c5464'); WIN, WINL = _t('#480c24', '#a8283c'), _t('#6c1c2c', '#d0543c'); BLU, BLUL = _t('#0c2c54', '#2c68a4'), _t('#1c4878', '#5c98c8'); STN, STNL, STND = _t('#4c4c5c', '#a09c9c'), _t('#645f68', '#c0b8ac'), _t('#30323f', '#70707c')
-CLD, CLDB = _t('#b87c58', '#f8d498'), _t('#74587c', '#b87c70'); LMP, LMPL, MELT = '#c05c08', '#d88014', '#cc7408'; TT = lambda f: (lambda p, n, u: f(p, n)); PIT = _t('#14121c', '#2c2834')
+CLD, CLDB = _t('#b07450', '#eec07c'), _t('#74587c', '#b87c70'); LMP, LMPL, MELT = '#c05c08', '#d88014', '#b8780c'; TT = lambda f: (lambda p, n, u: f(p, n)); PIT = _t('#14121c', '#2c2834')
 GT = [P3('#4c3814', '#a07c24', '#e0bc58'), P3('#5c4818', '#b89030', '#f0d47c'), P3('#342c14', '#7c6020', '#b89438')]
 def crag(c, size, seed=0, n=15, m=None, top=GR, side=RK, k=.6): return rock(c, size, lambda p, nn: top(p, nn) if nn[1] > k else side(p, nn), seed, n, m)
 def cloud(parts, tris=220, voxel=1.0): # every ball grows a few smaller ones on top of it, or it is dough
@@ -148,7 +148,7 @@ A_(nm, heap((-1, .2, .4), 9.6, 7.2, 6.0, 5), heap((6.4, 0, -.6), 5.6, 3.6, 4.6, 
 for nm, sd in (('cliffR', 3), ('cliffS', 11)):
     seg(nm); q = random.Random(sd); A_(nm, [crag((x, 2.6 + dy, 1.5 + dz), (w, h, 13), sd + i, 15, rot(0, q.uniform(-14, 14), 0), (GR, GRD)[i % 2], c) for i, (x, dy, dz, w, h, c) in enumerate(((-18.6, 0, 0, 21, 12, RK), (0, -1, -1.4, 20, 10, RKD), (18, .3, .4, 20, 12.6, RK)))])
     for i, x in enumerate((-13.3, 13.3)):
-        V_ = vertebra((x, 13.4, 3.4), 26.2, 7.4, rot(0, 0, 0), (BN, BND)[(i + sd) % 2], 9, 22 + 3 * ((i + sd) % 3), 0, .22); A_(nm, V_); G_(nm, gilt(V_[0], 5, 3.0, .62, sd + i, 4, lambda p, n: n.z < -.2 or (n.y > .5 and p.z < 4)), gilt(V_[1], 1, 3.6, .55, sd + i, 4, lambda p, n: n.z < -.3))
+        V_ = vertebra((x, 13.4, 3.4), 26.2, 7.4, rot(0, 0, 0), (BN, BND)[(i + sd) % 2], 9, 22 + 3 * ((i + sd) % 3), 0, .22); A_(nm, V_); G_(nm, gilt(V_[0], 5, 3.0, .46, sd + i, 4, lambda p, n: n.z < -.2 or (n.y > .5 and p.z < 4)), gilt(V_[1], 1, 3.6, .42, sd + i, 4, lambda p, n: n.z < -.3))
         A_(nm, spike((x - 6, 18.4, -1.6), (-.3, .9, -1), 6.4, 1.5, BNL, 5)); broken = nm == 'cliffS' and i == 1
         P = [(x + 2, 14, -.6), (x + 3, 30, 5.6), (x + 2, 45, 3.0), (x, 54, -8.0), (x - 2, 53.6, -20.0)]; RL = Limb(P, [2.6, 2.5, 2.2, 1.7, .3], (1, 0, 0), .8, 7); top = .56 if broken else 1; A_(nm, skin_(RL, 0, top, 8 if not broken else 5, (BNL, BN)[i], 7))
         if broken: p, t = RL.pos(top), RL.frame(top)[0]; A_(nm, spike(p - t * .6, t + Vector((.2, 0, 0)), 5.4, 1.9, BNL, 5), lathe([(2.4, -.9), (2.8, -.6), (2.8, .6), (2.4, .9)], GLDL, 8, tuple(RL.pos(top - .04)), turn_to(t), 30), pennon(tuple(RL.pos(top - .08)), (.9, -.3, -.3), 15, 3.6, WIN, WINL, 4))
@@ -176,11 +176,11 @@ nm = seg('fartower'); A_(nm, loft([[Vector((math.cos(a) * r * k, y, math.sin(a) 
 nm = seg('firstskull'); T = lambda *t, mt='m': A_(nm, *t, mt=mt); SM, SA, SK = rot(-7, 10, 0), Vector((0, 66, -6)), 13.0; f_ = lambda s: moved(s, SM, SA, SK)
 def SH_(*t, mt='m'): [T((f_(x), q)) for s, q in flat(t, mt) for x in (s, mirror(s))]
 SX_ = lambda *t, mt='m': [T((f_(s), q)) for s, q in flat(t, mt)]
-OB, OBL, OBD = _t('#64505c', '#e0b070'), _t('#7c6460', '#f4cc8c'), _t('#40384c', '#a88058')
+OB, OBL, OBD = _t('#5c4858', '#cc9854'), _t('#745858', '#e0b468'), _t('#40384c', '#a88058')
 HR = [[(0, .9, -6.6), (.7, .8, -6.5), (1.15, .2, -6.3), (.95, -.5, -6.2), (0, -.4, -6.2)], [(0, 1.7, -5.5), (1.1, 1.5, -5.4), (1.75, .5, -5.2), (1.55, -.7, -5.0), (0, -.4, -5.0)], [(0, 1.9, -4.1), (1.2, 1.8, -4.0), (2.05, .7, -3.8), (1.95, -.8, -3.6), (0, -.4, -3.6)], [(0, 2.7, -2.7), (1.6, 2.6, -2.6), (2.7, .9, -2.2), (2.55, -.9, -2.0), (0, -.4, -2.0)], [(0, 3.6, -1.2), (2.1, 3.4, -1.1), (3.7, 1.3, -.6), (3.2, -1.0, -.5), (0, -.5, -.7)], [(0, 3.9, .5), (2.3, 3.5, .5), (3.9, 1.3, .8), (3.0, -1.3, .8), (0, -.8, .5)], [(0, 3.2, 2.2), (1.7, 2.7, 2.2), (2.6, .6, 2.2), (2.0, -1.2, 2.2), (0, -1.2, 2.2)]]
 SKL = carved(HR, [OB, OBL, OBD], lambda i, j: 1 if j == 0 else 2 if j == 3 else 0, 18); SX_(SKL); SX_(veins(SKL, 34, 5, .6, .09, MELT, 4, lambda p, n: n.y > -.3 and p.z < 1, .03), mt='g')
 m = rot(0, -36, 0) @ rot(0, 0, 16) @ rot(-6, 0, 0); E0 = Vector((2.28, 1.55, -2.95)); EO = lambda k: [(-1.2 * k, -.35 * k), (-.4 * k, -.95 * k), (.8 * k, -.8 * k), (1.35 * k, .1 * k), (.7 * k, .85 * k), (-.5 * k, .65 * k)]
-SH_(plate(EO(1.0), .7, PIT, m, tuple(E0))); SH_(plate(EO(.42), .3, HOTD, m, tuple(E0 + m @ Vector((.1, -.05, -.3)))), plate(EO(.24), .3, LMPL, m, tuple(E0 + m @ Vector((.1, -.05, -.42)))), mt='g'); SH_(plate([(-.24, -.5), (.2, -.62), (.34, .1), (.05, .6), (-.26, .2)], .5, PIT, rot(0, -34, 0) @ rot(0, 0, -20), (.92, .72, -6.25)))
+SH_(plate(EO(1.0), .7, PIT, m, tuple(E0))); SH_(plate(EO(.42), .3, LMP, m, tuple(E0 + m @ Vector((.1, -.05, -.3)))), plate(EO(.24), .3, LMPL, m, tuple(E0 + m @ Vector((.1, -.05, -.42)))), mt='g'); SH_(plate([(-.24, -.5), (.2, -.62), (.34, .1), (.05, .6), (-.26, .2)], .5, PIT, rot(0, -34, 0) @ rot(0, 0, -20), (.92, .72, -6.25)))
 SH_(tube([(.8, 1.9, -5.2), (1.7, 2.7, -3.6), (2.9, 3.0, -2.0), (4.2, 3.4, -.2)], [.1, .5, .62, .1], OBL, 6, 7, .8, (0, 1, 0), 22), tube([(1.7, .2, -4.4), (2.8, -.1, -2.8), (3.8, .3, -1.0), (3.6, .8, .6)], [.1, .4, .46, .2], OBL, 6, 6, .8, (0, 1, 0), 22))
 for x, z, L, r_ in ((.5, -6.4, 1.0, .2), (1.15, -5.9, 2.4, .36), (1.5, -5.0, 1.1, .26), (1.75, -4.2, 1.4, .28), (1.95, -3.4, 1.0, .26), (2.3, -2.6, 1.2, .26)): SH_(fang((x, -.45, z), (.05, -1, -.05), L, r_, OBL, (0, 0, .4), 5, 4))
 for P, r0 in (([(1.5, 3.4, .4), (3.2, 5.6, 2.2), (5.6, 7.6, 2.2), (6.4, 10.4, .4)], .95), ([(2.8, 2.9, .8), (5.6, 4.0, 2.4), (8.6, 4.6, 2.0), (10.4, 7.0, .2)], .92), ([(3.3, 1.2, 1.0), (6.0, 1.4, 2.4), (8.4, 1.2, 1.8), (10.0, 2.8, -.2)], .78)): SH_(*horn(P, r0, OBD, OBL, 11, 8, 6, .56, OB)[0])

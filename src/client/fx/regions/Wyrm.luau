@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "firstskull", back = 270, up = -1, scale = 1.6 },
 	gate = { asset = "WyrmGate", lit = rgb(255, 190, 90) },
-	mood = { sky = "day", ambient = rgb(168, 154, 140), outdoor = rgb(156, 146, 138), air = rgb(255, 200, 142), decay = rgb(255, 172, 92), haze = 2.08, density = 0.24, clock = 15.6, brightness = 1.7 },
+	mood = { sky = "day", ambient = rgb(184, 152, 122), outdoor = rgb(172, 142, 118), air = rgb(250, 150, 100), decay = rgb(255, 190, 100), haze = 2.32, density = 0.28, clock = 17.3, brightness = 1.9 },
 }
