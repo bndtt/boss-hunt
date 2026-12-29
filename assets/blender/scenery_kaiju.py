@@ -16,7 +16,8 @@ def A_(nm, *things, mt='m', a=S):
         else: a.add(nm, t, mt)
 G_ = lambda nm, *t: A_(nm, *t, mt='g')
 WALL = [_t('#1a2438', '#3c5270'), _t('#241f36', '#514a6e'), _t('#142c30', '#385f66'), _t('#302226', '#634a4a'), _t('#252c37', '#586674')]; ROOF = _t('#141a24', '#3c4858')
-WARM, COOL = '#ac560a', '#1c6478'; RED = '#d82818'; LITE = '#b8600a'
+WARM, COOL = '#c8680c', '#1c6478'; RED = '#d82818'; LITE = '#c86c0c'
+PANE = _t('#b46c18', '#f0a840', .2) # windows further off do not glow: neon in thousands burns out, and dimmer neon turns alarm red
 BRG, BRGD = _t('#6c1c14', '#c8503c'), _t('#4c1410', '#983424'); HAZ = _t('#9c6c08', '#e8b028'); WATC, WATL_, WATD = _t('#1c4c60', '#4c94a8', .2), _t('#4c8c9c', '#a4d0d8', .2), _t('#123444', '#2c6478', .2)
 
 # ---- how the city is built
@@ -39,7 +40,7 @@ def tower(at, w, d, h, wall=0, seed=1, n=None, fl=None, lit=.6, sides='fsS', m=I
             if nm_ in sides:
                 nn = max(1, round((n or max(2, round(w / (1.0 * k)))) * kk * (ln / w))); mm = max(1, round((fl or max(3, round(h / (1.15 * k)))) * (b - a))); g, c_ = facade(P, *(m @ Vector((nx, 0, nz))).xz, 0, 0, nn, mm, q, lit); G += g; C += c_
         R_.append(facing([W(sx * hw, yb, sz * hd) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))], m @ UP))
-    o = [(_shape(F, col), 'm'), (_shape(R_, ROOF), 'm')] + ([(_shape(G, WARM if k < 3 else '#7c3e08' if k < 5 else '#94490a'), 'g')] if G else []) + ([(_shape(C, COOL if k < 3 else '#18404e'), 'g')] if C else []); r_ = lv[-1][2] * min(w, d) / 2
+    o = [(_shape(F, col), 'm'), (_shape(R_, ROOF), 'm')] + ([(_shape(G, WARM), 'g') if k < 1.65 else (_shape(G, PANE), 'm')] if G else []) + ([(_shape(C, COOL), 'g') if k < 1.65 else (_shape(C, _t('#1c4c5c', '#3c8494')), 'm')] if C else []); r_ = lv[-1][2] * min(w, d) / 2
     if top == 'tank': o += [(lathe([(.4 * r_, 0), (.4 * r_, .8 * r_), (.02, 1.15 * r_)], _t('#4c3028', '#94684c'), 7, tuple(W(-r_ * .35, h + .2 * r_, 0)), m), 'm'), (box(tuple(W(r_ * .4, h + .22 * r_, .1 * r_)), (.7 * r_, .44 * r_, .8 * r_), ROOF, m), 'm')]
     if top == 'mast': o += [(tube([W(0, h, 0), W(0, h + r_ * 3.2, 0)], [.1 * k, .05 * k], STL, 4, 1), 'm'), (ball(tuple(W(0, h + r_ * 3.2, 0)), .2 * k, RED, None, 1), 'g')]
     if top == 'box': o.append((box(tuple(W(0, h + .25 * r_, 0)), (1.0 * r_, .5 * r_, 1.1 * r_), ROOF, m), 'm'))
@@ -51,7 +52,7 @@ def rain(n, x, y, z, seed, L=4.2, w=.055, lean=(.34, 0)): # drizzle: slanting th
         c = Vector((q.uniform(*x), q.uniform(*y), q.uniform(*z))); a = q.uniform(0, 3.14); s = Vector((math.cos(a), 0, math.sin(a))) * w; e = d * L * q.uniform(.7, 1.3); nr = s.cross(e)
         for t in (1, -1): F.append(facing([c - s, c + s, c + e], nr * t))
     return _shape(F, _t('#7c98ac', '#a8c0d0', .1))
-def beam_(p, d, L, r0=.2, r1=1.1, col='#34444e'): p, d = Vector(p), Vector(d).normalized(); return (tube([p, p + d * L], [r0, r1], col, 5, 1, 1, (.1, 0, 1)), 'g')
+def beam_(p, d, L, r0=.2, r1=1.1, col='#5c7488'): p, d = Vector(p), Vector(d).normalized(); return (tube([p, p + d * L], [r0, r1], col, 5, 1, 1, (.1, 0, 1)), 'g')
 def strip2(a, b, w, col_list, nr): # a flat bar seen from both sides
     a, b, nr = Vector(a), Vector(b), Vector(nr).normalized(); s = (b - a).normalized().cross(nr).normalized() * w; col_list += [facing([a - s, a + s, b + s, b - s], nr), facing([v - nr * .03 for v in (a - s, a + s, b + s, b - s)], -nr)]
 def car(at, ry, k=1.0, col=0, lit=False): # an empty car, 40 triangles
@@ -195,7 +196,7 @@ for i in range(NB):
         if i % 5 == 4: L_ += [facing([P(-1.02, .3, .8), P(1.02, .3, .8), P(1.02, .8, .8), P(-1.02, .8, .8)], nr)]
         elif nr.z < .5:
             for j in range(7): s = -1 + 2 * (j + .5) / 7; lit = q.random() < (.2 if crush else .62); (G if lit else D_).append(facing([P(s - .1, .2, .3), P(s + .1, .2, .3), P(s + .1, .8, .3), P(s - .1, .8, .3)], nr))
-A_(nm, _shape(F, _t('#1c3444', '#5c8c9c')), _shape(L_, _t('#4c6c78', '#a4c8cc')), _shape(D_, '#0c1420')); G_(nm, _shape(G, WARM))
+A_(nm, _shape(F, _t('#182c3a', '#4c7886')), _shape(L_, _t('#445f6a', '#8cb0b4')), _shape(D_, '#0c1420'), _shape(G, PANE))
 for i in range(4): # what held it: four furrows round the bend
     u = .585 + .044 * i; fr = BT.frame(u); r_ = BT.r(u) * .9; A_(nm, tube([BT.pos(u) + fr[1] * -r_ * 1.02 + fr[2] * r_ * .9, BT.pos(u + .012) + fr[1] * -r_ * .3 - fr[2] * 0 + fr[2] * r_ * 1.02, BT.pos(u + .02) + fr[1] * r_ * .6 + fr[2] * r_ * 1.02, BT.pos(u + .01) + fr[1] * r_ * 1.0 + fr[2] * r_ * .8], [.4, 2.0, 2.2, .3], '#0c1018', 5, 7, .6)); A_(nm, tube([BT.pos(u) + fr[1] * -r_ * 1.02 - fr[2] * r_ * .9, BT.pos(u + .012) + fr[1] * -r_ * .3 - fr[2] * r_ * 1.02, BT.pos(u + .02) + fr[1] * r_ * .6 - fr[2] * r_ * 1.02, BT.pos(u + .01) + fr[1] * r_ * 1.0 - fr[2] * r_ * .8], [.4, 2.0, 2.2, .3], '#0c1018', 5, 7, .6))
 E0 = BT.pos(1); ED = BT.frame(1)[0]; A_(nm, tube([E0, E0 + ED * 20 - UP * 5, E0 + ED * 30 - UP * 15], [2.2, 1.0, .3], STL, 6, 5)); G_(nm, ball(tuple(E0 + ED * 30 - UP * 15), 2.0, RED, None, 1)); A_(nm, [rock(tuple(E0 + Vector((x, y, z))), (s, s, s), CONCD, i + 4, 9) for i, (x, y, z, s) in enumerate(((-6, -30, 4, 7), (4, -52, 0, 9), (-14, -62, -4, 6)))]) # pieces still coming down
