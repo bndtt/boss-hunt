@@ -1450,7 +1450,7 @@ return function(kit: any): { [string]: Move }
 			return bob, 0
 		end,
 		Hundredhand = function(t, w, p, g)
-			-- six hands walk, two hold the gate, two would like to hold you, and two are only waiting for a reason
+			-- an engine that was built to keep a gate shut. The body stays level and only turns; the six arms do the walking, like a spider's
 			local calm = 1 - w
 			crawl("Hundredhand", SIX, w, g, p)
 			for i, item in SIX do
@@ -1460,9 +1460,10 @@ return function(kit: any): { [string]: Move }
 			local round = t * 0.055 % 1
 			local rage, search = hold(round, 0.56, 0.84, 7) * calm, hold(round, 0.08, 0.44, 6) * calm
 			local breath, late = sin(t * 1.0), sin(t * 1.0 - 0.8)
-			p.body = T(0, breath * 0.25 - rage * 0.8 + w * sin(g * 2) * 0.25, 0) * A(breath * 0.6 + rage * 3, w * sin(g) * 2, w * sin(g) * 1.4)
-			p.head = A(late * 2 + rage * 5 - search * 4, sin(t * 0.6) * 11 * calm * (1 - rage), search * sin(t * 0.9) * 9)
-			p.lookR, p.lookL = A(sin(t * 0.9) * 4 - search * 4, sin(t * 0.5) * 14, sin(t * 0.7) * 5), A(sin(t * 0.8 + 2) * 4 - search * 4, sin(t * 0.6 + 2) * 14, sin(t * 0.7 + 1) * 5)
+			local turn = math.clamp(sin(t * 0.55) * 2.4, -1, 1) -- the helmets turn, stop, and turn back
+			p.body = T(0, breath * 0.12 - rage * 0.9 + w * (1 - math.abs(sin(g))) * 0.3, 0) * A(rage * 2.5, sin(t * 0.4) * 5 * calm, 0)
+			p.head = A(rage * 5 - search * 3, turn * 15 * calm * (1 - rage) - w * sin(g) * 3, 0)
+			p.lookR, p.lookL = A(-search * 4, -turn * 17, 0), A(-search * 4, -turn * 17, 0)
 			p.gate = T(0, late * 0.25 + rage * 0.9, 0) * A(late * 1.2 - rage * 4 + w * sin(g * 2 - 0.6) * 1.2, 0, sin(t * 0.7) * 1.6 + w * sin(g - 0.5) * 2 + rage * sin(t * 8) * 0.8)
 			p.door = A(0, 12 + sin(t * 0.8) * 14 + rage * 10 + w * sin(g - 1) * 9, -sin(t * 0.7 - 0.6) * 2)
 			p.grabR, p.grabL = A(breath * 3 + rage * 9, search * 9 - rage * 6, late * 3), A(late * 3 + rage * 9, -search * 9 + rage * 6, -breath * 3)
@@ -1500,16 +1501,16 @@ return function(kit: any): { [string]: Move }
 			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.9)
 			local shake = strain * sin(t * 9) * 0.35
 			p.body = T(0, breath * 0.12, 0) * A(breath * 0.4 - w * (1.5 + sin(g * 2)), s * 2, s)
-			p.torso = T(0, breath * 0.35 + strain * 1.3, 0) * A(breath * 1.1 + strain * 4 - look * 2 - w * (2.5 + sin(g * 2) * 1.5), sin(t * 0.33) * 2.5 * calm + s * 3, shake - s * 1.2)
+			p.torso = T(0, breath * 0.35 + strain * 1.3, 0) * A(breath * 1.1 + strain * 4 - look * 2 - w * (2.5 + sin(g * 2) * 1.5), sin(t * 0.33) * 2.5 * calm + s * 5, shake - s * 1.6)
 			p.head = A(late * 1.4 + strain * 5 - look * 3 + w * 3, sin(t * 0.33 - 0.6) * 9 * calm * (1 - strain), sin(t * 0.41) * 3 * calm)
 			p.beard = A(late * 1.6 - strain * 7 - math.max(0, breath) * 1.5, 0, sin(t * 0.9) * 1.5)
 			p.armR = A(strain * 2 - breath * 0.7, 0, strain * 3 + breath * 0.6)
 			p.foreR = A(-strain * 2 - late * 0.6, 0, -strain * 2)
 			p.yoke = T(0, late * 0.3 + strain * 1.6, 0) * A(late * 0.7, 0, shake * 1.4 + sin(t * 0.5) * 0.8 + strain * 1.5 + s * 1.2)
-			p.armL = A(strain * 5 + breath * 0.7 + s * 6, 0, -strain * 4 - breath * 0.5)
-			p.foreL = A(strain * 7 + late + s * 5, look * 4, 0)
+			p.armL = A(strain * 5 + breath * 0.7 + s * 11, 0, -strain * 4 - breath * 0.5)
+			p.foreL = A(strain * 7 + late + s * 10, look * 4, 0)
 			p.chainL = T(0, math.abs(shake) * 0.8, 0) * A(0, sin(t * 0.7) * 1.5 + shake * 2, 0)
-			p.chainR = A(sin(t * 0.9) * 6 - strain * 4, 0, sin(t * 0.7) * 7 + s * 6)
+			p.chainR = A(sin(t * 0.9) * 6 - strain * 4, 0, sin(t * 0.7) * 7 + s * 11)
 			return 0, 0
 		end,
 	}

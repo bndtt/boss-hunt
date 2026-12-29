@@ -9,47 +9,42 @@ want = lambda n: 'try' not in sys.argv or n in sys.argv
 # ------------------------------------------------------------------ Hundredhand: jailer of the titan. One day it tore out the gate it was told to guard, and has carried it ever since
 if want('Hundredhand'):
     h = Asset('Hundredhand').seg('body', (0, 12, 1)).seg('head', (0, 12.6, -5.4), 'body').seg2('look', (5.4, 17.4, -1.6), 'body').seg('gate', (0, 21, 2.4), 'body').seg('door', (5.6, 31.0, 2.4), 'gate').seg2('grab', (4.2, 11.4, -4.6), 'body').seg2('claw', (9.8, 7.6, -8.4), 'grab').seg2('high', (4.4, 16.6, 3.4), 'body').seg2('fist', (10.8, 20.4, 5.4), 'high')
-    BLK, BLKL = _t('#1c1218', '#64505a'), _t('#2c1c20', '#7c6468'); TER, TERL, TERD = _t('#8c2c0c', '#ec7c3c'), _t('#b04818', '#ffa868'), _t('#5c1c0c', '#b0502c'); ICE, ICEL = '#1498b4', '#58d0dc'
-    HC_ = (BLK, TER, BLKL)
-    bd = blob([ball((0, 12.2, .6), (5.6, 5.0, 5.4), BLK), ball((0, 14.6, 1.4), (5.0, 4.2, 4.4), BLK), ball((0, 11.0, -2.6), (4.2, 3.6, 3.4), BLK), ball((4.0, 13.4, -.6), (2.6, 3.0, 3.6), BLK), ball((-4.0, 13.4, -.6), (2.6, 3.0, 3.6), BLK)], .5, 520, 3); h.add('body', bd)
-    # it is painted like an old jar: black figures, clay red, rings of waves
-    def band(sg, L, u0, u1, k=1.05, n=7):
-        """A clay-red band round a limb with a row of black waves on it."""
-        add = (lambda s, mt='m': h.add2(sg, s, mt)) if sg + 'R' in h.segs else (lambda s, mt='m': h.add(sg, s, mt)); add(skin_(L, u0, u1, 2, TER, 12, k)); F = []; um, w = (u0 + u1) / 2, (u1 - u0)
-        for i in range(n):
-            a0 = i / n * math.tau; Q = [ring_at(L, um + w * y, a0 + q * math.tau / n, k + .05) for q, y in ((.0, -.3), (.26, .1), (.0, .34), (-.26, .1))]; F.append(facing(Q, Q[0] + Q[2] - L.pos(um) * 2))
-        add(_shape(F, BLK)); [add(ring(L.r(u) * k * 1.0, L.r(u) * .055, TERL, tuple(L.pos(u)), turn_to(L.frame(u)[0]), 10, 3)) for u in (u0, u1)]
-    # six arms to walk on
-    ARMS = [('A', (4.4, 12.6, -3.0), (9.6, 17.4, -8.6), (10.8, 4.4, -13.6), -38), ('B', (5.0, 13.0, .8), (12.8, 18.0, .6), (17.2, 4.4, -.6), -84), ('C', (4.4, 13.0, 4.4), (10.0, 17.6, 9.6), (12.4, 4.4, 14.6), -140)]
+    # cast in one piece by whoever built the maze, and gone green since: casings of bronze, and in every joint the metal is still molten
+    PAT, PATL, PATD = _t('#1c5c5c', '#7cccb8'), _t('#34807c', '#a8e4d0'), _t('#0c2c34', '#347c78'); MOL, MOLL = '#e07c10', '#f8c848'; HC_ = (PAT, PATD, BRZL)
+    h.add('body', lathe([(.1, -5.6), (2.6, -5.2), (4.9, -3.4), (5.9, -.8), (5.9, 1.2), (4.9, 3.4), (3.0, 4.8), (.1, 5.2)], PAT, 12, (0, 13.0, .4), None, 22)); [h.add('body', ring(r_, .42, BRZL if i % 2 else BRZ, (0, 13.0 + y, .4), None, 18, 5)) for i, (r_, y) in enumerate(((5.0, -3.4), (6.0, -.9), (6.0, 1.3), (4.95, 3.5)))]
+    for i in range(12): a_ = (i + .5) / 12 * math.tau; d = Vector((math.cos(a_), 0, math.sin(a_))); h.add('body', box(tuple(Vector((0, 13.2, .4)) + d * 5.86), (.9, 1.2, .3), MOLL, rot(0, 90 - math.degrees(a_), 0)), 'g'); h.add('body', ball(tuple(Vector((0, 15.5, .4)) + d * 5.4), .34, BRZL, None, 1))
+    def casing(sg, L, u0, u1, k=1.0, n=3, rims=(True, True), col=None):
+        """A bronze casing round a limb: eight flat sides, a thick rim at both ends."""
+        two2(h, sg, [(lambda s: (setattr(s, 'hard', 18), s)[1])(skin_(L, u0, u1, n, col or PAT, 8, k))] + [ring(L.r(u) * k * 1.04, L.r(u) * .11, BRZL, tuple(L.pos(u)), turn_to(L.frame(u)[0]), 10, 4) for u, on in ((u0, rims[0]), (u1, rims[1])) if on])
+    def joint(sg, p, r): two2(h, sg, [ball(tuple(p), r, MOL, None, 1)], 'g'); two2(h, sg, [ring(r * 1.1, r * .2, BRZD, tuple(p), rot(0, 0, 90), 10, 4)])
+    # six arms to walk on, the elbows far above the body, like the legs of a spider
+    ARMS = [('A', (4.6, 13.4, -3.0), (10.4, 21.0, -8.8), (12.0, 6.4, -15.4), -38), ('B', (5.4, 13.6, .8), (13.6, 21.8, .6), (18.6, 6.4, -.6), -84), ('C', (4.6, 13.6, 4.4), (10.8, 21.2, 9.8), (13.6, 6.4, 16.0), -140)]
     for k, s0, el, wr, yaw in ARMS:
-        s0, el, wr = Vector(s0), Vector(el), Vector(wr); h.seg2('leg' + k, tuple(s0)); U_ = Limb([s0, s0.lerp(el, .5) + UP * .9, el], [2.0, 1.95, 1.45], (0, 0, 1) if k != 'B' else (0, 0, 1), 1, 12); FO = Limb([el, el.lerp(wr, .4) + (el - s0).normalized() * 1.0, wr], [1.5, 1.6, 1.05], (0, 0, 1), 1, 12)
-        h.add2('leg' + k, skin_(U_, 0, 1, 4, BLK, 10)); h.add2('leg' + k, skin_(FO, 0, 1, 4, BLK, 10)); h.add2('leg' + k, ball(tuple(el), 1.62, BLK, None, 1)); band('leg' + k, U_, .4, .66); band('leg' + k, FO, .3, .52)
-        two2(h, 'leg' + k, [skin_(FO, .8, .98, 1, BRZ, 12, 1.24), ring(FO.r(.8) * 1.26, .2, BRZL, tuple(FO.pos(.8)), turn_to(FO.frame(.8)[0]), 10, 4), ring(FO.r(.98) * 1.26, .2, BRZL, tuple(FO.pos(.98)), turn_to(FO.frame(.98)[0]), 10, 4)])
-        # the hand stands on its fingers
-        M = rot(0, yaw, 0) @ rot(-128, 0, 0); two2(h, 'leg' + k, [moved(s, M, tuple(wr), 1.62) for s in hand(HC_, ((-34, 42), (-38, 44), (-34, 42), (-26, 40)), (52, -6, 26), 15, TERL, 6, 3, 1.05, fine=False)])
+        s0, el, wr = Vector(s0), Vector(el), Vector(wr); h.seg2('leg' + k, tuple(s0)); ow = (wr - s0); ow.y = 0; ow.normalize(); U_ = Limb([s0, s0.lerp(el, .5) + UP * .5, el], [1.9, 1.9, 1.3], V3, 1, 8); FO = Limb([el, el.lerp(wr, .35) + ow * .5, wr], [1.35, 1.75, .95], V3, 1, 8)
+        joint('leg' + k, s0, 1.75); casing('leg' + k, U_, .14, .84); joint('leg' + k, el, 1.35); casing('leg' + k, FO, .10, .80); two2(h, 'leg' + k, [skin_(FO, .8, 1, 1, BRZ, 8, .8), spike(el + UP * .6, ow * .45 + UP, 3.6, .75, BRZL, 5)] + blade([el.lerp(wr, .12) + ow * 1.5, el.lerp(wr, .36) + ow * 2.3, el.lerp(wr, .66) + ow * 1.5], [.5, 1.3, .05], ow.cross(UP), .2, (BRZD, BRZ, BRZL), -1))
+        M = rot(0, yaw, 0) @ rot(-128, 0, 0); two2(h, 'leg' + k, [moved(s, M, tuple(wr), 1.7) for s in hand(HC_, ((-34, 42), (-38, 44), (-34, 42), (-26, 40)), (52, -6, 26), 17, BRZL, 5, 3, 1.05, .9, fine=False)])
     # the gate it stole: two columns, a beam, a gable with the sign of the maze, and one door that still hangs on
     G = lambda s, mt='m': h.add('gate', s, mt)
     for q in (1, -1): [G(s) for s in column((q * 7.0, 17.6, 2.6), 14.4, 1.45, MARL, MARD, 10)]
     G(box((0, 33.2, 2.6), (19.0, 2.3, 4.0), MAR)); G(box((0, 34.7, 2.6), (20.4, .7, 4.8), MARL)); [G(box((x, 33.2, .5), (1.0, 1.5, .3), BRZL)) for x in (-8, -4.8, -1.6, 1.6, 4.8, 8)]
-    G(plate([(-10.2, 0), (6.4, 0), (5.2, 1.3), (5.8, 2.2), (4.0, 3.3), (0, 5.4)][::1], 3.0, MARD, None, (0, 35.0, 2.8))); G(tube([(-10.6, 35.2, 2.6), (0, 41.0, 2.6)], [.62, .62], MARL, 4, 1, 3.4, (0, 0, 1), 30)); G(tube([(3.9, 38.9, 2.6), (0, 41.0, 2.6)], [.62, .62], MARL, 4, 1, 3.4, (0, 0, 1), 30)); G(rock((8.4, 35.8, 2.4), (2.6, 1.7, 2.6), MARL, 4, 11)); G(maze(lambda x, y: (x, 37.0 + y, 1.2), (0, 0, -1), 1.6, 3, .15, ICEL, 4), 'g'); G(lathe([(.1, 0), (.8, .3), (.3, 1.2), (.9, 1.9), (.1, 2.8)], BRZL, 8, (0, 40.6, 2.6))); G(spike((-10.4, 35.6, 2.6), (-.5, 1, 0), 2.6, .55, BRZL, 5))
+    G(plate([(-10.2, 0), (6.4, 0), (5.2, 1.3), (5.8, 2.2), (4.0, 3.3), (0, 5.4)][::1], 3.0, MARD, None, (0, 35.0, 2.8))); G(tube([(-10.6, 35.2, 2.6), (0, 41.0, 2.6)], [.62, .62], MARL, 4, 1, 3.4, (0, 0, 1), 30)); G(tube([(3.9, 38.9, 2.6), (0, 41.0, 2.6)], [.62, .62], MARL, 4, 1, 3.4, (0, 0, 1), 30)); G(rock((8.4, 35.8, 2.4), (2.6, 1.7, 2.6), MARL, 4, 11)); G(maze(lambda x, y: (x, 37.0 + y, 1.2), (0, 0, -1), 1.6, 3, .15, MOLL, 4), 'g'); G(lathe([(.1, 0), (.8, .3), (.3, 1.2), (.9, 1.9), (.1, 2.8)], BRZL, 8, (0, 40.6, 2.6))); G(spike((-10.4, 35.6, 2.6), (-.5, 1, 0), 2.6, .55, BRZL, 5))
     G(box((0, 17.0, 2.6), (17.6, 1.0, 3.8), MARD, rot(0, 0, 0))); DR = rot(0, 24, -3); W = lambda x, y, z=0: Vector((5.5, 31.6, 1.6)) + DR @ Vector((x, y, z)); h.add('door', box(tuple(W(-2.4, -6.2)), (4.8, 12.4, .5), VERD, DR)); [h.add('door', box(tuple(W(-2.4, y, -.32)), (4.9, .7, .3), BRZL, DR)) for y in (-1.0, -6.2, -11.4)]; [h.add('door', ball(tuple(W(x, y, -.4)), .3, BRZL, None, 1)) for y in (-3.6, -8.8) for x in (-3.8, -1.0)]; h.add('door', ring(.9, .16, BRZL, tuple(W(-4.0, -6.2, -.9)), DR @ rot(80, 0, 0), 10, 4))
     # the arms that hold it, the arms that reach for you, the arms that wait their turn
     for p0, el, wr, sg in (((3.6, 16.4, 1.4), (10.6, 18.6, 3.6), (8.6, 24.0, 2.8), 'gate'),):
         U_ = Limb([p0, Vector(p0).lerp(Vector(el), .5) + UP * -.6, el], [1.9, 1.7, 1.2], V3, 1, 10); FO = Limb([el, Vector(el).lerp(Vector(wr), .5) + Vector((.6, 0, 0)), wr], [1.25, 1.35, .9], (1, 0, 0), 1, 10)
-        for L in (U_, FO): two2(h, sg, [skin_(L, 0, 1, 5, BLK, 10)])
-        two2(h, sg, [ball(el, 1.3, BLK, None, 2)]); two2(h, sg, [skin_(FO, .5, .8, 1, BRZ, 10, 1.22), skin_(U_, .3, .6, 1, TER, 10, 1.06)]); M = frame((-.55, .75, -.35), (-.8, -.4, -.1))
-        two2(h, sg, [moved(s, M, wr, 1.35) for s in hand(HC_, ((40, 40), (42, 40), (44, 40), (46, 40)), (40, 40, 30), 6, TERL, 6, 3, fine=False)])
+        casing(sg, U_, .1, .86); casing(sg, FO, .12, .86); joint(sg, el, 1.15); M = frame((-.55, .75, -.35), (-.8, -.4, -.1))
+        two2(h, sg, [moved(s, M, wr, 1.35) for s in hand(HC_, ((40, 40), (42, 40), (44, 40), (46, 40)), (40, 40, 30), 6, BRZL, 5, 3, fine=False)])
     def arm(a_sg, f_sg, p0, el, wr, r, k, M, pose, cl=0.0, bend=(0, 0, 0)):
-        p0, el, wr = Vector(p0), Vector(el), Vector(wr); U_ = Limb([p0, p0.lerp(el, .5) + Vector(bend), el], [r * 1.15, r * 1.15, r * .9], V3, 1, 10); FO = Limb([el, el.lerp(wr, .45) - Vector(bend) * .3, wr], [r * .92, r, r * .62], V3, 1, 10); h.add2(a_sg, skin_(U_, 0, 1, 4, BLK, 9)); h.add2(f_sg, ball(tuple(el), r * .98, BLK, None, 1)); h.add2(f_sg, skin_(FO, 0, 1, 4, BLK, 9)); band(f_sg, FO, .22, .5, 1.05, 8); h.add2(a_sg, skin_(U_, .5, .74, 1, TER, 10, 1.06)); two2(h, f_sg, [skin_(FO, .74, .96, 1, BRZ, 10, 1.26)] + [ring(FO.r(u) * 1.3, .16, BRZL, tuple(FO.pos(u)), turn_to(FO.frame(u)[0]), 10, 4) for u in (.74, .96)] + [moved(s, M, tuple(wr), k) for s in hand(HC_, nail=TERL, seg=6, n=3, claws=cl, fine=False, **pose)])
+        p0, el, wr = Vector(p0), Vector(el), Vector(wr); U_ = Limb([p0, p0.lerp(el, .5) + Vector(bend), el], [r * 1.15, r * 1.15, r * .85], V3, 1, 8); FO = Limb([el, el.lerp(wr, .45) - Vector(bend) * .3, wr], [r * .9, r * 1.05, r * .62], V3, 1, 8); joint(a_sg, p0, r * 1.05); casing(a_sg, U_, .14, .84); joint(f_sg, el, r * .86); casing(f_sg, FO, .12, .9); two2(h, f_sg, [moved(s, M, tuple(wr), k) for s in hand(HC_, nail=BRZL, seg=5, n=3, claws=cl, fine=False, **pose)])
     OPEN_ = dict(curl=((6, 26), (2, 28), (6, 26), (14, 28)), thumb=(54, 26, 16), spread=17)
     arm('grab', 'claw', (3.8, 11.2, -3.6), (9.8, 7.6, -8.4), (9.4, 8.8, -15.4), 1.5, 1.7, frame((-.12, .8, -.55), (-.3, -.45, -1)), OPEN_, .8, (0, -1.0, 0)); arm('high', 'fist', (4.2, 16.2, 3.0), (11.6, 19.8, 5.2), (15.8, 26.2, 2.8), 1.45, 1.6, frame((.3, 1, -.25), (-.2, -.2, -1)), OPEN_, .8, (0, -1.0, 0))
     # three helmets. Nobody knows what is inside them, only that it looks back
-    CR = [P3('#6c1c0c', '#d85c20', '#ffb070'), P3('#1c1218', '#4c3c44', '#84707c')]
+    CR = [P3('#4c0a24', '#b02c50', '#f07c8c'), P3('#2c0618', '#6c1838', '#a83c5c')]
     def head(sg, at, m, k, cw, cl_, both_=False):
         A_ = lambda s, mt='m': (h.add2 if both_ else h.add)(sg, moved(s, m, at, k), mt)
-        for s, mt in helm(BRZ, BRZD, BRZL, ICEL): A_(s, mt)
+        for s, mt in helm(BRZ, BRZD, BRZL, MOLL): A_(s, mt)
         for s in crest([(-3.0 * cw, 2.6, 1.0), (-1.9 * cw, 4.0, .9), (0, 4.6, .8), (1.9 * cw, 4.0, .9), (3.0 * cw, 2.6, 1.0)], lambda u: (math.sin((u - .5) * 2.7), math.cos((u - .5) * 2.7), .15), cl_, CR, 1.7, (0, 0, 0), 3, 1): A_(s)
-        A_(tube([(0, -1.6, .4), (0, -4.6, 2.2)], [2.0, 2.2], BLK, 10, 2, 1, (1, 0, 0)))
+        A_(tube([(0, -1.6, .4), (0, -4.6, 2.2)], [2.0, 2.2], PATD, 8, 2, 1, (1, 0, 0), 20))
     head('head', (0, 13.4, -7.4), rot(-6, 0, 0), 1.6, 1.0, 2.6); head('look', (6.4, 21.4, -2.6), rot(0, -20, 0) @ rot(-6, 0, -8), 1.0, .9, 2.4, True)
     out['Hundredhand'] = h
 
