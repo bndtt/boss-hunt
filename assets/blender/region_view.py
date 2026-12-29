@@ -1,5 +1,5 @@
 """Pictures of a whole region without Studio, from the pieces and ground as the game's own code places them.
-   sh tests/region.sh Heaven dump > .tmp/heaven.txt; blender -b --factory-startup -P assets/blender/region_view.py -- .tmp/heaven.txt heaven [night]"""
+   sh tests/region.sh Heaven dump > .tmp/heaven.txt; blender -b --factory-startup -P assets/blender/region_view.py -- .tmp/heaven.txt heaven [night | r,g,b]"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from kit import *
 src, out, night = (sys.argv[sys.argv.index('--') + 1:] + [''])[:3]
@@ -42,7 +42,13 @@ for seg, ms in load(g[5]).items():
 print('triangles placed:', tris)
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE'; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.38, .52, .82, 1); bg.inputs[1].default_value = .95
 L = bpy.data.lights.new('s', 'SUN'); L.energy = 2.9; L.color = (1, .94, .86); o = bpy.data.objects.new('s', L); sc.collection.objects.link(o); o.rotation_euler = B((-.75, .62, .45)).to_track_quat('Z', 'Y').to_euler()
-if night: bg.inputs[0].default_value = (.12, .08, .30, 1); L.energy = 1.5; L.color = (.62, .66, 1)
+if night and ',' not in night: bg.inputs[0].default_value = (.12, .08, .30, 1); L.energy = 1.5; L.color = (.62, .66, 1)
+if ',' in night: # "r,g,b" = the colour of the sky; far things fade into it, as they do in Roblox' haze
+    sky = tuple(lin(float(x) / 255) for x in night.split(',')); bg.inputs[0].default_value = (*sky, 1); bg.inputs[1].default_value = 1; L.energy = 2.6; L.color = (.96, .97, 1)
+    F2 = bpy.data.lights.new('f', 'SUN'); F2.energy = 1.5; F2.use_shadow = False; fo = bpy.data.objects.new('f', F2); sc.collection.objects.link(fo); fo.rotation_euler = B((.3, .5, 1)).to_track_quat('Z', 'Y').to_euler()
+    for mt in bpy.data.materials:
+        if not mt.use_nodes or 'Principled BSDF' not in mt.node_tree.nodes: continue
+        nt = mt.node_tree; O = nt.nodes['Material Output']; cd, mp, mx, em = [nt.nodes.new('ShaderNode' + k) for k in ('CameraData', 'MapRange', 'MixShader', 'Emission')]; em.inputs[0].default_value = (*sky, 1); mp.inputs[1].default_value, mp.inputs[2].default_value, mp.inputs[4].default_value = 60, 900, .85; nt.links.new(cd.outputs['View Distance'], mp.inputs[0]); nt.links.new(mp.outputs[0], mx.inputs[0]); nt.links.new(nt.nodes['Principled BSDF'].outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], O.inputs['Surface'])
 C = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', C); sc.collection.objects.link(co); sc.camera = co; C.lens = 24; C.clip_end = 4000; sc.render.resolution_x, sc.render.resolution_y = 1100, 620; sc.view_settings.view_transform = 'Standard'
 def shot(tag, eye, to): co.location = B(eye); co.rotation_euler = (B(to) - B(eye)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = str(ROOT / f'assets/preview/{out}_{tag}.png'); bpy.ops.render.render(write_still=True)
 for k in range(1, 6): y = gy - 6 * (6 - k); z = gz + 20 + 94 * (5 - k) + 78; shot(f'step{k}', (10, y + 13, z + 20), (-4, y + 5, z - 50))

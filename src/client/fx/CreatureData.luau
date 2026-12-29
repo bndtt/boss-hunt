@@ -206,6 +206,12 @@ local info: Rows = {
 	Buckshot = { height = 21, radius = 3.8, long = 16.5, burst = Color3.fromRGB(255, 170, 80) },
 	Nautiloop = { height = 21.7, radius = 6.4, long = 24, burst = Color3.fromRGB(255, 150, 110) },
 	Rampage = { height = 59, radius = 18, long = 66, span = 44, burst = Color3.fromRGB(255, 205, 80) },
+	Grimhound = { height = 15, radius = 5, long = 24, base = 0.9, burst = Color3.fromRGB(70, 230, 205) },
+	DreadRaven = { height = 24, radius = 5, span = 21, long = 20, base = 0.82, burst = Color3.fromRGB(255, 70, 90) },
+	Spearback = { height = 21, radius = 7, long = 27, span = 9, base = 0.95, burst = Color3.fromRGB(255, 190, 70) },
+	Eightstorm = { height = 34, radius = 9, long = 39, span = 12, base = 0.8, burst = Color3.fromRGB(90, 240, 170) },
+	Rootwyrm = { height = 41, radius = 12, long = 52, span = 16, base = 0.7, burst = Color3.fromRGB(190, 110, 255) },
+	Fenrir = { height = 66, radius = 20, long = 95, span = 43, base = 0.94, burst = Color3.fromRGB(255, 160, 50) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -422,5 +428,11 @@ local gait: Rows = {
 	Buckshot = { leg = 8.6, swing = 20 },
 	Nautiloop = { stride = 16 },
 	Rampage = { leg = 19, swing = 13 },
+	Grimhound = { leg = 7.4, swing = 20 },
+	DreadRaven = { stride = 34 },
+	Spearback = { leg = 7.4, swing = 21 },
+	Eightstorm = { leg = 14, swing = 17 },
+	Rootwyrm = { leg = 12.4, swing = 15, bend = -1 },
+	Fenrir = { leg = 30, swing = 12 },
 }
 return { info = info, gait = gait }

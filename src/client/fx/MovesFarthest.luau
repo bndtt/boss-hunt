@@ -6,6 +6,12 @@ type Move = (number, number, Pose, number) -> (number, number)
 local FOUR = { { "legAR", 0 }, { "legBL", 0 }, { "legAL", math.pi }, { "legBR", math.pi } }
 local TWO = { { "legL", 0 }, { "legR", math.pi } }
 local PAIRS = { { "legFL", 0 }, { "legBR", 0 }, { "legFR", math.pi }, { "legBL", math.pi } }
+-- the war horse: its first pair of legs never touches the ground
+local STORM = {
+	{ "legBR", 0 }, { "legBL", math.pi }, { "legCR", math.pi * 0.67 }, { "legCL", math.pi * 1.67 }, { "legDR", math.pi * 1.33 }, { "legDL", math.pi / 3 },
+}
+-- a gallop: both front paws almost together, then both hind paws
+local BOUND = { { "legFL", 0 }, { "legFR", 0.7 }, { "legBL", math.pi }, { "legBR", math.pi + 0.7 } }
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
 
 -- 0 outside from..to, a soft hill between them.
@@ -766,6 +772,129 @@ return function(kit: any): { [string]: Move }
 					p["m" .. i .. side[1]] = T(move.X, move.Y, move.Z) * A(-t * 110 % 360, 0, 0)
 				end
 			end
+			return bob, 0
+		end,
+		Grimhound = function(t, w, p, g)
+			-- stands with its nose at the ground and growls. When it runs, it bounds
+			local calm = 1 - w
+			local bob = legs("Grimhound", BOUND, w, g, p)
+			local round = t * 0.075 % 1
+			local growl, sniff = hold(round, 0.55, 0.85, 8) * calm, hold(round, 0.1, 0.42, 7) * calm
+			local breath = sin(t * 1.9)
+			p.body = T(0, breath * 0.07 - growl * 0.25 + w * math.max(0, sin(g - 0.5)) * 0.4, 0) * A(-growl * 4 + breath * 0.7 + w * sin(g + 0.6) * 5, 0, w * sin(g) * 1.6 + sin(t * 0.6) * calm)
+			p.head = A(-sniff * 9 + growl * 5 + breath * 1.4 - w * (4 + sin(g + 0.2) * 5), sin(t * 0.7) * 15 * calm * (1 - growl) + growl * sin(t * 15) * 0.7, sniff * sin(t * 1.4) * 6)
+			p.jaw = A(-1.5 - growl * 9 - math.max(0, breath) * 3 - w * 5, 0, 0)
+			p.fire = T(0, breath * 0.12 + w * sin(g + 1) * 0.1, 0) * A(sin(t * 4.1) * 5, 0, sin(t * 3.3) * 6)
+			p.tail = A(sin(t * 1.2) * 5 * calm + growl * 9 + w * (sin(g - 0.7) * 9 - 4), sin(t * 1.6) * 15 * calm, 0)
+			p.tip = A(sin(t * 1.2 - 0.8) * 7 * calm + w * sin(g - 1.4) * 12, sin(t * 1.6 - 0.8) * 17 * calm, 0)
+			return bob, 0
+		end,
+		DreadRaven = function(t, w, p, g)
+			-- hangs in the air on slow beats. Now and then it spreads every blade and calls
+			local calm = 1 - w
+			local round = t * 0.07 % 1
+			local call = hold(round, 0.6, 0.86, 8) * calm
+			local beat = (calm * sin(t * 2.3) + w * sin(g * 2)) * (1 - call * 0.75)
+			local late = (calm * sin(t * 2.3 - 0.9) + w * sin(g * 2 - 0.9)) * (1 - call * 0.75)
+			p.body = T(sin(t * 0.5) * 0.4 * calm, -beat * 0.5, 0) * A(call * 9 - w * 15 + late * 2, sin(t * 0.4) * 7 * calm, sin(t * 0.55) * 4 + w * sin(g) * 3)
+			p.neck = A(-call * 5 + w * 9 - late * 2, sin(t * 0.6) * 9 * calm * (1 - call), 0)
+			p.head = A(-9 + call * 13 + w * 6 - late * 2, sin(t * 0.6 - 0.5) * 15 * calm * (1 - call), sin(t * 0.9) * 7 * calm * (1 - call))
+			p.jaw = A(-2 - call * (12 + sin(t * 7) * 5) - math.max(0, sin(t * 0.8)) ^ 8 * 9, 0, 0)
+			p.wingR, p.wingL = A(late * -4, beat * -5 + call * 6, 3 + beat * 17 + call * 9), A(late * -4, beat * 5 - call * 6, -3 - beat * 17 - call * 9)
+			p.wingBR, p.wingBL = A(0, w * 6, late * 17 + call * 6 - 3), A(0, -w * 6, -late * 17 - call * 6 + 3)
+			p.tail = A(-late * 6 - call * 8 + w * 11, sin(t * 0.8) * 6, sin(t * 0.55 - 0.6) * 7)
+			local grab = sin(t * 1.7) * 4
+			p.talonR, p.talonL = A(call * 15 - w * 24 + grab, 0, 4 + call * 5), A(call * 15 - w * 24 - grab, 0, -4 - call * 5)
+			return 2.2 + sin(t * 0.7) * 0.7 * calm - beat * 0.3, 0
+		end,
+		Spearback = function(t, w, p, g)
+			-- tears the ground open with its tusks, shakes itself, and all the spears rattle
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Spearback", PAIRS, w, g, p)
+			local round = t * 0.07 % 1
+			local dig, shake = hold(round, 0.12, 0.44, 7) * calm, hold(round, 0.62, 0.84, 9) * calm
+			local breath = sin(t * 1.5)
+			local rattle = shake * sin(t * 13)
+			p.body = T(0, breath * 0.08, 0) * A(-dig * 4 + w * (sin(g * 2) * 1.8 - 2), 0, rattle * 1.5 + s * 1.6)
+			p.head = A(breath * 1.2 - dig * (9 - math.max(0, sin(t * 2.4)) * 17) - w * (7 - sin(g * 2 - 0.6) * 4), dig * sin(t * 1.2) * 11 + sin(t * 0.55) * 11 * calm * (1 - dig) * (1 - shake), rattle * 1.8 - s * 2)
+			p.jaw = A(-2 - math.max(0, sin(t * 2.4)) * 6 * dig - math.max(0, breath) * 2 - w * 4, sin(t * 3) * 2 * calm, 0)
+			p.spears = A(breath * 0.8 + shake * 5 + w * sin(g * 2 - 0.8) * 2.5, 0, shake * sin(t * 13 - 0.8) * 2.6 - s * 1.5)
+			p.spearsB = A(breath * 0.8 + shake * 5 + w * sin(g * 2 - 1.4) * 3, 0, shake * sin(t * 13 - 1.6) * 3 - s * 2)
+			p.earR, p.earL = A(sin(t * 1.7) * 6 - dig * 10, w * -14, rattle * 4 - 4), A(sin(t * 1.7 + 1) * 6 - dig * 10, w * 14, rattle * 4 + 4)
+			p.tail = A(sin(t * 4) * 8, sin(t * 5.1) * 20, 0)
+			return bob, 0
+		end,
+		Eightstorm = function(t, w, p, g)
+			-- six hooves, one after the other, sound like thunder coming nearer; the other two strike at whatever is in front of it
+			local calm = 1 - w
+			local bob = legs("Eightstorm", STORM, w, g, p)
+			local round = t * 0.06 % 1
+			local rear = hold(round, 0.56, 0.84, 6) * calm
+			local breath = sin(t * 1.3)
+			-- all in front of the hind legs turns about their hips
+			local hips = Vector3.new(0, 14.4, 6.6)
+			local turn = A(rear * (12 + sin(t * 1.9) * 1.5) + breath * 0.5 + w * sin(g * 2) * 3, 0, 0)
+			local function about(x: number, y: number, z: number): CFrame
+				local from = hips - Vector3.new(x, y, z)
+				return CFrame.new(from) * turn * CFrame.new(-from)
+			end
+			p.body = about(0, 15, 0) * A(0, 0, w * sin(g) * 1.2)
+			for side, name in { "R", "L" } do
+				local x = if side == 1 then 1 else -1
+				local strike = sin(t * 2.2 + side * 2.1) * (0.35 + rear) * calm + sin(g * 2 + side * math.pi) * w * 1.2
+				p["legA" .. name] = about(x * 2.5, 16, -6.6) * A(strike * 10 + rear * 6, 0, 0)
+				p["shinA" .. name] = A(sin(t * 2.2 + side * 2.1 - 0.8) * (0.35 + rear) * calm * 14 + sin(g * 2 + side * math.pi - 0.8) * w * 16, 0, 0)
+				p["legB" .. name] = about(x * 3.6, 15, -4):Lerp(CFrame.identity, w) * (p["legB" .. name] or CFrame.identity) * A(rear * 7, 0, 0)
+				p["shinB" .. name] = (p["shinB" .. name] or CFrame.identity) * A(-rear * 12, 0, 0)
+			end
+			p.neck = A(breath * 1.5 + rear * 5 - w * (9 - sin(g * 2 - 0.5) * 6), sin(t * 0.5) * 7 * calm * (1 - rear), 0)
+			p.head = A(breath * 2 - rear * 7 + w * (11 - sin(g * 2 - 1) * 5), sin(t * 0.5 - 0.5) * 10 * calm * (1 - rear), sin(t * 0.7) * 3)
+			p.jaw = A(-1 - rear * 10 - math.max(0, sin(t * 0.9)) ^ 6 * 8 - w * 4, 0, 0)
+			local flow = calm * sin(t * 1.6) + w * sin(g * 2 - 0.9)
+			p.mane = A(flow * 5 - w * 11, sin(t * 0.9) * 6, sin(t * 1.1) * 3)
+			p.maneB = A(calm * sin(t * 1.6 - 0.8) * 6 + w * (sin(g * 2 - 1.6) * 6 - 9), sin(t * 0.9 - 0.7) * 6, 0)
+			p.tail = A(calm * sin(t * 1.2) * 6 + w * (12 + sin(g * 2 - 1.2) * 7) - rear * 8, sin(t * 1.4) * 9, 0)
+			p.tailB = A(calm * sin(t * 1.2 - 0.9) * 9 + w * (17 + sin(g * 2 - 2) * 9), sin(t * 1.4 - 0.9) * 13, 0)
+			return bob, 0
+		end,
+		Rootwyrm = function(t, w, p, g)
+			-- drags itself forward on its two arms, and the coils follow when they feel like it
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Rootwyrm", TWO, w, g, p)
+			local round = t * 0.055 % 1
+			local roar, look = hold(round, 0.56, 0.84, 7) * calm, hold(round, 0.08, 0.42, 6) * calm
+			local breath = sin(t * 0.95)
+			p.body = T(0, -bob * 0.7, 0) * A(breath * 0.7 + roar * 2 + w * sin(g * 2) * 1.6, s * 5 + sin(t * 0.4) * 2 * calm, -s * 3)
+			p.neckA = A(breath * 1.6 + roar * 7 - look * 7 + w * (sin(g * 2 - 0.5) * 4 - 5), sin(t * 0.55) * 8 * calm * (1 - roar) - s * 6, sin(t * 0.7) * 3 * calm)
+			p.neckB = A(breath * 1.8 + roar * 8 - look * 8 + w * (sin(g * 2 - 0.9) * 3 - 4), sin(t * 0.55 - 0.6) * 11 * calm * (1 - roar) - s * 5, sin(t * 0.7 - 0.6) * 4 * calm)
+			p.head = A(-3 + sin(t * 0.95 - 0.7) * 2 - roar * 9 + look * 9 + w * 7, sin(t * 0.55 - 1.2) * 12 * calm * (1 - roar) + s * 6 + roar * sin(t * 3.1) * 4, sin(t * 0.7 - 1.2) * 5 * calm)
+			p.jaw = A(9 - roar * 15 - math.max(0, breath) * 5 + sin(t * 2.3) * 1.5, 0, 0)
+			p.coilA = A(0, calm * sin(t * 0.8) * 3 - w * sin(g - 0.6) * 9, 0)
+			p.coilB = A(0, calm * sin(t * 0.8 - 0.9) * 6 + w * sin(g - 1.5) * 15, 0)
+			p.tail = A(sin(t * 0.6) * 1.5, calm * sin(t * 0.8 - 1.8) * 11 - w * sin(g - 2.4) * 19, 0)
+			return bob, 0
+		end,
+		Fenrir = function(t, w, p, g)
+			-- breathes, and the fire in his throat gets brighter. Then he lifts his head and howls, and the chain comes up off the ground
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Fenrir", PAIRS, w, g, p)
+			local round = t * 0.045 % 1
+			local howl, stalk = hold(round, 0.52, 0.8, 7) * calm, hold(round, 0.06, 0.4, 6) * calm
+			local breath, after = sin(t * 0.85), sin(t * 0.85 - 0.8)
+			p.body = T(0, breath * 0.25 - stalk * 0.7, 0) * A(breath * 0.6 + howl * 2.5 - stalk * 1.5 + w * sin(g * 2) * 1.1, s * 1.5, s * 1.6 + sin(t * 0.4) * 0.6 * calm)
+			p.neck = A(after * 1.2 + howl * 11 - stalk * 4 + w * (sin(g * 2 - 0.5) * 2.5 - 3), sin(t * 0.33) * 7 * calm * (1 - howl) - s * 2, howl * sin(t * 1.7) * 1.5)
+			p.head = A(after * 1.2 + howl * 14 + stalk * 2 + w * (sin(g * 2 - 1) * 2 + 1), sin(t * 0.33 - 0.5) * 9 * calm * (1 - howl) - s * 2, stalk * sin(t * 0.8) * 5 + howl * sin(t * 1.7 - 0.5) * 2)
+			p.jaw = A(10 - howl * 9 - stalk * 4 + math.sin(t * 7) * stalk * 0.8 - math.max(0, breath) * 4 - w * 4, 0, 0)
+			local flick = math.max(0, sin(t * 0.9)) ^ 10
+			p.earR, p.earL = A(-howl * 12 - stalk * 9, 0, -stalk * 7 - flick * 8), A(-howl * 12 - stalk * 9, 0, stalk * 7 + math.max(0, sin(t * 0.77 + 2)) ^ 10 * 8)
+			p.mane = A(after * 1.3 + stalk * 3 - howl * 3 + w * sin(g * 2 - 1.2) * 2, 0, s * -1.5 + sin(t * 0.7) * 1)
+			p.back = A(stalk * 5 + breath * 1.2 - w * 2, 0, sin(t * 0.7 - 0.7) * 1.2)
+			p.tail = A(sin(t * 0.6) * 4 + howl * 5 - stalk * 5, sin(t * 0.8) * 7 * calm - s * 7, 0)
+			p.tailB = A(sin(t * 0.6 - 0.9) * 6, sin(t * 0.8 - 0.9) * 10 * calm - w * sin(g - 0.8) * 10, 0)
+			local rise = howl * 7 + math.max(0, after) * 0.8
+			local swing, late = calm * sin(t * 1.1) * 2.2 + s * 4, calm * sin(t * 1.1 - 0.9) * 2.5 + w * sin(g - 0.9) * 5
+			p.chainR, p.chainL = A(swing, late * 0.6, rise), A(swing, late * 0.6, -rise)
+			p.chainBR, p.chainBL = A(late, late, howl * 5 - math.max(0, after) * 0.8), A(late, late, -howl * 5 + math.max(0, after) * 0.8)
 			return bob, 0
 		end,
 	}
