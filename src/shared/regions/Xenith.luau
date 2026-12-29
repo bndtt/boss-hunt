@@ -9,5 +9,5 @@ return {
 	stone2 = rgb(86, 168, 164),
 	path = rgb(142, 132, 158),
 	path2 = rgb(150, 92, 36),
-	seat = rgb(28, 34, 76),
+	seat = rgb(14, 48, 70),
 }
