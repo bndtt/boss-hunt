@@ -14,11 +14,11 @@ return {
 	cliffs = { "cliffR", "cliffS" },
 	ledge = "ledgeR",
 	lamp = "lampR",
-	far = { "fartower", "farstair", "fartower", "farhead" },
+	far = { "fartower", "farstair", "fartower", "farcol" },
 	small = 20,
 	flat = {
 		"drumL", "capL", "featL", "handL", "headL", "bustL", "ferL", "shardL", "emberL", "clawL", "linkL", "printL", "hingeL", "shieldL", "spearL", "crownL",
-		"fartower", "farstair", "farhead", "prison", "cliffR", "cliffS",
+		"fartower", "farstair", "farcol", "prison", "cliffR", "cliffS",
 	},
 	stairs = "stairs",
 	behind = { seg = "prison", back = 270, up = -1, scale = 1.7 },
