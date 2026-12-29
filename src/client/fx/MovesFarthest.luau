@@ -2043,5 +2043,127 @@ return function(kit: any): { [string]: Move }
 			p.nest = T(0, -w * 11, 0)
 			return bob, 0
 		end,
+		Bifang = function(t, w, p, g)
+			-- one leg is enough if you only ever land once in the same place. It hops, with its wings held up like a fire somebody carries
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local low = if flying then 0 else sin((step - HOP) / (1 - HOP) * math.pi) * w
+			local push = (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			-- in the air the knee folds up, on the ground it gives way and the body sinks by just as much
+			local slide, fold, sink = (1 - HOP) / 2 * (gait.Bifang.stride or 0) * push, air * 1.1 + low, low * 1.88
+			p.leg, p.shin = T(0, -sink, slide) * A(-12 * fold, 0, 0), A(19.4 * fold, 0, 0)
+			local round = t * 0.06 % 1
+			local flare, peck = hold(round, 0.1, 0.42, 6) * calm, hold(round, 0.58, 0.82, 6) * calm
+			local breath, late = sin(t * 1.4), sin(t * 1.4 - 0.8)
+			local beat, lag = calm * breath * 0.5 + push, calm * late * 0.5 + push * 0.8
+			p.body = T(0, breath * 0.2 - sink, slide) * A(-w * 9 + flare * 5 - peck * 6 + push * 5, sin(t * 0.6) * 5 * calm, sin(t * 0.7) * 1.6 * calm)
+			p.neckA = A(-peck * 13 + flare * 6 - w * 5 - push * 6, sin(t * 0.6 - 0.4) * 6 * calm, 0)
+			p.neckB = A(-peck * 10 + flare * 4 + late * 1.5 + w * 4, sin(t * 0.6 - 0.8) * 7 * calm, 0)
+			p.head = A(peck * 9 - flare * 9 + w * 6 + push * 5, sin(t * 0.6 - 1.2) * 11 * calm, sin(t * 0.9) * 5 * calm * (1 - peck))
+			p.jaw = A(-3 - flare * 13 - peck * math.abs(sin(t * 4)) * 8 - air * 5, 0, 0)
+			p.crest = A(late * 3 + flare * 12 - w * 9, 0, sin(t * 1.1) * 3)
+			local open = 8 - beat * 13 - flare * 9
+			p.wingR, p.wingL = A(0, open, beat * 9 + flare * 7), A(0, -open, -beat * 9 - flare * 7)
+			p.handR, p.handL = A(0, open * 0.7, lag * 11 + flare * 5), A(0, -open * 0.7, -lag * 11 - flare * 5)
+			p.tail = A(late * 4 + w * 8 + push * 7 + flare * 7, sin(t * 0.9) * 7 * calm, 0)
+			return air * 5.4, 0
+		end,
+		Bashe = function(t, w, p, g)
+			-- it does not hurry. What it has swallowed is still travelling, and it always carries the crown level
+			local calm = 1 - w
+			local round = t * 0.05 % 1
+			local rise, strike = hold(round, 0.08, 0.4, 5) * calm, hold(round, 0.6, 0.82, 7) * calm
+			local breath, late = sin(t * 1.1), sin(t * 1.1 - 0.8)
+			local s1, s2 = calm * sin(t * 0.7) * 0.35 + w * sin(g), calm * sin(t * 0.7 - 0.9) * 0.35 + w * sin(g - 0.9)
+			local s3, s4 = calm * sin(t * 0.7 - 1.8) * 0.4 + w * sin(g - 1.8), calm * sin(t * 0.7 - 2.7) * 0.6 + w * sin(g - 2.7)
+			p.base = A(0, -s1 * 7, 0)
+			p.neckA = A(breath * 1.2 + rise * 7 - strike * 13 + w * 4, s1 * 9, -s1 * 5)
+			p.neckB = A(late * 1.5 - rise * 4 - strike * 9 + w * 4, s1 * 6 + sin(t * 0.5) * 6 * calm, s1 * 4)
+			p.head = A(-rise * 5 + strike * 20 - late * 1.6 - w * 7, -s1 * 8 + sin(t * 0.5 - 0.5) * 9 * calm, s1 * 3 + sin(t * 0.8) * 3 * calm)
+			p.jaw = A(5 - strike * 12 - rise * 6 + breath * 2 + w * sin(g * 2) * 2, 0, 0)
+			local flick = math.max(0, sin(t * 0.9)) ^ 6
+			p.tongue = T(0, 0, 2.6 - flick * 4.4) * A(sin(t * 7) * 8 * flick, 0, 0)
+			p.sA, p.sB = A(0, s2 * 9, 0), A(0, s3 * 10, 0)
+			p.sC, p.sD = A(0, s4 * 11, 0), A(0, calm * sin(t * 1.3) * 7 + w * sin(g - 3.6) * 14, 0)
+			return 0, 0
+		end,
+		Taowu = function(t, w, p, g)
+			-- a stroll with a pillar over one shoulder. It could put it down. Nobody has ever been able to talk it into that
+			local calm, s = 1 - w, w * sweep(g)
+			local bob = legs("Taowu", TWO, w, g, p)
+			local round = t * 0.05 % 1
+			local shake, roar = hold(round, 0.1, 0.4, 5) * calm, hold(round, 0.56, 0.86, 6) * calm
+			local breath, late = sin(t * 1.2), sin(t * 1.2 - 0.8)
+			p.body = T(0, breath * 0.12 - roar * 0.3, 0) * A(-w * 4, s * 6, w * sin(g) * 3)
+			p.chest = A(breath * 1.3 + roar * 7 - w * 4, -s * 12 + sin(t * 0.5) * 3 * calm, -w * sin(g) * 2)
+			p.head = A(-roar * 3 + late * 1.6 + w * 5, sin(t * 0.55) * 9 * calm * (1 - roar) + s * 7, shake * sin(t * 1.4) * 8 + roar * sin(t * 8) * 1.4)
+			p.jaw = A(2 - roar * 15 + breath * 1.6 + roar * sin(t * 10) * 1.3 - w * sin(g * 2) * 2, 0, 0)
+			p.armR = A(-s * 7 + breath * 1.6 + shake * 5, 0, late * 1.5 + roar * 6)
+			p.foreR = A(late * 1.4 + shake * math.abs(sin(t * 1.4)) * 6, 0, 0)
+			p.club = A(sin(t * 0.9) * 2 * calm + s * 4, 0, -roar * 5 - w * sin(g * 2) * 2)
+			p.armL = A(s * 19 + breath * 1.6 + roar * 13, 0, -breath * 1.4 - roar * 12)
+			p.foreL = A(math.max(0, s) * 11 + roar * 14 + sin(t * 0.9) * 4 * calm, 0, 0)
+			local sway = sin(t * 0.8)
+			p.tailA = A(0, sway * 6 * calm - s * 7, sin(t * 1.1) * 1.5)
+			p.tailB = A(sin(t * 0.8 - 0.7) * 5, 0, sin(t * 0.8 - 0.7) * 7 + w * sin(g - 0.8) * 7)
+			p.tailC = A(sin(t * 0.8 - 1.4) * 7, 0, sin(t * 0.8 - 1.4) * 12 + w * sin(g - 1.6) * 11 + roar * 8)
+			return bob, 0
+		end,
+		Hundun = function(t, w, p, g)
+			-- a storm on six legs. It turns towards you, and you would swear it looked at you; there is nothing there it could do that with
+			local calm = 1 - w
+			local bob = legs("Hundun", SIX, w, g, p)
+			local round = t * 0.055 % 1
+			local gaze, burst = hold(round, 0.08, 0.44, 5) * calm, hold(round, 0.58, 0.84, 6) * calm
+			local breath, late = sin(t * 1.1), sin(t * 1.1 - 0.8)
+			p.body = T(0, breath * 0.3 + burst * 0.6, 0) * A(burst * 6 - w * 3 + sin(g * 2) * w * 1.6, sin(t * 0.5) * 6 * calm * (1 - gaze), w * sin(g) * 2.4 + sin(t * 0.7) * 2 * calm)
+			p.whirl = T(0, 0, -burst * 0.7) * A(0, 0, sin(t * 0.8) * 13 + burst * 14 + w * sin(g) * 7)
+			p.face = T(0, 0, -gaze * 0.8 - burst * 0.5) * A(late * 2 + gaze * 5, sin(t * 0.5 - 0.6) * 9 * calm * (1 - gaze), -gaze * 13 - sin(t * 0.8) * 3)
+			p.tail = A(late * 5 + w * 6, sin(t * 0.8) * 9 * calm + w * sin(g - 1) * 9, sin(t * 0.8 - 0.7) * 6)
+			local beat, lag = calm * breath * 0.6 + w * sin(g * 2), calm * late * 0.6 + w * sin(g * 2 - 0.7)
+			local open = 10 - beat * 9 - burst * 11
+			p.wingUR, p.wingUL = A(0, open, beat * 8 + burst * 9), A(0, -open, -beat * 8 - burst * 9)
+			p.tipUR, p.tipUL = A(0, open * 0.6, lag * 10 + burst * 4), A(0, -open * 0.6, -lag * 10 - burst * 4)
+			p.wingDR, p.wingDL = A(0, open * 0.8, -lag * 9 - burst * 5), A(0, -open * 0.8, lag * 9 + burst * 5)
+			return bob, 0
+		end,
+		Qiongqi = function(t, w, p, g)
+			-- a cat going for a walk, and everybody is in its way. It lowers its horns before it opens its wings, that is all the warning there is
+			local calm = 1 - w
+			local bob = legs("Qiongqi", PAIRS, w, g, p)
+			local round = t * 0.05 % 1
+			local threat, roar = hold(round, 0.08, 0.42, 5) * calm, hold(round, 0.56, 0.86, 6) * calm
+			local breath, late = sin(t * 1.3), sin(t * 1.3 - 0.8)
+			p.body = T(0, breath * 0.12 - threat * 0.9, 0) * A(-threat * 3 + roar * 3, w * sin(g) * 3, w * sin(g) * 2)
+			p.head = A(-threat * 11 + roar * 7 + late * 1.4 + w * (sin(g * 2) * 2 - 3), sin(t * 0.55) * 14 * calm * (1 - threat) * (1 - roar), sin(t * 0.8) * 3 * calm + roar * sin(t * 8) * 1.3)
+			p.jaw = A(6 - roar * 15 - breath * 1.6 + roar * sin(t * 10) * 1.3 + threat * 5 - w * sin(g * 2) * 2, 0, 0)
+			p.earR, p.earL = A(-threat * 9 + math.max(0, sin(t * 1.7)) ^ 9 * 12, 0, -threat * 6), A(-threat * 9 + math.max(0, sin(t * 1.7 + 2)) ^ 9 * 12, 0, threat * 6)
+			local open = 13 + breath * 3 * calm + w * (9 + sin(g * 2) * 5) - roar * 16 - threat * 6
+			p.wingR, p.wingL = A(0, open, -w * 7 + roar * 8 + breath * 2), A(0, -open, w * 7 - roar * 8 - breath * 2)
+			p.handR, p.handL = A(0, open * 0.6, late * 3 + roar * 7 - w * 6 + w * sin(g * 2 - 0.7) * 5), A(0, -open * 0.6, -late * 3 - roar * 7 + w * 6 - w * sin(g * 2 - 0.7) * 5)
+			p.tailA = A(sin(t * 0.9) * 4 + w * 5, sin(t * 0.8) * 12 * calm + w * sin(g) * 9, 0)
+			p.tailB = A(sin(t * 0.9 - 0.8) * 7, sin(t * 0.8 - 0.8) * 14 * calm + w * sin(g - 0.9) * 12, sin(t * 1.1) * 6 + threat * sin(t * 3) * 6)
+			return bob, 0
+		end,
+		Taotie = function(t, w, p, g)
+			-- the mouth goes first, everything else has to see how it keeps up. When it breathes in, the bells on its horns ring by themselves
+			crawl("Taotie", SPRAWL, w, g, p)
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.04 % 1
+			local devour, glare = hold(round, 0.52, 0.86, 6) * calm, hold(round, 0.08, 0.42, 5) * calm
+			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.8)
+			p.body = T(0, breath * 0.4 + devour * 0.7, 0) * A(breath * 0.4 - glare * 1.2, s * 2, s * 1.4)
+			p.head = T(0, late * 0.2 + devour * 1.0, -devour * 1.4) * A(devour * 6 + late * 0.7 - glare * 1.5 + w * 1.5, sin(t * 0.34) * 7 * calm * (1 - devour) - s * 3, glare * sin(t * 0.7) * 5 + s * 1.5)
+			p.jaw = T(0, 0, 0) * A(4 - devour * 7 - late * 1.5 + devour * sin(t * 6) * 0.9 - w * (1 + sin(g * 2) * 2.5), 0, 0)
+			p.browR, p.browL = T(0, -glare * 1.1 + devour * 0.9, 0) * A(0, 0, glare * 3 - devour * 3), T(0, -glare * 1.1 + devour * 0.9, 0) * A(0, 0, -glare * 3 + devour * 3)
+			p.earR, p.earL = A(0, sin(t * 1.3) * 5 - devour * 11, late * 3 + s * 4), A(0, -sin(t * 1.3 + 0.6) * 5 + devour * 11, -late * 3 + s * 4)
+			local swing = sin(t * 1.1) * 5 * calm + w * sin(g - 0.8) * 11 + devour * sin(t * 3) * 9
+			p.bellR, p.bellL = A(swing - devour * 7, 0, sin(t * 0.9) * 4), A(sin(t * 1.1 + 0.9) * 5 * calm + w * sin(g - 1.3) * 11 + devour * sin(t * 3 + 1) * 9 - devour * 7, 0, sin(t * 0.9 + 1) * 4)
+			p.fire = T(sin(t * 5) * 0.12, math.abs(sin(t * 4.3)) * 0.8 + devour * 1.4, -devour * 1.6) * A(0, 0, sin(t * 6.1) * 3)
+			p.tail = A(sin(t * 0.7) * 6 + devour * 7, sin(t * 0.6) * 10 * calm + s * 8, 0)
+			return 0, 0
+		end,
 	}
 end

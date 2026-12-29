@@ -266,6 +266,12 @@ local info: Rows = {
 	Fourwind = { height = 43.1, radius = 8, long = 50, span = 30.6, base = 0.66, burst = Color3.fromRGB(110, 150, 230) },
 	Anvilhorn = { height = 36.1, radius = 11, long = 44, span = 22.8, base = 0.82, burst = Color3.fromRGB(255, 130, 40) },
 	Aurumbra = { height = 70, radius = 20, long = 88, span = 55.8, base = 0.94, burst = Color3.fromRGB(255, 180, 70) },
+	Bifang = { height = 53.3, radius = 10, long = 45, span = 34.8, base = 0.44, burst = Color3.fromRGB(255, 130, 40) },
+	Bashe = { height = 36.4, radius = 14, long = 57, span = 22, base = 0.6, burst = Color3.fromRGB(90, 220, 170) },
+	Taowu = { height = 52.1, radius = 13, long = 29, span = 29, base = 0.56, burst = Color3.fromRGB(110, 150, 255) },
+	Hundun = { height = 52.7, radius = 14, long = 36, span = 33.5, base = 0.52, burst = Color3.fromRGB(255, 90, 50) },
+	Qiongqi = { height = 54, radius = 11, long = 47, span = 33.6, base = 0.54, burst = Color3.fromRGB(255, 200, 90) },
+	Taotie = { height = 76.8, radius = 28, long = 88, span = 46, base = 0.84, burst = Color3.fromRGB(255, 150, 50) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -542,5 +548,11 @@ local gait: Rows = {
 	Fourwind = { stride = 48 },
 	Anvilhorn = { leg = 12.6, swing = 15 },
 	Aurumbra = { leg = 26, swing = 12 },
+	Bifang = { stride = 26 },
+	Bashe = { stride = 34 },
+	Taowu = { leg = 13.4, swing = 19 },
+	Hundun = { leg = 13.4, swing = 14 },
+	Qiongqi = { leg = 16, swing = 18 },
+	Taotie = { leg = 16, swing = 10 },
 }
 return { info = info, gait = gait }
