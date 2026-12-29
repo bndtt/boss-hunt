@@ -10,8 +10,10 @@ BG = (.012, .055, .065)
 e = Asset('Eightstorm').seg('body', (0, 15, 0)).seg('neck', (0, 19.0, -4.6), 'body').seg('head', (0, 26.6, -10.0), 'neck').seg('jaw', (0, 24.4, -10.2), 'head').seg('mane', (0, 24.6, -5.6), 'neck').seg('maneB', (0, 20.0, -1.6), 'body').seg('tail', (0, 17.6, 8.4), 'body').seg('tailB', (0, 15.2, 13.0), 'tail')
 def coat(lo, hi, y0=7.0, y1=13.0): # storm grey, darker towards the hooves
     a, b, c, d = rgb(lo), rgb(hi), rgb('#28304c'), rgb('#54648c'); return lambda p, n: mix(mix(c, d, .5 + .44 * n[1] - .14 * n[2]), mix(a, b, .52 + .42 * n[1] - .14 * n[2]), smooth(y0, y1, p[1] + .5 * math.sin(p[2] * 1.7 + p[0])))
-CT = coat('#8490a4', '#e8eef0'); CTF = _t('#8490a4', '#e8eef0'); CTD = _t('#3c4866', '#8494b0'); LEGD = _t('#28304c', '#5c6c94'); GLO = '#38d898'
+CT = coat('#4c5a74', '#a4b0c0'); CTF = _t('#4c5a74', '#a4b0c0'); CTD = _t('#2c3854', '#647490'); LEGD = _t('#28304c', '#5c6c94'); GLO = '#18b478'
 AUR = [lambda p, n, u: mix(mix(rgb('#0c9c7c'), rgb('#18c48c'), min(1, u * 2)), rgb('#7c3cd8'), smooth(.45, 1, u)), lambda p, n, u: mix(mix(rgb('#0c7c9c'), rgb('#14b4a4'), min(1, u * 2)), rgb('#5838c8'), smooth(.4, 1, u)), lambda p, n, u: mix(mix(rgb('#34bc74'), rgb('#6cdc94'), min(1, u * 2)), rgb('#14949c'), smooth(.4, 1, u))]
+AUM = [lambda p, n, u: mix(rgb('#0a6c64'), mix(rgb('#1cb48c'), rgb('#6c40c4'), smooth(.45, 1, u)), min(1, .3 + u * 1.6 + .2 * n[1])), lambda p, n, u: mix(rgb('#0c4c78'), mix(rgb('#1c90b0'), rgb('#5838b8'), smooth(.4, 1, u)), min(1, .3 + u * 1.6 + .2 * n[1])), AUR[2]]
+AUR[2] = lambda p, n, u: mix(mix(rgb('#109c68'), rgb('#18b480'), min(1, u * 2)), rgb('#0c6c94'), smooth(.4, 1, u))
 bd = blob([ball((0, 16.6, -4.6), (4.7, 5.0, 4.2), CT), ball((2.2, 15.4, -7.0), (2.5, 3.2, 2.2), CT), ball((-2.2, 15.4, -7.0), (2.5, 3.2, 2.2), CT), ball((0, 15.4, .4), (3.9, 3.7, 5.0), CT), ball((0, 15.6, 5.4), (4.2, 4.0, 3.8), CT), ball((2.7, 14.8, 6.0), (2.4, 3.6, 3.0), CT), ball((-2.7, 14.8, 6.0), (2.4, 3.6, 3.0), CT), ball((0, 20.0, -3.2), (2.5, 2.0, 3.0), CT)], .42, 1200, 3); e.add('body', bd)
 # the neck: arched like a bow, chin to its chest
 NK = Limb([(0, 17.6, -4.2), (0, 22.4, -5.0), (0, 26.2, -7.0), (0, 26.6, -10.4)], [4.7, 3.9, 3.0, 2.0], (1, 0, 0), 1.0, 14)
@@ -30,10 +32,10 @@ X(carved(HR, [CTF, CTD, LEGD], lambda i, j: 2 if i < 2 else 1 if j == 3 else 0, 
 e.add('jaw', at_h(carved([[(0, -.62, -4.6), (.5, -.58, -4.5), (.44, -1.05, -4.4), (0, -1.15, -4.3)], [(0, -.62, -3.5), (.66, -.54, -3.4), (.58, -1.2, -3.3), (0, -1.3, -3.2)], [(0, -.64, -1.9), (.94, -.5, -1.8), (.84, -1.3, -1.7), (0, -1.4, -1.6)]], [LEGD], None, 28))); e.add('jaw', at_h(ball((0, -.62, -3.6), (.5, .26, 1.0), '#14b48c', None, 1)), 'g')
 H(plate([(-.2, -.06), (.08, -.16), (.22, .06), (0, .17)], .3, GLO, rot(0, -30, 0) @ rot(0, 0, 24), (.52, .36, -4.92)), 'g') # it breathes light
 CH = [[(0, 1.16, -4.0), (.34, 1.08, -3.9), (.26, .8, -3.8)], [(0, 1.3, -3.0), (.62, 1.2, -2.9), (.7, .7, -2.8)], [(0, 1.8, -1.9), (.95, 1.6, -1.8), (1.0, 1.2, -1.6)], [(0, 2.2, -.7), (1.2, 1.9, -.6), (1.25, 1.4, -.5)], [(0, 2.0, .7), (.7, 1.75, .7), (.6, 1.4, .7)]]
-X(carved([[*q, (0, q[-1][1], q[-1][2])] for q in CH], [IRONL, GOLD], lambda i, j: 0 if j == 0 else 1, 22), 'c'); X(rune(4, lambda x, y: (x, 2.12 - .08 * abs(x), -1.0 + y), .5, .15, .1, GLO, (0, 1, -.1)), 'g')
+X(carved([[*q, (0, q[-1][1], q[-1][2])] for q in CH], [IRON, GOLD], lambda i, j: 0 if j == 0 else 1, 22), 'c'); X(rune(4, lambda x, y: (x, 2.12 - .08 * abs(x), -1.0 + y), .5, .15, .1, GLO, (0, 1, -.1)), 'g')
 # an iron brow that comes down over the eyes, and under it the glare
-H(tube([(.62, 1.5, -3.0), (1.16, 1.8, -1.9), (1.75, 2.1, -.9), (2.3, 2.5, .6), (2.7, 3.1, 2.5)], [.2, .58, .6, .42, .03], STEEL, 6, 11, .62, (0, 1, 0), 24), 'c')
-m = rot(0, -42, 0) @ rot(30, 0, 0) @ rot(0, 0, 30); C = Vector((1.3, 1.02, -2.15)); H(plate([(-.72, -.12), (-.1, -.42), (.62, -.28), (.86, .18), (0, .34)], .3, INK, m, tuple(C))); H(plate([(-.56, -.1), (-.06, -.32), (.5, -.2), (.7, .12), (0, .14)], .3, '#30dc9c', m, tuple(C + m @ Vector((0, 0, -.14)))), 'g')
+H(tube([(.62, 1.5, -3.0), (1.16, 1.8, -1.9), (1.75, 2.1, -.9), (2.3, 2.5, .6), (2.7, 3.1, 2.5)], [.2, .58, .6, .42, .03], IRONL, 6, 11, .62, (0, 1, 0), 24))
+m = rot(0, -42, 0) @ rot(30, 0, 0) @ rot(0, 0, 30); C = Vector((1.3, 1.02, -2.15)); H(plate([(-.72, -.12), (-.1, -.42), (.62, -.28), (.86, .18), (0, .34)], .3, INK, m, tuple(C))); H(plate([(-.56, -.1), (-.06, -.32), (.5, -.2), (.7, .12), (0, .14)], .3, '#18c080', m, tuple(C + m @ Vector((0, 0, -.14)))), 'g')
 H(locks([((.7, 1.5, .5), (.3, 1, .35), (0, .2, -1), 1.7, .7, .02, 0, .5)], [lambda p, n, u: CTF(p, n)]))
 # chest plate, shoulder and flank plates
 CP = [[(0, 20.2, -8.0), (1.8, 20.0, -7.7), (3.4, 19.4, -6.8), (4.0, 18.8, -6.0)], [(0, 17.8, -9.6), (2.3, 17.6, -9.3), (4.4, 17.2, -8.0), (5.2, 16.8, -6.0)], [(0, 14.8, -9.7), (2.2, 14.6, -9.4), (4.3, 14.6, -8.0), (5.1, 14.8, -5.8)], [(0, 11.4, -8.0), (.9, 12.0, -8.2), (3.0, 12.8, -7.4), (4.2, 13.4, -5.8)]]
@@ -49,14 +51,14 @@ def lights(sg, P, n, L, wd, seed, dirf, side=.4, wing=(-1, 0, 1)):
     for i in range(n):
         u = i / (n - 1); p, t = P.pos(u), P.frame(u)[0]
         for s in wing: d = Vector(dirf(u)) + Vector((s * side + q.uniform(-.1, .1), q.uniform(-.1, .1) - abs(s) * .12, 0)); A.append((p + Vector((s * .5, 0, 0)), d, Vector((s * .8, .7, -.6)), L(u) * q.uniform(.8, 1.15) * (1.15 - .12 * abs(s)), wd * q.uniform(.85, 1.2), q.uniform(-.24, .06), (i + s) % 3, .4))
-    e.add(sg, locks(A, AUR), 'g')
+    e.add(sg, locks([a for a in A if a[6] != 2], AUM)); e.add(sg, locks([a for a in A if a[6] == 2], AUR), 'g') # all of it glowing would burn out to white
 CR = Limb([(0, 29.4, -9.4), (0, 28.8, -6.0), (0, 26.0, -3.6), (0, 23.0, -2.2)], [1] * 4, (1, 0, 0)); CR2 = Limb([(0, 22.6, -1.8), (0, 21.2, -.2), (0, 19.6, 1.8)], [1] * 3, (1, 0, 0))
 lights('mane', CR, 9, lambda u: 6.8 + 2.4 * math.sin(u * 3), 1.9, 3, lambda u: (0, .95 - .35 * u, .8), .78, (-2, -1, 0, 1, 2)); lights('maneB', CR2, 5, lambda u: 6.0 - 2 * u, 1.6, 4, lambda u: (0, .55 - .2 * u, 1), .5)
 T1, T2 = Limb([(0, 18.2, 8.2), (0, 19.0, 10.6), (0, 16.6, 13.2)], [1] * 3, (1, 0, 0)), Limb([(0, 16.0, 12.8), (0, 13.4, 14.8)], [1] * 2, (1, 0, 0))
 lights('tail', T1, 7, lambda u: 5.8 + 2 * u, 1.8, 5, lambda u: (0, .5 - 1.0 * u, 1), .4); lights('tailB', T2, 5, lambda u: 7 - 1.5 * u, 1.7, 6, lambda u: (0, -.5 - .2 * u, .8), .4)
 # eight legs, each pair further out than the one before, so that they can be counted from ahead; the first pair never comes down
 for nm, h, kn, an, k in (('A', (2.5, 16.0, -6.6), (3.0, 14.2, -12.2), (2.4, 9.0, -11.0), 1.4), ('B', (3.6, 15.0, -4.0), (5.4, 8.4, -6.6), (6.0, 2.5, -4.6), 1.45), ('C', (3.6, 14.2, 2.4), (9.0, 8.6, 4.6), (11.0, 2.5, 2.6), 1.35), ('D', (2.6, 14.6, 6.6), (3.6, 8.4, 9.4), (3.9, 2.5, 7.0), 1.45)):
-    h, kn, an = Vector(h), Vector(kn), Vector(an); up_ = nm == 'A'; fr = nm in 'AB'; ft = Vector((an.x, 0, an.z - .7)); C1, C2 = (CTF, coat('#8490a4', '#e8eef0', 10, 15)) if up_ else (CT, CT); e.seg2('leg' + nm, tuple(h)).seg2('shin' + nm, tuple(kn), 'leg' + nm)
+    h, kn, an = Vector(h), Vector(kn), Vector(an); up_ = nm == 'A'; fr = nm in 'AB'; ft = Vector((an.x, 0, an.z - .7)); C1, C2 = (CTF, coat('#4c5a74', '#a4b0c0', 10, 15)) if up_ else (CT, CT); e.seg2('leg' + nm, tuple(h)).seg2('shin' + nm, tuple(kn), 'leg' + nm)
     e.add2('leg' + nm, blob([ball(tuple(h + UP * .2), (1.4 * k, 2.1 * k, 1.6 * k), C1), tube([h, h.lerp(kn, .5) + Vector((.1, 0, -.15 if fr else .3)), kn], [1.5 * k, 1.05 * k, .7 * k], C1, 10, 6), ball(tuple(kn), .8 * k, C1)], .24, 230, 2))
     e.add2('shin' + nm, tube([kn + (kn - an).normalized() * .3, kn.lerp(an, .4), kn.lerp(an, .85), an], [.76 * k, .56 * k, .48 * k, .64 * k], C2, 9, 6))
     M = rot(-68, 0, 0) if up_ else I3; HB = an + M @ Vector((0, -2.5, -.7)); W = lambda x, y, z, HB=HB, M=M: tuple(HB + M @ Vector((x, y, z))); e.add2('shin' + nm, tube([an, W(0, 1.2, .1)], [.64 * k, .66 * k], LEGD, 9, 2))

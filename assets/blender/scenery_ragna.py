@@ -195,7 +195,7 @@ for sd, P, y0, h in ((21, [(-150, 0, 40), (-90, 0, 56), (-30, 0, 38), (40, 0, 54
 
 for L in S.segs['worldtree']['mats'].values(): # it stands to one side, or its fire is a crown on the wolf's head
     for sh in L:
-        for v in sh.bm.verts: v.co.x += 46
+        for v in sh.bm.verts: v.co.x += 76
 
 # ---- the gate: the porch of a hall that isn't there any more
 g = Asset('RagnaGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t, mt='m': A_('frame', *t, mt=mt, a=g)

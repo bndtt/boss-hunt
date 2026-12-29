@@ -55,8 +55,8 @@ out['Grimhound'] = g
 
 # ------------------------------------------------------------------ Dread Raven: every feather of its wings is the sword of somebody who fell. It has counted them
 r = Asset('DreadRaven').seg('body', (0, 11, 0)).seg('neck', (0, 14.0, -1.2), 'body').seg('head', (0, 16.2, -2.6), 'neck').seg('jaw', (0, 15.6, -3.6), 'head').seg('tail', (0, 8.6, 2.6), 'body').seg2('wing', (1.9, 13.2, .4), 'body').seg2('wingB', (8.4, 18.0, .6), 'wing').seg2('talon', (1.2, 8.2, -.4), 'body')
-PLU = [P3('#1c1e38', '#444c7c', '#7480b4'), P3('#181a30', '#363c68', '#5c6898'), P3('#282c50', '#5c68a0', '#98a4d4')]; SKR = _t('#181a30', '#444c7c'); RED = '#dc1c34'; REDL = '#f4524c'
-BLD, BLDL, BLDD = _t('#4c5a78', '#c4d0e4'), _t('#74849c', '#eef4fa'), _t('#303c5c', '#8894b4')
+PLU = [P3('#1c1e38', '#444c7c', '#7480b4'), P3('#181a30', '#363c68', '#5c6898'), P3('#282c50', '#5c68a0', '#98a4d4')]; SKR = _t('#181a30', '#444c7c'); RED = '#b80c20'; REDL = '#e02c30'
+BLD, BLDL, BLDD = _t('#3c4a68', '#98a8c4'), _t('#5c6c88', '#c4d0dc'), _t('#28344c', '#707ca0')
 def sword(p0, d, L, w, face=(0, 0, -1), turn=0, glow=None):
     """A feather that is a blade: a dark rib, two ground edges that catch the light differently, a notch here and there."""
     p0, d = Vector(p0), Vector(d).normalized(); f = Vector(face); f = (f - d * f.dot(d)).normalized(); f = Matrix.Rotation(math.radians(turn), 3, d) @ f; s_ = d.cross(f).normalized(); W = lambda x, y, z: p0 + s_ * x * w + d * y * L + f * z * w; t_ = .16

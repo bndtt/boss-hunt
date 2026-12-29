@@ -28,6 +28,8 @@ for nm in t.segs:
     for L in t.segs[nm]['mats'].values():
         for sh in L: sh.color = (lambda p, n, f=sh.color: f(tuple(Vector(p) - C0), n))
 t.seg('core', tuple(C0)); t.add('core', ball(tuple(C0), 1.45, W, sub=2, hard=10), 'g'); t.seg('d1', (0, 0, 0)); t.seg('d2', (0, 0, 0))
+FLT = [lambda p, n, u: mix(rgb('#ffb428'), rgb('#e04c08'), smooth(.1, .8, u)), lambda p, n, u: mix(rgb('#f08010'), rgb('#a82808'), smooth(.1, .9, u))]
+rnd = random.Random(8); t.add('d1', locks([(C0 + Vector((math.cos(a) * 1.95, math.sin(a) * 1.95, .3 + .5 * (i % 2))), (math.cos(a), math.sin(a) + .7, .15), (0, 0, -1), rnd.uniform(1.4, 2.5), 1.15, .1, i % 2, .4) for i, a in enumerate([k / 15 * math.tau for k in range(15)])], FLT)) # it burns, or it would be a ball
 MASK, MASKD, CHK, GUM = _t('#34445e', '#8ca0b8'), _t('#182238', '#40526e'), _t('#8494a4', '#e4ecee'), _t('#3c1420', '#90343c'); IVO = _t('#a89c84', '#fbf4e0')
 HM, HA, HS = rot(17, 0, 0), Vector((0, 2.35, .9)), .92; at_h = lambda sh: moved(sh, HM, HA, HS); H = lambda sh, mt='m': [t.add('d1', at_h(x), mt) for x in (sh, mirror(sh))]
 t.add('d1', at_h(carved(WOLFH, [MASK, MASKD, CHK, GUM], lambda i, j: 3 if j == 4 else 2 if j == 3 or (j == 2 and i > 2) else 0 if j == 0 else 1, 22))); t.add('d1', at_h(ball((0, .7, -7.8), (.52, .4, .3), INK, None, 1)))

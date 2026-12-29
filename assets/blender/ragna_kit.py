@@ -13,7 +13,7 @@ ROCK, ROCKD, ROCKL, SNOW = _t('#2c3c4c', '#5c7484'), _t('#1c2838', '#40566a'), _
 WOOD, WOODD, WOODL = _t('#4c3430', '#94705c'), _t('#30242a', '#64483f'), _t('#74523e', '#c09a74')
 BARK, BARKD, BARKL = _t('#34303c', '#74686c'), _t('#221f2c', '#4a4450'), _t('#54484c', '#a08c80')
 INK = '#0c1018'
-HEL, HELL, HELD = '#14b49c', '#58dcc4', '#0c7c78'          # cold fire: middle, core, tips
+HEL, HELL, HELD = '#0c9c88', '#2cc4ac', '#0a6c6c'          # cold fire: middle, core, tips
 EMB, EMBL, EMBD = '#d84c08', '#f09018', '#a02c08'          # hot fire
 FROST = '#4cb8d8'
 def P3(lo, hi, tip=None, k=.44):
