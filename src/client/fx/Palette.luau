@@ -255,5 +255,11 @@ Palette.soul = {
 	Buckshot = { asset = "SoulPouch", scale = 0.8, sway = true },
 	Nautiloop = { asset = "SoulPouch", scale = 0.8, sway = true },
 	Rampage = { asset = "SoulRambell", scale = 0.72, sway = true },
+	Grimhound = { asset = "SoulRunestone", scale = 0.8, sway = true },
+	DreadRaven = { asset = "SoulRunestone", scale = 0.8, sway = true },
+	Spearback = { asset = "SoulRunestone", scale = 0.8, sway = true },
+	Eightstorm = { asset = "SoulRunestone", scale = 0.8, sway = true },
+	Rootwyrm = { asset = "SoulRunestone", scale = 0.8, sway = true },
+	Fenrir = { asset = "SoulSunfang", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

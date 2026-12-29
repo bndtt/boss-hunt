@@ -243,6 +243,12 @@ local Config = {
 		{ id = "Buckshot", name = "Buckshot", hp = 6e78, absorb = 5.9e64, gold = 1.51e29 },
 		{ id = "Nautiloop", name = "Nautiloop", hp = 1.38e79, absorb = 2.5e65, gold = 1.97e29 },
 		{ id = "Rampage", name = "The Rampage", hp = 3.7e79, absorb = 6e65, gold = 3e29 },
+		{ id = "Grimhound", name = "Grimhound", hp = 5.2e79, absorb = 6.3e65, gold = 3.9e29 },
+		{ id = "DreadRaven", name = "Dread Raven", hp = 1.4e80, absorb = 1.04e66, gold = 5.1e29 },
+		{ id = "Spearback", name = "Spearback", hp = 3.1e80, absorb = 1.66e66, gold = 6.6e29 },
+		{ id = "Eightstorm", name = "Eightstorm", hp = 5.7e80, absorb = 2.7e66, gold = 8.6e29 },
+		{ id = "Rootwyrm", name = "Rootwyrm", hp = 1.31e81, absorb = 1.12e67, gold = 1.11e30 },
+		{ id = "Fenrir", name = "Fenrir", hp = 3.5e81, absorb = 2.7e67, gold = 1.67e30 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -487,6 +493,12 @@ local Config = {
 			power = 2.9e64,
 			species = { "TeeterOtter", "NewtsCradle", "HardToSwallow", "Buckshot", "Nautiloop" },
 			boss = "Rampage",
+		},
+		{
+			id = "Ragnarok",
+			power = 1.25e66,
+			species = { "Grimhound", "DreadRaven", "Spearback", "Eightstorm", "Rootwyrm" },
+			boss = "Fenrir",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
