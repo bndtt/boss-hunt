@@ -69,6 +69,7 @@ Nightspire: `Stonewrath`, `Umbra`, `Dirge`, `Oathbane`, `Vespera`, boss `Evernig
 Xenith: `Vyrax`, `Dawnbearer`, `Gyrath`, `Mercurial`, `Paragon`, boss `Axiom`.
 Obsidian Temple: `Smokehowl`, `HollowKing`, `Razorveil`, `Drowngrasp`, `Emberglass`, boss `Worldbearer`.
 Wyrmspine (id `Wyrm`): `Vitriol`, `Deepthorn`, `Moonveil`, `Fourwind`, `Anvilhorn`, boss `Aurumbra`.
+Four Perils (id `Perils`): `Bifang`, `Bashe`, `Taowu`, `Hundun`, `Qiongqi`, boss `Taotie`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.

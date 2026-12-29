@@ -2156,7 +2156,7 @@ return function(kit: any): { [string]: Move }
 			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.8)
 			p.body = T(0, breath * 0.4 + devour * 0.7, 0) * A(breath * 0.4 - glare * 1.2, s * 2, s * 1.4)
 			p.head = T(0, late * 0.2 + devour * 1.0, -devour * 1.4) * A(devour * 6 + late * 0.7 - glare * 1.5 + w * 1.5, sin(t * 0.34) * 7 * calm * (1 - devour) - s * 3, glare * sin(t * 0.7) * 5 + s * 1.5)
-			p.jaw = T(0, 0, 0) * A(4 - devour * 7 - late * 1.5 + devour * sin(t * 6) * 0.9 - w * (1 + sin(g * 2) * 2.5), 0, 0)
+			p.jaw = A(4 - devour * 7 - late * 1.5 + devour * sin(t * 6) * 0.9 - w * (1 + sin(g * 2) * 2.5), 0, 0)
 			p.browR, p.browL = T(0, -glare * 1.1 + devour * 0.9, 0) * A(0, 0, glare * 3 - devour * 3), T(0, -glare * 1.1 + devour * 0.9, 0) * A(0, 0, -glare * 3 + devour * 3)
 			p.earR, p.earL = A(0, sin(t * 1.3) * 5 - devour * 11, late * 3 + s * 4), A(0, -sin(t * 1.3 + 0.6) * 5 + devour * 11, -late * 3 + s * 4)
 			local swing = sin(t * 1.1) * 5 * calm + w * sin(g - 0.8) * 11 + devour * sin(t * 3) * 9

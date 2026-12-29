@@ -62,7 +62,7 @@ def flange(P, out, h, n=6, th=.35, col=BRZL, gap=.24, wave=.18):
     """The notched ridge along the seam of a cast vessel: n teeth along the points P, standing out by h (number or f(u)) along `out` (vector or f(u))."""
     P = [Vector(p) for p in P]; C = catmull(P, 48); at = lambda u: C[int(max(0, min(1, u)) * 48)]; F = []; o_ = (lambda u: Vector(out(u)).normalized()) if callable(out) else (lambda u, o=Vector(out).normalized(): o); hh = h if callable(h) else (lambda u: h)
     for i in range(n):
-        u0, u1 = (i + gap / 2) / n, (i + 1 - gap / 2) / n; a, b = at(u0), at(u1); d0, d1 = o_(u0), o_(u1); t = (b - a).normalized(); s = t.cross(d0).normalized() * th; A = [a - d0 * h_ if False else a - d0 * th for h_ in (0,)][0]; Bq = b - d1 * th; a1, b1 = a + d0 * hh(u0) + t * wave * (b - a).length, b + d1 * hh(u1) + t * wave * (b - a).length
+        u0, u1 = (i + gap / 2) / n, (i + 1 - gap / 2) / n; a, b = at(u0), at(u1); d0, d1 = o_(u0), o_(u1); t = (b - a).normalized(); s = t.cross(d0).normalized() * th; A = a - d0 * th; Bq = b - d1 * th; a1, b1 = a + d0 * hh(u0) + t * wave * (b - a).length, b + d1 * hh(u1) + t * wave * (b - a).length
         for q in (1, -1): F.append(facing([A + s * q, Bq + s * q, b1 + s * q * .7, a1 + s * q * .7], s * q))
         F += [facing([a1 - s * .7, a1 + s * .7, b1 + s * .7, b1 - s * .7], d0), facing([A - s, A + s, a1 + s * .7, a1 - s * .7], -t), facing([Bq - s, Bq + s, b1 + s * .7, b1 - s * .7], t)]
     return _shape(F, col)

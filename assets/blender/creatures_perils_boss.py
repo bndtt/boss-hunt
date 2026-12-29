@@ -65,7 +65,6 @@ b.add('head', locks(MN, FUR))
 # ---- the rest of it, and there is not much: shoulders, a back with a ridge, two short hind legs
 BD = blob([ball((0, 28, 14), (21, 15.5, 15), FS), ball((0, 26, 27), (17, 14.5, 15), FS), ball((16, 26, 8), (10.5, 11, 10), FS), ball((-16, 26, 8), (10.5, 11, 10), FS)], 1.5, 460, 4); b.add('body', BD)
 b.add('body', pelt(BD, 150, 3.9, lambda p: (p.x * .02, -.42, 1), lambda p: 10.0, lambda p, r: 0 if r < .5 else 1 if r < .8 else 2 if r < .95 else 3, FUR, 3, lambda p, n: p.z > 6, .22, -.05, .52, .34, False)); one(b, 'body', flange([(0, 43.6, 16), (0, 42.6, 24), (0, 38.0, 33), (0, 30.0, 41)], lambda v: (0, 1 - .5 * v, .3 + .7 * v), lambda v: 6.4 - 2.6 * v, 6, .9, BZ, .20, .35))
-for i, (z, y) in enumerate(((17, 41.4), (27, 39.0))): one(b, 'body', [armor([[(x * k + s * 2.0, yy, zz) for x, yy, zz in ((0, y + 2.0, z), (5, y + .6, z), (9.6, y - 4.0, z))] for k, s in ((1, 0),)][0:1] + [[(0, y + 1.2, z + 8), (5.4, y - .4, z + 8), (10.2, y - 5.2, z + 8)]], (0, y - 14, z), BZ, BZL, .5, 3, 4, .6, None) if False else None] if False else [])
 b.add('tail', locks([(Vector((math.cos(a) * 3.0, 27 + math.sin(a) * 3.0, 39.0)), (math.cos(a) * .4, math.sin(a) * .4 + .35, 1), (math.cos(a), math.sin(a), 0), 15.0 + 3 * math.sin(i * 2.1), 5.2, .16, (0, 1, 3)[i % 3], .4) for i in range(11) for a in (i / 11 * math.tau,)], FUR))
 # ---- forelegs like the pillars of a gate, in greaves of green bronze
 def pillar_leg(sg, P, R_, ft, turn, seed, k=1.0):
