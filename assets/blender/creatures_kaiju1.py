@@ -14,7 +14,7 @@ TQ = lambda p, n: mix(rgb('#0a8c8c'), rgb('#18b49c'), .5 + .5 * math.sin(p[0] * 
 bd = blob([ball((0, 13.4, 3.6), (6.8, 6.2, 8.2), RF), ball((4.4, 13, -2.2), (4.0, 5.0, 4.6), RF), ball((-4.4, 13, -2.2), (4.0, 5.0, 4.6), RF), ball((3.8, 11.8, 9.6), (3.9, 4.8, 4.2), RF), ball((-3.8, 11.8, 9.6), (3.9, 4.8, 4.2), RF), ball((0, 17.0, 5), (4.6, 3.6, 5.4), RF), ball((2.2, 18, 0), (2.6, 2.4, 3.0), RF)], .62, 760, 2, .8, 13); r.add('body', bd)
 hd = blob([ball((0, 14.0, -5.4), (5.6, 4.6, 4.4), RF), ball((5.2, 21.2, -6.8), (2.8, 3.2, 3.0), RF), ball((-5.2, 21.2, -6.8), (2.8, 3.2, 3.0), RF), ball((0, 18.6, -4.4), (5.6, 3.2, 3.0), RF)], .5, 520, 2, .8, 13); r.add('head', hd)
 # the clam
-SHL = lambda p, n: mix(mix(rgb('#c09c8c'), rgb('#fff0d4'), .7 + .38 * n[1] - .24 * n[2]), rgb('#b0487c'), .24 + .3 * math.sin((Vector((p[0], 0, p[2] + 7.6))).length * 2.1)); SHD = _t('#9c8478', '#fff4dc'); FLE = _t('#30104c', '#6c2c84')
+SHL = lambda p, n: mix(mix(rgb('#8c7468'), rgb('#d8c4a8'), .7 + .38 * n[1] - .24 * n[2]), rgb('#b0487c'), .24 + .3 * math.sin((Vector((p[0], 0, p[2] + 7.6))).length * 2.1)); SHD = _t('#9c8478', '#fff4dc'); FLE = _t('#30104c', '#6c2c84')
 UH, LH_ = Vector((0, 14.0, -7.2)), Vector((0, 13.2, -7.2)); UM, LM = rot(13, 0, 0), rot(-25, 0, 0)
 for up, sg, H0, M in ((1, 'upper', UH, UM), (-1, 'lower', LH_, LM)):
     R_ = 11.2 if up > 0 else 10.6; V_, P_ = valve(R_, 3.9 if up > 0 else 3.4, 1.75, 7, SHL, FLE, up, 104, SHD, .9); r.add(sg, moved(V_[0], M, H0)); r.add(sg, moved(V_[1], M, H0)); r.add(sg, moved(V_[2], M, H0))
