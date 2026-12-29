@@ -285,5 +285,11 @@ Palette.soul = {
 	Stormweaver = { asset = "SoulCityEgg", scale = 0.8, sway = true },
 	Cindercrag = { asset = "SoulCityEgg", scale = 0.8, sway = true },
 	Harbinger = { asset = "SoulAnchor", scale = 0.72, sway = true },
+	Argus = { asset = "SoulSealedJar", scale = 0.8, sway = true },
+	Gorgon = { asset = "SoulSealedJar", scale = 0.8, sway = true },
+	Chimera = { asset = "SoulSealedJar", scale = 0.8, sway = true },
+	Hundredhand = { asset = "SoulSealedJar", scale = 0.8, sway = true },
+	Minotaur = { asset = "SoulSealedJar", scale = 0.8, sway = true },
+	LastTitan = { asset = "SoulLastSky", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

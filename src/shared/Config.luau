@@ -273,6 +273,12 @@ local Config = {
 		{ id = "Stormweaver", name = "Stormweaver", hp = 4.8e88, absorb = 1.06e73, gold = 8.3e32 },
 		{ id = "Cindercrag", name = "Cindercrag", hp = 1.1e89, absorb = 4.5e73, gold = 1.08e33 },
 		{ id = "Harbinger", name = "Harbinger", hp = 3e89, absorb = 1.07e74, gold = 1.62e33 },
+		{ id = "Argus", name = "Argus", hp = 4.2e89, absorb = 1.12e74, gold = 2.1e33 },
+		{ id = "Gorgon", name = "Gorgon", hp = 1.13e90, absorb = 1.85e74, gold = 2.7e33 },
+		{ id = "Chimera", name = "Chimera", hp = 2.5e90, absorb = 3e74, gold = 3.6e33 },
+		{ id = "Hundredhand", name = "Hundredhand", hp = 4.6e90, absorb = 4.7e74, gold = 4.6e33 },
+		{ id = "Minotaur", name = "Minotaur", hp = 1.06e91, absorb = 1.99e75, gold = 6e33 },
+		{ id = "LastTitan", name = "Last Titan", hp = 2.9e91, absorb = 4.8e75, gold = 9e33 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -547,6 +553,12 @@ local Config = {
 			power = 4.3e72,
 			species = { "Reefjaw", "Faultmaw", "Venomlash", "Stormweaver", "Cindercrag" },
 			boss = "Harbinger",
+		},
+		{
+			id = "Labyrinth",
+			power = 1.85e74,
+			species = { "Argus", "Gorgon", "Chimera", "Hundredhand", "Minotaur" },
+			boss = "LastTitan",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
