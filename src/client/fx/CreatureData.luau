@@ -230,6 +230,12 @@ local info: Rows = {
 	Dreadhelm = { height = 28, radius = 9, long = 47, span = 14.6, base = 0.84, burst = Color3.fromRGB(255, 60, 50) },
 	Siren = { height = 35, radius = 8, long = 20, span = 17.7, base = 0.86, burst = Color3.fromRGB(255, 90, 180) },
 	Leviathan = { height = 65, radius = 20, long = 80, span = 56, base = 0.94, burst = Color3.fromRGB(70, 235, 200) },
+	Reefjaw = { height = 33, radius = 9, long = 43, span = 16, base = 0.64, burst = Color3.fromRGB(70, 235, 215) },
+	Faultmaw = { height = 25, radius = 9, long = 44, span = 19, base = 0.78, burst = Color3.fromRGB(255, 90, 110) },
+	Venomlash = { height = 36, radius = 9, long = 74, span = 17, base = 0.72, burst = Color3.fromRGB(175, 240, 50) },
+	Stormweaver = { height = 40, radius = 10, long = 55, span = 23, base = 0.76, burst = Color3.fromRGB(110, 205, 255) },
+	Cindercrag = { height = 46, radius = 13, long = 32, span = 23, base = 0.76, burst = Color3.fromRGB(255, 120, 30) },
+	Harbinger = { height = 76, radius = 22, long = 86, span = 46, base = 0.9, burst = Color3.fromRGB(255, 200, 70) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -470,5 +476,11 @@ local gait: Rows = {
 	Dreadhelm = { leg = 10.6, swing = 17, bend = -1 },
 	Siren = { stride = 32 },
 	Leviathan = { stride = 44 },
+	Reefjaw = { leg = 10.5, swing = 17 },
+	Faultmaw = { leg = 9, swing = 18 },
+	Venomlash = { leg = 8.4, swing = 15 },
+	Stormweaver = { stride = 36 },
+	Cindercrag = { leg = 13.4, swing = 13 },
+	Harbinger = { stride = 40 },
 }
 return { info = info, gait = gait }

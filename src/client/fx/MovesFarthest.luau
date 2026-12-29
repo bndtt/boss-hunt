@@ -13,6 +13,13 @@ local STORM = {
 -- a gallop: both front paws almost together, then both hind paws
 local BOUND = { { "legFL", 0 }, { "legFR", 0.7 }, { "legBL", math.pi }, { "legBR", math.pi + 0.7 } }
 local EIGHT = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legDL", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi }, { "legDR", math.pi } }
+local SPRAWL = { { "legFR", 0 }, { "legBL", 0 }, { "legFL", math.pi }, { "legBR", math.pi } }
+-- the centipede: each pair a little later than the one before it, left and right in turn
+local WAVE: { { any } } = {}
+for i = 1, 8 do
+	local name = "leg" .. string.char(64 + i)
+	WAVE[2 * i - 1], WAVE[2 * i] = { name .. "R", i * 1.1 }, { name .. "L", i * 1.1 + math.pi }
+end
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
 
 -- 0 outside from..to, a soft hill between them.
@@ -1254,6 +1261,125 @@ return function(kit: any): { [string]: Move }
 			p.archB = T(0, deep(2.4) * 5, 0) * A(deep(3.0) * 3, deep(2.6) * 2, deep(3.3) * 2)
 			p.archC = T(0, deep(3.8) * 4.5, 0) * A(deep(4.4) * 3, 0, deep(4.7) * 2)
 			p.fluke = T(0, deep(5.2) * 5, 0) * A(deep(5.6) * 6, deep(5.0) * 7, deep(6.2) * 9 + roar * 8)
+			return 0, 0
+		end,
+		Reefjaw = function(t, w, p, g)
+			-- it only knows how to wait with its mouth open. On land it has learned to walk while it waits
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Reefjaw", PAIRS, w, g, p)
+			local round = t * 0.07 % 1
+			local snap, gape = wave(round, 0.52, 0.66) * calm, hold(round, 0.08, 0.46, 6) * calm
+			local breath, late = sin(t * 1.1), sin(t * 1.1 - 0.9)
+			p.body = T(0, breath * 0.14, 0) * A(breath * 0.5 + w * sin(g * 2) * 1.2, s * 1.5, s * 2)
+			p.head = A(gape * 6 - snap * 5 + late + w * (sin(g * 2 - 0.7) * 2 - 1), sin(t * 0.5) * 9 * calm - s * 2, sin(t * 0.63) * 2 * calm)
+			p.upper = A(gape * 9 - snap * 16 + late * 1.5 + w * sin(g * 2 - 1) * 2, 0, 0)
+			p.lower = A(-gape * 9 + snap * 14 - late * 2 - w * sin(g * 2 - 1) * 2, 0, 0)
+			p.crown = A(late * 1.2 + w * sin(g * 2 - 1.2) * 1.5, 0, sin(t * 0.8) * 1.8 - s * 2)
+			p.tail = A(breath * 2 + w * 3, sin(t * 0.9) * 9 * calm - s * 8, 0)
+			return bob, 0
+		end,
+		Faultmaw = function(t, w, p, g)
+			-- reads the street with twenty-two fingers. Whatever trembles, it finds
+			crawl("Faultmaw", SPRAWL, w, g, p)
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.06 % 1
+			local feel, roar = hold(round, 0.08, 0.46, 6) * calm, hold(round, 0.58, 0.84, 7) * calm
+			local breath = sin(t * 1.3)
+			local tremble = sin(t * 13) * (0.5 + feel * 1.6)
+			p.body = T(0, breath * 0.12 - feel * 0.35 + w * math.abs(cos(g)) * 0.2, 0) * A(-feel * 2 + roar * 2, s * 3, s * 2)
+			p.back = A(breath * 0.7, 0, -s * 1.5)
+			p.head = A(-feel * 7 + roar * 10 + breath * 1.2 - w * 2, sin(t * 0.7) * (5 + feel * 8) * calm - s * 4, sin(t * 0.55) * 3 * calm)
+			p.jaw = A(3 - roar * 17 - math.max(0, breath) * 3 - w * 3, 0, 0)
+			local open = feel * 9 - roar * 14 + sin(t * 1.7) * 3
+			p.starR, p.starL = A(tremble * 0.6, open + 3 + tremble, sin(t * 1.1) * 3), A(-tremble * 0.6, -open - 3 + tremble, -sin(t * 1.1 + 0.6) * 3)
+			p.tail = A(breath * 2, sin(t * 1.1) * 12 * calm - s * 12, 0)
+			return 0, 0
+		end,
+		Venomlash = function(t, w, p, g)
+			-- the front of it is always deciding whether to strike; the back is still arriving
+			crawl("Venomlash", WAVE, w, g, p)
+			local calm = 1 - w
+			local round = t * 0.075 % 1
+			local rear, strike = hold(round, 0.1, 0.5, 5) * calm, wave(round, 0.52, 0.74) * calm
+			local sway, late, last = sin(t * 0.9), sin(t * 0.9 - 0.7), sin(t * 0.9 - 1.4)
+			local run = w * sin(g)
+			p.body = T(0, w * math.abs(cos(g)) * 0.15, 0) * A(0, run * 1.2, 0)
+			p.neckA = A(rear * 3 - strike * 6 + sin(t * 1.3) * 0.8 - w * 3, sway * 3 * calm + run * 3, sway * 2 * calm)
+			p.neckB = A(rear * 6 - strike * 11 + sin(t * 1.3 - 0.6) * 1.2 - w * 5, late * 5 * calm + w * sin(g - 0.7) * 5, late * 3 * calm)
+			p.head = A(-rear * 9 + strike * 9 + sin(t * 1.3 - 1.2) * 2 + w * 7, last * 8 * calm + w * sin(g - 1.4) * 4, -late * 5 * calm)
+			local bite = rear * 11 - strike * 13 + sin(t * 2.1) * 2
+			p.fangR, p.fangL = A(0, -bite, bite * 0.4), A(0, bite, -bite * 0.4)
+			p.feelR = A(sin(t * 1.6) * 6 + w * 7, sin(t * 1.1) * 9, sin(t * 1.4) * 6)
+			p.feelL = A(sin(t * 1.6 + 1.1) * 6 + w * 7, sin(t * 1.1 + 0.8) * 9, sin(t * 1.4 + 1.9) * 6)
+			p.mid, p.mid2 = A(0, w * sin(g - 1.5) * 1.6, sin(t * 0.7) * 0.8 * calm), A(0, w * sin(g - 2.4) * 2, sin(t * 0.7 - 0.9) * 1.2 * calm)
+			p.tail = A(sin(t * 0.9 - 2) * 2, w * sin(g - 3.2) * 3 + sin(t * 0.6) * 2.5 * calm, 0)
+			return 0, 0
+		end,
+		Stormweaver = function(t, w, p, g)
+			-- it swims in the storm as if the sky were deep water, and closes a hand whenever it wants thunder
+			local calm = 1 - w
+			local round = t * 0.065 % 1
+			local cast, gather = hold(round, 0.6, 0.86, 7) * calm, hold(round, 0.1, 0.5, 5) * calm
+			local swim = function(lag: number): number
+				return calm * sin(t * 1.2 - lag) + w * sin(g * 2 - lag)
+			end
+			p.body = T(sin(t * 0.5) * 0.6 * calm, swim(0) * 0.4, 0) * A(swim(0.4) * 2 + cast * 4 - w * 7, sin(t * 0.42) * 7 * calm, sin(t * 0.5 - 0.6) * 4 * calm + w * sin(g) * 4)
+			p.neck = A(swim(0.9) * -3 - gather * 4 + cast * 5 + w * 3, sin(t * 0.42 - 0.5) * 7 * calm, 0)
+			p.head = A(swim(1.4) * -3 - gather * 3 + cast * 7 + w * 5, sin(t * 0.42 - 0.9) * 9 * calm, sin(t * 0.7) * 4 * calm)
+			p.jaw = A(5 - cast * 15 - math.max(0, sin(t * 1.4)) * 4 - w * 3, 0, 0)
+			p.hornR, p.hornL = A(swim(1.8) * 4 + w * -7, 0, sin(t * 1.3) * 4), A(swim(1.8) * 4 + w * -7, 0, -sin(t * 1.3 + 0.5) * 4)
+			local flap, close = swim(0.2) * 8, gather * 14 - cast * 11
+			p.armAR, p.armAL = A(0, close * 0.6 - w * 7, flap + cast * 5), A(0, -close * 0.6 + w * 7, -flap - cast * 5)
+			p.fanAR, p.fanAL = A(-close * 0.5 + swim(0.8) * 4, close + swim(0.7) * 5, -close * 0.4), A(-close * 0.5 + swim(0.8) * 4, -close - swim(0.7) * 5, close * 0.4)
+			p.lowAR, p.lowAL = A(close * 0.5 - swim(0.8) * 4, close + swim(1) * 6, close * 0.5), A(close * 0.5 - swim(0.8) * 4, -close - swim(1) * 6, -close * 0.5)
+			p.hind = A(swim(1.2) * -5, sin(t * 0.42 + 0.6) * 5 * calm - w * sin(g - 0.6) * 5, 0)
+			p.armBR, p.armBL = A(0, swim(1.6) * 6, swim(1.3) * 10), A(0, -swim(1.6) * 6, -swim(1.3) * 10)
+			p.tail = A(swim(1.9) * -7, sin(t * 0.42 + 1.1) * 7 * calm - w * sin(g - 1.2) * 7, 0)
+			p.armCR, p.armCL = A(0, swim(2.2) * 7, swim(2) * 11), A(0, -swim(2.2) * 7, -swim(2) * 11)
+			p.tip = A(swim(2.6) * -8, sin(t * 0.42 + 1.6) * 8 * calm, 0)
+			p.mast = A(swim(2.6) * 9 + w * 11, sin(t * 0.6) * 8, sin(t * 0.8) * 8)
+			return 2.4 + sin(t * 0.8) * 0.6 * calm, 0
+		end,
+		Cindercrag = function(t, w, p, g)
+			-- every step is a small earthquake. It doesn't notice; it is one itself
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Cindercrag", SIX, w, g, p)
+			local round = t * 0.05 % 1
+			local press, burst = hold(round, 0.12, 0.5, 4) * calm, hold(round, 0.54, 0.8, 7) * calm
+			local breath = sin(t * 0.9)
+			local shake = sin(t * 17) * press * 0.12
+			p.hips = T(shake, breath * 0.1, 0) * A(w * sin(g * 2) * 0.8, s * 1.4, s * 1.2)
+			p.chest = T(0, breath * 0.18 - press * 0.5 + burst * 0.4, 0) * A(-press * 2.5 + burst * 5 + breath * 0.6, s * -2.5 + sin(t * 0.4) * 2.5 * calm, 0)
+			p.face = T(0, 0, shake) * A(press * -3 + burst * 5 + breath * 0.8, sin(t * 0.4 - 0.5) * 6 * calm * (1 - burst), 0)
+			p.jaw = A(5 * press - burst * 15 - math.max(0, breath) * 2 - w * 2, 0, shake * 5)
+			local flare = burst * 1.5 - press * 1.2
+			p.fire = T(sin(t * 5.3) * 0.12, flare + sin(t * 3.7) * 0.3, 0) * A(sin(t * 4.1) * 2.5, sin(t * 0.9) * 10, sin(t * 4.7) * 2.5)
+			p.cinder = T(0, sin(t * 1.7) * 0.8 + burst * 3 - press * 2, 0) * A(sin(t * 0.7) * 5, t * 24 % 360, sin(t * 0.9) * 5)
+			return bob, 0
+		end,
+		Harbinger = function(t, w, p, g)
+			-- the tide comes in with him. When the jaw drops, everybody in the city can read by it
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.042 % 1
+			local roar, search = hold(round, 0.54, 0.82, 6) * calm, hold(round, 0.08, 0.44, 5) * calm
+			local breath, late = sin(t * 0.75), sin(t * 0.75 - 0.8)
+			local wade = w * sin(g * 2)
+			p.body = T(0, breath * 0.35 + wade * 0.5, 0) * A(breath * 0.6 - w * 2, s * 3, s * 2)
+			p.chest = T(0, late * 0.25, 0) * A(late * 0.8 + roar * 5 - search * 2 + wade * 1.2, s * -5 + sin(t * 0.32) * 3 * calm, 0)
+			p.sac = T(0, 0, -math.max(0, late) * 0.5 - roar * 1.3)
+			p.head = A(late * 1.2 + roar * 6 - search * 5 - w * 1, search * sin(t * 0.6) * 11 + sin(t * 0.32 - 0.5) * 4 * calm * (1 - search) + s * 4, search * sin(t * 0.6 - 0.5) * 3 + roar * sin(t * 2.1) * 1.4)
+			p.jaw = A(2 - roar * 11 - math.max(0, breath) * 2 + search * 2 + w * sin(g * 2 - 0.6) * 1.5, 0, 0)
+			p.crown = A(late * 0.5, 0, sin(t * 23) * 0.35 * roar)
+			p.padR, p.padL = T(0, late * 0.2, 0) * A(0, 0, 0.6 + late * 1.2 + roar * 4), T(0, late * 0.2, 0) * A(0, 0, -0.6 - late * 1.2 - roar * 4)
+			p.armR = A(roar * 7 + late * 1.5 - s * 9, 0, roar * 11 + late * 1.6)
+			p.armL = A(roar * 7 + sin(t * 0.75 - 1.2) * 1.5 + s * 9, 0, -roar * 11 - late * 1.6)
+			p.foreR = A(roar * 12 + sin(t * 0.75 - 1.3) * 2 - s * 5 + w * 4, -roar * 7, roar * 5)
+			p.foreL = A(roar * 12 + sin(t * 0.75 - 1.7) * 2 + s * 5 + w * 4, roar * 7, -roar * 5)
+			p.handR = A(-roar * 13 + sin(t * 1.1) * 4 - w * 5, roar * -5, sin(t * 0.8) * 4)
+			p.handL = A(-roar * 13 + sin(t * 1.1 + 1.3) * 4 - w * 5, roar * 5, sin(t * 0.8 + 1) * 4)
+			p.bridge = A(sin(t * 0.75 - 1.5) * 1.4 - roar * 2 + w * sin(g * 2 - 1.2) * 2, 0, sin(t * 0.9) * 1.1 - s * 1.5)
+			p.tail = A(sin(t * 0.5) * 2, sin(t * 0.6) * 6 * calm - s * 6, sin(t * 0.4) * 2)
+			p.ground = A(0, t * 5 % 360, 0)
 			return 0, 0
 		end,
 	}
