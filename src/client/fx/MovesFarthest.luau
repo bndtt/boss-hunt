@@ -1513,5 +1513,154 @@ return function(kit: any): { [string]: Move }
 			p.chainR = A(sin(t * 0.9) * 6 - strain * 4, 0, sin(t * 0.7) * 7 + s * 11)
 			return 0, 0
 		end,
+		Stonewrath = function(t, w, p, g)
+			-- strains against the stone, and a few more pieces of it let go. Then it leaps, one wing beating, the other as heavy as a roof
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local push = (if flying then cos(step / HOP * math.pi) else math.min(1, -1 + (step - HOP) * 2 / (1 - HOP))) * w
+			local slide = (1 - HOP) / 2 * (gait.Stonewrath.stride or 0) * (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local round = t * 0.085 % 1
+			local strain, roar = hold(round, 0.14, 0.5, 6) * calm, hold(round, 0.56, 0.84, 8) * calm
+			local breath, shake = sin(t * 1.2), sin(t * 17) * strain
+			local down = w - air
+			p.body = T(shake * 0.08, breath * 0.1 * calm - down * 0.2 * w - strain * 0.4, slide) * A(push * 8 * w + roar * 5, 0, shake * 0.6)
+			p.chest = A(breath * 1.2 - strain * 7 + roar * 9 + push * 3 * w, sin(t * 0.5) * 5 * calm * (1 - roar), shake * 0.8)
+			p.head = A(strain * -5 + roar * 13 - push * 9 * w + breath, sin(t * 0.5 - 0.6) * 13 * calm * (1 - roar) * (1 - strain), roar * sin(t * 2.3) * 4 + shake * 0.8)
+			p.jaw = A(3 - roar * 23 - math.max(0, breath) * 4 - air * 9, 0, 0)
+			local beat = calm * sin(t * 1.2 - 0.4) * 4 + w * sin(g + 1) * 17
+			p.wingR, p.wingL = A(0, -strain * 8 + air * 5, beat + roar * 13 - strain * 7), A(0, strain * 5 - air * 3, -beat * 0.6 - roar * 7 + strain * 6 + shake * 0.7)
+			local tip = calm * sin(t * 1.2 - 1.1) * 5 + w * sin(g + 0.2) * 20
+			p.wingBR, p.wingBL = A(0, -strain * 12, tip + roar * 9 - strain * 9), A(0, strain * 7, -tip * 0.55 - roar * 5 + strain * 6)
+			for i, side in { "R", "L" } do
+				local s = if i == 1 then 1 else -1
+				p["leg" .. side] = T(0, 0, slide) * A(-air * 34 + push * 4 * w, 0, 0)
+				p["arm" .. side] = A(air * 31 - push * 9 * w - roar * 6 + strain * 6 - breath, 0, s * (air * 8 + strain * 5))
+				p["fore" .. side] = A(-air * 18 + roar * 4 - strain * 4 + breath * 0.6, 0, -s * strain * 5)
+			end
+			p.tail = A(breath * 3 - 7 * w - push * 3 * w, sin(t * 0.8) * 13 * calm, 0)
+			p.shards = T(-strain * 1.3 - math.abs(shake) * 0.4, sin(t * 0.9) * 0.6 + strain * 1.1 - air * 2, 0) * A(sin(t * 0.7) * 6, sin(t * 0.45) * 9, sin(t * 0.6) * 5)
+			return air * 7, 0
+		end,
+		Umbra = function(t, w, p, g)
+			-- walks as if the floor were asleep. When it stands, the shadow goes on moving
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Umbra", PAIRS, w, g, p)
+			local round = t * 0.075 % 1
+			local stalk, snarl = hold(round, 0.1, 0.52, 5) * calm, hold(round, 0.58, 0.82, 9) * calm
+			local breath = sin(t * 1.15)
+			p.body = T(0, breath * 0.08 - stalk * 0.5, 0) * A(stalk * -1.5 + w * sin(g * 2) * 1.2, s * -3, s * 1.5)
+			p.chest = T(0, w * math.abs(cos(g)) * 0.2 - stalk * 0.3, 0) * A(breath * 0.8 - stalk * 2 + snarl * 3, s * 5, s * -2)
+			p.neck = A(-stalk * 7 + snarl * 6 + breath - w * 5 + w * sin(g * 2 - 0.5) * 2, sin(t * 0.42) * 11 * calm * (1 - snarl), 0)
+			p.head = A(stalk * 9 + snarl * 7 - breath + w * 5, sin(t * 0.42 - 0.5) * 12 * calm * (1 - snarl) - s * 3, snarl * sin(t * 2) * 3 + stalk * sin(t * 0.8) * 5)
+			p.jaw = A(9 - snarl * 21 - math.max(0, breath) * 3 - w * 3, 0, 0)
+			local flow = function(lag: number): number
+				return calm * sin(t * 1.6 - lag) + w * sin(g - lag)
+			end
+			p.smoke = A(flow(0.3) * 3 + snarl * 7 + w * 3, flow(0) * 5, flow(0.6) * 4)
+			p.smokeB = A(flow(1.1) * 5 + snarl * 6 + w * 4, flow(0.8) * 8, flow(1.4) * 5)
+			p.tailA = A(sin(t * 0.8) * 5 - stalk * 7 + w * 6, flow(1) * 9, 0)
+			p.tailB = A(sin(t * 0.8 - 0.8) * 7, flow(1.8) * 13, 0)
+			p.tailC = A(sin(t * 0.8 - 1.6) * 8, flow(2.5) * 16, flow(3) * 7)
+			return bob, 0
+		end,
+		Dirge = function(t, w, p, g)
+			-- plays while it waits: a slow scale up its back and down again. Walking, every step is a chord
+			crawl("Dirge", SPRAWL, w, g, p)
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.06 % 1
+			local crash, hum = hold(round, 0.6, 0.86, 9) * calm, hold(round, 0.06, 0.52, 5) * calm
+			local breath = sin(t * 1.05)
+			p.body = T(0, breath * 0.14 - crash * 0.4 + w * math.abs(cos(g)) * 0.25, 0) * A(crash * 3, s * 3.5, s * 2)
+			p.bellows = T(0, -breath * 0.35 + crash * 0.7 - w * sin(g * 2) * 0.3, 0) * A(breath * 1.5, 0, 0)
+			p.neck = A(breath * 1.4 + crash * 8 - hum * 3 + w * 2, sin(t * 0.47) * 8 * calm * (1 - crash) - s * 6, 0)
+			p.head = A(hum * -4 + crash * 9 - breath, sin(t * 0.47 - 0.5) * 11 * calm * (1 - crash) - s * 4, sin(t * 0.7) * 4 * calm * (1 - crash))
+			local clack = math.max(0, sin(t * 5.5)) * hum
+			p.jaw = A(13 - crash * 23 - clack * 6 - math.max(0, breath) * 3 - w * (3 + sin(g * 2) * 4), 0, 0)
+			for i, rank in { "A", "B", "C", "D", "E" } do
+				local note = math.max(0, calm * sin(t * 1.7 - i * 0.95) + w * sin(g * 2 - i * 0.95))
+				p["pipe" .. rank] = T(0, note * (0.7 + hum * 0.5) + crash * (1.1 + sin(t * 13 + i * 2) * 0.25), 0) * A(crash * (3 - i) * 4 + note * (3 - i) * 0.8, 0, w * sin(g - i * 0.6) * 3 + sin(t * 0.9 - i * 0.6) * 1.4 * calm)
+			end
+			p.tail = A(breath * 2 + crash * 6, sin(t * 0.8) * 9 * calm - s * 10, 0)
+			p.tailB = A(sin(t * 1.05 - 0.8) * 4 + crash * 11, sin(t * 0.8 - 0.8) * 12 * calm + w * sin(g - 1) * -13, 0)
+			return 0, 0
+		end,
+		Oathbane = function(t, w, p, g)
+			-- the drake cannot stand still. He can. He lifts the helmet until its eyes are level with yours, and waits for the oath
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Oathbane", TWO, w, g, p)
+			local round = t * 0.055 % 1
+			local oath, shriek = hold(round, 0.08, 0.46, 6) * calm, hold(round, 0.54, 0.78, 9) * calm
+			local breath = sin(t * 1.2)
+			local jog = w * sin(g * 2)
+			p.body = T(0, breath * 0.12 + jog * 0.2, 0) * A(breath * 0.6 + shriek * 6 - w * 4 + jog * 1.6, s * 3, s * -2.5)
+			p.neck = A(breath * 1.5 + shriek * 9 - w * 3 - jog * 2.5, sin(t * 0.6) * 9 * calm * (1 - shriek) - s * 4, 0)
+			p.head = A(shriek * 5 - breath + w * 5 + jog * 2, sin(t * 0.6 - 0.6) * 14 * calm * (1 - shriek), sin(t * 0.8) * 6 * calm * (1 - shriek) + shriek * sin(t * 2.6) * 3)
+			p.jaw = A(11 - shriek * 19 - math.max(0, breath) * 4 - w * 5, 0, 0)
+			p.mane = A(sin(t * 3.1) * 4 - w * 9, sin(t * 2.3) * 5, sin(t * 2.7) * 3)
+			p.tailA = A(breath * 2 - shriek * 6 - jog * 3, sin(t * 0.7) * 8 * calm - s * 8, 0)
+			p.tailB = A(sin(t * 1.2 - 0.8) * 4 - shriek * 7, sin(t * 0.7 - 0.8) * 12 * calm - w * sin(g - 0.8) * 11, 0)
+			p.rider = A(-breath * 0.8 - shriek * 5 + w * 4 - jog * 2.4, -s * 3 + oath * 5, s * 2.5)
+			p.fire = T(0, sin(t * 6) * 0.15 + oath * 0.4, 0) * A(sin(t * 4.3) * 4 + w * 15, sin(t * 3.1) * 7, sin(t * 3.7) * 4)
+			p.cape = A(sin(t * 1.4) * 4 - w * 9 - jog * 3, sin(t * 1.1) * 4 - s * 4, sin(t * 0.9) * 3)
+			p.armR = A(breath * 1.5 + shriek * 14 - w * 3 + jog * 2, 0, oath * 4 + shriek * 7)
+			p.lance = A(-shriek * 5 + sin(t * 0.9) * 1.5 - w * 9 - jog * 2, 0, sin(t * 0.7) * 1.5)
+			p.armL = A(oath * 15 + breath * 1.5 - w * 9 + jog * 2, oath * -9, -w * 4)
+			p.helm = T(0, oath * 0.3, 0) * A(oath * -13 + sin(t * 1.2 - 0.7) * 3 + w * 8, sin(t * 0.5) * 13 * calm * (1 - oath), sin(t * 0.8) * 5)
+			return bob, 0
+		end,
+		Vespera = function(t, w, p, g)
+			-- dances with somebody nobody else can see. Now and then he turns her once round
+			local calm = 1 - w
+			local round = t * 0.06 % 1
+			local spin = math.clamp((round - 0.62) / 0.26, 0, 1)
+			local whirl = wave(round, 0.6, 0.94)
+			local bow = hold(round, 0.1, 0.4, 6) * calm
+			local function waltz(lag: number): number
+				return calm * sin(t * 1.3 - lag) + w * sin(g - lag)
+			end
+			local later = calm * sin(t * 2.6 - 0.9) + w * sin(g * 2 - 0.9)
+			p.body = T(waltz(0) * 0.8 * calm, waltz(0.6) * 0.3, 0) * A(-w * 7 - bow * 3, spin * spin * (3 - 2 * spin) * 360 + sin(t * 0.5) * 9 * calm, waltz(0) * 4)
+			p.chest = A(bow * -7 + waltz(0.5) * 1.5 + w * 3, waltz(0.7) * 5, waltz(0.4) * -5)
+			p.head = A(bow * -5 + w * 5 + sin(t * 0.8) * 2, sin(t * 0.5 - 0.7) * 10 * calm - waltz(0.9) * 4, waltz(1) * -5 + bow * 6)
+			p.earR, p.earL = A(sin(t * 1.9) * 3, 0, sin(t * 1.3) * 3 - w * 5), A(sin(t * 1.9 + 0.8) * 3, 0, -sin(t * 1.3 + 1) * 3 + w * 5)
+			local flare = whirl * 13 + math.max(0, waltz(0.3)) * 3
+			p.gownFR, p.gownFL = A(flare + later * 2 - w * 6 + bow * 3, 0, flare * 0.8 + waltz(0.8) * 4), A(flare + later * 2 - w * 6 + bow * 3, 0, -flare * 0.8 + waltz(0.8) * 4)
+			p.gownBR, p.gownBL = A(-flare - later * 2 - w * 9, 0, flare * 0.8 + waltz(1.1) * 4), A(-flare - later * 2 - w * 9, 0, -flare * 0.8 + waltz(1.1) * 4)
+			p.overR, p.overL = A(-w * 5, 0, flare * 0.9 + waltz(1.4) * 5), A(-w * 5, 0, -flare * 0.9 + waltz(1.4) * 5)
+			p.armR, p.armL = A(waltz(0.9) * 4 + bow * 7, 0, waltz(1.1) * 5 + whirl * 6 - bow * 9), A(waltz(1.2) * 4 + bow * 12, 0, waltz(1) * 5 - whirl * 8)
+			p.foreR, p.foreL = A(waltz(1.6) * 7 - bow * 6, 0, waltz(1.5) * 6 - bow * 13), A(bow * 9 + waltz(1.7) * 5, waltz(1.4) * 6, waltz(1.6) * 6)
+			p.bats = T(0, sin(t * 0.9) * 0.9, 0) * A(0, t * 32 % 360, 0)
+			return 1.6 + sin(t * 0.9) * 0.6 * calm, 0
+		end,
+		Evernight = function(t, w, p, g)
+			-- he hardly moves: it is the sky inside him that turns. When he closes his hands, it gets dark in the castle
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.042 % 1
+			local seize, open = hold(round, 0.54, 0.8, 6) * calm, hold(round, 0.1, 0.46, 5) * calm
+			local breath, late, last = sin(t * 0.7), sin(t * 0.7 - 0.8), sin(t * 0.7 - 1.6)
+			p.body = T(0, breath * 0.4 + open * 0.6, 0) * A(-w * 3, sin(t * 0.3) * 2 * calm, s * 1.5)
+			p.sky = A(0, late * 1.2, 0)
+			p.swirl = T(0, late * 0.4, -open * 0.8) * A(sin(t * 0.4) * 5, sin(t * 0.33) * 7, t * 14 % 360)
+			p.chest = T(0, late * 0.25, 0) * A(late * 0.8 - seize * 4 + open * 4, s * -3, 0)
+			p.head = A(late * 1.2 + seize * -4 + open * 4 - w * 1.5, sin(t * 0.3 - 0.6) * 8 * calm * (1 - seize), open * sin(t * 0.9) * 4 + sin(t * 0.43) * 2 * calm)
+			p.crown = T(0, open * 0.35 + math.max(0, last) * 0.15, 0) * A(0, sin(t * 0.3 - 1.2) * 3 * calm, 0)
+			p.collar = A(-open * 3 + last, 0, 0)
+			p.spiresR, p.spiresL = A(0, 0, -late * 0.9 - open * 3), A(0, 0, late * 0.9 + open * 3)
+			local sway, after = calm * late + w * sin(g * 2), calm * last + w * sin(g * 2 - 0.8)
+			p.cloakR, p.cloakL = A(sway * 0.9 + open * 2 - w * 3, 0, open * 6 - seize * 4 + after * 1.4), A(sway * 0.9 + open * 2 - w * 3, 0, -open * 6 + seize * 4 - after * 1.4)
+			p.cloakB = A(-after * 1.2 - w * 4, s * -2, 0)
+			for i, side in { "R", "L" } do
+				local q = if i == 1 then 1 else -1
+				local own = sin(t * 0.7 - 1.1 - i * 0.7)
+				p["arm" .. side] = A(own * 2 + open * 9 + seize * 5 - w * 3, q * (seize * 6 - open * 7), q * (own * 2 + open * 11 + s * q * 3))
+				p["fore" .. side] = A(own * 3 + open * 9 + seize * 7, q * (seize * 11 - open * 6), q * open * 5)
+				p["hand" .. side] = A(w * sin(g + i * math.pi) * 9 + own * 5 + open * 15 - seize * 12 + sin(t * 0.9 + i) * 3, q * seize * 8, q * sin(t * 0.6 + i) * 6)
+				p["claw" .. side] = A(w * sin(g + i * math.pi - 0.8) * 13 + open * 19 - seize * 29 + sin(t * 1.3 + i * 1.7) * 6, 0, q * sin(t * 0.8 + i) * 3)
+				p["bats" .. side] = T(q * (1 + sin(t * 0.8 + i) * 1.4), sin(t * 0.6 + i * 2) * 1.8 + seize * 4, 0) * A(sin(t * 0.7 + i) * 5, sin(t * 0.5 + i) * 8, q * sin(t * 0.9 + i) * 5)
+			end
+			return 0.6 + sin(t * 0.5) * 0.4 * calm, 0
+		end,
 	}
 end

@@ -10,7 +10,7 @@ import numpy as np
 from walkmesh import ROOT, load
 
 creatures = "".join((ROOT / "src/client/fx" / f).read_text() for f in ("Creatures.luau", "CreatureData.luau"))
-SPRAWL = {"Scarab", "NewtsCradle", "StillAlive", "WaterStrider", "PearlCrab", "Scorpion", "FireLizard", "TideKraken", "GraveToad", "SkullSpider", "SilkWidow", "TuskSeal", "ClockworkEmpress", "PeonySnapper", "OrchidMantis", "LighthouseCrab", "DrownedJunk", "BirthdayBehemoth", "SqueezeCroc", "DrillBeetle", "OpalAxolotl", "Chainipede", "LevelCroc", "TouchUp", "ChopstickInsect", "EarlyRiser", "ItsyPiper", "Siegetail", "Emberfist", "Faultmaw", "Venomlash", "Hundredhand"}
+SPRAWL = {"Scarab", "NewtsCradle", "StillAlive", "WaterStrider", "PearlCrab", "Scorpion", "FireLizard", "TideKraken", "GraveToad", "SkullSpider", "SilkWidow", "TuskSeal", "ClockworkEmpress", "PeonySnapper", "OrchidMantis", "LighthouseCrab", "DrownedJunk", "BirthdayBehemoth", "SqueezeCroc", "DrillBeetle", "OpalAxolotl", "Chainipede", "LevelCroc", "TouchUp", "ChopstickInsect", "EarlyRiser", "ItsyPiper", "Siegetail", "Emberfist", "Faultmaw", "Venomlash", "Dirge", "Hundredhand"}
 names = [n for n in re.findall(r"^\t(\w+) = \{ leg = ", creatures, re.M) if n not in SPRAWL]
 
 lines = [

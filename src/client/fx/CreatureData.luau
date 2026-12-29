@@ -242,6 +242,12 @@ local info: Rows = {
 	Hundredhand = { height = 43.6, radius = 12, long = 43, span = 23.6, base = 0.68, burst = Color3.fromRGB(80, 210, 235) },
 	Minotaur = { height = 42, radius = 10, long = 28, span = 23.8, base = 0.8, burst = Color3.fromRGB(255, 60, 50) },
 	LastTitan = { height = 68, radius = 22, long = 74, span = 48, base = 0.94, burst = Color3.fromRGB(255, 205, 90) },
+	Stonewrath = { height = 26, radius = 6, long = 23, span = 20.4, base = 0.8, burst = Color3.fromRGB(255, 160, 50) },
+	Umbra = { height = 24.6, radius = 5, long = 40, span = 8.3, base = 0.94, burst = Color3.fromRGB(130, 110, 255) },
+	Dirge = { height = 25, radius = 8, long = 55, span = 11.2, base = 0.84, burst = Color3.fromRGB(180, 110, 255) },
+	Oathbane = { height = 48, radius = 8, long = 52, span = 18.5, base = 0.74, burst = Color3.fromRGB(70, 240, 150) },
+	Vespera = { height = 39, radius = 12, long = 33, span = 17, base = 0.84, burst = Color3.fromRGB(255, 80, 120) },
+	Evernight = { height = 70, radius = 20, long = 68, span = 44, base = 0.95, burst = Color3.fromRGB(170, 190, 255) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -494,5 +500,11 @@ local gait: Rows = {
 	Hundredhand = { leg = 14, swing = 13 },
 	Minotaur = { leg = 13.4, swing = 20 },
 	LastTitan = { stride = 40 },
+	Stonewrath = { stride = 26 },
+	Umbra = { leg = 8.9, swing = 20 },
+	Dirge = { leg = 8.4, swing = 17 },
+	Oathbane = { leg = 13, swing = 18 },
+	Vespera = { stride = 30 },
+	Evernight = { stride = 42 },
 }
 return { info = info, gait = gait }

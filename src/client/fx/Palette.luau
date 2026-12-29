@@ -291,5 +291,11 @@ Palette.soul = {
 	Hundredhand = { asset = "SoulSealedJar", scale = 0.8, sway = true },
 	Minotaur = { asset = "SoulSealedJar", scale = 0.8, sway = true },
 	LastTitan = { asset = "SoulLastSky", scale = 0.72, sway = true },
+	Stonewrath = { asset = "SoulNightrose", scale = 0.8, sway = true },
+	Umbra = { asset = "SoulNightrose", scale = 0.8, sway = true },
+	Dirge = { asset = "SoulNightrose", scale = 0.8, sway = true },
+	Oathbane = { asset = "SoulNightrose", scale = 0.8, sway = true },
+	Vespera = { asset = "SoulNightrose", scale = 0.8, sway = true },
+	Evernight = { asset = "SoulNightcrown", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

@@ -279,6 +279,12 @@ local Config = {
 		{ id = "Hundredhand", name = "Hundredhand", hp = 4.6e90, absorb = 4.7e74, gold = 4.6e33 },
 		{ id = "Minotaur", name = "Minotaur", hp = 1.06e91, absorb = 1.99e75, gold = 6e33 },
 		{ id = "LastTitan", name = "Last Titan", hp = 2.9e91, absorb = 4.8e75, gold = 9e33 },
+		{ id = "Stonewrath", name = "Stonewrath", hp = 4.1e91, absorb = 5e75, gold = 1.17e34 },
+		{ id = "Umbra", name = "Umbra", hp = 1.1e92, absorb = 8.3e75, gold = 1.52e34 },
+		{ id = "Dirge", name = "Dirge", hp = 2.4e92, absorb = 1.33e76, gold = 1.98e34 },
+		{ id = "Oathbane", name = "Oathbane", hp = 4.5e92, absorb = 2.1e76, gold = 2.6e34 },
+		{ id = "Vespera", name = "Vespera", hp = 1.03e93, absorb = 8.9e76, gold = 3.3e34 },
+		{ id = "Evernight", name = "Evernight", hp = 2.8e93, absorb = 2.1e77, gold = 5e34 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -559,6 +565,12 @@ local Config = {
 			power = 1.85e74,
 			species = { "Argus", "Gorgon", "Chimera", "Hundredhand", "Minotaur" },
 			boss = "LastTitan",
+		},
+		{
+			id = "Nightspire",
+			power = 8e75,
+			species = { "Stonewrath", "Umbra", "Dirge", "Oathbane", "Vespera" },
+			boss = "Evernight",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
