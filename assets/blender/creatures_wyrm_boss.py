@@ -7,7 +7,7 @@ WNF, WNB = fire('#5c0c14', '#d03c0c', '#f49018', '#fcd45c'), fire('#5c1010', '#9
 HRB, HRT = _t('#4c3820', '#b08848'), _t('#a47c38', '#fce8a8'); TTB = _t('#a89c80', '#f8f0d8'); VER, VERL, VERD = _t('#0c3c48', '#388c90'), _t('#1c5c60', '#70c0b0'), _t('#082430', '#1c5464')
 FLM, FLML = '#d8740c', '#ec9c1c'
 # ---- chest and neck: one line from between her feet up, over, and down to you
-NK = Limb([(0, 13, 3), (0, 22, -2.6), (0, 31, -3), (0, 40, 2.6), (0, 49, 8), (0, 56.5, 7), (0, 59, -.6), (0, 55.6, -8.4), (0, 50, -14.4)], [8.0, 11.6, 12.4, 9.4, 6.9, 5.8, 5.2, 4.9, 4.7], (1, 0, 0), 1.0, 16)
+NK = Limb([(0, 13, 3), (0, 22, -2.6), (0, 31, -3), (0, 40, 2.6), (0, 49, 8), (0, 56.5, 7), (0, 59, -.6), (0, 55.2, -9.0), (0, 48.6, -15.0)], [8.0, 11.6, 12.4, 9.4, 6.9, 5.8, 5.2, 4.9, 4.7], (1, 0, 0), 1.0, 16)
 for sg, a, b, rows, per, sz in (('chest', .02, .40, 7, 14, 6.4), ('neckA', .37, .66, 7, 11, 4.6), ('neckB', .63, .98, 8, 10, 3.8)): B_.add(sg, skin_(NK, a, b, 7, BLKD, 18)); B_.add(sg, scales(NK, a + .015, b - .025, rows, per, sz, TN, SCL, 50, 310, .22, 3, 1.05, .28, under=False))
 burn = lambda u: FLM if .08 < u < .40 else HOT
 def molten(p, n): # plates that have been in the fire for a thousand years: gold in the middle, night at the edge
@@ -19,7 +19,7 @@ def fins(sg, L, us, a, h, w): # the crest: blades of night, each with a golden e
     for u in us: p, o_, t = ring_at(L, u, math.radians(a), .92), out_at(L, u, math.radians(a)), L.frame(u)[0] * (1 if a == 0 else -1); H_ = h(u); [B_.add(sg, s) for s in blade([p, p + o_ * H_ * .55 + t * H_ * .14, p + o_ * H_ + t * H_ * .7], [w(u), w(u) * .85, .05], (1, 0, 0), 1.1, (BLK, BLKL, GLDL), 1, n=5)]
 fins('body', BD, (.16, .32, .48, .64, .80, .94), 0, lambda u: 9 - 3.4 * u, lambda u: 4.6 - 1.6 * u); fins('chest', NK, (.32, .38), 180, lambda u: 7.6, lambda u: 4.2); fins('neckA', NK, (.44, .50, .56, .62), 180, lambda u: 6.8, lambda u: 3.8); fins('neckB', NK, (.68, .74, .80, .86, .92), 180, lambda u: 6.2, lambda u: 3.4)
 # ---- the head
-HM, HA, HS = rot(-15, 0, 0), Vector((0, 46.4, -19.8)), 3.2; H, X = head_of(B_, 'head', HM, HA, HS); JM = lambda s: moved(moved(s, rot(-17, 0, 0), (0, 0, 0), 1, (0, -.6, .8)), HM, HA, HS); J = lambda *T, mt='m': [B_.add('jaw', JM(x), q) for s, q in flat(T, mt) for x in (s, mirror(s))]
+HM, HA, HS = rot(-25, 0, 0), Vector((0, 45.0, -20.4)), 3.2; H, X = head_of(B_, 'head', HM, HA, HS); JM = lambda s: moved(moved(s, rot(-17, 0, 0), (0, 0, 0), 1, (0, -.6, .8)), HM, HA, HS); J = lambda *T, mt='m': [B_.add('jaw', JM(x), q) for s, q in flat(T, mt) for x in (s, mirror(s))]
 HD = [[(0, .55, -8.3), (.42, .5, -8.2), (.72, .0, -8.0), (.55, -.5, -7.9), (0, -.55, -7.9)], [(0, 1.3, -7.2), (.75, 1.15, -7.1), (1.22, .3, -6.9), (1.05, -.62, -6.8), (0, -.5, -6.8)], [(0, 1.25, -5.6), (.8, 1.2, -5.5), (1.42, .42, -5.2), (1.3, -.6, -5.1), (0, -.4, -5.1)], [(0, 1.7, -4.0), (1.0, 1.65, -3.9), (1.85, .6, -3.5), (1.7, -.68, -3.4), (0, -.4, -3.4)], [(0, 2.7, -2.5), (1.5, 2.6, -2.3), (2.6, .95, -1.8), (2.4, -.8, -1.6), (0, -.4, -1.8)], [(0, 3.3, -.8), (1.9, 3.1, -.6), (3.4, 1.2, -.1), (3.0, -1.0, 0), (0, -.5, -.3)], [(0, 3.4, 1.0), (2.0, 3.1, 1.1), (3.4, 1.1, 1.5), (2.7, -1.4, 1.4), (0, -.9, 1.0)], [(0, 2.6, 2.8), (1.4, 2.3, 2.8), (2.3, .6, 2.8), (1.7, -1.3, 2.7), (0, -1.3, 2.6)]]
 FCA, FCB, FCC = _t('#1c1624', '#54424c'), _t('#0e0a16', '#30263a'), _t('#3c2820', '#94683c')
 X(carved(HD, [FCA, FCB, FCC, _t('#4c1810', '#b04c24')], lambda i, j: 3 if j == 3 else 2 if j == 0 else 1 if (j == 2 and i > 3) or (j == 1 and i in (3, 4)) else 0, 20))

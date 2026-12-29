@@ -265,7 +265,7 @@ local info: Rows = {
 	Moonveil = { height = 44, radius = 9, long = 33, span = 19.6, base = 0.58, burst = Color3.fromRGB(160, 170, 255) },
 	Fourwind = { height = 43.1, radius = 8, long = 50, span = 30.6, base = 0.66, burst = Color3.fromRGB(110, 150, 230) },
 	Anvilhorn = { height = 36.1, radius = 11, long = 44, span = 22.8, base = 0.82, burst = Color3.fromRGB(255, 130, 40) },
-	Aurumbra = { height = 72.7, radius = 20, long = 88, span = 55.8, base = 0.94, burst = Color3.fromRGB(255, 180, 70) },
+	Aurumbra = { height = 70, radius = 20, long = 88, span = 55.8, base = 0.94, burst = Color3.fromRGB(255, 180, 70) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
