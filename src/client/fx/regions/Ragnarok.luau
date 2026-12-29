@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "worldtree", back = 270, up = -1, scale = 1.8 },
 	gate = { asset = "RagnaGate", lit = rgb(255, 150, 60) },
-	mood = { sky = "paper", ambient = rgb(150, 156, 166), outdoor = rgb(146, 154, 166), air = rgb(9, 46, 56), decay = rgb(255, 112, 44), haze = 2.9, density = 0.3, clock = 17.6, brightness = 1.6 },
+	mood = { sky = "paper", ambient = rgb(150, 156, 166), outdoor = rgb(146, 154, 166), air = rgb(6, 33, 44), decay = rgb(60, 130, 120), haze = 2.9, density = 0.3, clock = 17.6, brightness = 1.6 },
 }

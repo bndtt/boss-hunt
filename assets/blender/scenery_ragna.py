@@ -193,6 +193,10 @@ T(chain_([(-15, 60, -9), (-4, 52, -15), (10, 53, -13), (18, 60, -6)], 15, 9, 1.7
 TG(ball((0, 30, -7.0), (4.4, 12, 2.6), EMB, None, 2), blaze((0, 20, -9.4), 24, 4.0, 9, seed=33)); TG(bits(26, (-30, 120), (40, 180), (-60, 6), .9, 41, SPK)); T(bits(16, (-120, 20), (40, 170), (-60, 6), .9, 42, SN))
 for sd, P, y0, h in ((21, [(-150, 0, 40), (-90, 0, 56), (-30, 0, 38), (40, 0, 54), (110, 0, 40), (160, 0, 52)], 112, 80), (22, [(-120, 0, 70), (-50, 0, 58), (30, 0, 74), (130, 0, 62)], 150, 70)): TG(aurora(P, y0, h, 7.0, sd, 10))
 
+for L in S.segs['worldtree']['mats'].values(): # it stands to one side, or its fire is a crown on the wolf's head
+    for sh in L:
+        for v in sh.bm.verts: v.co.x += 46
+
 # ---- the gate: the porch of a hall that isn't there any more
 g = Asset('RagnaGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t, mt='m': A_('frame', *t, mt=mt, a=g)
 for q in (1, -1):
