@@ -115,7 +115,7 @@ nm = seg('poolB'); A_(nm, lathe([(9.0, 0), (9.0, 1.4), (8.4, 1.9), (7.8, 1.9), (
 nm = seg('oliveB'); A_(nm, olive((0, .6, .4), 13.5, 6.2, 2, 6, 13), rock((0, 0, .4), (13, 2.6, 9), W3, 4, 18), rock((-5.0, .7, -2.4), (4.4, 2.8, 3.6), W2, 8, 12), statue((6.4, .4, -1.6), .95, rot(0, -20, 0), 'spear', STA, True, False), statue((-7.6, .2, .4), .9, rot(0, 32, 0) @ rot(0, 0, -7), 'none', STA, True, False, True))
 
 # ---- step 3, the burnt quarter
-FI = ('#b03c06', '#c8620c', '#8c2406')
+FI = ('#c04c08', '#d87010', '#a03408')
 def brazier(at, k=1.0, h=1.0): at = Vector(at); W = lambda y: tuple(at + UP * y * k); return [lathe([(.9 * k, 0), (.8 * k, .5 * k), (.3 * k, .8 * k), (.26 * k, 3.4 * k * h), (.5 * k, 3.7 * k * h), (.02, 3.7 * k * h)], W3, 8, W(0), None, 24), lathe([(.02, 0), (.7 * k, .2 * k), (1.5 * k, 1.1 * k), (1.6 * k, 1.3 * k), (1.3 * k, 1.2 * k), (.02, .7 * k)], BRZ, 10, W(3.6 * h), None, 30), [spike(at + Vector((math.cos(a) * 1.45, 4.7 * h + .1, math.sin(a) * 1.45)) * k, (math.cos(a) * .6, 1, math.sin(a) * .6), .8 * k, .18 * k, BRZL, 4) for a in [j / 5 * math.tau + .3 for j in range(5)]], [(blaze(at + UP * (4.4 * h) * k, 3.0 * k, 1.0 * k, 7, FI, (0, 0, 0), 3), 'g')]]
 nm = seg('brazT'); A_(nm, brazier((0, 0, 0), 2.1, 1.0), rock((2.6, .2, -.6), (2.4, 1.6, 2.2), _t('#3c2c34', '#74605c'), 4, 11))
 nm = seg('archT'); m = rot(0, 12, 0); CH = [_t('#4c3c40', '#8c7870'), _t('#342830', '#6c5a58')]; A_(nm, column((-3.0, 0, 0), 9.6, 1.1, CH[0], CH[1], 8), column((3.0, 0, 0), 9.6, 1.1, W1, CH[1], 8), [box((math.cos(a) * 3.2, 9.8 + math.sin(a) * 3.2, 0), (1.5, 1.75, 2.2), (CH[0], W1, CH[1])[i % 3], rot(0, 0, math.degrees(a))) for i, a in enumerate([math.radians(8 + 27 * j) for j in range(5)])], rock((-2.4, .5, -2.0), (2.6, 1.8, 2.2), CH[1], 6, 11))

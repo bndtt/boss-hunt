@@ -40,7 +40,7 @@ FC = Vector((0, 9.0, 3.6)); FAN = ((COB, _t('#101c60', '#2850b0'), BRZL), (VIOL,
 def eyed(sg, ang, R0, L, w, cols, ew, z):
     d = Vector((math.cos(ang), math.sin(ang), 0)); p0 = FC + tilt @ (d * R0 + Vector((0, 0, z))); dt = tilt @ d; f = tilt @ Vector((0, 0, -1)); [a.add(sg, s) for s in plume(p0, dt, L, w, f, cols, .1, 0, ((.10, 0), (.2, .45), (.9, .74), (.74, .9), (0, 1)), .2)]; a.add(sg, tube([p0 + f * .1, p0 + dt * L * .72 + f * .25], [.2, .12], BRZL, 4, 1, 1, V3))
     side = 1 if d.x > .15 else -1 if d.x < -.15 else 0; m = tilt @ rot(0, 0, 12 * side)
-    [a.add(sg, s, mt) for s, mt in eyeof(p0 + dt * L * .75 + f * .42, m, ew, ew * .56, EYEC, EYEL, BRZL)]
+    [a.add(sg, s, mt) for s, mt in eyeof(p0 + dt * L * .75 + f * .42, m, ew, ew * .56, EYEC, EYEL, BRZL)]; [a.add(sg, s, mt) for s, mt in eyeof(p0 + dt * L * .75 - f * .42, tilt @ rot(0, 180, 0) @ rot(0, 0, -12 * side), ew * .9, ew * .5, EYEC, EYEL, BRZL)]
 for i in range(15): g = math.radians(-14 + 208 * i / 14); eyed('fan' if 5 <= i <= 9 else 'fanR' if i < 5 else 'fanL', g, 1.8, 15.6 if i % 2 else 14.8, 3.9, FAN[i % 2], 1.22, .6)
 for i in range(12): g = math.radians(-8 + 196 * (i + .5) / 12); eyed('fan' if 4 <= i <= 7 else 'fanR' if i < 4 else 'fanL', g, 1.4, 10.4, 3.2, FAN[(i + 1) % 2], 1.04, 0)
 a.add('body', lathe([(.1, .5), (1.5, .4), (1.9, 0), (1.6, -.3), (.1, -.4)], BRZL, 14, tuple(FC), tilt @ rot(-90, 0, 0), 30))

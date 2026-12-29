@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------ Last Titan (boss): they could not kill him, so they built the maze on his shoulders. The thread that led you here is wound round his own hand
 g = Asset('LastTitan').seg('base', (0, 0, 0)).seg('body', (0, 15, 6)).seg('torso', (0, 20, 6), 'body').seg('head', (0, 38, -4), 'torso').seg('beard', (0, 36.4, -14), 'head').seg2('arm', (15.5, 38, 1), 'torso').seg2('fore', (29.5, 30.5, -3), 'arm').seg('yoke', (0, 45, 8), 'torso').seg('chainL', (-27, 10, -11)).seg('chainR', (33, 40.6, -4), 'foreR')
-MT = veined('#8c7c78', '#dccebc', '#6c5c80', .16, .42, .10); MTL, MTD = _t('#9c8c84', '#e6dac8'), _t('#5c5068', '#a4949c'); TEA, TEAL_, TEAD = _t('#0c3c48', '#2c8494'), _t('#14545c', '#4cacac'), _t('#082430', '#1c5868')
+MT = veined('#80706c', '#c8b8a0', '#645478', .16, .42, .10); MTL, MTD = _t('#8c7c74', '#d4c6ae'), _t('#5c5068', '#a4949c'); TEA, TEAL_, TEAD = _t('#0c3c48', '#2c8494'), _t('#14545c', '#4cacac'), _t('#082430', '#1c5868')
 side = lambda p: max(-.62, min(.62, -.05 * (p.x + 3.5))) # his right is stone, his left is sky
 GONE = patchy(.085, lambda p: side(p) - .10, 3.0)
 def stone(sg, shape, d=.9, stars=0, gone=GONE, cuts=0, size=.6, seed=1): [g.add(sg, s, mt) for s, mt in broken(shape, gone, d, stars=stars, size=size, seed=seed, cuts=cuts)]
@@ -29,7 +29,7 @@ FG = lambda p: (lambda q: q.x < -.80 + .42 * math.sin(q.y * 2.3 + 1.4) + .22 * m
 FC2 = at_h(FC_); stone('head', FC2, .55, 26, FG, 1, .42, 7)
 # deep eyes, a brow like a cliff, a mouth that has nothing left to say
 m = rot(0, -20, 0) @ rot(0, 0, 13); C = Vector((1.22, .82, -2.02)); EY = [(-.74, -.10), (-.2, -.30), (.42, -.27), (.86, .10), (.5, .26), (-.45, .13)]
-H(plate([(x * 1.28, y * 1.45) for x, y in EY], .2, INK, m, tuple(C))); H(plate(EY, .2, GLDL, m, tuple(C + m @ Vector((0, 0, -.12)))), mt='g'); H(plate([(x * .42, y * .7) for x, y in EY], .1, '#fff0b8', m, tuple(C + m @ Vector((0, 0, -.24)))), mt='g')
+H(plate([(x * 1.28, y * 1.45) for x, y in EY], .2, INK, m, tuple(C))); H(plate(EY, .2, GLDL, m, tuple(C + m @ Vector((0, 0, -.12)))), mt='g'); H(plate([(x * .42, y * .7) for x, y in EY], .1, '#f8c44c', m, tuple(C + m @ Vector((0, 0, -.24)))), mt='g')
 BR = lambda q, col: moved(tube([(q * .22, 1.22, -2.75), (q * .95, 1.52, -2.95), (q * 1.9, 2.05, -2.4), (q * 2.7, 2.15, -1.2)], [.2, .4, .36, .05], col, 6, 7, .8, (0, 1, 0), 26), HM, HA, HS); g.add('head', BR(1, MTL)); g.add('head', BR(-1, NIGHT))
 X(plate([(-.9, -.1), (-.3, .14), (0, .06), (.3, .14), (.9, -.1), (.4, -.24), (-.4, -.24)], .2, MTD, None, (0, -1.62, -2.42))); X(plate([(-.62, .02), (0, .07), (.62, .02), (0, -.07)], .2, GLDL, None, (0, -1.62, -2.48)), mt='g')
 X(ball((0, 1.2, 1.0), (2.75, 3.0, 2.3), MTD, None, 2))

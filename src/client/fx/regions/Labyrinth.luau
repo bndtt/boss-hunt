@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "prison", back = 270, up = -1, scale = 1.7 },
 	gate = { asset = "LabyrinthGate", lit = rgb(255, 196, 80) },
-	mood = { sky = "paper", ambient = rgb(168, 154, 160), outdoor = rgb(160, 146, 156), air = rgb(64, 40, 128), decay = rgb(255, 196, 110), haze = 2.6, density = 0.29, clock = 16.9, brightness = 1.6 },
+	mood = { sky = "paper", ambient = rgb(166, 146, 170), outdoor = rgb(156, 136, 160), air = rgb(104, 72, 184), decay = rgb(255, 170, 80), haze = 2.3, density = 0.3, clock = 17.6, brightness = 2.9 },
 }
