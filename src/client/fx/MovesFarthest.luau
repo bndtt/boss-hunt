@@ -1378,7 +1378,7 @@ return function(kit: any): { [string]: Move }
 			p.handR = A(-roar * 13 + sin(t * 1.1) * 4 - w * 5, roar * -5, sin(t * 0.8) * 4)
 			p.handL = A(-roar * 13 + sin(t * 1.1 + 1.3) * 4 - w * 5, roar * 5, sin(t * 0.8 + 1) * 4)
 			p.bridge = A(sin(t * 0.75 - 1.5) * 1.4 - roar * 2 + w * sin(g * 2 - 1.2) * 2, 0, sin(t * 0.9) * 1.1 - s * 1.5)
-			p.tail = A(sin(t * 0.5) * 2, sin(t * 0.6) * 6 * calm - s * 6, sin(t * 0.4) * 2)
+			p.anchor = A(sin(t * 0.75 - 1.4) * 1.2 - roar * 2, 0, sin(t * 0.6) * 0.8 - s)
 			p.ground = A(0, t * 5 % 360, 0)
 			return 0, 0
 		end,

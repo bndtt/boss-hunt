@@ -235,7 +235,7 @@ local info: Rows = {
 	Venomlash = { height = 36, radius = 9, long = 74, span = 17, base = 0.72, burst = Color3.fromRGB(175, 240, 50) },
 	Stormweaver = { height = 40, radius = 10, long = 55, span = 23, base = 0.76, burst = Color3.fromRGB(110, 205, 255) },
 	Cindercrag = { height = 46, radius = 13, long = 32, span = 23, base = 0.76, burst = Color3.fromRGB(255, 120, 30) },
-	Harbinger = { height = 76, radius = 22, long = 86, span = 46, base = 0.9, burst = Color3.fromRGB(255, 200, 70) },
+	Harbinger = { height = 88, radius = 22, long = 66, span = 46, base = 0.8, burst = Color3.fromRGB(255, 200, 70) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
