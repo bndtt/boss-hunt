@@ -5,7 +5,7 @@ _src = (pathlib.Path(__file__).parent / 'souls.py').read_text(); exec(compile(_s
 from xeno_kit import *
 from xeno_kit import _t, _shape
 from chart_kit import resize
-CPG, CPGD = _t('#94683c', '#fce4b8'), _t('#6c4828', '#d0ac7c'); DUS, DUSL = enamel('#10104a', '#4a3cb0'), enamel('#201c74', '#7060d8'); TQ, RK, RKD = _t('#127468', '#48c8a8'), _t('#1c4454', '#4c8c94'), _t('#122c40', '#306470'); ROS, ROSL = P3('#7c2058', '#d45c94', '#f8b0c4'), P3('#a03c70', '#ec84ac', '#fcd0d8')
+CPG, CPGD = _t('#7c4c20', '#e4b470'), _t('#583818', '#b88c54'); DUS, DUSL = enamel('#10104a', '#4a3cb0'), enamel('#201c74', '#7060d8'); TQ, RK, RKD = _t('#127468', '#48c8a8'), _t('#1c4454', '#4c8c94'), _t('#122c40', '#306470'); ROS, ROSL = P3('#7c2058', '#d45c94', '#f8b0c4'), P3('#a03c70', '#ec84ac', '#fcd0d8')
 put = lambda a, sg, *T: [a.add(sg, s, q) for s, q in flat(T)]
 def light(a, nm, c, m, O, rim, h=.4): # one of the nine: a white shape in a dark socket, looking along m's -z
     c = Vector(c); a.seg(nm, tuple(c)); P = lambda x, y, z, k=1.0: c + m @ Vector((x * k, y * k, z)); f = m @ Vector((0, 0, -1)); n = len(O); a.add('d1', _shape([facing([P(*O[i], .1, 1.36), P(*O[(i + 1) % n], .1, 1.36), P(0, 0, -.12)], f) for i in range(n)], rim)); a.add(nm, _shape([facing([P(*O[i], -.1), P(*O[(i + 1) % n], -.1), P(0, 0, -h)], f) for i in range(n)], W), 'g')

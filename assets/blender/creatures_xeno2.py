@@ -34,7 +34,7 @@ out['Mercurial'] = q
 
 # ------------------------------------------------------------------ Paragon: four arms of light round a chest with nothing in it but a star. It has never lost, and it is still polite
 g = Asset('Paragon').seg('body', (0, 17.0, 0)).seg('chest', (0, 20.0, 0), 'body').seg('core', (0, 24.6, -.6), 'chest').seg('head', (0, 29.6, -.8), 'chest').seg('tailA', (0, 16.4, 2.2), 'body').seg('tailB', (0, 13.0, 8.4), 'tailA').seg2('armU', (4.6, 27.6, .4), 'chest').seg2('bladeU', (10.2, 29.0, -1.6), 'armU').seg2('armD', (3.8, 22.4, -.2), 'chest').seg2('bladeD', (8.6, 18.6, -4.0), 'armD').seg2('leg', (2.4, 16.4, .2)).seg2('shin', (4.6, 10.8, -3.6), 'leg')
-NOX, NOXL = enamel('#0c0e1c', '#38405c'), enamel('#1c2034', '#5c6888'); PW, PWL = _t('#5c6484', '#d4d8e8'), _t('#8890ac', '#f0f0f6'); AMB = _t('#94400c', '#f08c3c')
+NOX, NOXL = enamel('#0c0e1c', '#38405c'), enamel('#1c2034', '#5c6888'); PW, PWL = _t('#4c5478', '#b8bcd4'), _t('#707aa0', '#d8d8e8'); AMB = _t('#94400c', '#f08c3c')
 # hips and waist
 g.add('body', ball((0, 16.6, .4), (3.0, 1.9, 2.3), NOX, None, 2), 'c'); g.add('body', tube([(0, 17.0, .4), (0, 19.0, 1.0), (0, 21.0, .8)], [1.7, 1.25, 1.6], NOX, 10, 6, 1, V3), 'c')
 for i in range(4): g.add('body', ring(1.55 - .1 * (i in (1, 2)), .26, PWL if i % 2 else AMB, (0, 17.8 + .8 * i, .7 + .1 * i), None, 12, 4))

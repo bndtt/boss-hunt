@@ -14,7 +14,7 @@ def A_(nm, *T, mt='m', a=S): [a.add(nm, s, q) for s, q in flat(T, mt)]
 G_ = lambda nm, *t: A_(nm, *t, mt='g')
 # petrol rock under a coral sky, moss in turquoise and lime, roots of pearl; rose, amber and violet glass; the black enamel of those who were here before
 RK, RKL, RKD = _t('#1c4454', '#4c8c94'), _t('#2c5c6c', '#70acac'), _t('#122c40', '#306470'); TQ, TQL, TQV = _t('#127468', '#48c8a8'), _t('#3c8c3c', '#a8d85c'), _t('#4c4c9c', '#9c98e0')
-RT, RTD = _t('#8c84a4', '#e4dcec'), _t('#6c5c8c', '#b8a8cc'); ROS, ROSL, AMG, AMGL, VIG, VIGL = P3('#7c2058', '#d45c94', '#f8b0c4'), P3('#a03c70', '#ec84ac', '#fcd0d8'), P3('#8c4c10', '#e09c38', '#f8dc90'), P3('#a8681c', '#f0bc58', '#fcecb8'), P3('#442c94', '#8c6cdc', '#c8b8f8'), P3('#5c44ac', '#a88cec', '#dcd0fc')
+RT, RTD = _t('#74689c', '#ccc0dc'), _t('#584880', '#a090bc'); ROS, ROSL, AMG, AMGL, VIG, VIGL = P3('#7c2058', '#d45c94', '#f8b0c4'), P3('#a03c70', '#ec84ac', '#fcd0d8'), P3('#8c4c10', '#e09c38', '#f8dc90'), P3('#a8681c', '#f0bc58', '#fcecb8'), P3('#442c94', '#8c6cdc', '#c8b8f8'), P3('#5c44ac', '#a88cec', '#dcd0fc')
 TT = lambda f: (lambda p, n: f(p, n, .55)); BLK, BLKL = enamel('#10122a', '#38407c'), enamel('#1c2046', '#5460a4'); WA, WAL, WAD = _t('#1c68c0', '#44a4ec'), _t('#78bce0', '#c8ecf8'), _t('#0c3c94', '#2470cc'); LAQ, LAQL = '#0c94a8', '#3cc4cc'
 def stone(c, size, seed=0, n=14, m=None, top=TQ, side=RK, k=.55): f = lambda p, nn: top(p, nn) if nn[1] > k else side(p, nn); return rock(c, size, f, seed, n, m)
 def isle(c, r, h, seed=0, top=TQ, side=RK, roots=6, L=1.0, n=9, thin=False):
@@ -108,7 +108,7 @@ nm = seg('giantB'); A_(nm, (drop((0, 9.0, 0), 5.2), 'c'), [(drop((x, y, z), r), 
 nm = seg('shardB'); A_(nm, pane([(-4.4, -.8, .6), (.6, -.8, .4), (2.4, 10, 1.4), (-.6, 20.4, 2.6), (-3.8, 13, 1.6)], (-.1, .1, -1), None, .0, 0, .45, .9, 8), pane([(1.6, -.6, -1.0), (7.0, -.6, .4), (8.4, 9.0, 1.2), (4.6, 13.6, 1.2)], (.25, .1, -1), None, .02, 0, .4, .8, 11), pane([(-9.0, -.6, .2), (-5.0, -.6, -.8), (-5.4, 7.0, 0), (-8.6, 9.6, .8)], (-.3, .1, -1), None, .02, 0, .35, .7, 14), stone((0, .2, .4), (16, 1.8, 6), 5, 14), reeds((3.6, .4, -2.4), 9, 2.0, 3.0, (ROS, ROSL), 3))
 
 # ---- step 5, where the world-ship came down: its hull is still white, and the moss has not dared to touch it
-HL, HLD, HLA = _t('#7c7c98', '#dcd8e4'), _t('#5c5c80', '#a8a4bc'), _t('#94400c', '#e88438')
+HL, HLD, HLA = _t('#646490', '#c0bcd6'), _t('#4c4c78', '#9490b0'), _t('#94400c', '#e88438')
 nm = seg('ribT'); A_(nm, [scythe([(x, -.8, z), (x - 2.6 * k, 6 * k, z), (x - 1.8 * k, 12.4 * k, z), (x + 2.6 * k, 16.4 * k, z)], [2.0 * k, 2.3 * k, 1.8 * k, .1], (0, 0, 1), 1.5 * k, (HLD, HL, HLA), 1, 8) for x, z, k in ((-.6, 0, 1.0), (3.4, .8, .72))], stone((.8, .1, 0), (7, 1.5, 4), 5, 12), (rune(5, lambda x, y: (-1.9 + x, 6.6 + y, -.8), .9, .16, .06, CYA), 'g'))
 nm = seg('finT'); A_(nm, armor([[(-3.4, -.6, .4), (0, -.6, -.6), (3.4, -.6, .4)], [(-2.6, 7, .8), (.6, 7, -.2), (3.8, 7, .8)], [(-.2, 14.6, 1.8), (1.8, 14.8, 1.2), (3.6, 14.2, 1.8)]], (0, 7, 6), HL, HLA, .7, 5, 4, .5, HLD), stone((0, .1, .4), (8, 1.6, 4.6), 6, 12), (tube([(-1.4, 2.4, -.75), (-.8, 6.4, -.5), (1.6, 9.4, .1), (2.0, 12.6, .6)], [.16] * 3, CYA, 4, 8), 'g'))
 nm = seg('plateL'); A_(nm, armor([[(-2.2, 0, -.8), (0, .5, -1.0), (2.2, 0, -.6)], [(-2.0, 1.5, .8), (.2, 2.1, .6), (2.4, 1.3, .9)], [(-1.2, 2.2, 2.2), (.6, 2.8, 2.2), (2.2, 1.8, 2.4)]], (0, -3, 2), HL, HLA, .3, 3, 3, .3, HLD))
@@ -170,12 +170,12 @@ def planet(c, r, cols, m, belt=None):
     c = Vector(c); L = [rgb(x) for x in cols]; inv = m.inverted()
     def f(p, n): v = inv @ ((Vector(p) - c) / r); x = max(0, min(.999, (v.y + 1) / 2 + .02 * math.sin(v.x * 5))) * (len(L) - 1); a = mix(L[int(x)], L[int(x) + 1], smooth(.3, .7, x - int(x))); return mix(a, rgb('#a87c98'), .62 * smooth(-.1, .75, (Vector(n)).dot(Vector((.75, -.5, .1)))))
     o = [ball(tuple(c), r, f, None, 3)]
-    if belt: o += [lathe([(r * a, .012 * r), (r * b, .012 * r), (r * b, -.012 * r), (r * a, -.012 * r)], col, 44, tuple(c), m, 30) for a, b, col in belt]
+    if belt: o += [hoop(r * a, [(0, .012 * r), (r * (b - a), .012 * r), (r * (b - a), -.012 * r), (0, -.012 * r)], [col] * 4, m, tuple(c), 44) for a, b, col in belt]
     return o
 T(planet((-86, 172, 70), 40, ('#c08ca8', '#e4b8bc', '#f0d0c4', '#d8a4b4', '#f0d8c8', '#c494b0'), rot(24, 0, -20), ((1.34, 1.56, _t('#a87c9c', '#ecd0cc')), (1.62, 1.82, _t('#c49cac', '#f4e0d4')))), planet((146, 196, 60), 15, ('#7cb0b8', '#b4d8d0', '#90c0c4'), rot(10, 0, 14)))
 
 # ---- the gate: the two horns of whoever is waiting behind it, and an eye that opens for five souls
-g = Asset('XenithGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t, mt='m': A_('frame', *t, mt=mt, a=g); CPG, CPGD = _t('#94683c', '#fce4b8'), _t('#6c4828', '#d0ac7c')
+g = Asset('XenithGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t, mt='m': A_('frame', *t, mt=mt, a=g); CPG, CPGD = _t('#7c4c20', '#e4b470'), _t('#583818', '#b88c54')
 HG = Limb([(16.4, -1.0, 1), (22.0, 8.0, 1), (29.0, 20.0, 1), (31.6, 34.0, .6), (27.4, 48.0, 0), (17.6, 58.6, -1.2)], [5.0, 5.2, 4.6, 3.7, 2.4, .08], (0, 0, 1), .8, 14); TWOS = lambda T: [(x, m_) for s, m_ in flat(T) for x in (s, mirror(s))]
 HU = [LIM, '#0a9c5c', CYA, VIO, MAG, '#d84c10', GLO]
 GF(TWOS([(skin_(HG, 0, 1, 20, BLK, 14), 'c')] + [plate_(HG, .03 + .105 * i, .03 + .105 * i + .125, 112, 1.05, .15, (PRL, PRLL)[i % 2], CPG, 9, .15, at=8, saw=.12) for i in range(8)] + [organs([(ring_at(HG, .16 + .105 * i, math.radians(214), 1.04), out_at(HG, .16 + .105 * i, math.radians(214)), 1.25 - .09 * i, 1.35, HG.frame(.16 + .105 * i)[0])], HU[i]) for i in range(7)]))

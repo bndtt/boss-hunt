@@ -94,7 +94,7 @@ out['Dawnbearer'] = d
 
 # ------------------------------------------------------------------ Gyrath: three rings turn inside each other, and in the middle of them something looks at you and never blinks for long
 y = Asset('Gyrath'); GC = Vector((0, 17, 0)); y.seg('body', tuple(GC)); [y.seg(n, tuple(GC), 'body') for n in ('eye', 'lidU', 'lidD')]; [y.seg(n, tuple(GC)) for n in ('ringA', 'ringB', 'ringC')]
-PLU, PLUL, PLUD = enamel('#2c0830', '#8c2c7c'), enamel('#4c1050', '#b44c9c'), enamel('#180418', '#541c4c'); CPG, CPGD = _t('#94683c', '#fce4b8'), _t('#6c4828', '#d0ac7c')
+PLU, PLUL, PLUD = enamel('#2c0830', '#8c2c7c'), enamel('#4c1050', '#b44c9c'), enamel('#180418', '#541c4c'); CPG, CPGD = _t('#7c4c20', '#e4b470'), _t('#583818', '#b88c54')
 HK = 1.42; y.add('body', ball(tuple(GC), 4.0, PLUD, None, 3), 'c'); [y.add('body', spike(GC + D * 3.4, D, L * 1.3, 1.1, PLUL, 5)) for D, L in [(Vector((math.cos(a) * .8, math.sin(a) * .8, .75)), 3.6) for a in [k / 6 * math.tau + .5 for k in range(6)]] + [(Vector((0, 0, 1)), 4.6)]]
 EY = GC + Vector((0, 0, -2.4)); one(y, 'eye', globe(EY, 3.5, MAG, MAGL, None, None)); y.add('eye', ring(3.5, .4, CPG, tuple(EY + Vector((0, 0, -.6))), rot(90, 0, 0), 18, 5))
 # its lids are jaws

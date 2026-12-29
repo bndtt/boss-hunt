@@ -27,8 +27,9 @@ def enamel(lo, hi, shine=None):
     """Dark lacquer with one bright edge of sky on it."""
     lo, hi = rgb(lo), rgb(hi); s = rgb(shine) if shine else mix(hi, (1, 1, 1), .35)
     return lambda p, n: mix(mix(lo, hi, .42 + .42 * n[1] - .16 * n[2]), s, .75 * smooth(.62, .92, n[1] * .8 - n[2] * .45))
-CHR, CHRD = chrome(), chrome('#a8b4c4', '#5c6c88', '#0e1424', '#2c747c', '#0c2c3c')
-PRL, PRLD, PRLL = pearl(), pearl('#444474', '#9c98c0', '#845ca0', '#4c8098'), pearl('#8c8cb4', '#ece8f0', '#ccaad8', '#94c8d0', .3)
+CHR, CHRD = chrome('#d0d4e0', '#8c9cb8'), chrome('#a8b4c4', '#5c6c88', '#0e1424', '#2c747c', '#0c2c3c')
+# two steps darker than they should look: under a coral sky pearl burns to white
+PRL, PRLD, PRLL = pearl('#545488', '#b8b4d4', '#a070b4', '#5c9cb0'), pearl('#38386c', '#8480b0', '#704c90', '#40708c'), pearl('#6c6ca0', '#d0cce2', '#b490c8', '#7cb0c0', .32)
 IND, INDL, INDD = enamel('#0e1034', '#38449c'), enamel('#1c2660', '#5468cc'), enamel('#080a20', '#20285c')
 INK = '#080a1a'
 LIM, LIML, GLO, GLOL, MAG, MAGL, VIO, VIOL, CYA, CYAL = '#58a808', '#98d420', '#c06c08', '#dc9418', '#c01078', '#e84ca4', '#5424d8', '#8c60f4', '#0888b0', '#28b8dc'

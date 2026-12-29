@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "hangmount", back = 270, up = -1, scale = 1.45 },
 	gate = { asset = "XenithGate", lit = rgb(120, 240, 255) },
-	mood = { sky = "paper", ambient = rgb(160, 152, 158), outdoor = rgb(146, 140, 150), air = rgb(236, 124, 92), decay = rgb(255, 214, 178), haze = 2.4, density = 0.28, clock = 11, brightness = 1.2 },
+	mood = { sky = "paper", ambient = rgb(160, 152, 162), outdoor = rgb(146, 140, 152), air = rgb(206, 90, 78), decay = rgb(255, 208, 160), haze = 2.42, density = 0.285, clock = 15.4, brightness = 1.4 },
 }

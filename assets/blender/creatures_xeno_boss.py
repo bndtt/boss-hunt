@@ -1,7 +1,7 @@
 # Axiom, the boss of Xenith; read by creatures_xeno2.py. Everything that lives here is one of its thoughts: along the insides of its two horns burn the colours of all five.
 # From straight ahead it is a bowl with a flame in it: two horns that rise from its shoulders, and between them the head with one spire.
 a = Asset('Axiom').seg('body', (0, 26, 0)).seg('head', (0, 38, -2), 'body').seg('spire', (0, 56, -1), 'head').seg2('cheek', (8.5, 48.5, -4), 'head').seg2('horn', (5, 25, 1), 'body').seg('root', (0, 13, 1), 'body').seg2('hand', (21, 11, -14)).seg('orbit', (0, 5, 0))
-DUS, DUSL, DUSD = enamel('#10104a', '#4a3cb0'), enamel('#201c74', '#7060d8'), enamel('#08082c', '#2c2470'); CPG, CPGD = _t('#94683c', '#fce4b8'), _t('#6c4828', '#d0ac7c')
+DUS, DUSL, DUSD = enamel('#10104a', '#4a3cb0'), enamel('#201c74', '#7060d8'), enamel('#08082c', '#2c2470'); CPG, CPGD = _t('#7c4c20', '#e4b470'), _t('#583818', '#b88c54')
 HUES = [(LIM, LIML), ('#0a9c5c', '#2cd498'), (CYA, CYAL), (VIO, VIOL), (MAG, MAGL), ('#d84c10', '#f88c40'), (GLO, GLOL)]
 hue = lambda u: HUES[min(6, max(0, int(u * 7)))]
 WHT, WHTL = '#8cc8e0', '#d8f0f8'
