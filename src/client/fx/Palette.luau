@@ -315,5 +315,11 @@ Palette.soul = {
 	Fourwind = { asset = "SoulLastClutch", scale = 0.8, sway = true },
 	Anvilhorn = { asset = "SoulLastClutch", scale = 0.8, sway = true },
 	Aurumbra = { asset = "SoulMotherflame", scale = 0.72, sway = true },
+	Bifang = { asset = "SoulNinebell", scale = 0.8, sway = true },
+	Bashe = { asset = "SoulNinebell", scale = 0.8, sway = true },
+	Taowu = { asset = "SoulNinebell", scale = 0.8, sway = true },
+	Hundun = { asset = "SoulNinebell", scale = 0.8, sway = true },
+	Qiongqi = { asset = "SoulNinebell", scale = 0.8, sway = true },
+	Taotie = { asset = "SoulLastBite", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

@@ -303,6 +303,12 @@ local Config = {
 		{ id = "Fourwind", name = "Fourwind", hp = 4e98, absorb = 1.86e81, gold = 4.5e36 },
 		{ id = "Anvilhorn", name = "Anvilhorn", hp = 9.2e98, absorb = 7.8e81, gold = 5.8e36 },
 		{ id = "Aurumbra", name = "Aurumbra", hp = 2.5e99, absorb = 1.88e82, gold = 8.7e36 },
+		{ id = "Bifang", name = "Bifang", hp = 3.5e99, absorb = 1.97e82, gold = 1.13e37 },
+		{ id = "Bashe", name = "Bashe", hp = 9.4e99, absorb = 3.3e82, gold = 1.47e37 },
+		{ id = "Taowu", name = "Taowu", hp = 2.1e100, absorb = 5.2e82, gold = 1.91e37 },
+		{ id = "Hundun", name = "Hundun", hp = 3.8e100, absorb = 8.3e82, gold = 2.5e37 },
+		{ id = "Qiongqi", name = "Qiongqi", hp = 8.8e100, absorb = 3.5e83, gold = 3.2e37 },
+		{ id = "Taotie", name = "Taotie", hp = 2.4e101, absorb = 8.4e83, gold = 4.8e37 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -607,6 +613,12 @@ local Config = {
 			power = 6.3e80,
 			species = { "Vitriol", "Deepthorn", "Moonveil", "Fourwind", "Anvilhorn" },
 			boss = "Aurumbra",
+		},
+		{
+			id = "Perils",
+			power = 2.7e82,
+			species = { "Bifang", "Bashe", "Taowu", "Hundun", "Qiongqi" },
+			boss = "Taotie",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 
