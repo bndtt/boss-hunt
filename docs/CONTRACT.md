@@ -62,6 +62,7 @@ Marble (The Marble Run): `TeeterOtter`, `NewtsCradle`, `HardToSwallow`, `Bucksho
 Ragnarok: `Grimhound`, `DreadRaven`, `Spearback`, `Eightstorm`, `Rootwyrm`, boss `Fenrir`.
 Iron Eden: `Briarclaw`, `Veilwing`, `IvoryFang`, `Siegetail`, `Grovestrider`, boss `Heartwood`.
 Crimson Pass: `GaleReaper`, `Hellwheel`, `StormTengu`, `ThunderNue`, `SilkWidow`, boss `BoneShogun`.
+Leviathan Trench: `Gloomfang`, `Emberfist`, `Nightmantle`, `Dreadhelm`, `Siren` (shown as Abyss Siren), boss `Leviathan`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
