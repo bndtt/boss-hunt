@@ -56,7 +56,6 @@ def gust(P, w, col=None, n=14, up=(0, 1, 0), lift=.0): # a ribbon of wind along 
     for a, b in zip(R_, R_[1:]): F += [facing([a[0], b[0], b[1], a[1]], a[2]), facing([v - a[2] * .05 for v in (a[0], b[0], b[1], a[1])], -a[2])]
     return _shape(F, col or _t('#6cbcb0', '#e0f8f0'))
 def coil(r0, r1, y0, y1, turns, a0=0.0, c=(0, 0, 0), k=16): c = Vector(c); return [c + Vector((math.cos(a0 + u * turns * math.tau) * (r0 + (r1 - r0) * u), y0 + (y1 - y0) * u, math.sin(a0 + u * turns * math.tau) * (r0 + (r1 - r0) * u))) for u in [i / k for i in range(k + 1)]]
-    q = random.Random(seed); return [tube([Vector(p) + Vector((q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(-1, 1))) * spread * (i > 0) for i, p in enumerate(P)], [w, w * 1.1, w * .8, .03], col, 5, 3 * len(P), .7, (.1, .2, 1)) for _ in range(n)]
 def spirit(at, h, r, n=7, lean=(0, 0, 0), seed=1, m=None): return blaze(at, h, r, n, (SF, SFL, SFD), lean, seed, m)
 def cloth(P, col, back=None, th=.08): # a hanging cloth over rows of points, seen from both sides
     F, G = [], []
