@@ -320,6 +320,6 @@ Palette.soul = {
 	Taowu = { asset = "SoulNinebell", scale = 0.8, sway = true },
 	Hundun = { asset = "SoulNinebell", scale = 0.8, sway = true },
 	Qiongqi = { asset = "SoulNinebell", scale = 0.8, sway = true },
-	Taotie = { asset = "SoulLastBite", scale = 0.72, sway = true },
+	Taotie = { asset = "SoulLastBite", scale = 0.63, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
