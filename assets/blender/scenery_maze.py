@@ -15,8 +15,8 @@ def A_(nm, *things, mt='m', a=S):
         elif isinstance(t, (list, tuple)): A_(nm, *t, mt=mt, a=a)
         else: a.add(nm, t, mt)
 G_ = lambda nm, *t: A_(nm, *t, mt='g')
-W1, W2, W3, W4 = _t('#6c5844', '#ac9470'), _t('#7c6850', '#c4ac84'), _t('#584838', '#8c7860'), _t('#645040', '#a08a68'); WS = [W1, W2, W3, W4]; DK, DKL = _t('#3c3450', '#74688c'), _t('#544868', '#9484a4')
-SEA, SEAL = _t('#103c54', '#2c7094'), _t('#14505c', '#48a0a4'); MOSS, MOSSL = _t('#2c4830', '#7c9860'), _t('#4c6840', '#a0b878'); THR = '#a86206'; LITE = '#b05a08'
+W1, W2, W3, W4 = _t('#887868', '#c4b496'), _t('#98887a', '#d6c8aa'), _t('#70625c', '#a8987e'), _t('#80706a', '#b8a88c'); WS = [W1, W2, W3, W4]; DK, DKL = _t('#3c3450', '#74688c'), _t('#544868', '#9484a4')
+SEA, SEAL = _t('#103c54', '#2c7094'), _t('#14505c', '#48a0a4'); MOSS, MOSSL = _t('#2c4830', '#7c9860'), _t('#4c6840', '#a0b878'); THR = '#c47c08'; LITE = '#bc640a'
 OLV = [P3('#2c4438', '#6c8c68', '#a8c09c'), P3('#20382c', '#50744c', '#84a478')]; CYP = _t('#143428', '#3c6c4c')
 arch = lambda w, h, n=7: [(-w / 2, 0), (w / 2, 0)] + [(math.cos(i / n * math.pi) * w / 2, h - w / 2 + math.sin(i / n * math.pi) * w / 2) for i in range(n + 1)]
 def masonry(W, w, h, nx, ny, seed=1, tones=WS, nr=(0, 0, -1), miss=lambda i, j: False, gap=.0):
@@ -68,7 +68,7 @@ def olive(at, h, r, seed=1, n=4, tufts=9, lean=(0, 0)): # an olive tree: a twist
         if tufts: o.append(pelt(cl, tufts, w * .2, lambda p, c=c: (p.x - c.x, .25 * w, p.z - c.z), lambda p: w * .34, lambda p, u: u > .5, OLV, seed + i, None, .5, 0, .42, .2))
     return o
 def cypress(at, h, r, seed=1): q = random.Random(seed); return [lathe([(r * .3, 0), (r * .34, h * .06), (r, h * .16), (r * .96, h * .4), (r * .62, h * .72), (r * .24, h * .93), (.02, h)], CYP, 8, tuple(at), None, 18, lambda a, y: 1 + .16 * math.sin(a * 4 + y * 1.3 + seed)), tube([at, Vector(at) + UP * h * .1], [r * .3, r * .26], _t('#3c3030', '#8c7868'), 5, 1)]
-STA = _t('#64585c', '#a8988c')
+STA = _t('#80747c', '#c0b0a0')
 def statue(at, k, m=None, arm='spear', col=STA, crest_=True, base=True, broke=False):
     """Somebody who looked: a hoplite, stopped in the middle of what he was doing."""
     m, at = m or I3, Vector(at); P = lambda x, y, z=0: tuple(at + m @ (Vector((x, y, z)) * k)); T = lambda pts, r, sg=7, n=4, f=1.0: tube([P(*p) for p in pts], [v * k for v in r], col, sg, n, f, tuple(m @ Vector(V3))); o = []
@@ -165,10 +165,10 @@ nm = seg('ledgeR'); A_(nm, _shape([facing([Vector((-13.4, -.2, -1.0)), Vector((1
 nm = seg('lampR'); A_(nm, brazier((0, 0, 0), 1.65, 1.15))
 def rail(x, tilt):
     for q in (1, -1): A_('stairs', [box((q * x, 1.4 + 6 * u - .4, 1.0 - 17.4 * u), (1.7, 3.4, 1.7), W1) for u in (0, .5, 1)], [box((q * x, 3.3 + 6 * u - .4, 1.0 - 17.4 * u), (2.1, .5, 2.1), W2) for u in (0, .5, 1)], box((q * x, 4.5, -7.7), (1.0, .8, 18.4), W3, rot(19, 0, 0))); G_('stairs', string([(q * x, 4.0, 1.0), (q * x, 6.6, -7.7), (q * x, 9.6, -16.4)], .2, .04, 12))
-region_kit.stairs(S, ('#58142c', '#8c2c4c'), ('#6c4410', '#b08030'), ('#4c4034', '#84745c'), rail)
+region_kit.stairs(S, ('#58142c', '#8c2c4c'), ('#6c4410', '#b08030'), ('#5c5044', '#988870'), rail)
 
 # ---- far away it goes on: towers of walls, stairs into the sky, a fire on columns
-FW1, FW2, FW3 = _t('#5c4468', '#947888'), _t('#443458', '#705c78'), _t('#6c5070', '#b09088')
+FW1, FW2, FW3 = _t('#6c5880', '#a88c9c'), _t('#50406c', '#806c8c'), _t('#806c8c', '#c4a8a0')
 nm = seg('fartower') # storey over storey of columns, a gable on top, a light on one floor
 for k, (y, w, d, h) in enumerate(((0, 25, 15, 15), (16.6, 20, 12, 13), (31, 15, 9, 12), (44.4, 10, 6.5, 10))):
     A_(nm, box((0, y + h / 2, 0), (w * .62, h, d * .6), FW2), box((0, y + h + .8, 0), (w * 1.08, 1.6, d * 1.1), FW3), [lathe([(w * .055, 0), (w * .046, h)], FW3 if (i + j) % 2 else FW1, 5, (-w * .44 + w * .22 * i, y, d * .44 * (1 if j else -1)), None, 20) for i in range(5) for j in range(2)], [lathe([(w * .055, 0), (w * .046, h)], FW1, 5, (q * w * .44, y, 0), None, 20) for q in (1, -1)])
@@ -196,7 +196,7 @@ for L in S.segs['prison']['mats'].values(): # a little to one side, so that it l
 
 # ---- the gate: two men of stone who carry the lintel, and a bronze door with the whole maze on it
 g = Asset('LabyrinthGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t, mt='m': A_('frame', *t, mt=mt, a=g)
-GM, GMD = veined('#6c5c50', '#b8a488', '#584868', .24, .42, .1), _t('#4c4050', '#847480')
+GM, GMD = veined('#80706a', '#c4b49a', '#584868', .24, .42, .1), _t('#4c4050', '#847480')
 for q in (1, -1):
     X_ = q * 18.6; M_ = lambda s: s if q > 0 else mirror(s); GF([M_(s) for s in block(13.4, 24.4, 0, 9.0, -2.6, 5.0, 3, 3, 4 + q)], [M_(s) for x in (26.4, 31.8) for s in column((x, 1.6, .6), 26.6, 1.7, W2, W4, 10)], M_(box((29.0, .8, 1.4), (9.6, 1.6, 7.4), W3)), M_(box((28.8, 14.6, 4.6), (8.6, 26, 1.0), _t('#5c1c34', '#94405c'))), M_(box((28.4, 29.2, 1.6), (11.0, 2.4, 6.6), W1)), M_(box((28.4, 31.0, 1.6), (12.4, 1.2, 8.2), W2)), [M_(s) for s in figure((29.4, 31.4, .6), 2.0, None, BRZ, 0)], [M_(box((18.9, .9, -3.0), (11.6, 1.8, .9), SEA))])
     bod = blob([ball((18.6, 13.0, 1.0), (3.2, 3.6, 2.8), GM), ball((18.6, 18.6, .6), (3.9, 3.8, 3.2), GM), ball((16.6, 19.6, -1.6), (2.2, 1.7, 1.5), GM), ball((20.6, 19.6, -1.6), (2.2, 1.7, 1.5), GM), ball((14.6, 21.6, .6), (2.3, 2.2, 2.2), GM), ball((22.6, 21.6, .6), (2.3, 2.2, 2.2), GM), tube([(14.4, 21.6, .6), (11.8, 24.6, -.8), (13.6, 29.4, -.6)], [1.9, 1.6, 1.2], GM, 8, 5), tube([(22.8, 21.6, .6), (25.6, 24.6, -.8), (23.8, 29.4, -.6)], [1.9, 1.6, 1.2], GM, 8, 5), *[ball((18.6 + d * 1.0, 16.2 - 1.5 * i, -1.6 + .2 * i), (1.1, .9, .8), GM) for d in (1, -1) for i in range(3)]], .5, 1100, 3); bod.hard = 32; GF(M_(bod))
