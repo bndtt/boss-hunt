@@ -3,7 +3,7 @@
 Updated 2026-12-26, end of the session. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
-**Regions are being built again** (Artemis, 2026-12-28): cooler ones, a super epic one now and then, more than eight, two builders at once, on the branch `regions-next`. Rules, themes and the hold on Studio: `docs/new_region.md`, "Now". 34 regions (6 to 39) are on `main`, built and locked. **Regions 40 and up have not been in Studio yet:** when Artemis frees it, photograph each one, fix the light, then bring `regions-next` into `main`.
+**Regions are being built again** (Artemis, 2026-12-28): cooler ones, a super epic one now and then, more than eight, two builders at once. Rules and themes: `docs/new_region.md`, "Now". 34 regions (6 to 39) are on `main`, built and locked. Studio is free again: every new region is photographed there while its builder holds the landing turn, and lands on `main`.
 
 What comes now stands under "Next steps, in order". First of all it is Artemis' turn: play, and say what is good and what isn't.
 
@@ -121,6 +121,11 @@ Only when Artemis asks for more. Not discussed with Artemis; change or drop them
 8. **Order of regions 37 and 38:** both end with a boss that spreads its wings. Change places with another region if it bothers Artemis.
 9. **Wild Boar and Sea Horse** (open regions) move slightly less since 2026-12-26, because the walk test caught them now and then. Ask whether they still look right.
 
+## Checked in Studio, 2026-12-28: the packed models
+- Roblox's own code opened all 474 files and unpacked all 9,852 meshes to the right bytes; opening costs 0.4 ms a file, rearranging 0.2 ms a mesh on average.
+- Loading takes as long as before (Wild Boar 361 ms, before 344; Heaven's scenery 1,166, before 1,167; the fox 2,450, before 2,466): waiting for frames decides, not the unpacking. From Play to the finished village 11.3 s, before 11.4. LuaHeap 771 MB, before 785.
+- Forest and Heaven (gate, steps, herds, bosses) photographed before and after from the same places, Simmerwater and The Hedge Fund against their old photos, souls of both kinds, a Sun Spear scene: no difference, nothing in the log.
+
 ## Checked in Studio, 2026-12-25 and 26
 - **The thirty-four locked regions:** most steps, the gates and all bosses in their arenas; the Star Bow's scene against the Glacier Mammoth; the Fortune Cat's soul up to Rare; a Skull Spider landing on a farm. Heaven unchanged with five regions open.
 - **Whole road through all five regions** by real server requests (`road_run`): 239 catches, all five bosses, no fault in the game. The script's very first check asks before its jump has reached the server and may print one `far`.
@@ -128,12 +133,7 @@ Only when Artemis asks for more. Not discussed with Artemis; change or drop them
 - Plaza, village, first herd and Lava; the fox, Thunder God and Phoenix arriving in turn; walking in the herds and on a neighbour's farm.
 
 ## Not checked yet
-- **The packed models in Roblox itself** (since 2026-12-28; everything else about them is proven outside, `tests/meshpack.sh`). When Studio is free, with this branch loaded:
-  1. Press Play and read the output. No line may contain `mesh `, `DecompressBuffer`, `a mesh file of form` or `fx/meshes has no`. Any of these means Roblox refuses the frames.
-  2. Look at a Wild Boar, the village and its gate, then at one region with scenery in several files (Hedge or Broth): no missing pieces, colours in the right places.
-  3. Loading: time from Play until the first herd stands, on `main` and on this branch. Unpacking costs 0.4 ms per 1,000 triangles outside Roblox, 6 ms for the largest mesh, so no difference should be seen on the PC. On a real phone: walk through the first gate and watch for a hitch.
-  4. Memory in the developer console (F9, Memory, LuaHeap) after all five open regions have loaded: not above `main`.
-  5. Save a copy to a file from Studio and note its size next to the 34.5 MB that Rojo builds.
+- **The packed models on a phone and in a published place.** On this PC they are proven (see "Checked in Studio, 2026-12-28"). The largest mesh takes 18 ms to rearrange here, so a phone may need 50 to 100 ms for the handful of meshes above 10,000 triangles (in Sugar, Moor, Suds and Chart), all in locked regions: watch for a hitch there.
 - **The locked regions 6 to 39.** They were looked at in Studio on photos: scenery, gate, one herd per step, the boss standing in its arena, both souls while they open. Nobody has yet
   - walked through one by hand (getting stuck, seeing under a floor, things that stand in the way);
   - fought one of their creatures or bosses with the finishing scenes (only the Glacier Mammoth was): does the camera still see a boss that is 80 wide, does the weapon reach it, does the giant fall without cutting through the scenery;
