@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------ Harbinger (boss): the harbour thought the yellow light under the clouds was the evening. It was his throat
 K = Asset('Harbinger').seg('ground', (0, 0, 6)).seg('body', (0, 6, 8)).seg('chest', (0, 22, 6), 'body').seg('head', (0, 44, 4), 'chest').seg('jaw', (0, 34, 3), 'head').seg('crown', (0, 56, 0), 'head').seg('sac', (0, 33, -4), 'chest').seg('bridge', (0, 35, -4), 'chest').seg('anchor', (26, 45, -4), 'chest')
 K.seg2('arm', (22, 34, 5), 'chest').seg2('fore', (35.5, 21, 8), 'arm').seg2('hand', (33.5, 13.5, -9.5), 'fore').seg2('pad', (15, 38, 5), 'chest')
-PAL, PALL, PALD = _t('#7c8884', '#e6e2d0'), _t('#a4aca4', '#fbf6e4'), _t('#4c5c60', '#a8b0a8'); PET, PETL, PETD = _t('#0c3038', '#3c848c'), _t('#184850', '#64acac'), _t('#081c24', '#24545c'); GLD, GLDL, GLDD = '#f09c10', '#ffcc48', '#c8640c'
+PAL, PALL, PALD = _t('#5c6864', '#b8b6a6'), _t('#7c847e', '#d0ccba'), _t('#3a484c', '#848c86'); PET, PETL, PETD = _t('#0c3038', '#3c848c'), _t('#184850', '#64acac'), _t('#081c24', '#24545c'); GLD, GLDL, GLDD = '#d8840c', '#f0ac20', '#b0540a'
 HRNB = lambda a, L: (lambda p, n: mix(_t('#7c4408', '#eca83c')(p, n), _t('#2c1c14', '#74543c')(p, n), smooth(.45, 1, (Vector(p) - Vector(a)).length / L))) # bronze horn, black at the tips
 A1 = lambda sg, *t, mt='m': [K.add(sg, s, mt) for x in t for s in (x if isinstance(x, (list, tuple)) else [x])]; A2 = lambda sg, *t, mt='m': [K.add2(sg, s, mt) for x in t for s in (x if isinstance(x, (list, tuple)) else [x])]; B2 = lambda sg, *t, mt='m': [both2(K, sg, s, mt) for x in t for s in (x if isinstance(x, (list, tuple)) else [x])]
 qk = random.Random(11)
@@ -23,7 +23,7 @@ def pleat(sg, y0, y1, n, r_, glow):
     if D_: A1(sg, _shape(D_, _t('#5c200c', '#a84c18')))
 pleat('body', 4, 22, 5, 1.42, 6); pleat('sac', 21, 36, 4, 1.3, 6)
 # ---- the skull: wide and low, a brow like a cliff, and small eyes far apart in the shadow under it
-H = lambda sh, mt='m': both2(K, 'head', sh, mt); X = lambda sh, mt='m': K.add('head', sh, mt); SKD, MTHD = _t('#0c1418', '#26343a'), _t('#4c1408', '#a8481c'); FNG = _t('#a0947c', '#fffae8')
+H = lambda sh, mt='m': both2(K, 'head', sh, mt); X = lambda sh, mt='m': K.add('head', sh, mt); SKD, MTHD = _t('#0c1418', '#26343a'), _t('#4c1408', '#a8481c'); FNG = _t('#8c8068', '#e4d8b8')
 SK = lambda *P: [*P, (P[-1][0] * .74, P[-1][1], 13), (0, P[-1][1] + 1, 15)]
 SKR = [SK((0, 60.5, -5), (5, 60, -4), (10, 59, 0), (11, 58.4, 6)), SK((0, 57.6, -13), (6, 57, -12), (13, 56.4, -5.6), (15, 55.8, 4)), SK((0, 53.4, -20), (6, 54, -19), (15, 56, -11), (17.4, 55.6, 2)), SK((0, 51.4, -18), (5.4, 51, -14), (14, 52.6, -7), (16.4, 52.6, 2)), SK((0, 48.4, -21), (4.6, 47.6, -18), (14, 48, -9.6), (17, 48, 2)), SK((0, 46, -25.4), (7, 45.4, -23.4), (15.6, 43.6, -13.4), (18.4, 42, 1)), SK((0, 42.4, -26.4), (7, 41, -24.4), (14.6, 36.6, -15), (18.4, 32.4, -1.6))]
 X(carved(SKR, [PAL, PALL, SKD, PET, PETL, MTHD], lambda i, j: 3 if i < 2 or j > 2 else 2 if i in (2, 3) else 1 if i == 5 and j < 2 else 0, 20, (3, None)))
@@ -34,9 +34,9 @@ def lip(x, up): # height and depth of either lip, both falling away to the corne
     a = abs(x); return Vector((x, lerp_list([42.4, 42.0, 41.0, 39.0, 36.6, 32.6] if up else [32.8, 32.4, 31.4, 29.8, 28.2, 27.6], min(1, a / 18.4)), lerp_list([-26.0, -25.6, -24.2, -21.0, -15.0, -2.0] if up else [-24.8, -24.4, -22.8, -19.4, -13.6, -1.6], min(1, a / 18.4))))
 for x, L, r_ in ((-16.6, 2.6, .7), (-14.6, 5.4, 1.0), (-12.2, 3.0, .8), (-9.6, 7.8, 1.3), (-6.6, 3.8, .9), (-4.0, 5.6, 1.05), (-1.4, 3.0, .8), (1.6, 6.6, 1.15), (4.4, 2.4, .8), (7.0, 5.0, 1.0), (10.0, 8.8, 1.4), (12.8, 3.4, .85), (15.0, 4.8, .9), (17.0, 2.2, .6)): X(claw(tuple(lip(x, True) + UP * .6), (x * .006, -1, -.05), L, r_, FNG, -.05, 6))
 XS = [-18, -14.6, -11, -7.4, -3.7, 0, 3.7, 7.4, 11, 14.6, 18]; X(grid([[lip(x, True) + UP * .4 for x in XS], [lip(x, True) * .5 + Vector((x * .42, 23.6, -6.5)) for x in XS], [Vector((x * .86, 45.5 - .02 * x * x, -8.2 + .016 * x * x)) for x in XS]], MTHD, 40, to=(0, -1, 0))) # the roof of his mouth
-MTH = lambda p, n: mix(mix(rgb('#ffc43c'), rgb('#e08410'), smooth(3, 9, math.hypot(p[0], (p[1] - 36) * 1.4))), rgb('#982c08'), smooth(8, 15, abs(p[0]) + max(0, p[1] - 38)))
+MTH = lambda p, n: mix(mix(rgb('#f0a41c'), rgb('#cc6c0c'), smooth(3, 9, math.hypot(p[0], (p[1] - 36) * 1.4))), rgb('#7c2406'), smooth(8, 15, abs(p[0]) + max(0, p[1] - 38)))
 X(grid([[(x, y, -7.6 + 6.0 * (abs(x) / 16) ** 2) for x in (-16, -12.5, -9, -6, -3, 0, 3, 6, 9, 12.5, 16)] for y in (46, 42, 38.4, 35, 31.5, 27)], MTH, 60, to=(0, 0, -1)), 'g')
-for k_, c_ in ((1.0, '#a83c08'), (.66, '#d06c10'), (.34, '#ffdc70')): X(tube([(math.cos(a) * 11.0 * k_, 35.6 + math.sin(a) * 6.0 * k_, -8.6 + 5.2 * (math.cos(a) * k_ * .7) ** 2) for a in [i / 14 * math.tau for i in range(15)]], [.42 * k_ + .22] * 3, c_, 5, 20, 1, V3), 'g')
+for k_, c_ in ((1.0, '#a83c08'), (.66, '#d06c10'), (.34, '#ffc440')): X(tube([(math.cos(a) * 11.0 * k_, 35.6 + math.sin(a) * 6.0 * k_, -8.6 + 5.2 * (math.cos(a) * k_ * .7) ** 2) for a in [i / 14 * math.tau for i in range(15)]], [.42 * k_ + .22] * 3, c_, 5, 20, 1, V3), 'g')
 X(blob([tube([(0, 36, 7), (0, 45, 6), (0, 54, 4)], [11.5, 12.5, 9.0], hide, 12, 6)], 1.0, 200, 2, 1.0, 14))
 KEL = [P3('#143c24', '#2c6c3c', '#6c9c4c'), P3('#0c2c24', '#1c5440', '#3c8454'), P3('#081c1c', '#143c38', '#2c5c50')]
 A1('head', locks([(Vector((q * (13.6 + 1.0 * (i % 3)), 55.5 - 2.2 * i, 5 - 1.1 * (i % 3))), (q * (.42 - .05 * i), -1, .06), (q, .1, -.5), 24 - 1.6 * i + 3 * (i % 2), 4.0, .05, (i + (q > 0)) % 3, .24) for q in (1, -1) for i in range(7)], KEL, 30, True)) # wet weed hangs down on both sides of the face

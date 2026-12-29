@@ -15,8 +15,8 @@ def A_(nm, *things, mt='m', a=S):
         elif isinstance(t, tuple): a.add(nm, t[0], t[1])
         else: a.add(nm, t, mt)
 G_ = lambda nm, *t: A_(nm, *t, mt='g')
-WALL = [_t('#1e2a40', '#4c6484'), _t('#2c2640', '#645c84'), _t('#183438', '#44747c'), _t('#38282c', '#785c5c'), _t('#2c3440', '#6c7c8c')]; ROOF = _t('#141a24', '#3c4858')
-WARM, COOL = '#c8680c', '#2c8ca4'; RED = '#d82818'; LITE = '#c86c0c'
+WALL = [_t('#1a2438', '#3c5270'), _t('#241f36', '#514a6e'), _t('#142c30', '#385f66'), _t('#302226', '#634a4a'), _t('#252c37', '#586674')]; ROOF = _t('#141a24', '#3c4858')
+WARM, COOL = '#ac560a', '#1c6478'; RED = '#d82818'; LITE = '#b8600a'
 BRG, BRGD = _t('#6c1c14', '#c8503c'), _t('#4c1410', '#983424'); HAZ = _t('#9c6c08', '#e8b028'); WATC, WATL_, WATD = _t('#1c4c60', '#4c94a8', .2), _t('#4c8c9c', '#a4d0d8', .2), _t('#123444', '#2c6478', .2)
 
 # ---- how the city is built
@@ -39,11 +39,11 @@ def tower(at, w, d, h, wall=0, seed=1, n=None, fl=None, lit=.6, sides='fsS', m=I
             if nm_ in sides:
                 nn = max(1, round((n or max(2, round(w / (1.0 * k)))) * kk * (ln / w))); mm = max(1, round((fl or max(3, round(h / (1.15 * k)))) * (b - a))); g, c_ = facade(P, *(m @ Vector((nx, 0, nz))).xz, 0, 0, nn, mm, q, lit); G += g; C += c_
         R_.append(facing([W(sx * hw, yb, sz * hd) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))], m @ UP))
-    o = [(_shape(F, col), 'm'), (_shape(R_, ROOF), 'm')] + ([(_shape(G, WARM if k < 3 else '#9c500c' if k < 5 else '#b45c0c'), 'g')] if G else []) + ([(_shape(C, COOL if k < 3 else '#24586c'), 'g')] if C else []); r_ = lv[-1][2] * min(w, d) / 2
+    o = [(_shape(F, col), 'm'), (_shape(R_, ROOF), 'm')] + ([(_shape(G, WARM if k < 3 else '#7c3e08' if k < 5 else '#94490a'), 'g')] if G else []) + ([(_shape(C, COOL if k < 3 else '#18404e'), 'g')] if C else []); r_ = lv[-1][2] * min(w, d) / 2
     if top == 'tank': o += [(lathe([(.4 * r_, 0), (.4 * r_, .8 * r_), (.02, 1.15 * r_)], _t('#4c3028', '#94684c'), 7, tuple(W(-r_ * .35, h + .2 * r_, 0)), m), 'm'), (box(tuple(W(r_ * .4, h + .22 * r_, .1 * r_)), (.7 * r_, .44 * r_, .8 * r_), ROOF, m), 'm')]
     if top == 'mast': o += [(tube([W(0, h, 0), W(0, h + r_ * 3.2, 0)], [.1 * k, .05 * k], STL, 4, 1), 'm'), (ball(tuple(W(0, h + r_ * 3.2, 0)), .2 * k, RED, None, 1), 'g')]
     if top == 'box': o.append((box(tuple(W(0, h + .25 * r_, 0)), (1.0 * r_, .5 * r_, 1.1 * r_), ROOF, m), 'm'))
-    if top == 'sign': o += [(box(tuple(W(0, h + r_ * .75, -r_ * .2)), (1.7 * r_, 1.2 * r_, .14 * r_), ROOF, m), 'm'), (rune(2, lambda x, y: W(x, h + r_ * .75 + y, -r_ * .3), r_ * .44, .2, .04, COOL if seed % 2 else '#c03c6c', m @ Vector((0, 0, -1))), 'g')]
+    if top == 'sign': o += [(box(tuple(W(0, h + r_ * .75, -r_ * .2)), (1.7 * r_, 1.2 * r_, .14 * r_), ROOF, m), 'm'), (rune(2, lambda x, y: W(x, h + r_ * .75 + y, -r_ * .3), r_ * .44, .2, .04, COOL if seed % 2 else '#8c2850', m @ Vector((0, 0, -1))), 'g')]
     return o
 def rain(n, x, y, z, seed, L=4.2, w=.055, lean=(.34, 0)): # drizzle: slanting threads, seen from both sides
     q = random.Random(seed); F = []; d = Vector((lean[0], -1, lean[1])).normalized()
@@ -51,7 +51,7 @@ def rain(n, x, y, z, seed, L=4.2, w=.055, lean=(.34, 0)): # drizzle: slanting th
         c = Vector((q.uniform(*x), q.uniform(*y), q.uniform(*z))); a = q.uniform(0, 3.14); s = Vector((math.cos(a), 0, math.sin(a))) * w; e = d * L * q.uniform(.7, 1.3); nr = s.cross(e)
         for t in (1, -1): F.append(facing([c - s, c + s, c + e], nr * t))
     return _shape(F, _t('#7c98ac', '#a8c0d0', .1))
-def beam_(p, d, L, r0=.2, r1=1.1, col='#4c6472'): p, d = Vector(p), Vector(d).normalized(); return (tube([p, p + d * L], [r0, r1], col, 5, 1, 1, (.1, 0, 1)), 'g')
+def beam_(p, d, L, r0=.2, r1=1.1, col='#34444e'): p, d = Vector(p), Vector(d).normalized(); return (tube([p, p + d * L], [r0, r1], col, 5, 1, 1, (.1, 0, 1)), 'g')
 def strip2(a, b, w, col_list, nr): # a flat bar seen from both sides
     a, b, nr = Vector(a), Vector(b), Vector(nr).normalized(); s = (b - a).normalized().cross(nr).normalized() * w; col_list += [facing([a - s, a + s, b + s, b - s], nr), facing([v - nr * .03 for v in (a - s, a + s, b + s, b - s)], -nr)]
 def car(at, ry, k=1.0, col=0, lit=False): # an empty car, 40 triangles
@@ -175,7 +175,7 @@ def rail(x, tilt):
 region_kit.stairs(S, ('#242c38', '#4c5868'), ('#7c5808', '#b8881c'), ('#444e5a', '#7c8894'), rail)
 
 # ---- far off
-FAR = [_t('#22304a', '#44587a'), _t('#2a2c4a', '#50547c'), _t('#1e3844', '#406472')]
+FAR = [_t('#1c283e', '#364863'), _t('#23253e', '#414566'), _t('#192f39', '#34525e')]
 nm = seg('farcity'); A_(nm, tower((-14, -2, 0), 13, 11, 46, FAR[0], 81, 5, 13, .34, 'fsSb', I3, 'step', 'mast', 3.4), tower((1, -2, 2), 12, 12, 66, FAR[1], 82, 5, 18, .34, 'fsSb', I3, 'deco', 'mast', 3.4), tower((15, -2, -1), 13, 11, 38, FAR[2], 83, 5, 10, .34, 'fsSb', I3, 'slab', 'tank', 3.4), rain(26, (-26, 26), (12, 86), (-26, 26), 5, 5.0, .07))
 nm = seg('farspire'); A_(nm, tower((-13, -2, 1), 13, 12, 34, FAR[2], 85, 5, 9, .34, 'fsSb', I3, 'step', 'tank', 3.4), tower((3, -2, 0), 10, 10, 78, FAR[0], 86, 4, 21, .34, 'fsSb', I3, 'deco', None, 3.4), lathe([(1.6, 75), (.9, 86), (.1, 98)], STL, 6, (3, 0, 0)), tower((17, -2, 0), 12, 11, 50, FAR[1], 87, 5, 13, .34, 'fsSb', I3, 'slab', 'sign', 3.4), rain(26, (-26, 26), (12, 86), (-26, 26), 9, 5.0, .07)); G_(nm, ball((3, 98, 0), .9, RED, None, 1)); A_(nm, beam_((-13, 30, 6), (.4, 1, .1), 96, .12, 1.7))
 nm = seg('farbolt'); A_(nm, tower((-9, -2, 0), 12, 11, 40, FAR[1], 91, 5, 11, .34, 'fsSb', I3, 'step', 'mast', 3.4), tower((8, -2, 1), 12, 11, 30, FAR[0], 92, 5, 8, .34, 'fsSb', I3, 'slab', 'tank', 3.4), rain(26, (-26, 26), (12, 86), (-26, 26), 12, 5.0, .07)); B0 = Vector((-14, 122, 0)); G_(nm, [zig(p, d, L, w, n_, sd, f, '#9cc4f4') for f in ((0, 0, -1), (1, 0, .02)) for p, d, L, w, n_, sd in ((B0, (.14, -1, 0), 74, 2.0, 11, 5), (Vector((-5, 90, 0)), (.8, -1, 0), 26, 1.1, 6, 8), (Vector((-10, 104, 0)), (-.9, -1, 0), 22, .9, 5, 3))])
@@ -183,7 +183,7 @@ nm = seg('farbolt'); A_(nm, tower((-9, -2, 0), 12, 11, 40, FAR[1], 91, 5, 11, .3
 # ---- behind the arena: the centre, and the tower that something has bent
 nm = seg('centre'); q = random.Random(12)
 def big(x, z, w, d, h, c, sd, kd='slab', tp='mast', lit=.46): A_(nm, tower((x, -8, z), w, d, h * .84 + 8, c, sd, max(4, int(w / 4.6)), int(h / 5.6), lit, 'fsS', rot(0, q.uniform(-6, 6), 0), kd, tp, 5.4))
-CW = [_t('#1c2840', '#4a6488'), _t('#2a2444', '#605a8c'), _t('#163440', '#3f7484'), _t('#342a3a', '#74607c')]
+CW = [_t('#182236', '#3c5270'), _t('#231e39', '#4e4a73'), _t('#122b35', '#345f6c'), _t('#2b2330', '#5f4f66')]
 for i, (x, z, w, h, c, kd, tp) in enumerate(((-150, 26, 34, 58, 1, 'slab', 'tank'), (-112, 10, 32, 92, 0, 'step', 'mast'), (-74, 24, 30, 70, 2, 'slab', 'sign'), (-40, 4, 30, 104, 1, 'deco', 'mast'), (-6, 22, 30, 78, 0, 'slab', 'tank'), (28, 2, 30, 116, 3, 'step', 'mast'), (62, 26, 28, 64, 2, 'slab', 'tank'), (150, 16, 32, 88, 0, 'deco', 'mast'), (188, 28, 34, 66, 1, 'slab', 'sign'), (-94, -22, 26, 40, 3, 'slab', 'tank'), (-56, -26, 26, 48, 2, 'step', 'tank'), (-18, -26, 28, 38, 1, 'slab', 'sign'), (48, -28, 28, 46, 0, 'slab', 'tank'), (138, -26, 28, 44, 3, 'slab', 'tank'), (176, -20, 28, 52, 2, 'step', 'mast'))): big(x, z, w, w * .86, h, CW[c], 100 + i, kd, tp)
 # the one: seventy floors straight up, and then over like a candle
 BT = Limb([(104, -8, -6), (104, 44, -6), (105, 80, -7), (98, 108, -12), (74, 122, -19), (47, 114, -25)], [21, 19.4, 18.0, 17.0, 14.0, 9.6], (0, 0, 1), 1, 4); C4 = lambda u, a, b: (lambda fr, r: BT.pos(u) + fr[1] * a * r + fr[2] * b * r)(BT.frame(u), BT.r(u) * .86); NB = 25; F, L_, G, D_, K_ = [], [], [], [], []

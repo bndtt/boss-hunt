@@ -1279,7 +1279,7 @@ return function(kit: any): { [string]: Move }
 			return bob, 0
 		end,
 		Faultmaw = function(t, w, p, g)
-			-- reads the street with twenty-two fingers. Whatever trembles, it finds
+			-- reads the street with sixteen fingers. Whatever trembles, it finds
 			crawl("Faultmaw", SPRAWL, w, g, p)
 			local calm, s = 1 - w, w * sin(g)
 			local round = t * 0.06 % 1
@@ -1371,10 +1371,10 @@ return function(kit: any): { [string]: Move }
 			p.jaw = A(2 - roar * 11 - math.max(0, breath) * 2 + search * 2 + w * sin(g * 2 - 0.6) * 1.5, 0, 0)
 			p.crown = A(late * 0.5, 0, sin(t * 23) * 0.35 * roar)
 			p.padR, p.padL = T(0, late * 0.2, 0) * A(0, 0, 0.6 + late * 1.2 + roar * 4), T(0, late * 0.2, 0) * A(0, 0, -0.6 - late * 1.2 - roar * 4)
-			p.armR = A(roar * 7 + late * 1.5 - s * 9, 0, roar * 11 + late * 1.6)
-			p.armL = A(roar * 7 + sin(t * 0.75 - 1.2) * 1.5 + s * 9, 0, -roar * 11 - late * 1.6)
-			p.foreR = A(roar * 12 + sin(t * 0.75 - 1.3) * 2 - s * 5 + w * 4, -roar * 7, roar * 5)
-			p.foreL = A(roar * 12 + sin(t * 0.75 - 1.7) * 2 + s * 5 + w * 4, roar * 7, -roar * 5)
+			p.armR = A(roar * 7 + late * 1.5 - s * 17, 0, roar * 11 + late * 1.6)
+			p.armL = A(roar * 7 + sin(t * 0.75 - 1.2) * 1.5 + s * 17, 0, -roar * 11 - late * 1.6)
+			p.foreR = A(roar * 12 + sin(t * 0.75 - 1.3) * 2 - s * 11 + w * 4, -roar * 7, roar * 5)
+			p.foreL = A(roar * 12 + sin(t * 0.75 - 1.7) * 2 + s * 11 + w * 4, roar * 7, -roar * 5)
 			p.handR = A(-roar * 13 + sin(t * 1.1) * 4 - w * 5, roar * -5, sin(t * 0.8) * 4)
 			p.handL = A(-roar * 13 + sin(t * 1.1 + 1.3) * 4 - w * 5, roar * 5, sin(t * 0.8 + 1) * 4)
 			p.bridge = A(sin(t * 0.75 - 1.5) * 1.4 - roar * 2 + w * sin(g * 2 - 1.2) * 2, 0, sin(t * 0.9) * 1.1 - s * 1.5)

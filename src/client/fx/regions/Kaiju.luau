@@ -24,5 +24,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "centre", back = 270, up = -1, scale = 1.6 },
 	gate = { asset = "KaijuGate", lit = rgb(255, 200, 80) },
-	mood = { sky = "paper", ambient = rgb(156, 160, 172), outdoor = rgb(148, 154, 168), air = rgb(52, 74, 100), decay = rgb(214, 206, 96), haze = 2.6, density = 0.3, clock = 17.2, brightness = 1.6 },
+	mood = { sky = "paper", ambient = rgb(150, 156, 172), outdoor = rgb(142, 150, 168), air = rgb(30, 54, 90), decay = rgb(196, 190, 84), haze = 2.75, density = 0.3, clock = 17.4, brightness = 1.5 },
 }
