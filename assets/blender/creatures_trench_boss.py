@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------ Leviathan (boss): everything you walked past on the way here was him
 v = Asset('Leviathan').seg('body', (0, 4, 14)).seg('neck', (0, 24, 17), 'body').seg('head', (0, 38, 4), 'neck').seg2('jaw', (12.4, 33.5, 6), 'head').seg('crown', (0, 48, 8), 'head').seg('archA', (35, 0, 20)).seg('archB', (-34, 0, 34)).seg('archC', (28, 0, 46)).seg('fluke', (-12, 4, 48))
-LVS = [P3('#1a2c60', '#3c64a4', '#84b0dc'), P3('#142250', '#2c4c8c', '#5c8cc0'), P3('#124450', '#24808c', '#6cc8bc')]; LV, LVD, LVL = _t('#1a2c60', '#4068a8'), _t('#0e1638', '#283c74'), _t('#2c4880', '#6c9cd0'); LB, LBD = _t('#4c6c7c', '#b4d0c8'), _t('#24404c', '#5c8488')
-HRN = lambda a, b, L: (lambda p, n: mix(_t('#94805c', '#f4e4b8')(p, n), _t('#24303c', '#5c7480')(p, n), smooth(0, 1, (Vector(p) - a).length / L * 1.5 - .25))) # horn: bone at the root, sea-dark at the tip
+LVS = [P3('#1a2c60', '#3c64a4', '#84b0dc'), P3('#142250', '#2c4c8c', '#5c8cc0'), P3('#124450', '#24808c', '#6cc8bc')]; LV, LVD, LVL = _t('#1a2c60', '#4068a8'), _t('#0e1638', '#283c74'), _t('#2c4880', '#6c9cd0'); LB, LBD = _t('#40606c', '#88a8a8'), _t('#24404c', '#5c8488')
+HRN = lambda a, b, L: (lambda p, n: mix(_t('#84704c', '#e4d0a0')(p, n), _t('#5c7c8c', '#acccd0')(p, n), smooth(0, 1, (Vector(p) - a).length / L * 1.5 - .25))) # horn: bone at the root, sea-dark at the tip
 MEM = (MB('#14305c', '#24789c', '#64d0c0'), MB('#101c44', '#1c5880', '#48a8a0')); SCT = lambda i, j: 2 if (i * 2 + j) % 9 == 0 else (i + j) % 2
 def coil(sg, L, u0, u1, rows, per, sz, n=8, seg=14, bl=0, sp=0, sph=6.0, org=4, r=1.0, sail=True):
     """A stretch of his body: skin, scales, belly plates, a torn sail between thorns and his pattern of lights: one large, two small."""
@@ -24,7 +24,7 @@ one(v, 'body', organs([(ring_at(NK, u, math.radians(a), 1.08), out_at(NK, u, mat
 for k, (u, L_) in enumerate(((.70, 6.4), (.77, 7.2), (.84, 7.8))):
     for q in (1, -1): A = [math.radians(q * a) for a in range(56, 153, 16)]; Bp = [ring_at(NK, u, a, .96) for a in A]; Tp = [ring_at(NK, u, a, 1.0) + (out_at(NK, u, a) * 1.0 - NK.frame(u)[0] * .95) * L_ * (.75 + .25 * math.sin(i * 2.3 + k)) for i, a in enumerate(A)]; one(v, 'neck', fin(Bp, Tp, MEM, LVL, .3, .3, lambda i, A=A, u=u: out_at(NK, u, A[i]) * 1.0, 3, .09, light=(AQUAL, .42)))
 # ---- the head
-HM, HA, HS = rot(-9, 0, 0), Vector((0, 37.0, 1.6)), 2.95; H, X = head_of(v, 'head', HM, HA, HS); at_h = lambda sh: moved(sh, HM, HA, HS)
+HM, HA, HS = rot(-16, 0, 0), Vector((0, 37.6, 1.6)), 2.95; H, X = head_of(v, 'head', HM, HA, HS); at_h = lambda sh: moved(sh, HM, HA, HS)
 LH = [[(0, 1.2, -8.6), (.6, 1.05, -8.5), (1.15, .6, -8.3), (1.35, 0, -8.1), (1.15, -.55, -8.0), (.85, -.35, -8.0), (0, -.1, -8.0)], [(0, 2.2, -7.4), (.95, 2.0, -7.2), (1.8, 1.2, -6.9), (2.1, .2, -6.7), (1.85, -.75, -6.6), (1.4, -.35, -6.6), (0, .3, -6.6)], [(0, 2.1, -5.5), (1.05, 1.95, -5.4), (2.1, 1.35, -5.2), (2.7, .3, -5.0), (2.4, -.9, -4.9), (1.85, -.3, -4.9), (0, .8, -4.9)],
       [(0, 2.8, -3.7), (1.3, 2.7, -3.6), (2.7, 2.1, -3.4), (3.5, .5, -3.2), (3.2, -1.0, -3.1), (2.4, -.2, -3.1), (0, 1.2, -3.1)], [(0, 3.7, -1.6), (1.7, 3.6, -1.5), (3.4, 2.9, -1.3), (4.5, .7, -1.1), (4.0, -1.3, -1.0), (3.0, -.2, -1.0), (0, 1.4, -1.0)], [(0, 4.2, .9), (2.0, 4.0, 1.0), (4.0, 3.0, 1.2), (5.2, .5, 1.4), (4.5, -1.9, 1.4), (3.3, -.6, 1.2), (0, 1.0, 1.2)], [(0, 3.8, 3.2), (1.9, 3.6, 3.2), (3.7, 2.5, 3.3), (4.6, .1, 3.4), (4.0, -2.4, 3.2), (3.0, -2.2, 3.0), (0, -1.6, 3.0)]]
 FLH, FLHD = _t('#3c1c50', '#7c3c88'), _t('#241038', '#50245c')
@@ -40,7 +40,7 @@ H(tube([(.8, .95, -8.5), (2.0, 1.65, -6.8), (2.9, 2.35, -5.0), (3.9, 3.25, -3.0)
 for x, z, L, r_ in ((.45, -8.2, 1.7, .24), (1.2, -7.8, 4.4, .46), (1.85, -6.6, 1.8, .28), (2.15, -5.6, 3.2, .42), (2.55, -4.4, 1.6, .28), (3.0, -3.2, 2.6, .38), (3.7, -1.7, 1.6, .3)): H(fang((x, -.55 - .03 * abs(z + 8), z), (.12, -1, -.1), L, r_, GLASS, (0, 0, .4), 5, 5), mt='c')
 # the throat: ring behind ring, and somewhere down there it is day
 for i, (z, k, y, c) in enumerate(((-2.6, 3.3, -2.2, AQUA), (-1.6, 2.8, -2.3, AQUAL), (-.6, 2.3, -2.4, AQUA), (.3, 1.8, -2.5, AQUAL))): X(ring(k, .2, c, (0, y, z), rot(82, 0, 0), 16, 4) if i > 1 else locks([(Vector((math.cos(a) * k * 1.05, y + math.sin(a) * k * 1.05, z)), (-math.cos(a), -math.sin(a), -.55), (0, 0, -1), 1.05 if (j + i) % 2 else .7, .62, .1, 0, .5) for j, a in enumerate([(q + .5 * i) / 18 * math.tau for q in range(18)])], [GL(c, AQUAL)]), mt='g'); X(ring(k + .42, .42, FLH if i % 2 else FLHD, (0, y, z + .4), rot(82, 0, 0), 16, 5))
-X(lathe([(.02, 0), (3.1, .1), (3.1, -.3), (.02, -.3)], FLHD, 14, (0, -2.4, 1.0), rot(-90, 0, 0))); X(lathe([(.02, .9), (.5, .7), (1.15, .2), (1.2, 0), (.02, 0)], '#58d8bc', 9, (0, -2.5, .8), rot(-90, 0, 0), 24), mt='g')
+X(lathe([(.02, 0), (3.1, .1), (3.1, -.3), (.02, -.3)], FLHD, 14, (0, -2.4, 1.0), rot(-90, 0, 0))); X(lathe([(.02, .9), (.5, .7), (1.15, .2), (1.2, 0), (.02, 0)], '#1ca48c', 9, (0, -2.5, .8), rot(-90, 0, 0), 24), mt='g')
 # ---- the lower jaw is two halves, and between them hangs a sail of skin
 JP = [(4.2, -1.9, 1.6), (5.6, -4.4, -.4), (5.9, -6.7, -3.2), (4.8, -8.0, -6.0), (2.9, -8.0, -8.4)]; JL = Limb(JP, [1.55, 1.7, 1.4, 1.0, .1], (0, 1, 0), 1.15, 10)
 at_j = at_h; J = lambda T, mt='m': [v.add2('jaw', at_h(s), q) for s, q in (T if isinstance(T, list) else [(T, mt)])]

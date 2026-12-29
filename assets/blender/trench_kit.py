@@ -13,7 +13,7 @@ ROSE, ROSEL = '#c4147c', '#ec50a8'      # the siren: hems
 AQUA, AQUAL = '#0c9484', '#34c8ac'      # the leviathan
 GOLDE, GOLDEL = '#e08c08', '#fccc50'
 PIT = '#080c18'
-GLASS = _t('#7c98a4', '#e4f4f0'); IVO, IVOD = _t('#a09478', '#f4ead0'), _t('#6c6454', '#b8ac90'); GUMS = _t('#401830', '#94406c')
+GLASS = _t('#647c8c', '#b8ccd0'); IVO, IVOD = _t('#a09478', '#f4ead0'), _t('#6c6454', '#b8ac90'); GUMS = _t('#401830', '#94406c')
 
 def ring_at(L, u, a, k=1.0): t, sd, o = L.frame(u); r = L.r(u) * k; return L.pos(u) + sd * math.cos(a) * r + o * math.sin(a) * r * L.flat
 def out_at(L, u, a): t, sd, o = L.frame(u); return (sd * math.cos(a) + o * math.sin(a)).normalized()

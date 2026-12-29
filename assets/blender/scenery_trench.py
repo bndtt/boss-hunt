@@ -15,10 +15,10 @@ def A_(nm, *things, mt='m', a=S):
         elif isinstance(t, (list, tuple)): A_(nm, *t, mt=mt, a=a)
         else: a.add(nm, t, mt)
 G_ = lambda nm, *t: A_(nm, *t, mt='g'); HALF = rot(0, 180, 0)
-def dusty(lo, hi, at=.55, top=_t('#54707f', '#94b0ba')): # what sinks down here for ever lies on everything that looks up
+def dusty(lo, hi, at=.55, top=_t('#3c5464', '#688490')): # what sinks down here for ever lies on everything that looks up
     base = _t(lo, hi); return lambda p, n: top(p, n) if n[1] > at else base(p, n)
 RK, RKD, RKL = dusty('#1c2c40', '#446078'), dusty('#141f30', '#30465c', .7), dusty('#2c4258', '#6484a0'); BAS, BASD = _t('#1c2434', '#4c5c74'), _t('#10141f', '#303c50')
-BNE, BNED, BNEL = _t('#7c7460', '#e0d8bc'), _t('#4c4a44', '#9c9684'), _t('#a09880', '#f4ecd4'); SNW = _t('#5c7888', '#a4bcc4')
+BNE, BNED, BNEL = _t('#7c7460', '#e0d8bc'), _t('#4c4a44', '#9c9684'), _t('#a09880', '#f4ecd4'); SNW = _t('#4c6474', '#8ca4ac')
 STO, STOD, STOL = dusty('#2c3c58', '#7088a8', .7), dusty('#1e2a42', '#4c6080', .8), dusty('#48607c', '#9cb4c8', .7); VER, VERD, VERL = _t('#14483f', '#4c9c88'), _t('#0c302c', '#2c7464'), _t('#2c6c5c', '#84ccb0'); BRS, BRSD = _t('#6c4c18', '#cca04c'), _t('#40300f', '#8c6c30')
 LAMP, LAMPD = '#d8820c', '#a85408'
 def bits(n, x, y, z, r, seed, col=SNW):
@@ -160,7 +160,7 @@ A_(nm, ball((0, .5, -.6), (6.2, .7, 3.4), GUMS, None, 2), [ball((q * 4.6, 3.4, 2
 CH = rot(8, 24, 6); A_(nm, moved([box((0, 0, 0), (3.4, 1.7, 2.2), HULLL, None, .12)][0], CH, (0, 8.0, -3.4)), [moved(box((x, 0, 0), (.34, 1.86, 2.36), BRS), CH, (0, 8.0, -3.4)) for x in (-1.3, 0, 1.3)], moved(tube([(-1.7, 0, 0), (1.7, 0, 0)], [1.12, 1.12], HULLL, 9, 1, .8, (0, 1, 0)), CH @ rot(34, 0, 0), (0, 9.5, -2.8)), [moved(ring(1.14, .14, BRS, (x, 0, 0), rot(0, 0, 90), 10, 4), CH @ rot(34, 0, 0), (0, 9.5, -2.8)) for x in (-1.3, 1.3)]); A_(nm, [(moved(ball((0, .9, 0), (1.5, .6, .95), LAMP, None, 1), CH, (0, 8.0, -3.4)), 'g')], lightcones([((1.4, 5.6, -3.8), .26), ((-1.0, 5.0, -3.2), .22), ((.3, 4.0, -3.5), .24)], LAMP))
 
 # ---- to both sides: rock and mud, and half buried in it, as long as the whole road, something with scales. Only at the end does anybody see whose they are
-LVC = [P3('#162444', '#2c4470', '#4c6c94'), P3('#101a38', '#20345c', '#385480'), P3('#103440', '#1c5864', '#3c8484')]; LVS_ = _t('#121c3c', '#283e68'); HRNC = _t('#3c4048', '#b0a68c'); MEMC = (MB('#14305c', '#24789c', '#50b4ac'), MB('#101c44', '#1c5880', '#3c8c8c'))
+LVC = [P3('#162444', '#2c4470', '#4c6c94'), P3('#101a38', '#20345c', '#385480'), P3('#103440', '#1c5864', '#3c8484')]; LVS_ = _t('#121c3c', '#283e68'); HRNC = _t('#3c4048', '#988c70'); MEMC = (MB('#14305c', '#24789c', '#50b4ac'), MB('#101c44', '#1c5880', '#3c8c8c'))
 for nm, sd, hy in (('cliffR', 3, 25.5), ('cliffS', 11, 18.6)):
     seg(nm); q = random.Random(sd); L = Limb([(-26.9, 19, 8.4), (-20, 19.3, 8.3), (0, hy, 7.2), (20, 19.3, 8.3), (26.9, 19, 8.4)], [10.4, 10.5, 11.0, 10.5, 10.4], (0, 0, 1), 1, 12); A2_ = [math.radians(a) for a in range(-80, 191, 27)] # with up = z, 90 degrees looks at the road or away from it
     sg_ = 1 if out_at(L, .5, math.radians(90)).z < 0 else -1; AN = [sg_ * math.radians(a) for a in (-30, 0, 30, 60, 90, 120, 150)] if out_at(L, .5, 0).y > 0 else [math.pi - sg_ * math.radians(a) for a in (-30, 0, 30, 60, 90, 120, 150)]

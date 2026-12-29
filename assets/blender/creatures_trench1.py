@@ -88,7 +88,7 @@ out['Emberfist'] = e
 
 # ------------------------------------------------------------------ Nightmantle: hangs in the dark like a cloak that nobody is wearing. Whoever comes closer sees the lining
 n = Asset('Nightmantle').seg('body', (0, 12, 0)).seg('hood', (0, 15.6, .4), 'body').seg('hoodB', (0, 21.2, 4.0), 'hood').seg2('ear', (3.2, 17.6, .8), 'hood').seg('beak', (0, 9.6, -2.6), 'body').seg2('cloak', (2.0, 14.0, 1.8), 'body').seg2('hem', (7.0, 15.0, .2), 'cloak').seg2('cloakB', (1.2, 11.6, 1.8), 'body').seg2('hemB', (4.4, 7.4, .2), 'cloakB')
-WIN, WINL, WIND = _t('#4c0c20', '#ac2840'), _t('#7c1c30', '#dc5c58'), _t('#2c0818', '#6c1830'); LIN, LINL = _t('#2c1048', '#74308c'), _t('#4c1c6c', '#a858b8'); CIR = _t('#8878b0', '#e8dcf4')
+WIN, WINL, WIND = _t('#440a1c', '#901c34'), _t('#701828', '#c4484c'), _t('#2c0818', '#6c1830'); LIN, LINL = _t('#2c1048', '#74308c'), _t('#4c1c6c', '#a858b8'); CIR = _t('#8878b0', '#e8dcf4')
 HD = Limb([(0, 9.6, -.4), (0, 13.4, -.8), (0, 17.4, .4), (0, 21.2, 3.4), (0, 23.4, 7.6), (0, 23.0, 11.0)], [3.0, 4.1, 3.7, 2.5, 1.2, .06], (1, 0, 0), 1.08, 16)
 n.add('body', skin_(HD, 0, .32, 5, WIN, 16)); n.add('hood', skin_(HD, .28, .64, 5, WIN, 16)); n.add('hoodB', skin_(HD, .61, 1, 5, WIN, 12))
 for sg, a, b in (('hood', .34, .46), ('hood', .44, .56), ('hood', .54, .665), ('hoodB', .645, .755), ('hoodB', .74, .83)): adds(n, sg, plate_(HD, a, b, 96 if a < .5 else 104, 1.03, .2, WIN if a in (.34, .54, .74) else WIND, WINL, 10, .2, saw=.34)) # the hood is folded in rings, each with a torn edge
