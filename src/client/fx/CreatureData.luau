@@ -236,6 +236,12 @@ local info: Rows = {
 	Stormweaver = { height = 40, radius = 10, long = 55, span = 23, base = 0.76, burst = Color3.fromRGB(110, 205, 255) },
 	Cindercrag = { height = 46, radius = 13, long = 32, span = 23, base = 0.76, burst = Color3.fromRGB(255, 120, 30) },
 	Harbinger = { height = 88, radius = 22, long = 66, span = 46, base = 0.86, burst = Color3.fromRGB(255, 200, 70) },
+	Argus = { height = 26, radius = 6, long = 17, span = 17.6, base = 0.76, burst = Color3.fromRGB(255, 190, 60) },
+	Gorgon = { height = 30.4, radius = 7, long = 30, span = 12.6, base = 0.82, burst = Color3.fromRGB(150, 235, 60) },
+	Chimera = { height = 40, radius = 9, long = 35, span = 15, base = 0.7, burst = Color3.fromRGB(255, 130, 40) },
+	Hundredhand = { height = 43.6, radius = 12, long = 43, span = 23.6, base = 0.68, burst = Color3.fromRGB(80, 210, 235) },
+	Minotaur = { height = 42, radius = 10, long = 28, span = 23.8, base = 0.8, burst = Color3.fromRGB(255, 60, 50) },
+	LastTitan = { height = 68, radius = 22, long = 74, span = 48, base = 0.94, burst = Color3.fromRGB(255, 205, 90) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -482,5 +488,11 @@ local gait: Rows = {
 	Stormweaver = { stride = 36 },
 	Cindercrag = { leg = 13.4, swing = 13 },
 	Harbinger = { stride = 40 },
+	Argus = { leg = 6.6, swing = 24, bend = -1 },
+	Gorgon = { stride = 27 },
+	Chimera = { leg = 12, swing = 18 },
+	Hundredhand = { leg = 14, swing = 13 },
+	Minotaur = { leg = 13.4, swing = 20 },
+	LastTitan = { stride = 40 },
 }
 return { info = info, gait = gait }

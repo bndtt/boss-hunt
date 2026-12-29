@@ -1,0 +1,52 @@
+# ------------------------------------------------------------------ Gorgon: whoever looked at her still stands in her garden. Her snakes are awake when she sleeps
+g = Asset('Gorgon').seg('body', (0, 9.6, .6)).seg('torso', (0, 11.4, .2), 'body').seg('head', (0, 18.6, -.5), 'torso').seg('hair', (0, 20.4, .1), 'head').seg2('hair', (1.0, 20.0, .1), 'head').seg2('arm', (2.6, 16.6, 0), 'torso').seg2('fore', (5.6, 14.6, .9), 'arm').seg2('hand', (7.4, 16.6, -2.6), 'fore').seg('tailA', (0, 4.4, 1.6)).seg('tailB', (9.2, 2.2, 7.0), 'tailA').seg('tailC', (-3.0, 1.9, 13.0), 'tailB').seg('tailD', (-9.0, 1.4, 19.0), 'tailC')
+EM, EML, EMD = _t('#0c4c30', '#38b46c'), _t('#1c7848', '#74e094'), _t('#083024', '#1c7050'); GS = [P3('#0c4c30', '#28985c', '#78e090'), P3('#083c34', '#187858', '#48c08c'), P3('#94540c', '#e4a434', '#ffe08c')]
+BEL, BELD = _t('#a08848', '#f0dc9c'), _t('#6c5c30', '#b89c58'); LIM, LIML = '#6cbc08', '#c4f048'
+TL = Limb([(0, 11.0, .4), (-.4, 7.6, 0), (.6, 3.9, .4), (5.4, 2.6, 1.6), (9.2, 2.4, 5.6), (6.4, 2.2, 10.6), (-1.0, 2.0, 12.6), (-7.6, 1.8, 13.8), (-9.8, 1.5, 18.0), (-5.4, 1.1, 21.4), (0, .8, 22.0), (3.0, 2.4, 20.6)], [1.9, 2.6, 3.0, 2.9, 2.7, 2.5, 2.25, 2.0, 1.6, 1.15, .7, .08], (1, 0, .01), .92, 12)
+GT = lambda i, j: 2 if (i + j) % 7 == 0 or (i - j) % 7 == 0 else (i + j) % 2
+for sg, u0, u1, rows, per, sz, a_ in (('body', 0, .12, 3, 10, 2.0, 125), ('tailA', .10, .36, 9, 11, 2.2, 125), ('tailB', .34, .56, 8, 10, 2.1, 118), ('tailC', .54, .74, 7, 9, 1.8, 118), ('tailD', .72, .99, 9, 7, 1.5, 118)):
+    g.add(sg, skin_(TL, u0, u1, 6, EM, 12)); g.add(sg, scales(TL, u0 + .005, u1 - .01, rows, per, sz, GT, GS, -a_, a_, .16, 3))
+    if sg in ('body', 'tailA'): adds(g, sg, belly(TL, u0, min(u1, .27), 4 if sg == 'body' else 6, 52, 180, 1.05, (BEL, BELD)))
+for i in range(9): u = .30 + .06 * i; t, sd, o = TL.frame(u); g.add('tailA' if u < .35 else 'tailB' if u < .53 else 'tailC' if u < .72 else 'tailD', spike(ring_at(TL, u, 0, .95), out_at(TL, u, 0) + t * .7, 2.1 - .16 * i, .5 - .03 * i, BRZL, 4))
+# hips: strips of leather with bronze ends over a wine-red skirt, a belt with the head of a snake
+HIP = lambda a_, v, k=1.0: Vector((math.sin(a_) * (1.8 + 1.75 * v) * k, 12.0 - 4.4 * v, .3 - math.cos(a_) * (1.65 + 1.75 * v) * k))
+[g.add('body', s) for s in cloth([[HIP(math.radians(18 * i), v, .98 + .03 * (i % 2)) for i in range(21)] for v in (0, .5, 1.12)], WINE, WINED)]
+for i in range(13):
+    if i == 0: continue
+    b0, b1 = [math.radians(-180 + 360 * (i + q) / 13 + 14) for q in (-.42, .42)]; g.add('body', [s for s in cloth([[HIP(b0, v, 1.13), HIP(b1, v, 1.13)] for v in (0, .5, .92)], BRZD, BRZD)][0]); mid = HIP((b0 + b1) / 2, .92, 1.12); g.add('body', plate([(-.52, .3), (.52, .3), (.46, -.4), (0, -.95), (-.46, -.4)], .16, BRZL, Matrix((Vector((math.cos((b0 + b1) / 2), 0, math.sin((b0 + b1) / 2))), UP, Vector((math.cos((b0 + b1) / 2), 0, math.sin((b0 + b1) / 2))).cross(UP))).transposed(), tuple(mid)))
+g.add('body', ring(1.95, .34, BRZL, (0, 12.0, .3), None, 18, 5, 50, 1.2)); g.add('body', plate([(math.cos(i / 8 * math.tau) * 1.0, math.sin(i / 8 * math.tau) * 1.0) for i in range(8)], .4, BRZL, None, (0, 11.8, -1.85), .5))
+# a cuirass of bronze, worn over scales
+SK, SKD = _t('#2c7454', '#94dcac'), _t('#1c5440', '#5cb088')
+T0 = blob([ball((0, 12.4, .2), (1.45, 1.9, 1.2), EM), ball((0, 15.4, .1), (2.5, 1.8, 1.7), EM), ball((0, 14.9, -.6), (1.9, 1.2, 1.2), EM), ball((2.3, 16.6, .1), (1.0, .9, 1.0), EM), ball((-2.3, 16.6, .1), (1.0, .9, 1.0), EM)], .2, 420, 3); g.add('torso', T0, 'm')
+CU = lambda u, v, k=1.0: Vector((math.sin(math.radians(u)) * (2.75 - 1.5 * v + .55 * v * v * v) * k, 17.0 - 5.0 * v, .1 - math.cos(math.radians(u)) * (1.7 + .75 * math.sin(math.pi * min(1, .1 + v * 1.45)) * (1 - .3 * v) - .1 * v) * k))
+[g.add('torso', s) for s in lacing(CU, -118, 118, .02, 1.0, 6, 10, (BRZL, BRZ), BRZD, BRZL, .13, .08, (0, 14.6, .2))]
+[g.add('torso', tube([CU(q * 78, .0, 1.1), CU(q * 40, .1, 1.12), CU(q * 14, .3, 1.12), CU(0, .36, 1.12)], [.2, .3, .24, .2], BRZL, 5, 9)) for q in (1, -1)]; g.add('torso', maze(lambda x, y: CU(x * 27, .36 - y * .2, 1.0) + Vector((0, 0, -.55)), lambda p: (p.x * .3, 0, -1), .95, 3, .17, LIM, 5), 'g'); g.add('torso', plate([(math.cos(i / 9 * math.tau) * 1.15, math.sin(i / 9 * math.tau) * 1.1) for i in range(9)], .5, EMD, rot(6, 0, 0), tuple(CU(0, .36, 1.0) + Vector((0, 0, -.1)))))
+# a mantle of wine-red, torn at the hem by everybody who tried to hold it
+MA = lambda u, v: Vector((math.sin(math.radians(u)) * (2.6 + 5.6 * v ** 1.2) * (1 + .05 * math.sin(u * .26) * v), 17.7 - 13.2 * v - (1.1 * math.sin(u * .23 + 1) * v * v), .5 - math.cos(math.radians(u)) * (1.3 + 5.2 * v) * (1 + .07 * math.sin(u * .26 + 2) * v)))
+[g.add('torso', s) for s in cloth([[MA(u, v) for u in range(100, 261, 16)] for v in (0, .25, .5, .76, 1)], WINE, WINEL)]; [g.add('torso', tube([MA(u, v) for v in (0, .25, .5, .76, 1)], [.16] * 3, BRZL, 4, 8, 1, (1, 0, 0))) for u in (100, 260)]; g.add('torso', tube([MA(u, 1) for u in range(100, 261, 16)], [.17] * 3, BRZL, 4, 20, 1, (0, 1, 0)))
+g.add('torso', tube([(0, 16.6, 0), (0, 17.8, -.2), (0, 19.2, -.4)], [1.0, .78, .8], SK, 9, 4, 1, (1, 0, 0))); [g.add('torso', ring(r_, .15, BRZL, (0, y, z), rot(-6, 0, 0), 14, 4)) for r_, y, z in ((.98, 17.5, -.15), (.9, 17.95, -.2))]
+two2(g, 'torso', lames((2.5, 16.7, .1), (1.45, 1.25, 1.45), (-80, 84), (66, -14), 3, (BRZ, BRZL), BRZL, 1.05, None, 6, .16))
+# arms: scaled skin, then hands of bronze, as the legend has it
+UA = Limb([(2.6, 16.6, 0), (4.3, 15.4, .7), (5.6, 14.6, .9)], [.86, .84, .7], V3, 1, 9); FO = Limb([(5.6, 14.6, .9), (6.7, 15.2, -1.0), (7.4, 16.4, -2.4)], [.72, .8, .56], V3, 1, 9)
+g.add2('arm', skin_(UA, 0, 1, 5, SK, 9)); g.add2('arm', scales(UA, .1, .95, 5, 7, .8, lambda i, j: (i + j) % 2, GS, -180, 180, .14, 5)); g.add2('fore', skin_(FO, 0, 1, 5, SK, 9)); g.add2('fore', ball((5.6, 14.6, .9), .74, SK, None, 1))
+two2(g, 'fore', [skin_(FO, .22, .98, 4, BRZ, 9, 1.22)] + [ring(FO.r(u) * 1.34, .13, BRZL, tuple(FO.pos(u)), turn_to(FO.frame(u)[0]), 11, 4) for u in (.22, .55, .96)] + [blade([FO.pos(.3) + Vector((.5, 0, .3)), FO.pos(.0) + Vector((1.3, .1, .8)), FO.pos(0) + Vector((1.9, .3, 2.2))], [.7, .5, .03], (0, 1, 0), .1, (BRZD, BRZ, BRZL))[k] for k in range(3)])
+HM_ = Matrix((Vector((1, 0, .25)).normalized(), Vector((.12, .92, -.4)).normalized(), Vector((1, 0, .25)).normalized().cross(Vector((.12, .92, -.4)).normalized()))).transposed(); two2(g, 'hand', [moved(s, HM_, (7.5, 16.7, -2.6), .84) for s in hand((BRZL, BRZ, BRZL), ((4, 24), (0, 24), (4, 24), (10, 26)), (46, 20, 10), 13, BRZL, 6, 3, 1.0, 1.7, fine=False)])
+# the face that nobody has described
+FA, FS = Vector((0, 20.1, -.9)), 1.22; at_f = lambda sh: moved(sh, rot(-4, 0, 0), FA, FS); F_ = lambda sh, mt='m': both2(g, 'head', at_f(sh), mt); X = lambda sh, mt='m': g.add('head', at_f(sh), mt); PO, POD = _t('#3c8460', '#b4f0c0'), _t('#246048', '#6cc090')
+X(carved([row(2.6, (0, -.8), (.8, -.7), (1.4, -.1), (1.5, .6)), row(1.8, (0, -1.55), (.9, -1.5), (1.8, -.7), (2.0, .5)), row(.95, (0, -1.8), (.75, -1.95), (1.9, -1.0), (2.1, .5)), row(.35, (0, -1.8), (.7, -1.35), (1.75, -1.0), (2.05, .5)), row(-.3, (0, -2.15), (.6, -1.55), (1.7, -1.1), (1.9, .5)), row(-.7, (0, -2.3), (.5, -1.7), (1.5, -.9), (1.7, .5)), row(-1.2, (0, -1.8), (.6, -1.6), (1.2, -.75), (1.4, .5)), row(-2.2, (0, -1.8), (.4, -1.55), (.7, -.7), (.8, .5))], [PO, POD], lambda i, j: 1 if j == 3 or (i == 3 and j == 1) else 0, 34))
+m = rot(0, -24, 0) @ rot(0, 0, 20); C = Vector((1.0, .42, -1.58)); F_(plate([(-.72, -.16), (-.1, -.36), (.66, -.2), (1.15, .4), (.1, .28)], .2, INK, m, tuple(C))); F_(plate([(-.52, -.09), (-.06, -.24), (.48, -.1), (.74, .18), (.06, .17)], .2, LIM, m, tuple(C + m @ Vector((0, 0, -.1)))), 'g'); F_(plate([(-.06, -.2), (.06, -.2), (.08, 0), (0, .17), (-.08, 0)], .1, INK, m, tuple(C + m @ Vector((-.02, 0, -.2)))))
+F_(tube([(.22, .72, -2.0), (1.0, 1.12, -1.95), (1.9, 1.75, -1.1)], [.1, .22, .03], EMD, 5, 6, .8, (0, 1, 0), 26)); X(plate([(-.55, .1), (0, .18), (.55, .1), (.3, -.2), (0, -.14), (-.3, -.2)], .16, _t('#4c0c28', '#a42850'), None, (0, -1.22, -1.86))); F_(claw((.34, -1.24, -1.84), (.03, -1, 0), .72, .11, '#fff4dc', 0))
+for i, (x, y) in enumerate(((1.75, -.1), (1.62, -.55), (1.82, .4))): F_(locks([((x, y, -.7), (.6, -.25, 1), (.8, 0, -.6), .9, .6, 0, i % 2, .3)], GS))
+X(tube([(-1.95, 1.75, -.5), (-1.1, 1.95, -1.45), (0, 2.3, -1.85), (1.1, 1.95, -1.45), (1.95, 1.75, -.5)], [.16, .26, .4, .26, .16], BRZL, 6, 12, .7, (0, 1, 0), 30)); X(plate([(0, 1.0), (.42, 0), (0, -.5), (-.42, 0)], .3, LIM, None, (0, 2.45, -1.95), .5), 'g'); g.add('head', at_f(ball((0, .9, .7), (2.0, 2.1, 1.6), EMD, None, 2)))
+# the crown is alive: thirteen vipers, and each of them has seen you
+HC = [(_t('#146840', '#58dc84'), EM, WINEL, BEL), (_t('#1c706c', '#5cd8c0'), VERD, WINEL, BEL)]; q_ = random.Random(8)
+def viper(sg, ang, L, lift, k, i, sway, z0=.3):
+    d = Vector((math.cos(ang), math.sin(ang), 0)); s = Vector((-d.y, d.x, 0)); p0 = Vector((0, 20.8, z0)) + Vector((d.x * 1.9, d.y * 1.7, 0)); P = [p0 - d * .5, p0 + d * L * .3 + s * sway + Vector((0, 0, .9)), p0 + d * L * .66 - s * sway * .8 + Vector((0, 0, .5)), p0 + d * L * .92 - s * sway * .1 + Vector((0, lift, -.7)), p0 + d * L * .98 + s * sway * .3 + Vector((0, lift - .1, -2.0))]
+    c = HC[i % 2]; g.add(sg, tube(P, [k * 1.05, k * 1.25, k * 1.1, k * .95, k * .8], c[0], 6, 8, 1, (0, 0, 1), 60)); LB = Limb(P, [k * 1.05, k * 1.25, k * 1.1, k * .95, k * .8], V3, 1, 7)
+    L > 4 and g.add(sg, scales(LB, .3, .92, 6, 4, k * 1.35, lambda a_, b_: 2 if a_ % 3 == 1 else a_ % 2, GS, -180, 180, .14, i))
+    f = (Vector((d.x * .35, d.y * .12 - .12, -1))).normalized(); sx = f.cross(UP).normalized(); M = Matrix((sx, sx.cross(f), -f)).transposed(); hd, jw_ = snakehead(c, LIML, 26, True, None, i % 2 == 0)
+    for s_, mt in hd + jw_: g.add(sg, moved(s_, M, tuple(P[-1] + f * .1), k * .72), mt)
+for i in range(11): a_ = math.radians(-18 + 216 * i / 10); viper('hair' if 4 <= i <= 6 else 'hairR' if i < 4 else 'hairL', a_, (4.6, 5.8, 5.0, 6.4, 5.4, 7.0, 5.4, 6.4, 5.0, 5.8, 4.6)[i], .1, .62, i, (.7 if i % 2 else -.7) * (1 if i < 5 else -1), .2)
+for i in range(5): a_ = math.radians(16 + 148 * i / 4); viper('hair' if i == 2 else 'hairR' if i < 2 else 'hairL', a_, 2.9 + .5 * (i % 2), .1, .5, i + 1, .5 if i % 2 else -.5, -.7)
+two2(g, 'hair', [tube([(1.5, 19.6, .6), (2.3, 18.4, 1.2), (2.0, 16.9, 1.7), (2.9, 15.6, 1.9), (2.6, 14.6, 2.2)], [.7, .72, .6, .42, .05], EM, 7, 10, 1, V3)])
+out['Gorgon'] = g

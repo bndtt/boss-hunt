@@ -1382,5 +1382,135 @@ return function(kit: any): { [string]: Move }
 			p.ground = A(0, t * 5 % 360, 0)
 			return 0, 0
 		end,
+		Argus = function(t, w, p, g)
+			-- struts like a king who owns the road. When the wheel closes, it has made up its mind about you
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Argus", TWO, w, g, p)
+			local round = t * 0.075 % 1
+			local threat, peer = hold(round, 0.5, 0.82, 7) * calm, hold(round, 0.08, 0.38, 7) * calm
+			local breath, late = sin(t * 1.4), sin(t * 1.4 - 0.9)
+			p.body = T(0, breath * 0.08 - threat * 0.5, 0) * A(breath * 0.6 - threat * 4, s * 3, s * 3)
+			p.neck = A(-threat * 9 + breath + w * (sin(g * 2) * 7 - 2), sin(t * 0.7) * 8 * calm * (1 - threat), 0)
+			p.head = A(threat * 6 + late - w * sin(g * 2 - 0.4) * 6, sin(t * 0.7 - 0.5) * 12 * calm * (1 - threat), peer * sin(t * 1.3) * 15)
+			p.jaw = A(4 - threat * 12 - math.max(0, sin(t * 2.3)) ^ 6 * 9 * calm - w * 3, 0, 0)
+			local shiver = threat * sin(t * 12) * 1.2
+			p.fan = A(-threat * 9 + late * 1.5 + w * (9 + sin(g * 2 - 0.8) * 3), 0, shiver)
+			local fold = late * 1.5 + threat * 2 - w * 16
+			p.fanR, p.fanL = A(-threat * 9 + late * 1.2 + w * 13, -threat * 7, fold * 0.8 + shiver), A(-threat * 9 + late * 1.2 + w * 13, threat * 7, -fold * 0.8 + shiver)
+			local lift = breath * 1.5 + threat * 15 + w * sin(g * 2 - 0.5) * 5
+			p.wingR, p.wingL = A(0, threat * 8 - w * 9, lift), A(0, -threat * 8 + w * 9, -lift)
+			p.wingBR, p.wingBL = A(0, threat * 9 - w * 14, late * 2 + threat * 9), A(0, -threat * 9 + w * 14, -late * 2 - threat * 9)
+			return bob, 0
+		end,
+		Gorgon = function(t, w, p, g)
+			-- glides as if she had never hurried in her life. The snakes hurry for her
+			local calm = 1 - w
+			local round = t * 0.06 % 1
+			local gaze, beckon = hold(round, 0.54, 0.84, 7) * calm, hold(round, 0.08, 0.44, 6) * calm
+			local function coil(lag: number): number
+				return calm * sin(t * 0.9 - lag) * 0.5 + w * sin(g - lag)
+			end
+			local breath, late = sin(t * 1.1), sin(t * 1.1 - 0.8)
+			p.body = T(0, breath * 0.12, 0) * A(-w * 5 + gaze * 2, coil(0) * 5, coil(0.4) * 2.5)
+			p.torso = A(breath * 1.2 - gaze * 7 - w * 3, sin(t * 0.45) * 7 * calm * (1 - gaze) - coil(0.3) * 4, -coil(0.6) * 4)
+			p.head = A(-gaze * 4 + late * 1.5 + w * 7, sin(t * 0.45 - 0.7) * 13 * calm * (1 - gaze), beckon * 11 + sin(t * 0.7) * 3 * (1 - beckon))
+			local hiss = gaze * sin(t * 9) * 1.6
+			p.hair = A(sin(t * 1.7) * 4 - gaze * 7 + w * 6, 0, sin(t * 1.3) * 5 + hiss)
+			p.hairR, p.hairL = A(sin(t * 1.5 + 1) * 5 - gaze * 6 + w * 7, sin(t * 1.1) * 5, sin(t * 1.8) * 6 + gaze * 7 + hiss), A(sin(t * 1.5 + 2.4) * 5 - gaze * 6 + w * 7, sin(t * 1.1 + 2) * 5, -sin(t * 1.8 + 1.7) * 6 - gaze * 7 + hiss)
+			p.armR, p.armL = A(gaze * 10 + breath * 2 - w * 8, 0, gaze * 9 + breath * 2), A(gaze * 10 + late * 2 - w * 8 + beckon * 5, 0, -gaze * 9 - breath * 2)
+			p.foreR, p.foreL = A(-gaze * 8 + late * 3 - w * 9, sin(t * 0.8) * 5, 0), A(-gaze * 8 + breath * 3 - w * 9 + beckon * 8, sin(t * 0.8 + 2) * 5, 0)
+			p.handR, p.handL = A(sin(t * 1.6) * 7 + gaze * 8, sin(t * 0.9) * 7, 0), A(sin(t * 1.6 + 1.5) * 7 + gaze * 8 + beckon * sin(t * 2.7) * 9, sin(t * 0.9 + 1) * 7, 0)
+			p.tailA = A(0, coil(0.5) * 7, 0)
+			p.tailB = A(0, coil(1.3) * 9, 0)
+			p.tailC = A(0, coil(2.1) * 11, 0)
+			p.tailD = A(0, coil(2.9) * 14, 0)
+			return 0, 0
+		end,
+		Chimera = function(t, w, p, g)
+			-- three tempers on four legs: while the lion burns, the goat has already seen you and the snake has already chosen a place
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Chimera", PAIRS, w, g, p)
+			local round = t * 0.06 % 1
+			local roar, crouch = hold(round, 0.55, 0.82, 7) * calm, hold(round, 0.1, 0.42, 6) * calm
+			local breath = sin(t * 1.2)
+			p.body = T(0, breath * 0.12 - crouch * 0.5, 0) * A(-crouch * 2.5 + roar * 2.5 + breath * 0.5 + w * sin(g * 2) * 1.4, s * 2, s * 2)
+			p.neck = A(roar * 6 - crouch * 4 + breath - w * (3 - sin(g * 2 - 0.5) * 3), sin(t * 0.5) * 7 * calm * (1 - roar), 0)
+			p.head = A(roar * 8 + crouch * 5 + breath * 1.2 + w * (2 + sin(g * 2 - 1) * 2), sin(t * 0.5 - 0.5) * 9 * calm * (1 - roar), sin(t * 0.7) * 3 * calm)
+			p.jaw = A(4 - roar * 15 - math.max(0, breath) * 3 - w * 3, 0, roar * sin(t * 11) * 0.8)
+			p.mane = A(breath * 1.5 + roar * 4 + w * sin(g * 2 - 1.1) * 3, 0, sin(t * 0.9) * 2 + roar * sin(t * 11) * 0.9)
+			local look = hold(t * 0.09 % 1, 0.2, 0.6, 6) * calm
+			p.goatNeck = A(sin(t * 0.9) * 3 - look * 5 + w * (sin(g * 2 - 1.3) * 4 - 2), sin(t * 0.6 + 1) * 6 * calm, sin(t * 0.7) * 3 - look * 5 - s * 3)
+			p.goat = A(sin(t * 0.9 - 0.7) * 4 - look * 7 + w * sin(g * 2 - 1.9) * 4, sin(t * 0.6 + 0.4) * 12 * calm, look * 8 + s * 3)
+			p.goatJaw = A(3 - math.max(0, sin(t * 1.9)) ^ 3 * 10 * (1 - w * 0.5), 0, 0)
+			local strike = hold(t * 0.13 % 1, 0.68, 0.92, 11) * calm
+			p.tailA = A(sin(t * 0.8) * 3 - strike * 6 - w * 2, sin(t * 0.7) * 6 - s * 5, sin(t * 0.6) * 4)
+			p.tailB = A(sin(t * 0.8 - 0.7) * 4 - strike * 8, sin(t * 0.7 - 0.7) * 9 - w * sin(g - 0.7) * 7, sin(t * 0.6 - 0.7) * 5)
+			p.snake = A(sin(t * 0.8 - 1.4) * 6 + strike * 5 - w * 4, sin(t * 0.7 - 1.4) * 14 * (1 - strike), sin(t * 1.4) * 5)
+			p.snakeJaw = A(12 - strike * 18 - math.max(0, sin(t * 2.1)) ^ 4 * 8, 0, 0)
+			return bob, 0
+		end,
+		Hundredhand = function(t, w, p, g)
+			-- six hands walk, two hold the gate, two would like to hold you, and two are only waiting for a reason
+			local calm = 1 - w
+			crawl("Hundredhand", SIX, w, g, p)
+			for i, item in SIX do
+				local side = if item[1]:sub(-1) == "R" then 1 else -1
+				p[item[1]] = (p[item[1]] or CFrame.identity) * A(0, 0, side * math.max(0, sin(t * 0.8 + i * 2.1)) ^ 9 * 6 * calm)
+			end
+			local round = t * 0.055 % 1
+			local rage, search = hold(round, 0.56, 0.84, 7) * calm, hold(round, 0.08, 0.44, 6) * calm
+			local breath, late = sin(t * 1.0), sin(t * 1.0 - 0.8)
+			p.body = T(0, breath * 0.25 - rage * 0.8 + w * sin(g * 2) * 0.25, 0) * A(breath * 0.6 + rage * 3, w * sin(g) * 2, w * sin(g) * 1.4)
+			p.head = A(late * 2 + rage * 5 - search * 4, sin(t * 0.6) * 11 * calm * (1 - rage), search * sin(t * 0.9) * 9)
+			p.lookR, p.lookL = A(sin(t * 0.9) * 4 - search * 4, sin(t * 0.5) * 14, sin(t * 0.7) * 5), A(sin(t * 0.8 + 2) * 4 - search * 4, sin(t * 0.6 + 2) * 14, sin(t * 0.7 + 1) * 5)
+			p.gate = T(0, late * 0.25 + rage * 0.9, 0) * A(late * 1.2 - rage * 4 + w * sin(g * 2 - 0.6) * 1.2, 0, sin(t * 0.7) * 1.6 + w * sin(g - 0.5) * 2 + rage * sin(t * 8) * 0.8)
+			p.door = A(0, 12 + sin(t * 0.8) * 14 + rage * 10 + w * sin(g - 1) * 9, -sin(t * 0.7 - 0.6) * 2)
+			p.grabR, p.grabL = A(breath * 3 + rage * 9, search * 9 - rage * 6, late * 3), A(late * 3 + rage * 9, -search * 9 + rage * 6, -breath * 3)
+			p.clawR, p.clawL = A(sin(t * 1.3) * 7 + rage * 10 - w * 6, sin(t * 0.9) * 8, 0), A(sin(t * 1.3 + 1.7) * 7 + rage * 10 - w * 6, sin(t * 0.9 + 2) * 8, 0)
+			p.highR, p.highL = A(late * 3, 0, sin(t * 0.9) * 4 + rage * 8), A(breath * 3, 0, -sin(t * 0.9 + 1) * 4 - rage * 8)
+			p.fistR, p.fistL = A(sin(t * 1.1 - 0.6) * 8 - rage * 9, sin(t * 0.7) * 8, sin(t * 1.2) * 5), A(sin(t * 1.1 + 1) * 8 - rage * 9, sin(t * 0.7 + 2) * 8, sin(t * 1.2 + 2) * 5)
+			return 0, 0
+		end,
+		Minotaur = function(t, w, p, g)
+			-- walks the way a wall would walk. Every so often he lowers his horns, only to see whether you flinch
+			local calm, s = 1 - w, w * sweep(g)
+			local bob = legs("Minotaur", TWO, w, g, p)
+			local round = t * 0.055 % 1
+			local lower, raise = hold(round, 0.1, 0.44, 6) * calm, hold(round, 0.58, 0.84, 7) * calm
+			local breath, late = sin(t * 1.2), sin(t * 1.2 - 0.8)
+			p.body = T(0, breath * 0.08 - lower * 0.4, 0) * A(-w * 3, s * 4, w * sin(g) * 1.5)
+			p.torso = A(breath * 1.4 - lower * 8 + raise * 5 - w * 5, -s * 9 + sin(t * 0.5) * 4 * calm, -w * sin(g) * 1.5)
+			p.head = A(late * 2 - lower * 9 + raise * 8 + w * (6 + sin(g * 2) * 2), sin(t * 0.5 - 0.5) * 11 * calm * (1 - lower) + s * 5, lower * sin(t * 1.6) * 7)
+			p.jaw = A(5 - raise * 11 - lower * math.max(0, sin(t * 3)) * 5 - math.max(0, breath) * 4, 0, 0)
+			p.armR = A(raise * 13 + breath * 2 - s * 11, 0, raise * 7 + breath * 1.5)
+			p.foreR = A(raise * 14 + late * 2 + w * 5, 0, 0)
+			p.axe = A(-raise * 14 - late * 2 + s * 5, 0, -raise * 8 + sin(t * 0.7) * 2)
+			p.armL = A(lower * 7 + late * 2 + s * 9 + raise * 4, 0, -lower * 6 - breath * 1.5)
+			p.foreL = A(lower * 9 + late * 2 + w * 5, lower * 8, 0)
+			p.shield = A(-lower * 5 + sin(t * 0.8) * 2, sin(t * 0.6) * 4, late * 2)
+			p.cape = A(-breath * 1.5 - w * (13 + sin(g * 2 - 1) * 4) - raise * 5, 0, sin(t * 0.8) * 2 - s * 4)
+			p.tail = A(-w * 9 + sin(t * 1.1) * 5, sin(t * 1.6) * 13, sin(t * 1.3) * 6)
+			return bob, 0
+		end,
+		LastTitan = function(t, w, p, g)
+			-- he will not get up. He pulls the ground towards him instead, a hand's breadth at a time
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.042 % 1
+			local strain, look = hold(round, 0.52, 0.84, 6) * calm, hold(round, 0.08, 0.42, 6) * calm
+			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.9)
+			local shake = strain * sin(t * 9) * 0.35
+			p.body = T(0, breath * 0.12, 0) * A(breath * 0.4 - w * (1.5 + sin(g * 2)), s * 2, s)
+			p.torso = T(0, breath * 0.35 + strain * 1.3, 0) * A(breath * 1.1 + strain * 4 - look * 2 - w * (2.5 + sin(g * 2) * 1.5), sin(t * 0.33) * 2.5 * calm + s * 3, shake - s * 1.2)
+			p.head = A(late * 1.4 + strain * 5 - look * 3 + w * 3, sin(t * 0.33 - 0.6) * 9 * calm * (1 - strain), sin(t * 0.41) * 3 * calm)
+			p.beard = A(late * 1.6 - strain * 7 - math.max(0, breath) * 1.5, 0, sin(t * 0.9) * 1.5)
+			p.armR = A(strain * 2 - breath * 0.7, 0, strain * 3 + breath * 0.6)
+			p.foreR = A(-strain * 2 - late * 0.6, 0, -strain * 2)
+			p.yoke = T(0, late * 0.3 + strain * 1.6, 0) * A(late * 0.7, 0, shake * 1.4 + sin(t * 0.5) * 0.8 + strain * 1.5 + s * 1.2)
+			p.armL = A(strain * 5 + breath * 0.7 + s * 6, 0, -strain * 4 - breath * 0.5)
+			p.foreL = A(strain * 7 + late + s * 5, look * 4, 0)
+			p.chainL = T(0, math.abs(shake) * 0.8, 0) * A(0, sin(t * 0.7) * 1.5 + shake * 2, 0)
+			p.chainR = A(sin(t * 0.9) * 6 - strain * 4, 0, sin(t * 0.7) * 7 + s * 6)
+			return 0, 0
+		end,
 	}
 end

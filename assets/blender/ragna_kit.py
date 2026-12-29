@@ -92,14 +92,14 @@ def scatter(shapes, n, gap, seed=1, keep=None):
         cell.setdefault((x, y, z), []).append(p); out.append((p, t[1]))
         if len(out) >= n: break
     return out
-def pelt(shapes, n, gap, way, size, tones, cols, seed=1, keep=None, lift=.32, bend=-.06, wide=.55, th=.4):
+def pelt(shapes, n, gap, way, size, tones, cols, seed=1, keep=None, lift=.32, bend=-.06, wide=.55, th=.4, under=True):
     """Fur over finished shapes. way(p) = where it lies, size(p) = length, tones(p, r) = number of the tone (r = a random number 0..1)."""
     rnd = random.Random(seed); L = []
     for p, nr in scatter(shapes, n, gap, seed, keep):
         d = Vector(way(p)); d = d - nr * d.dot(nr)
         if d.length < 1e-3: d = nr.orthogonal()
         d = (d.normalized() + nr * lift + Vector((rnd.gauss(0, .1), rnd.gauss(0, .1), rnd.gauss(0, .1)))).normalized(); ln = size(p) * rnd.uniform(.8, 1.2); L.append((p - nr * ln * .06, d, nr, ln, ln * wide * rnd.uniform(.85, 1.15), bend, tones(p, rnd.random()), th))
-    return locks(L, cols)
+    return locks(L, cols, 60, under)
 
 def scales(L, u0, u1, rows, per, size, tone, cols, lo=-20, hi=200, lift=.2, seed=1, wide=.95, th=.24, under=False):
     """Rows of pointed scales over a Limb, like tiles, their points towards its end. lo..hi = degrees round it, tone(i, j) = number of the tone."""
