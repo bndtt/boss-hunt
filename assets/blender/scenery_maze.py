@@ -16,7 +16,7 @@ def A_(nm, *things, mt='m', a=S):
         else: a.add(nm, t, mt)
 G_ = lambda nm, *t: A_(nm, *t, mt='g')
 W1, W2, W3, W4 = _t('#887868', '#c4b496'), _t('#98887a', '#d6c8aa'), _t('#70625c', '#a8987e'), _t('#80706a', '#b8a88c'); WS = [W1, W2, W3, W4]; DK, DKL = _t('#3c3450', '#74688c'), _t('#544868', '#9484a4')
-SEA, SEAL = _t('#103c54', '#2c7094'), _t('#14505c', '#48a0a4'); MOSS, MOSSL = _t('#2c4830', '#7c9860'), _t('#4c6840', '#a0b878'); THR = '#c47c08'; LITE = '#bc640a'
+SEA, SEAL = _t('#103c54', '#2c7094'), _t('#14505c', '#48a0a4'); MOSS, MOSSL = _t('#2c4830', '#7c9860'), _t('#4c6840', '#a0b878'); THR = '#b06c08'; LITE = '#bc640a'
 OLV = [P3('#2c4438', '#6c8c68', '#a8c09c'), P3('#20382c', '#50744c', '#84a478')]; CYP = _t('#143428', '#3c6c4c')
 arch = lambda w, h, n=7: [(-w / 2, 0), (w / 2, 0)] + [(math.cos(i / n * math.pi) * w / 2, h - w / 2 + math.sin(i / n * math.pi) * w / 2) for i in range(n + 1)]
 def masonry(W, w, h, nx, ny, seed=1, tones=WS, nr=(0, 0, -1), miss=lambda i, j: False, gap=.0):
@@ -211,7 +211,7 @@ for q in (1, -1):
 GF(box((0, 29.8, -2.6), (31.4, 7.8, 3.4), DK, None, .3), box((0, 34.2, -.6), (47, 1.6, 8.4), W2), box((0, 25.7, -2.8), (32, 1.0, 4.2), BRZ, None, .2), box((0, 30.4, 1.6), (44, 7.4, 4.6), W1))
 GF(box((0, 36.4, .6), (48, 3.0, 6.4), SEA), keyband(lambda x, y: Vector((-24 + x, 35.3 + y, -2.72)), 48, 13, 2.2, W2), box((0, 38.4, .4), (51, 1.0, 8.6), W2))
 GF(plate([(-24, 0), (24, 0), (0, 16)], 4.4, W4, None, (0, 38.8, 1.4)), [tube([(q * 25.6, 39.2, .8), (0, 56.2, .8)], [1.05, 1.05], W2, 4, 1, 3.4, V3, 30) for q in (1, -1)], [locks([(Vector((q * (13.4 + 2.6 * i), 39.2, -1.4)), (q * .3, 1, -.05), (0, .1, -1), 5.4 - 1.15 * i, 1.8, -.06, i % 2, .4) for i in range(4)], [P3('#6c340c', '#c88030', '#f4bc58'), P3('#84440c', '#e0982c', '#ffd878')]) for q in (1, -1)], lathe([(.1, 0), (1.2, .4), (.5, 1.8), (1.5, 3.0), (.1, 4.4)], BRZL, 8, (0, 56.4, .8)))
-GF(lathe([(.1, 1.6), (4.6, 1.3), (7.6, .2), (7.6, -1.2), (.1, -1.2)], BRZ, 22, (0, 46.0, -1.8), rot(-90, 0, 0), 24), ring(7.7, .7, BRZL, (0, 46.0, -2.0), rot(90, 0, 0), 24, 6)); GF(maze(lambda x, y: (x, 46.0 + y, -3.62 + .024 * (x * x + y * y)), (0, 0, -1), 6.4, 5, .07, GLDL, 21, True, 24), mt='g'); GF([ball((math.cos(a) * 7.7, 46.0 + math.sin(a) * 7.7, -2.7), .55, BRZL, None, 1) for a in [j / 12 * math.tau for j in range(12)]])
+GF(lathe([(.1, 1.6), (4.6, 1.3), (7.6, .2), (7.6, -1.2), (.1, -1.2)], WINED, 22, (0, 46.0, -1.8), rot(-90, 0, 0), 24), ring(7.7, .7, BRZL, (0, 46.0, -2.0), rot(90, 0, 0), 24, 6)); GF(maze(lambda x, y: (x, 46.0 + y, -3.62 + .024 * (x * x + y * y)), (0, 0, -1), 6.4, 5, .07, '#a05c08', 21, True, 24), mt='g'); GF([ball((math.cos(a) * 7.7, 46.0 + math.sin(a) * 7.7, -2.7), .55, BRZL, None, 1) for a in [j / 12 * math.tau for j in range(12)]])
 GF(string([(0, 39.6, -3.6), (-3, 38.6, -4.6), (-8, 38.9, -4.6), (-13.8, 37.6, -5.0), (-14.2, 24, -5.0), (-13.8, 12, -4.8), (-13.8, 1.0, -4.8), (-9, .5, -7), (0, .5, -9.6)], .28, 0, 46), mt='g')
 region_kit.sockets(g, BRZL)
 resize(S, [n for n in S.segs if n.endswith('L')], 1.4, (0, 0, 0), (0, 0, 0)) # small things look smaller in the game than here
