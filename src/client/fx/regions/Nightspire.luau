@@ -24,5 +24,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "castle", back = 270, up = -1, scale = 1.7 },
 	gate = { asset = "NightspireGate", lit = rgb(255, 176, 80) },
-	mood = { sky = "paper", ambient = rgb(148, 154, 176), outdoor = rgb(142, 150, 174), air = rgb(84, 104, 156), decay = rgb(196, 208, 236), haze = 2.6, density = 0.3, clock = 17.4, brightness = 1.5 },
+	mood = { sky = "paper", ambient = rgb(146, 152, 176), outdoor = rgb(138, 146, 172), air = rgb(26, 38, 84), decay = rgb(130, 156, 210), haze = 2.9, density = 0.3, clock = 13.4, brightness = 1.4 },
 }
