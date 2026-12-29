@@ -139,7 +139,8 @@ Only when Artemis asks for more. Not discussed with Artemis; change or drop them
 
 ## Not checked yet
 - **The packed models on a phone and in a published place.** On this PC they are proven (see "Checked in Studio, 2026-12-28"). The largest mesh takes 18 ms to rearrange here, so a phone may need 50 to 100 ms for the handful of meshes above 10,000 triangles (in Sugar, Moor, Suds and Chart), all in locked regions: watch for a hitch there.
-- **The locked regions 6 to 39.** They were looked at in Studio on photos: scenery, gate, one herd per step, the boss standing in its arena, both souls while they open. Nobody has yet
+- **Kaiju Bay in motion:** photos show the windows calm, but nobody has watched for flicker while the camera moves.
+- **The locked regions 6 to 44.** They were looked at in Studio on photos: scenery, gate, one herd per step, the boss standing in its arena, both souls while they open. Nobody has yet
   - walked through one by hand (getting stuck, seeing under a floor, things that stand in the way);
   - fought one of their creatures or bosses with the finishing scenes (only the Glacier Mammoth was): does the camera still see a boss that is 80 wide, does the weapon reach it, does the giant fall without cutting through the scenery;
   - filled a farm with them, large ones side by side, flying ones among them;
