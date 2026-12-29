@@ -254,6 +254,12 @@ local info: Rows = {
 	Mercurial = { height = 37, radius = 7, long = 14, span = 28.6, base = 0.7, burst = Color3.fromRGB(150, 110, 255) },
 	Paragon = { height = 46.4, radius = 8, long = 30, span = 17, base = 0.64, burst = Color3.fromRGB(60, 215, 255) },
 	Axiom = { height = 72.5, radius = 18, long = 47, span = 46, base = 0.94, burst = Color3.fromRGB(220, 240, 255) },
+	Smokehowl = { height = 32.7, radius = 9, long = 29, span = 16, base = 0.64, burst = Color3.fromRGB(255, 130, 40) },
+	HollowKing = { height = 37.4, radius = 13, long = 33, span = 23.4, base = 0.62, burst = Color3.fromRGB(80, 230, 180) },
+	Razorveil = { height = 39.7, radius = 7, long = 13, span = 19.8, base = 0.68, burst = Color3.fromRGB(200, 70, 220) },
+	Drowngrasp = { height = 47, radius = 8, long = 40, span = 10.4, base = 0.68, burst = Color3.fromRGB(70, 200, 240) },
+	Emberglass = { height = 56.4, radius = 9, long = 25, span = 23, base = 0.64, burst = Color3.fromRGB(255, 110, 30) },
+	Worldbearer = { height = 67.8, radius = 20, long = 100, span = 46, base = 0.93, burst = Color3.fromRGB(60, 220, 150) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -518,5 +524,11 @@ local gait: Rows = {
 	Mercurial = { stride = 40 },
 	Paragon = { leg = 16.4, swing = 17 },
 	Axiom = { stride = 46 },
+	Smokehowl = { leg = 17, swing = 16, bend = -1 },
+	HollowKing = { leg = 9.4, swing = 17 },
+	Razorveil = { stride = 38 },
+	Drowngrasp = { leg = 11.4, swing = 20 },
+	Emberglass = { leg = 16.2, swing = 18 },
+	Worldbearer = { leg = 13.4, swing = 11 },
 }
 return { info = info, gait = gait }

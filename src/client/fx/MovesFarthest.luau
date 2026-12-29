@@ -1789,5 +1789,119 @@ return function(kit: any): { [string]: Move }
 			p.orbit = T(0, late * 0.7 + think * 1.5, 0) * A(0, t * 7 % 360, 0)
 			return 0, 0
 		end,
+		Smokehowl = function(t, w, p, g)
+			-- walks on its axes. The ground is worse for it than the axes are. When it stands it lifts one, lets it fall, and howls
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Smokehowl", TWO, w, g, p)
+			local round = t * 0.065 % 1
+			local howl, chop = hold(round, 0.55, 0.86, 7) * calm, wave(round, 0.12, 0.36) * calm
+			local breath, late = sin(t * 1.3), sin(t * 1.3 - 0.8)
+			p.body = T(0, breath * 0.14 - howl * 0.4, 0) * A(w * (sin(g * 2) * 3 - 5) + howl * 6 + breath * 0.8, -s * 9, s * 5 + chop * 4)
+			p.head = A(howl * 5 - breath * 1.2 + w * (5 - sin(g * 2) * 3), sin(t * 0.55) * 14 * calm * (1 - howl) + s * 8, howl * sin(t * 9) * 1.6 - s * 4)
+			p.jaw = A(3 - howl * 13 + (1 - howl) * (5 + breath * 2) + howl * sin(t * 11) * 1.6 - w * sin(g * 2) * 3, 0, 0)
+			p.mane = A(late * 2 - howl * 9 + w * 7, 0, sin(t * 0.8) * 2)
+			p.legR *= A(chop * 26, 0, chop * 7)
+			p.shinR = (p.shinR or CFrame.identity) * A(chop * 17, 0, 0)
+			p.smokeA = A(sin(t * 1.0) * 4 - w * 5, sin(t * 0.8) * 8 * calm + s * 9, 0)
+			p.smokeB = A(sin(t * 1.0 - 0.8) * 6, sin(t * 0.8 - 0.8) * 11 * calm + w * sin(g - 0.8) * 11, 0)
+			p.smokeC = A(sin(t * 1.0 - 1.6) * 8, sin(t * 0.8 - 1.6) * 14, sin(t * 1.0 - 1.4) * 7 + w * sin(g - 1.6) * 9)
+			return bob, 0
+		end,
+		HollowKing = function(t, w, p, g)
+			-- six roots that have learned from spiders. The face looks past you: it is waiting for somebody of higher rank
+			crawl("HollowKing", SIX, w, g, p)
+			local calm = 1 - w
+			for i, item in SIX do
+				local side = if item[1]:sub(-1) == "R" then 1 else -1
+				p[item[1]] = (p[item[1]] or CFrame.identity) * A(0, 0, side * math.max(0, sin(t * 0.8 + i * 2.1)) ^ 7 * 7 * calm)
+			end
+			local round = t * 0.055 % 1
+			local judge, speak = hold(round, 0.1, 0.44, 6) * calm, hold(round, 0.56, 0.86, 7) * calm
+			local breath, late = sin(t * 1.0), sin(t * 1.0 - 0.8)
+			p.body = T(0, breath * 0.35 - judge * 1.6 + w * math.abs(cos(g)) * 0.4, 0) * A(breath * 0.8, w * sin(g) * 2, w * sin(g) * 1.6)
+			p.head = T(0, late * 0.15, -speak * 0.8) * A(late * 1.4 - judge * 6 + speak * 3 - w * 2, sin(t * 0.45) * 13 * calm * (1 - speak), judge * 11 + w * sin(g - 0.5) * 3)
+			p.jaw = T(0, speak * (-0.6 - math.abs(sin(t * 5)) * 0.9), 0) * A(-1.5 - late - speak * math.abs(sin(t * 5)) * 7 - w * math.abs(sin(g)) * 4, 0, 0)
+			p.crown = A(late * 0.6, 0, -judge * 2)
+			p.earR, p.earL = A(sin(t * 1.7) * 4 + w * sin(g * 2) * 6, 0, -judge * 7), A(sin(t * 1.7 + 0.7) * 4 + w * sin(g * 2) * 6, 0, -judge * 7)
+			return 0.2, 0
+		end,
+		Razorveil = function(t, w, p, g)
+			-- it beats its wings slowly, one can hear every single blade. Closed they are a door, open they are the last thing one sees
+			local calm = 1 - w
+			local beat, lag = calm * sin(t * 1.9) * 0.7 + w * sin(g * 2), calm * sin(t * 1.9 - 0.6) * 0.7 + w * sin(g * 2 - 0.6)
+			local round = t * 0.06 % 1
+			local shut, show = hold(round, 0.1, 0.4, 5) * calm, hold(round, 0.54, 0.86, 6) * calm
+			local breath = sin(t * 1.3)
+			p.body = T(0, 1.6 - lag * 1.2, 0) * A(-w * 15 + show * 5 + lag * 2, sin(t * 0.5) * 11 * calm * (1 - show), w * sin(g) * 9 + sin(t * 0.7) * 3 * calm)
+			local fold = 13 + beat * 16 * (1 - shut) + shut * 38 - show * 13
+			p.wingUR, p.wingUL = A(0, fold, show * 5 - lag * 4), A(0, -fold, -show * 5 + lag * 4)
+			p.wingDR, p.wingDL = A(0, fold * 0.8 + lag * 5, -show * 4 + lag * 5), A(0, -fold * 0.8 - lag * 5, show * 4 - lag * 5)
+			p.head = A(w * 12 - show * 4 + breath * 1.5, sin(t * 0.5 - 0.6) * 15 * calm, sin(t * 0.8) * 6 * calm)
+			p.antR, p.antL = A(sin(t * 1.4) * 5 - w * 9, 0, sin(t * 1.1) * 4 - show * 7), A(sin(t * 1.4 + 0.8) * 5 - w * 9, 0, -sin(t * 1.1 + 0.6) * 4 + show * 7)
+			p.abA = A(-w * 13 + lag * 4 + shut * 7, sin(t * 0.8) * 3, 0)
+			p.abB = A(-w * 14 + sin(t * 1.9 - 1.4) * 5 + shut * 13, sin(t * 0.8 - 0.8) * 5, 0)
+			p.armR, p.armL = A(shut * 13 + breath * 4 - w * 12, 0, -shut * 6 + show * 9), A(shut * 13 + sin(t * 1.3 + 1) * 4 - w * 12, 0, shut * 6 - show * 9)
+			return 0, 0
+		end,
+		Drowngrasp = function(t, w, p, g)
+			-- runs like a wave. The hand stays where it is, calm and friendly. While it stands it waves to you: come closer
+			local calm = 1 - w
+			local bob = legs("Drowngrasp", BOUND, w, g, p)
+			local round = t * 0.07 % 1
+			local lure, snap = hold(round, 0.08, 0.56, 6) * calm, hold(round, 0.68, 0.88, 9) * calm
+			local breath, pitch = sin(t * 1.5), w * sin(g - 0.3)
+			p.body = T(0, breath * 0.1 - lure * 0.9, 0) * A(pitch * 7 + breath * 0.5 - snap * 2, sin(t * 0.6) * 2 * calm, 0)
+			p.neck = A(-pitch * 5 - lure * 5 + snap * 6, sin(t * 0.6) * 8 * calm, 0)
+			p.head = A(-pitch * 4 + breath * 1.2 + lure * 3, sin(t * 0.6 - 0.5) * 12 * calm * (1 - snap), sin(t * 0.9) * 4 * calm)
+			p.jaw = A(9 - snap * 19 - lure * math.max(0, breath) * 5 - w * 5 - pitch * 3, 0, 0)
+			local swing = sin(t * 0.9)
+			p.tailA = A(-pitch * 6 + breath * 2 - w * 7, swing * 7 * calm + w * sin(g * 0.5) * 6, swing * 5)
+			p.tailB = A(-pitch * 5 + sin(t * 1.5 - 0.7) * 3 + snap * 9, 0, sin(t * 0.9 - 0.7) * 8)
+			p.tailC = A(pitch * 5 + sin(t * 1.5 - 1.3) * 4 + snap * 9, 0, sin(t * 0.9 - 1.3) * 9)
+			p.hand = A(pitch * 5 + lure * sin(t * 2.6) * 13 + snap * 12 - w * 4, sin(t * 0.9 - 1.6) * 9, -sin(t * 0.9 - 1) * 13)
+			p.lure = T(sin(t * 1.3) * 0.5, sin(t * 1.7) * 0.7 + lure * 0.8, cos(t * 1.3) * 0.5) * A(0, t * 40 % 360, 0)
+			return bob, 0
+		end,
+		Emberglass = function(t, w, p, g)
+			-- it could run. It has never had to
+			local calm, s = 1 - w, w * sweep(g)
+			local bob = legs("Emberglass", TWO, w, g, p)
+			local round = t * 0.05 % 1
+			local salute, roar = hold(round, 0.08, 0.42, 6) * calm, hold(round, 0.54, 0.84, 7) * calm
+			local breath, late = sin(t * 1.2), sin(t * 1.2 - 0.8)
+			p.body = T(0, breath * 0.08 - roar * 0.3, 0) * A(-w * 5, s * 6, w * sin(g) * 2.5)
+			p.chest = A(breath * 1.4 + roar * 7 - salute * 3 - w * 3, -s * 13 + salute * 9, sin(t * 0.6) * 1.5 * calm)
+			p.head = A(w * 6 - roar * 4 + late * 1.4, sin(t * 0.5) * 13 * calm * (1 - roar) * (1 - salute) + s * 8 - salute * 8, roar * sin(t * 8) * 1.3)
+			p.jaw = A(7 - roar * 17 - breath * 1.6 + roar * sin(t * 10) * 1.4 - w * (2 + sin(g * 2) * 2), 0, 0)
+			p.crest = A(late * 1.3 + w * (5 + sin(g * 2) * 2) - roar * 8, 0, 0)
+			p.armR = A(-s * 15 + salute * 21 + breath * 1.5, salute * 6, breath * 1.6 + roar * 7)
+			p.foreR = A(math.max(0, -s) * 9 + salute * 14 + late * 1.5, 0, 0)
+			p.club = A(sin(t * 1.0) * 4 * calm - salute * 15 + s * 7, 0, -roar * 9 + salute * sin(t * 1.6) * 5)
+			p.armL = A(s * 15 + roar * 13 + breath * 1.5, -roar * 7, -breath * 1.6 - roar * 9)
+			p.foreL = A(math.max(0, s) * 9 + roar * 12 + sin(t * 0.9) * 4 * calm, sin(t * 0.7) * 6 * calm, 0)
+			p.kilt = A(sin(t * 1.3) * 2 + w * (6 + sin(g * 2) * 7), 0, -s * 3)
+			p.tailA = A(sin(t * 0.9) * 4 + w * 6, sin(t * 0.8) * 12 * calm - s * 10, 0)
+			p.tailB = A(sin(t * 0.9 - 0.8) * 7, sin(t * 0.8 - 0.8) * 17 * calm - w * sin(g - 0.9) * 13, sin(t * 1.1) * 6)
+			return bob, 0
+		end,
+		Worldbearer = function(t, w, p, g)
+			-- a city has slept on him for a thousand years. He still walks carefully; the fires in the bowls do not even flicker
+			crawl("Worldbearer", SPRAWL, w, g, p)
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.042 % 1
+			local roar, look = hold(round, 0.54, 0.84, 6) * calm, hold(round, 0.08, 0.44, 5) * calm
+			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.8)
+			p.body = T(0, breath * 0.35 + roar * 0.5, 0) * A(roar * 1.6 + breath * 0.4, s * 2, s * 1.2)
+			p.head = T(0, roar * 1.2, 0) * A(roar * 6 + late * 0.8 + w * 1.5, sin(t * 0.36) * 9 * calm * (1 - roar) - s * 4, look * 5 + sin(t * 0.5) * 1.5 * calm)
+			p.jaw = A(5 - roar * 11 - late * 2 + roar * sin(t * 7) * 1.1 - w * (1 + sin(g * 2) * 2), 0, 0)
+			local squint = look * 9 + math.max(0, sin(t * 0.9)) ^ 40 * 16 - roar * 5
+			p.lidR, p.lidL = A(-squint, 0, 0), A(-squint, 0, 0)
+			p.temple = T(0, late * 0.12, 0)
+			p.treeR = A(sin(t * 0.9) * 2 + roar * sin(t * 6) * 1.5, 0, sin(t * 0.7) * 2.5 + s * 2)
+			p.treeL = A(sin(t * 0.9 + 1) * 2 + roar * sin(t * 6 + 1) * 1.5, 0, sin(t * 0.7 + 1.3) * 2.5 + s * 2)
+			p.tailA = A(0, sin(t * 0.55) * 4 * calm - s * 5, sin(t * 0.5) * 1.5)
+			p.tailB = A(sin(t * 0.55 - 0.8) * 5 - roar * 7, 0, sin(t * 0.62 - 0.8) * 6 + w * sin(g - 1) * 7 + roar * 6)
+			return 0, 0
+		end,
 	}
 end
