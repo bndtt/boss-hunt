@@ -60,6 +60,7 @@ Hedge (The Hedge Fund): `GrassHopper`, `BoxJellyfish`, `PrivetDetective`, `LawnM
 Eaves (Eavesdrop): `ScreechCowl`, `CleanSweep`, `Catwalk`, `FlyingButtress`, `WaterStrider`, boss `Rookery`.
 Marble (The Marble Run): `TeeterOtter`, `NewtsCradle`, `HardToSwallow`, `Buckshot`, `Nautiloop`, boss `Rampage`.
 Ragnarok: `Grimhound`, `DreadRaven`, `Spearback`, `Eightstorm`, `Rootwyrm`, boss `Fenrir`.
+Iron Eden: `Briarclaw`, `Veilwing`, `IvoryFang`, `Siegetail`, `Grovestrider`, boss `Heartwood`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
