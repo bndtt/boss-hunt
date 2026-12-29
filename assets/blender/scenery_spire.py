@@ -16,8 +16,8 @@ def A_(nm, *things, mt='m', a=S):
         else: a.add(nm, t, mt)
 G_ = lambda nm, *t: A_(nm, *t, mt='g')
 def both2(a, sg, sh, mt='m'): a.add(sg, sh, mt); a.add(sg, mirror(sh), mt)
-ST, STD_, STL_, STP = _t('#38445e', '#8c9ab6'), _t('#242e46', '#5e6c8a'), _t('#5a6884', '#b4c0d4'), _t('#4a5674', '#a4b0c8')
-FARA, FARB, FARC = _t('#28345a', '#5c6c98'), _t('#1e284a', '#48567e'), _t('#34406a', '#7080ac')
+ST, STD_, STL_, STP = _t('#2a3450', '#74829e'), _t('#1a2238', '#4c5a78'), _t('#4a5672', '#98a6bc'), _t('#3a4562', '#8a98b2')
+FARA, FARB, FARC = _t('#1a2342', '#44527c'), _t('#121932', '#323e62'), _t('#222c4e', '#56648e')
 GA, GC, GB, GV = '#b8600c', '#a01838', '#1c4cb4', '#5a2cb0'            # panes that shine: amber, crimson, blue, violet
 PANE, PANED = _t('#a86410', '#f0a838'), _t('#1c2648', '#3c4c80')
 BLACKG, BLACKGL = _t('#0c1430', '#4c68a4'), _t('#28407c', '#a4c8ec')    # the moat: black glass
@@ -172,17 +172,17 @@ nm = seg('farbridge'); A_(nm, [tower((x, 0, 0), h, 3.8, 1.0, 6, WALLS[i], 3, .5,
 nm = seg('farkeep'); A_(nm, loft([[(sx * w, y, sz * w * .8) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, w in ((0, 8.6), (27, 7.4))], FARA, 20), [tower((sx * 7.4, 0, sz * 6.0), 28 + 4 * i, 2.3, 1.0, 5, WALLS[(i + 1) % 3], 1, .5, i + 7, None, .42) for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1)))], tower((0, 25, 0), 18, 3.6, 1.0, 6, WALLS[1], 1, .6, 3, None, .42), [rosette((0, 18, -6.45 * s), rot(0, 0 if s > 0 else 180, 0), 4.0, ('#cc8420', '#a8345c'), FARB, 8, .4, 'm', False) for s in (1, -1)], flock(4, (-24, 24), (56, 100), (-24, 24), 5.0, 12))
 
 # ---- behind the arena: the Nightspire
-nm = seg('castle'); T = lambda *t, mt='m': A_(nm, *t, mt=mt); C1, C2, C3 = _t('#28324e', '#66769c'), _t('#1a2340', '#4a5880'), _t('#36426a', '#8494bc'); BIG = [(C1, C2), (C3, C1), (C2, C3)]
-TX, TW = 92, 30 # the great tower stands to one side: the boss would hide it
+nm = seg('castle'); T = lambda *t, mt='m': A_(nm, *t, mt=mt); C1, C2, C3 = _t('#1c2542', '#4c5a82'), _t('#121932', '#384668'), _t('#2a3458', '#6878a2'); BIG = [(C1, C2), (C3, C1), (C2, C3)]
+TX, TW = 114, 30 # the great tower stands to one side: the boss would hide it
 T(loft([[(TX + sx * w, y, 6 + sz * w * .8) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, w in ((-8, TW * 1.12), (44, TW), (45, TW * 1.05), (47, TW * 1.05), (48, TW * .94), (132, TW * .86))], C1, 20), slab_((TX, 133, 6), (TW * 1.94, 4, TW * 1.6), C3))
 ROSE_ = Vector((TX, 88, 6 - TW * .8 * .92)); T(rosette(tuple(ROSE_), rot(2, 0, 0), 22, ('#c06a10', '#b01c40'), SILV, 12, 2.6, 'g'), rosette(tuple(ROSE_ + Vector((0, 0, -1.4))), rot(2, 0, 0), 9.6, ('#2454c8', '#e08a18'), SILV, 8, 1.6, 'g', True))
 T(ring(24.6, 2.0, C3, tuple(ROSE_ + Vector((0, 0, -.6))), rot(92, 0, 0), 24, 5), [glass((TX + dx, 6, 6 - TW * .8 * 1.05 - .5), I3, 8.4, 32, [GA, GV], SILVD, 1.0, 1.0, 0, 'g', 3) for dx in (-16, 0, 16)], [glass((TX + dx, 112, 6 - TW * .8 * .87 - .5), I3, 4.6, 16, GA, SILVD, .7, .8, 0, 'g', 2) for dx in (-14, -4.8, 4.8, 14)])
 for sx, h in ((-1, 150), (1, 164)): T(tower((TX + sx * TW, -6, 6 - TW * .72), h, 8.0, .95, 8, (C3, C2), 5, .6, 5 + sx, None, .36, crockets=5, tip=SILV), tower((TX + sx * TW * .96, -6, 6 + TW * .7), h - 14, 7.0, .9, 6, (C1, C2), 3, .5, 9 + sx, None, .36, tip=SILV))
 T(tower((TX, 134, 6), 44, 13.0, 1.35, 8, (C1, C2), 1, .8, 3, None, .36, crockets=8, tip=SILV), [tower((TX + dx, 134, 6 - 18), 16, 3.0, 1.5, 6, (C3, C2), 0, 1, i, None, .4, tip=SILV) for i, dx in enumerate((-15, 15))]) # and the needle that nearly touches it
-TWR = [(28, 4, 98, 9.5, 1.0), (8, -14, 74, 7.6, 1.1), (-14, 8, 108, 8.6, 1.0), (-34, -10, 66, 7.2, 1.2), (-56, 6, 88, 9.0, 1.0), (-78, -8, 60, 7.0, 1.2), (-100, 4, 74, 7.6, 1.1), (142, 0, 104, 9.0, 1.05), (164, -10, 78, 7.6, 1.15), (186, 4, 92, 8.4, 1.0), (208, -6, 62, 7.0, 1.2), (-122, -4, 50, 6.4, 1.2)]
-T([tower((x, -6, z), h, r, rf, 8 if r > 8.5 else 6, BIG[i % 3], 4 if h > 80 else 3, .55, i + 20, None, .4, tip=SILVL, crockets=3 if r > 8.5 else 0) for i, (x, z, h, r, rf) in enumerate(TWR)], [slab_((x, y, z), s, c, rot(0, ry, 0)) for x, y, z, s, c, ry in ((18, 22, -4, (26, 60, 14), C2, 20), (-24, 18, 0, (40, 50, 14), C1, -12), (-66, 14, 0, (40, 44, 14), C2, 10), (-106, 10, 0, (40, 34, 12), C1, -6), (152, 20, -2, (44, 54, 14), C2, 8), (194, 14, 0, (44, 42, 12), C1, -8))])
-T([butt((TX - TW, y, -14), (40, y - 26, -18), 5, 5, C3) for y in (74, 104)], [butt((TX + TW, y, -14), (138, y - 26, -12), 5, 5, C3) for y in (74, 104)], [[slab_((c.x, y, c.z), (L, 3.0, 6), C3, rot(0, a_, 0)), slab_((c.x, y + 2.2, c.z), (L, 1.4, 7), C2, rot(0, a_, 0)), [needle((c.x + dx, y + 2.8, c.z), 8, 1.4, C1, None, 4, 0, SILV) for dx in (-L * .2, L * .2)]] for (x0, z0), (x1, z1), y in (((8, -14), (-34, -10), 52), ((-34, -10), (-78, -8), 46), ((28, 4), (-14, 8), 78), ((164, -10), (208, -6), 48), ((142, 0), (186, 4), 74), ((-14, 8), (-56, 6), 70)) for c, L, a_ in ((Vector(((x0 + x1) / 2, 0, (z0 + z1) / 2 - 1)), abs(x1 - x0), -math.degrees(math.atan2(z1 - z0, x1 - x0))),)])
-T(flock(16, (-60, 60), (96, 170), (-50, -20), 11, 5), flock(12, (120, 210), (110, 170), (-50, -20), 11, 8))
+TWR = [(28, 4, 98, 9.5, 1.0), (8, -14, 74, 7.6, 1.1), (-14, 8, 108, 8.6, 1.0), (-34, -10, 66, 7.2, 1.2), (-56, 6, 88, 9.0, 1.0), (-78, -8, 60, 7.0, 1.2), (-100, 4, 74, 7.6, 1.1), (180, 0, 104, 9.0, 1.05), (202, -10, 78, 7.6, 1.15), (224, 4, 92, 8.4, 1.0), (62, 2, 82, 8.0, 1.1), (-122, -4, 50, 6.4, 1.2)]
+T([tower((x, -6, z), h, r, rf, 8 if r > 8.5 else 6, BIG[i % 3], 4 if h > 80 else 3, .55, i + 20, None, .4, tip=SILVL, crockets=3 if r > 8.5 else 0) for i, (x, z, h, r, rf) in enumerate(TWR)], [slab_((x, y, z), s, c, rot(0, ry, 0)) for x, y, z, s, c, ry in ((18, 22, -4, (26, 60, 14), C2, 20), (-24, 18, 0, (40, 50, 14), C1, -12), (-66, 14, 0, (40, 44, 14), C2, 10), (-106, 10, 0, (40, 34, 12), C1, -6), (190, 20, -2, (44, 54, 14), C2, 8), (48, 16, 0, (40, 46, 12), C1, -8))])
+T([butt((TX - TW, y, -14), (68, y - 26, -14), 5, 5, C3) for y in (74, 104)], [butt((TX + TW, y, -14), (176, y - 26, -12), 5, 5, C3) for y in (74, 104)], [[slab_((c.x, y, c.z), (L, 3.0, 6), C3, rot(0, a_, 0)), slab_((c.x, y + 2.2, c.z), (L, 1.4, 7), C2, rot(0, a_, 0)), [needle((c.x + dx, y + 2.8, c.z), 8, 1.4, C1, None, 4, 0, SILV) for dx in (-L * .2, L * .2)]] for (x0, z0), (x1, z1), y in (((8, -14), (-34, -10), 52), ((-34, -10), (-78, -8), 46), ((28, 4), (-14, 8), 78), ((28, 4), (62, 2), 66), ((180, 0), (224, 4), 74), ((-14, 8), (-56, 6), 70)) for c, L, a_ in ((Vector(((x0 + x1) / 2, 0, (z0 + z1) / 2 - 1)), abs(x1 - x0), -math.degrees(math.atan2(z1 - z0, x1 - x0))),)])
+T(flock(16, (-60, 60), (96, 170), (-50, -20), 11, 5), flock(12, (150, 240), (110, 170), (-50, -20), 11, 8))
 
 # ---- the gate: two folded wings of stone, a rose window for a heart
 g = Asset('NightspireGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t, mt='m': A_('frame', *t, mt=mt, a=g)
