@@ -279,5 +279,11 @@ Palette.soul = {
 	Dreadhelm = { asset = "SoulFalsePearl", scale = 0.8, sway = true },
 	Siren = { asset = "SoulFalsePearl", scale = 0.8, sway = true },
 	Leviathan = { asset = "SoulLeviathan", scale = 0.72, sway = true },
+	Reefjaw = { asset = "SoulCityEgg", scale = 0.8, sway = true },
+	Faultmaw = { asset = "SoulCityEgg", scale = 0.8, sway = true },
+	Venomlash = { asset = "SoulCityEgg", scale = 0.8, sway = true },
+	Stormweaver = { asset = "SoulCityEgg", scale = 0.8, sway = true },
+	Cindercrag = { asset = "SoulCityEgg", scale = 0.8, sway = true },
+	Harbinger = { asset = "SoulAnchor", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
