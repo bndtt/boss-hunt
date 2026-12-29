@@ -259,7 +259,7 @@ local info: Rows = {
 	Razorveil = { height = 39.7, radius = 7, long = 13, span = 19.8, base = 0.68, burst = Color3.fromRGB(200, 70, 220) },
 	Drowngrasp = { height = 47, radius = 8, long = 40, span = 10.4, base = 0.68, burst = Color3.fromRGB(70, 200, 240) },
 	Emberglass = { height = 56.4, radius = 9, long = 25, span = 23, base = 0.64, burst = Color3.fromRGB(255, 110, 30) },
-	Worldbearer = { height = 67.8, radius = 20, long = 100, span = 46, base = 0.93, burst = Color3.fromRGB(60, 220, 150) },
+	Worldbearer = { height = 71.4, radius = 20, long = 100, span = 46, base = 0.9, burst = Color3.fromRGB(60, 220, 150) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },

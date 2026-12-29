@@ -139,7 +139,7 @@ def rail(x, tilt):
 region_kit.stairs(S, ('#0c4c40', '#1c7c64'), ('#7c5414', '#b8862c'), ('#3c4c4c', '#74887c'), rail)
 
 # ---- far off, in the colours of the haze
-FS, FSD, FSL, FG = _t('#28504c', '#5c8c7c'), _t('#1c3c3c', '#447064'), _t('#3c6c60', '#80ac94'), [_t('#1c5038', '#4c8c58'), _t('#285c30', '#68a058')]
+FS, FSD, FSL, FG = _t('#28504c', '#5c8c7c'), _t('#1c3c3c', '#447064'), _t('#3c6c60', '#80ac94'), [_t('#14422e', '#3c7848'), _t('#1c4c28', '#54884a')]
 fcrown = lambda c, r, i: rock(tuple(c), (r * 2, r * .95, r * 1.8), FG[i % 2], i + 3, 14, rot(0, i * 47, 0), 14)
 def farpyr(x, z, w, h, n, seed, lit_=True):
     y = -4.0; W0 = w; T_ = []
@@ -147,7 +147,7 @@ def farpyr(x, z, w, h, n, seed, lit_=True):
     T_ += tier((x, y, z), w * .84, w * .7, h * .13, FSL, FSL, FSD, .94, .2); y += h * .13; T_ += [box((x + dx * w * .2, y + hh_ * h * .5, z), (w * .19, hh_ * h, w * .16), FS) for dx, hh_ in ((-1.4, .07), (-.7, .13), (0, .19), (.7, .13), (1.4, .07))]
     return T_, [box((x, y - h * .075, z - w * .35), (w * .2, h * .08, .6), '#c0640c')] if lit_ else None
 nm = seg('farpyr'); T_, g_ = farpyr(0, 0, 27, 66, 6, 1); A_(nm, T_, [fcrown(p, r, i) for i, (p, r) in enumerate((((-9, 9, -11), 6), ((8, 19, -8), 5), ((-7, 29, -5.4), 3.6), ((11, 5, -9), 6)))]); G_(nm, g_)
-nm = seg('fartree'); A_(nm, gnarl([(0, -4, 0), (1, 24, 0), (0, 50, 1)], [5.0, 3.0, 2.0], _t('#34483c', '#748468'), 7, 6, .12, 1), [fcrown(p, r, i + 5) for i, (p, r) in enumerate((((0, 60, 0), 11), ((-9, 50, 3), 8.4), ((10, 52, -3), 8), ((3, 43, -8), 7), ((-10, 34, -4), 5.4)))], [tube([(0, 34, 0), (-6, 42, 1.4), (-9, 48, 3)], [1.8, 1.3, .8], _t('#34483c', '#748468'), 5, 3), tube([(0, 30, 0), (6, 42, -2), (10, 50, -3)], [1.8, 1.3, .8], _t('#34483c', '#748468'), 5, 3)], [tube([(x, y, z), (x + .6, y - L * .5, z), (x, y - L, z)], [.35, .4, .1], FG[0], 3, 2) for x, y, z, L in ((-11, 46, 2, 18), (12, 48, -4, 24), (4, 40, -10, 16), (-5, 56, -7, 22))])
+nm = seg('fartree'); A_(nm, gnarl([(0, -4, 0), (1, 24, 0), (0, 50, 1)], [5.0, 3.0, 2.0], _t('#263a30', '#586c56'), 7, 6, .12, 1), [fcrown(p, r, i + 5) for i, (p, r) in enumerate((((0, 60, 0), 11), ((-9, 50, 3), 8.4), ((10, 52, -3), 8), ((3, 43, -8), 7), ((-10, 34, -4), 5.4)))], [tube([(0, 34, 0), (-6, 42, 1.4), (-9, 48, 3)], [1.8, 1.3, .8], _t('#263a30', '#586c56'), 5, 3), tube([(0, 30, 0), (6, 42, -2), (10, 50, -3)], [1.8, 1.3, .8], _t('#263a30', '#586c56'), 5, 3)], [tube([(x, y, z), (x + .6, y - L * .5, z), (x, y - L, z)], [.35, .4, .1], FG[0], 3, 2) for x, y, z, L in ((-11, 46, 2, 18), (12, 48, -4, 24), (4, 40, -10, 16), (-5, 56, -7, 22))])
 nm = seg('fartower'); T_, g_ = farpyr(0, 0, 19, 88, 8, 4); A_(nm, T_, [fcrown(p, r, i + 9) for i, (p, r) in enumerate((((-7, 8, -8), 6.4), ((8, 3, -7), 7)))]); G_(nm, g_)
 
 # ---- behind the arena: the pyramid all that water was meant for
@@ -164,12 +164,12 @@ def pyramid(x, z, W0, D0, hs, shrink, house, comb, seed, falls=(), wide=16, ligh
     for q_, i0, wd in falls: # water running down over the storeys
         for i in range(i0, -1, -1): yy, ww, dd, h = Y[i]; xx = x + q_ * Y[i0][1] * .30; z0 = z - dd / 2 * (.9 if i == i0 else .86); T(cascade([(xx, yy + h + .4, z0 + 2.4), (xx, yy + h - 1, z - dd / 2 * .94), (xx, yy + h * .5, z - dd / 2 * .97), (xx, yy, z - dd / 2 * 1.02)], [wd, wd * 1.05, wd * 1.1, wd * 1.2], (WAT, WATL), 3, i))
     return Y
-pyramid(98, 34, 150, 118, (17, 16, 15, 14, 13, 12, 11), .845, (34, 20), 26, 1, ((1, 4, 9), (-1, 4, 9)), 20)
-pyramid(-46, 24, 74, 62, (13, 13, 12, 12, 11, 10), .80, (17, 13), 17, 2, ((1, 2, 6),), 11); pyramid(206, 40, 60, 56, (14, 13, 12, 11), .80, (19, 13), 15, 3, (), 10, False)
-for x, z, k, m, sd in ((56, -34, 1.75, rot(4, 8, 3), 2), (140, -34, 1.75, rot(4, -8, -3), 4)): T(visage((x, 20, z), m, k, None, True, (2, 5), True, seed=sd), tier((x, -6, z + 8), 40, 26, 12, OBS, GOLD, JADED)); GN += [s for s, q_ in visage((x, 20, z), m, k, (FIR, FIRL), False, None, False) if q_ == 'g']
-T([kapok((x, -4, z), h, r, i + 3, i % 3, 5, 12, (l_, 0), 5, 1.2, 4) for i, (x, z, h, r, l_) in enumerate(((10, -30, 74, 27, -6), (-94, 0, 64, 25, 4), (176, -20, 70, 26, 5), (-14, -34, 40, 17, 3), (232, 6, 58, 23, -4)))]) # the oldest trees of the forest
-T([rock((x, 0, z), (w, h, w * .7), RKM if i % 2 else RKDM, i, 16) for i, (x, z, w, h) in enumerate(((22, -44, 34, 14), (76, -56, 40, 11), (118, -56, 38, 12), (-62, -30, 40, 18), (170, -42, 36, 16), (-118, 6, 36, 24), (250, 10, 40, 26)))])
-T([standard((x, 2, z), 34, 22, k_, (l_, 0), 9, 19, i) for i, (x, z, k_, l_) in enumerate(((36, -50, (QUETZ, TURQ, RUBY), -.05), (160, -50, (RUBY, SUNF, AMETH), .05), (-4, -46, (TURQ, AMETH, QUETZ), .03)))]); one_(S, nm, GN, mt='g')
+pyramid(168, 34, 150, 118, (17, 16, 15, 14, 13, 12, 11), .845, (34, 20), 26, 1, ((1, 4, 9), (-1, 4, 9)), 20)
+pyramid(-104, 24, 74, 62, (13, 13, 12, 12, 11, 10), .80, (17, 13), 17, 2, ((1, 2, 6),), 11)
+for x, z, k, m, sd in ((126, -34, 1.75, rot(4, 8, 3), 2), (210, -34, 1.75, rot(4, -8, -3), 4)): T(visage((x, 20, z), m, k, None, True, (2, 5), True, seed=sd), tier((x, -6, z + 8), 40, 26, 12, OBS, GOLD, JADED)); GN += [s for s, q_ in visage((x, 20, z), m, k, (FIR, FIRL), False, None, False) if q_ == 'g']
+T([kapok((x, -4, z), h, r, i + 3, i % 3, 5, 12, (l_, 0), 5, 1.2, 4) for i, (x, z, h, r, l_) in enumerate(((74, -26, 72, 27, -6), (-158, 0, 64, 25, 4), (254, -14, 70, 26, 5), (-52, -30, 50, 20, 3), (14, 10, 44, 20, -3)))]) # the oldest trees of the forest
+T([rock((x, 0, z), (w, h, w * .7), RKM if i % 2 else RKDM, i, 16) for i, (x, z, w, h) in enumerate(((88, -44, 34, 14), (146, -56, 40, 11), (188, -56, 38, 12), (-124, -30, 40, 18), (236, -42, 36, 16), (-176, 6, 36, 24), (30, -8, 60, 14), (-30, -4, 50, 16)))])
+T([standard((x, 2, z), 34, 22, k_, (l_, 0), 9, 19, i) for i, (x, z, k_, l_) in enumerate(((102, -50, (QUETZ, TURQ, RUBY), -.05), (232, -50, (RUBY, SUNF, AMETH), .05), (-66, -46, (TURQ, AMETH, QUETZ), .03)))]); one_(S, nm, GN, mt='g')
 
 # ---- the gate: a mask that wears every colour of the forest, over a door of jade; two jaguars of black glass keep the fire
 g = Asset('ObsidianGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t: A_('frame', *t, a=g)

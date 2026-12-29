@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "citadel", back = 270, up = -1, scale = 1.7 },
 	gate = { asset = "ObsidianGate", lit = rgb(255, 160, 60) },
-	mood = { sky = "paper", ambient = rgb(158, 154, 136), outdoor = rgb(150, 146, 128), air = rgb(24, 66, 44), decay = rgb(214, 168, 70), haze = 2.9, density = 0.3, clock = 13.4, brightness = 1.45 },
+	mood = { sky = "paper", ambient = rgb(160, 154, 134), outdoor = rgb(150, 146, 128), air = rgb(14, 54, 40), decay = rgb(96, 166, 92), haze = 2.9, density = 0.3, clock = 6.4, brightness = 1.55 },
 }

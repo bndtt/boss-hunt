@@ -1,7 +1,7 @@
 # Worldbearer, the boss of the Obsidian Temple; read by creatures_obsidian2.py. The city was built on an island. The island had only been asleep.
 # From straight ahead: a jaw as wide as a street, two burning eyes, and above them a step pyramid like a crown.
 b = Asset('Worldbearer').seg('body', (0, 16, 18)).seg('head', (0, 15, 2), 'body').seg('jaw', (0, 8.4, -1), 'head').seg2('lid', (10.5, 28.0, -14.0), 'head').seg('temple', (0, 28, 18), 'body').seg('treeR', (18, 30, 14), 'body').seg('treeL', (-18, 30, 12), 'body').seg2('legF', (19, 17, 5)).seg2('legB', (17, 14, 36)).seg('tailA', (5, 13, 44), 'body').seg('tailB', (31, 10.6, 46.4), 'tailA').seg('pool', (0, 0, 8))
-HID, HIDD, HIDL = _t('#2c2024', '#86705c'), _t('#1a1418', '#54443c'), _t('#4c3c38', '#b49c7c'); BEL, BELD = _t('#7c6c58', '#d4c09c'), _t('#544840', '#a08c70'); MAW, MAWD = _t('#5c1828', '#b84448'), _t('#2c0c1c', '#6c2030')
+HID, HIDD, HIDL = _t('#2c2024', '#86705c'), _t('#1a1418', '#54443c'), _t('#4c3c38', '#b49c7c'); BEL, BELD = _t('#7c6c58', '#d4c09c'), _t('#544840', '#a08c70'); MAW, MAWD = _t('#4c1838', '#98486c'), _t('#240c20', '#542440')
 def scuted(L, u0, u1, n, m, seed, lo=0, hi=360): return mosaic([[ring_at(L, u0 + (u1 - u0) * i / (n + 2), math.radians(lo + (hi - lo) * j / 16), 1.02) for j in range(17)] for i in range(n + 3)], L.pos((u0 + u1) / 2), n, m, (HID, HIDL, HID, HIDD), HIDD, .05, .34, seed) # square plates in rows, as on a crocodile's back
 # ---- the skull, broad and flat like a river boat
 UJ = [[(0, 12.4, -35.4), (2.4, 12.6, -35.3), (4.9, 11.6, -34.9), (5.6, 9.9, -34.6), (4.4, 9.2, -34.4), (0, 9.4, -34.4)], [(0, 14.7, -32.6), (3.3, 15.3, -32.4), (7.4, 12.8, -32.0), (8.5, 9.5, -31.6), (6.9, 8.7, -31.6), (0, 9.6, -31.6)], [(0, 13.6, -27.6), (3.0, 14.2, -27.6), (7.0, 12.6, -27.2), (8.0, 10.2, -27.0), (6.8, 9.5, -27.0), (0, 10.2, -27.0)], [(0, 14.8, -21.4), (3.6, 15.6, -21.4), (8.8, 13.4, -21.2), (10.9, 9.4, -21.0), (9.0, 8.5, -21.0), (0, 10.4, -21.0)], [(0, 17.2, -16.0), (4.4, 18.6, -16.0), (10.6, 15.4, -16.0), (12.9, 10.4, -16.0), (10.8, 9.2, -16.0), (0, 10.6, -16.0)], [(0, 20.0, -11.0), (4.6, 21.0, -11.0), (12.2, 18.4, -11.0), (14.9, 11.0, -11.0), (12.4, 9.4, -11.0), (0, 10.6, -11.0)], [(0, 22.4, -5.0), (6.0, 23.4, -5.0), (13.8, 20.0, -5.0), (16.4, 12.4, -5.0), (13.4, 10.0, -5.0), (0, 10.4, -5.0)], [(0, 23.4, 3.0), (6.6, 24.2, 3.0), (14.2, 20.0, 3.0), (16.0, 12.0, 3.0), (12.6, 8.4, 3.0), (0, 8.0, 3.0)]]
@@ -18,17 +18,18 @@ for s_ in mosaic([[UJ[i][j] for j in (0, 1, 2)] for i in (0, 1)], IN_, 3, 3, SKC
 # teeth: black glass, hammered to an edge, in two rows that never quite meet
 CH = lambda P, u: catmull(P, 40)[int(u * 40)]
 UL, LL_ = [(1.2, 9.4, -34.6), (4.8, 9.2, -34.0), (7.2, 9.0, -31.4), (7.2, 9.9, -27.0), (9.6, 8.9, -21.0), (11.6, 9.8, -16.0), (13.2, 10.0, -11.0)], [(1.4, 3.9, -34.0), (4.3, 3.9, -33.6), (7.0, 3.6, -27.8), (10.0, 4.4, -19.0), (12.8, 6.6, -10.0)]
+TEDGE = _t('#3c6c64', '#90ccb8')
 def tooth(sg, P, u, L, w, i, up):
     p = CH(P, u); f = (p.x * .06, 0, -1) if u < .3 else (.8, 0, -.7)
-    for t in flint([p - up * .9, p + up * L * .5 + Vector((.18, 0, -.25)), p + up * L + Vector((0, 0, .4))], [w, w * .88, .04], f, w * .6, 3, i, (OBS, GEDGE), .1, .30): b.add(sg, t, 'c'); b.add(sg, mirror(t), 'c')
-for i, (u, L, w) in enumerate(((.02, 3.0, .9), (.22, 6.6, 1.55), (.36, 3.6, 1.1), (.52, 4.4, 1.2), (.65, 6.8, 1.6), (.79, 4.4, 1.2), (.93, 3.0, 1.0))): tooth('head', UL, u, L, w, i, -UP)
-for i, (u, L, w) in enumerate(((.12, 5.6, 1.35), (.32, 3.4, 1.05), (.47, 5.2, 1.3), (.62, 3.6, 1.1), (.77, 4.6, 1.2), (.91, 3.0, 1.0))): tooth('jaw', LL_, u, L, w, i + 20, UP)
+    for t in flint([p - up * .9, p + up * L * .5 + Vector((.18, 0, -.25)), p + up * L + Vector((0, 0, .4))], [w, w * .88, .04], f, w * .6, 3, i, (OBS, TEDGE), .1, .17): b.add(sg, t, 'c'); b.add(sg, mirror(t), 'c')
+for i, (u, L, w) in enumerate(((.02, 3.0, .9), (.22, 6.6, 1.55), (.38, 3.8, 1.3), (.55, 4.6, 1.5), (.70, 6.8, 1.9), (.90, 3.6, 1.4))): tooth('head', UL, u, L, w, i, -UP)
+for i, (u, L, w) in enumerate(((.12, 5.6, 1.35), (.34, 3.6, 1.2), (.52, 5.2, 1.6), (.70, 3.6, 1.3), (.87, 4.2, 1.4))): tooth('jaw', LL_, u, L, w, i + 20, UP)
 # nostrils in gold, a road of jade from them up between the eyes
 for q_ in (1, -1): b.add('head', ring(1.25, .42, GOLDL, (q_ * 3.0, 14.9, -33.6), rot(-38, 0, q_ * -14), 12, 5)); b.add('head', ball((q_ * 3.0, 14.8, -33.5), (1.1, .5, 1.1), INK, rot(-38, 0, q_ * -14), 1))
 RD = [[(q_ * w * 1.0, y + .55 - abs(q_) * .3, z) for q_ in (-1, -.5, 0, .5, 1)] for w, y, z in ((1.0, 14.6, -31.4), (1.5, 13.9, -27.6), (2.0, 15.1, -21.4), (2.8, 17.6, -16.0), (3.4, 20.4, -11.0), (4.6, 23.0, -5.0), (5.0, 24.0, 1.0))]; [b.add('head', s_) for s_ in mosaic(RD, (0, -20, -14), 24, 5, TILES, GOLDD, .07, .16, 3)]
 for q_ in (1, -1): b.add('head', tube([(q_ * w * 1.14, y + .5, z) for w, y, z in ((1.0, 14.5, -31.6), (1.5, 13.9, -27.6), (2.0, 15.1, -21.4), (2.8, 17.7, -16.0), (3.4, 20.5, -11.0), (4.6, 23.1, -5.0))], [.36, .36, .4, .46, .5, .5], GOLD, 5, 12))
 # ---- the eyes: turrets of old hide with a gold rim, and in them the light by which he watched the city being built
-EY, EYL = '#d86008', '#fcb020'; EC = Vector((9.0, 21.2, -11.4)); EM = rot(-2, -17, 0)
+EY, EYL = '#b04804', '#d8840c'; EC = Vector((9.0, 21.2, -11.4)); EM = rot(-2, -17, 0)
 two(b, 'head', blob([ball((9.4, 19.6, -7.4), (5.0, 5.6, 5.4), HID), ball((8.8, 19.0, -11.0), (4.6, 4.0, 3.0), HID), ball((9.6, 22.4, -6.4), (4.4, 3.6, 5.0), HIDL)], .5, 220, 3))
 two(b, 'head', ball(tuple(EC), 3.35, INK, None, 2)); W_ = lambda x, y, z=0.0: tuple(EC + EM @ Vector((x, y, z)))
 def oval(w, h, z, k=12): return [W_(math.cos(i / k * math.tau) * w, math.sin(i / k * math.tau) * h, z) for i in range(k)]
@@ -95,7 +96,7 @@ for sg, a_, b_ in (('tailA', 0, .56), ('tailB', .5, 1)):
 q = random.Random(9); PL = lambda a, r_, y_: Vector((math.cos(a) * r_ * 1.0 * (1 + .05 * math.sin(a * 3 + 1) + .035 * math.sin(a * 7)), y_, 8 + math.sin(a) * r_ * 1.02)); N_ = 40; RG = ((0, 16, _t('#083c38', '#0f5c50')), (16, 27, _t('#0a5048', '#147460')), (27, 36.5, _t('#0c6454', '#1c8c70')), (36.5, 40, _t('#1c8468', '#3cb48c')), (40, 41.4, _t('#6cc8a4', '#c0f0d8')))
 for r0, r1, c in RG: b.add('pool', _shape([facing([PL(i / N_ * math.tau, r_, .32) for i, r_ in ((i, r0), (i + 1, r0), (i + 1, r1), (i, r1)) if r_ > 0 or i == j_] if r0 else [Vector((0, .32, 8)), PL(i / N_ * math.tau, r1, .32), PL((i + 1) / N_ * math.tau, r1, .32)], UP) for i in range(N_) for j_ in (i,)], c), 'c')
 for r_, w_ in ((30.5, .5), (22.0, .45)): b.add('pool', _shape([facing([PL(i / N_ * math.tau, r_ - w_, .42), PL((i + 1) / N_ * math.tau, r_ - w_, .42), PL((i + 1) / N_ * math.tau, r_ + w_, .42), PL(i / N_ * math.tau, r_ + w_, .42)], UP) for i in range(N_) if i % 7 not in (2, 5)], _t('#4cb48c', '#98e4c0')))
-b.segs['temple']['mats'] = {mt: [moved(x, None, (0, 0, 0), 1.10, (0, 27, 18)) for x in L] for mt, L in b.segs['temple']['mats'].items()}
+b.segs['temple']['mats'] = {mt: [moved(x, None, (0, 0, 0), 1.20, (0, 27, 15)) for x in L] for mt, L in b.segs['temple']['mats'].items()}
 # the head grew faster than the rest of him; it opens over the water
 for sg, dy in (('head', 3.2), ('lidR', 3.2), ('lidL', 3.2), ('jaw', 0)): b.segs[sg]['mats'] = {mt: [moved(x, None, (0, dy, 0), 1.17, (0, 0, 4)) for x in L] for mt, L in b.segs[sg]['mats'].items()}
 out['Worldbearer'] = b

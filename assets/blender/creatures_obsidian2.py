@@ -52,7 +52,7 @@ out['Drowngrasp'] = d
 
 # ------------------------------------------------------------------ Emberglass: a jaguar of volcanic glass that walks like a king. Where other jaguars have spots, one can look into the fire inside it
 e = Asset('Emberglass').seg('body', (0, 18, .5)).seg('chest', (0, 21.5, .3), 'body').seg('head', (0, 31.4, -2.6), 'chest').seg('jaw', (0, 30.6, -4.6), 'head').seg('crest', (0, 35.0, -1.6), 'head').seg2('arm', (6.4, 28.0, .2), 'chest').seg2('fore', (11.0, 22.4, 1.6), 'arm').seg('club', (12.6, 22.4, -5.6), 'foreR').seg('kilt', (0, 17.6, -1.6), 'body').seg('tailA', (0, 16.8, 3.0), 'body').seg('tailB', (4.4, 11.4, 9.6), 'tailA').seg2('leg', (3.0, 17.4, .6)).seg2('shin', (5.2, 10.4, -4.4), 'leg')
-GLB = obsidian('#0c1018', '#2c3440', '#5ca890', '#6c4cb4')
+GLB = obsidian('#0a0e16', '#28303c', '#4c9480', '#40388c')
 gl = lambda sg, sh, both_=False: (e.add2 if both_ else e.add)(sg, knapped(sh, GLB), 'c')
 hot = lambda sg, sh, n, gap, r, seed, keep=None, both_=False: (e.add2 if both_ else e.add)(sg, rosettes(sh, n, gap, r, FIR, seed, keep), 'g')
 TR = blob([ball((0, 27.0, -.2), (5.0, 3.6, 3.4), OBS), ball((3.6, 28.0, .1), (2.9, 2.6, 2.7), OBS), ball((-3.6, 28.0, .1), (2.9, 2.6, 2.7), OBS), ball((0, 22.6, .2), (3.5, 3.4, 2.6), OBS)], .4, 330, 3); hot('chest', TR, 16, 2.5, .95, 4, lambda p, n: n.y < .7); gl('chest', TR); e.add('chest', veins(TR, 5, 5, 1.1, .16, FIRL, 3, lambda p, n: n.z < .2 and p.y < 25.5, .10), 'g')
@@ -69,7 +69,7 @@ for j, (k0, k1, y0, y1, n_, cs) in enumerate(((.72, 1.0, .8, -.6, 18, (GOLDL, GO
 one(e, 'chest', disc((0, 24.8, -4.2), (0, .25, -1), 1.7, (GOLDL, JADE, GOLDL), .5, 12)); one(e, 'chest', organs([((0, 25.0, -4.9), (0, .25, -1), .7)], FIRL)[1:])
 # the head: a jaguar's, broad and short, all jaw
 HM, HA, HS = rot(-5, 0, 0), Vector((0, 32.8, -4.2)), 1.28; H, X = head_of(e, 'head', HM, HA, HS); HJ, XJ = head_of(e, 'jaw', HM, HA, HS)
-G2, G3 = obsidian('#10141c', '#38424c', '#6cb89c', '#7c58c4'), obsidian('#1c222c', '#545e64', '#94d8b8', '#9878d8')
+G2, G3 = obsidian('#0e121a', '#343e48', '#5ca88c', '#4c4498'), obsidian('#1a202a', '#505a60', '#88ccac', '#6c60b4')
 X(carved([row(3.4, (0, .4), (1.0, .5), (1.9, 1.2), (2.2, 2.2), back=4.0), row(2.7, (0, -.8), (1.2, -.8), (2.7, .2), (3.2, 2.0), back=4.4), row(1.9, (0, -2.0), (1.2, -2.3), (3.0, -.9), (3.7, 1.6), back=4.4), row(1.2, (0, -2.3), (.8, -1.9), (2.7, -.6), (3.8, 1.5), back=4.4), row(.4, (0, -3.4), (1.0, -3.0), (2.7, -1.0), (3.7, 1.4), back=4.2), row(-.4, (0, -4.4), (1.5, -4.0), (2.9, -1.8), (3.5, 1.2), back=3.8), row(-1.3, (0, -4.4), (1.7, -3.9), (2.8, -1.9), (3.0, 1.0), back=3.4), row(-1.7, (0, -4.0), (1.4, -3.5), (2.3, -1.8), (2.6, .9), back=3.2)], [G2, INK, G3], lambda i, j: 1 if i == 3 and j < 2 else 2 if i in (1, 5) and j < 3 else 0, 8), mt='c')
 XJ(carved([row(-3.5, (0, -3.5), (1.4, -3.1), (2.2, -1.5), (2.4, .8), back=2.6), row(-4.3, (0, -3.8), (1.4, -3.3), (2.1, -1.5), (2.2, .8), back=2.4), row(-5.2, (0, -3.0), (1.0, -2.6), (1.5, -1.2), (1.6, .6), back=2.0)], [G2, G3], lambda i, j: 1 if j == 0 else 0, 8), mt='c'); XJ(*[tube([(q_ * 2.5, -.4, 1.4), (q_ * 2.45, -2.4, .8), (q_ * 2.0, -4.2, -.2)], [.9, .8, .6], G2, 6, 3, 1, (0, 0, 1), 8) for q_ in (1, -1)], mt='c')
 X(ball((0, -2.4, .6), (2.0, 1.7, 1.2), FIRD, None, 1), mt='g'); XJ(tube([(0, -3.3, .6), (0, -2.8, -1.6), (0, -3.0, -3.0)], [1.0, .9, .3], FIR, 6, 4, .5, (0, 1, 0)), mt='g')

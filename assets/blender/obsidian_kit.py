@@ -12,14 +12,14 @@ from sculpt import loft, along
 BG, FLOOR = (.020, .075, .042), (.11, .17, .14)
 row = lambda y, *p, back=1.6: [(x, y, z) for x, z in p] + [(0, y, back)] # half an outline at one height, from the middle in front round to the back
 INK = '#070a10'
-def obsidian(lo='#0a0e18', hi='#26343c', green='#4c9c88', violet='#6c48b0', k=1.0):
+def obsidian(lo='#0a0e18', hi='#26343c', green='#4c9c88', violet='#4c3c90', k=1.0):
     """Volcanic glass: nearly black, but every facet that looks up catches the green moon and every one that looks to the right a violet edge."""
     lo, hi, g, v = rgb(lo), rgb(hi), rgb(green), rgb(violet)
     def f(p, n):
         c = mix(lo, hi, .5 + .5 * n[1]); a = -.42 * n[0] + .74 * n[1] - .52 * n[2]; b = .80 * n[0] + .28 * n[1] - .53 * n[2]
         c = mix(c, v, .75 * k * smooth(.66, 1.0, b)); return mix(c, g, .85 * k * smooth(.62, .98, a))
     return f
-OBS, OBSD, OBSL = obsidian(), obsidian('#05070e', '#141c26', '#28584e', '#38285c'), obsidian('#141c28', '#40545c', '#7cc8b0', '#9070d8')
+OBS, OBSD, OBSL = obsidian(), obsidian('#05070e', '#141c26', '#28584e', '#38285c'), obsidian('#141c28', '#40545c', '#7cc8b0', '#7460c0')
 GEDGE = _t('#5c9484', '#c4ecd8')                                                                    # where glass is ground thin
 GOLD, GOLDD, GOLDL = _t('#8c4c08', '#f4b838', .42), _t('#54300a', '#a86c1c', .42), _t('#b8720c', '#ffdc78', .40)
 JADE, JADED, JADEL = _t('#0c5c48', '#2cb084'), _t('#083830', '#1c7458'), _t('#2c9474', '#8ce4b8')
@@ -28,7 +28,7 @@ SHELL = _t('#a89c84', '#f4ecd4')
 RUBY, TURQ, QUETZ, SUNF, AMETH = (_t('#7c1018', '#e8403c'), _t('#4c0a14', '#a42430')), (_t('#0c5880', '#30b4e0'), _t('#083850', '#1c7ca4')), (_t('#0c6c2c', '#48dc6c'), _t('#084420', '#249448')), (_t('#a86408', '#fcc83c'), _t('#703c08', '#c48820')), (_t('#481c8c', '#a468ec'), _t('#2c1058', '#6c3cb0')) # five colours of feather: (light half, dark half)
 STONE, STONED, STONEL = _t('#3c4c4c', '#7c9488'), _t('#243234', '#4c6460'), _t('#5c7068', '#a4b8a4')
 BRK, BRKD, BRKL = _t('#3c3228', '#8c7858'), _t('#241e1c', '#54463a'), _t('#5c4e3c', '#b49c74')
-FIR, FIRL, FIRD = '#d85408', '#f09c18', '#9c2c08'                                                   # fire in bowls
+FIR, FIRL, FIRD = '#c44404', '#d87c0c', '#8c2404'                                                   # fire in bowls
 JAF, JAFL, JAFD = '#0c9c5c', '#40d894', '#0a6c50'                                                   # jade light: eyes, water at night, fireflies
 LEAF, LEAFL, LEAFD = _t('#1c5c2c', '#5cb048'), _t('#3c8430', '#a4d85c'), _t('#0c3c28', '#2c7848')
 MOSS = Green('#1c4c1c', '#74a83c', (('#205420', '#7cb040'), ('#347020', '#9cc850'), ('#143c1c', '#4c8c34')), 1.4)
