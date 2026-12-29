@@ -6,7 +6,7 @@ from ragna_kit import _t, _shape, _arc, locks as _locks
 def locks(L, cols, *a, **k): return _locks(L, [c if c.__code__.co_argcount - len(c.__defaults__ or ()) == 3 else (lambda p, n, u, c=c: c(p, n)) for c in cols], *a, **k) # plain tones are welcome too
 LAC, LACL, LACD = _t('#1a1830', '#5c5a7c'), _t('#2a2844', '#7c7a9c'), _t('#100e1e', '#38364e')
 CORD, CORDL, VIO = _t('#28187c', '#6c58dc'), _t('#503cb8', '#a090f8'), _t('#3c1c70', '#8c5cc8')
-IVO, IVOD, MANE = _t('#a08c70', '#f6ead0'), _t('#6c5c54', '#b8a48c'), _t('#9c8c84', '#f8f0e0')
+IVO = _t('#a08c70', '#f6ead0')
 STL, STLL, STLD = _t('#5c6880', '#c4d0dc'), _t('#8c9cb0', '#f0f6fa'), _t('#30384c', '#707c94')
 SF, SFL, SFD = '#2c50e8', '#58a8f8', '#5c24c0'            # spirit fire: middle, core, tips
 GILT, GILTD = _t('#94540c', '#fcc850'), _t('#5c3408', '#b87c24')
@@ -56,7 +56,6 @@ def gust(P, w, col=None, n=14, up=(0, 1, 0), lift=.0): # a ribbon of wind along 
     for a, b in zip(R_, R_[1:]): F += [facing([a[0], b[0], b[1], a[1]], a[2]), facing([v - a[2] * .05 for v in (a[0], b[0], b[1], a[1])], -a[2])]
     return _shape(F, col or _t('#6cbcb0', '#e0f8f0'))
 def coil(r0, r1, y0, y1, turns, a0=0.0, c=(0, 0, 0), k=16): c = Vector(c); return [c + Vector((math.cos(a0 + u * turns * math.tau) * (r0 + (r1 - r0) * u), y0 + (y1 - y0) * u, math.sin(a0 + u * turns * math.tau) * (r0 + (r1 - r0) * u))) for u in [i / k for i in range(k + 1)]]
-def skein(P, w, col, seed=1, n=3, spread=.4): # a few strands of hair or cord that lie side by side
     q = random.Random(seed); return [tube([Vector(p) + Vector((q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(-1, 1))) * spread * (i > 0) for i, p in enumerate(P)], [w, w * 1.1, w * .8, .03], col, 5, 3 * len(P), .7, (.1, .2, 1)) for _ in range(n)]
 def spirit(at, h, r, n=7, lean=(0, 0, 0), seed=1, m=None): return blaze(at, h, r, n, (SF, SFL, SFD), lean, seed, m)
 def cloth(P, col, back=None, th=.08): # a hanging cloth over rows of points, seen from both sides

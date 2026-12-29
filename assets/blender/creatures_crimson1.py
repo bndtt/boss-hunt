@@ -81,7 +81,7 @@ out['Hellwheel'] = h
 
 # ------------------------------------------------------------------ Storm Tengu: the lord of the pass. He beat the wind in a duel, and it has carried him ever since
 t = Asset('StormTengu').seg('body', (0, 10.4, 0)).seg('torso', (0, 11.2, 0), 'body').seg('head', (0, 16.8, -.5), 'torso').seg('mane', (0, 18.6, .8), 'head').seg2('arm', (2.9, 15.6, -.1), 'torso').seg2('fore', (4.9, 12.6, .4), 'arm').seg('spear', (7.0, 13.0, -3.4), 'foreR').seg('fan', (-7.0, 13.2, -3.2), 'foreL').seg2('thigh', (1.5, 10.2, 0), 'body').seg2('calf', (2.2, 6.2, -1.6), 'thigh').seg2('wing', (1.6, 15.6, 1.5), 'torso').seg2('wingB', (8.6, 21.0, 2.8), 'wing').seg('coat', (0, 10.4, .8), 'body')
-ROB, ROBD, ROBL = _t('#1c2460', '#4c5cb4'), _t('#121840', '#303c80'), _t('#34408c', '#7c8ce0'); CRM, CRMD = _t('#8c1014', '#e83c28'), _t('#5c0a14', '#a8202080'[:7]); SK = _t('#8c1014', '#e03c28')
+ROB, ROBD, ROBL = _t('#1c2460', '#4c5cb4'), _t('#121840', '#303c80'), _t('#34408c', '#7c8ce0'); CRM, CRMD = _t('#8c1014', '#e83c28'), _t('#5c0a14', '#a82020')
 t.add('body', blob([ball((0, 10.2, .1), (2.3, 1.6, 1.7), ROB), ball((1.3, 9.4, 0), (1.3, 1.4, 1.4), ROB), ball((-1.3, 9.4, 0), (1.3, 1.4, 1.4), ROB)], .24, 260, 2))
 t.add('torso', blob([ball((0, 14.0, 0), (2.9, 2.6, 1.9), ROB), ball((0, 11.8, 0), (2.1, 1.7, 1.6), ROB), ball((2.4, 15.4, 0), (1.3, 1.2, 1.3), ROB), ball((-2.4, 15.4, 0), (1.3, 1.2, 1.3), ROB)], .26, 420, 2))
 el = lambda c, r: (lambda u, v: (c[0] + math.sin(math.radians(u)) * r[0] * (1 - .16 * v), c[1] + r[1] * (.5 - v), c[2] - math.cos(math.radians(u)) * r[2] * (1 - .16 * v)))
