@@ -1,21 +1,16 @@
 """Studio for store pictures (icon.py, thumbnails.py). Reads the exported game meshes, so a picture shows exactly what is in the
 game and no export is touched. Render = Cycles to linear light; sky, bloom, sparks and grading are painted in numpy afterwards."""
-import re, os, time
+import os, time
 from kit import *
-MESHES, STORE, _cache = ROOT / 'src/client/fx/meshes', ROOT / 'assets/store', {}
-ROW = re.compile(r'\{ "(\w+)", "(\w)", ' + r'([-\d.]+), ' * 6 + r'"([^"]+)" \}'); SEG = re.compile(r'\{ "(\w+)", (?:"(\w+)"|false), ([-\d.]+), ([-\d.]+), ([-\d.]+) \}')
+STORE, _cache = ROOT / 'assets/store', {}
 
 def load(name):
     if name in _cache: return _cache[name]
     a = Asset(name); a.meshes = []
-    files = [MESHES / f'{name}.luau'] + sorted(MESHES.glob(f'{name}_[0-9].luau'))
-    for s in SEG.finditer(files[0].read_text()): a.seg(s[1], tuple(float(s[i]) for i in (3, 4, 5)), s[2])
-    for f in files:
-        for r in ROW.finditer(f.read_text()):
-            c, size, b = np.array([float(r[i]) for i in (3, 4, 5)]), np.array([float(r[i]) for i in (6, 7, 8)]), base64.b64decode(r[9])
-            nv, nf, np_ = struct.unpack('<HHH', b[:6]); o = 6; pal = np.frombuffer(b, 'u1', np_ * 3, o).reshape(-1, 3) / 255; o += np_ * 3
-            V = np.frombuffer(b, '<i2', nv * 3, o).reshape(-1, 3) / 32000 * size / 2 + c; o += nv * 6; F = np.frombuffer(b, '<u2', nf * 3, o).reshape(-1, 3); o += nf * 6
-            a.meshes.append(dict(seg=r[1], mat=r[2], V=V, F=F, C=np.frombuffer(b, 'u1', nf * 3, o), rgb=pal))
+    for s in meshpack.SEG.finditer(meshpack.files(name)[0].read_text()): a.seg(s[1], tuple(float(s[i]) for i in (3, 4, 5)), s[2])
+    for row in meshpack.load(name):
+        pal, v, F, C = meshpack.geometry(row.blob)
+        a.meshes.append(dict(seg=row.seg, mat=row.mat, V=v / 32000 * row.size / 2 + row.center, F=F, C=C.ravel(), rgb=pal / 255))
     _cache[name] = a; return a
 def baked(a):
     """The same layout for something built here with the kit."""

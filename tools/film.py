@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """A rough contact sheet of one strike without Studio: framing and timing only. No particles, bloom, faces or avatar pose.
    tools/film.py CloudFan WildBoar full 0.25 out.png"""
-import base64, math, pathlib, re, struct, subprocess, sys
+import math, pathlib, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw
+import meshpack
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 weapon, species, mode, step, out = sys.argv[1:6]
 W, H = 480, 270
@@ -17,15 +18,10 @@ for f in sorted((ROOT / 'src/client/fx/meshes').glob('*.luau')):
     name = re.sub(r'_\d+$', '', f.stem)
     if name not in WANT: continue
     text = f.read_text()
-    data = re.findall(r'"([A-Za-z0-9+/=]{60,})"', text)
-    MESH.setdefault(name, []).append((int(f.stem[len(name) + 1:] or 1), data))
-    args += [f'client/fx/meshes/{f.stem}', re.sub(r'"[A-Za-z0-9+/=]{60,}"', '"A"', text)]
+    MESH.setdefault(name, []).append((int(f.stem[len(name) + 1:] or 1), [row.blob for row in meshpack.rows(text)]))
+    args += [f'client/fx/meshes/{f.stem}', meshpack.with_names(text, lambda _: 'A')]
 def read(d):
-    b = base64.b64decode(d); nv, nf, npal = struct.unpack_from('<3H', b)
-    pal = np.frombuffer(b, np.uint8, npal * 3, 6).reshape(-1, 3) / 255; at = 6 + npal * 3
-    v = np.frombuffer(b, '<i2', nv * 3, at).reshape(-1, 3).astype(float); at += nv * 6
-    f = np.frombuffer(b, '<u2', nf * 3, at).reshape(-1, 3); at += nf * 6
-    c = pal[np.frombuffer(b, np.uint8, nf * 3, at).reshape(-1, 3)].mean(1)
+    pal, v, f, c = meshpack.geometry(d); v = v.astype(float); c = (pal / 255)[c].mean(1)
     lo, hi = v.min(0), v.max(0); return (v - (lo + hi) / 2) / np.maximum(hi - lo, 1), f, c
 SHAPE = {}
 for name, files in MESH.items():

@@ -846,9 +846,9 @@ test("a model that keeps failing can be asked for again, without its text", func
 	end)
 	Roblox.run(1)
 	equal(ok, true, "second load")
-	for _, m in Roblox.require("client/fx/meshes/JadeSaber").meshes do
-		equal(m[9], nil, "mesh text")
-	end
+	local file = Roblox.require("client/fx/meshes/JadeSaber")
+	equal(file.data, nil, "mesh text")
+	equal(file.open, nil, "unpacked mesh data")
 end)
 
 test("a creature of a region nobody loaded goes ahead of the queue, and is whole", function()

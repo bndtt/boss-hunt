@@ -1,24 +1,16 @@
 """Draws the shots printed by tests/storyboard.luau into one sheet. Used by tools/storyboard.sh."""
-import base64, math, pathlib, re, sys
+import math, sys
 import numpy as np
 from PIL import Image, ImageDraw
+import meshpack
 
 W, H, COLS, NEAR = 480, 270, 4, 0.3
-MESHES = pathlib.Path(__file__).resolve().parent.parent / 'src/client/fx/meshes'
-ROW = re.compile(r'\{ "(\w+)", "(\w)", ([-\d., ]+), "([A-Za-z0-9+/=]+)" \}')
 cache = {}
 
 def asset(name):
-    rows = []
-    for f in [MESHES / f'{name}.luau'] + [MESHES / f'{name}_{i}.luau' for i in range(2, 10)]:
-        if f.exists(): rows += ROW.findall(f.read_text())
     out = []
-    for _, _, _, data in rows:
-        b = base64.b64decode(data); nv, nf, n = map(int, np.frombuffer(b, '<u2', 3)); at = 6
-        pal = np.frombuffer(b, 'u1', n * 3, at).reshape(-1, 3) / 255; at += n * 3
-        v = np.frombuffer(b, '<i2', nv * 3, at).reshape(-1, 3) / 64000; at += nv * 6
-        f = np.frombuffer(b, '<u2', nf * 3, at).reshape(-1, 3); at += nf * 6
-        c = np.frombuffer(b, 'u1', nf * 3, at).reshape(-1, 3); out.append((v, f.astype(int), pal[c].mean(1)))
+    for row in meshpack.load(name):
+        pal, v, f, c = meshpack.geometry(row.blob); out.append((v / 64000, f.astype(int), (pal / 255)[c].mean(1)))
     return out
 
 def ball():

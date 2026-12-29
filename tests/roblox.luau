@@ -547,7 +547,8 @@ local services = {
 	ReplicatedStorage = ReplicatedStorage, UserInputService = Roblox.UserInputService,
 	GuiService = Roblox.GuiService, ContextActionService = ContextActionService,
 	RunService = { RenderStepped = RenderStepped, Heartbeat = RenderStepped, PreSimulation = PreSimulation, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end },
-	EncodingService = { Base64Decode = function() return buffer.create(6) end },
+	-- zeros: as many empty meshes as a file can hold
+	EncodingService = { Base64Decode = function() return buffer.create(6) end, DecompressBuffer = function() return buffer.create(6000) end },
 	SoundService = new("SoundService"), Debris = { AddItem = function() end },
 }
 

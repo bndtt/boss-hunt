@@ -4,6 +4,7 @@ local EncodingService = game:GetService("EncodingService")
 
 local Tune = require(game:GetService("ReplicatedStorage"):WaitForChild("BossHunt"):WaitForChild("Shared"):WaitForChild("Tune"))
 local folder = script.Parent:WaitForChild("meshes")
+local MeshPack = require(script.Parent:WaitForChild("MeshPack"))
 local Mesh = {}
 
 export type Piece = { seg: string, mat: string, center: Vector3, size: Vector3, part: MeshPart }
@@ -34,8 +35,34 @@ local function fill(em: EditableMesh, buf: buffer)
 	end
 end
 
-local function make(data: string): MeshPart
-	local buf = EncodingService:Base64Decode(buffer.fromstring(data))
+-- The data of the i-th mesh of a file. A packed file is opened for its first mesh and kept open until the last one is made.
+local function dataOf(file: any, i: number): buffer
+	if not file.pack then
+		return EncodingService:Base64Decode(buffer.fromstring(file.meshes[i][9]))
+	end
+	assert(file.pack == MeshPack.VERSION, `a mesh file of form {file.pack}, but MeshPack reads {MeshPack.VERSION}`)
+	if not file.open then
+		local frame = EncodingService:Base64Decode(buffer.fromstring(file.data))
+		file.open = EncodingService:DecompressBuffer(frame, Enum.CompressionAlgorithm.Zstd)
+		file.starts, file.left, file.data = MeshPack.starts(file.open, #file.meshes), #file.meshes, nil
+	end
+	return MeshPack.restore(file.open, file.starts[i])
+end
+
+-- Frees what a finished mesh no longer needs: the data is megabytes for the whole game.
+local function done(file: any, i: number)
+	if not file.pack then
+		file.meshes[i][9] = nil
+		return
+	end
+	file.left -= 1
+	if file.left == 0 then
+		file.open, file.starts = nil, nil
+	end
+end
+
+local function make(file: any, i: number): MeshPart
+	local buf = dataOf(file, i)
 	local em = AssetService:CreateEditableMesh()
 	assert(em, "no memory for an editable mesh")
 	-- freed on failure too, or every failed try would leave less memory for the next
@@ -59,14 +86,14 @@ local building = false
 type Job = { problem: any, urgent: boolean, pushed: boolean? }
 local urgent = 0
 local TRIES = 5
-local function bake(data: string, job: Job): MeshPart
+local function bake(file: any, i: number, job: Job): MeshPart
 	local problem: any
 	for try = 1, TRIES do
 		while building or urgent > 0 and not (job.urgent or job.pushed) do
 			task.wait()
 		end
 		building = true
-		local ok, result = pcall(make, data)
+		local ok, result = pcall(make, file, i)
 		building = false
 		if ok then
 			return result
@@ -90,9 +117,9 @@ local LOOK = {
 local cache: { [string]: Asset } = {}
 local loading: { [string]: Job } = {}
 
--- Makes the part of one piece of a file. The text is megabytes for the whole game and never needed again. The part stays
--- with it, so that a load that fails halfway can be tried again.
-local function partOf(m: any, job: Job): MeshPart
+-- Makes the part of the i-th piece of a file. It stays with the piece, so that a load that fails halfway can be tried again.
+local function partOf(file: any, i: number, job: Job): MeshPart
+	local m = file.meshes[i]
 	-- two loads may want the same piece at once
 	while m.busy do
 		m.busy.pushed = m.busy.pushed or job.urgent
@@ -100,12 +127,13 @@ local function partOf(m: any, job: Job): MeshPart
 	end
 	if not m.part then
 		m.busy = job
-		local ok, result = pcall(bake, m[9], job)
+		local ok, result = pcall(bake, file, i, job)
 		m.busy = nil
 		if not ok then
 			error(result, 0)
 		end
-		m.part, m[9] = result, nil
+		m.part = result
+		done(file, i)
 	end
 	return m.part
 end
@@ -133,8 +161,8 @@ local function read(name: string, job: Job): Asset
 	end
 	for i = 1, main.parts do
 		local data = if i == 1 then main else file(name .. "_" .. i)
-		for _, m in data.meshes do
-			local part = partOf(m, job)
+		for at, m in data.meshes do
+			local part = partOf(data, at, job)
 			prepare(part, m)
 			table.insert(asset.pieces, { seg = m[1], mat = m[2], center = Vector3.new(m[3], m[4], m[5]), size = Vector3.new(m[6], m[7], m[8]), part = part })
 		end
@@ -162,9 +190,9 @@ function Mesh.segment(name: string, seg: string): { Piece }
 	local main = file(name)
 	for i = 1, main.parts do
 		local data = if i == 1 then main else file(name .. "_" .. i)
-		for _, m in data.meshes do
+		for at, m in data.meshes do
 			if m[1] == seg then
-				local part = partOf(m, job)
+				local part = partOf(data, at, job)
 				prepare(part, m)
 				table.insert(found, { seg = seg, mat = m[2], center = Vector3.new(m[3], m[4], m[5]), size = Vector3.new(m[6], m[7], m[8]), part = part })
 			end

@@ -2,19 +2,16 @@
    sh tests/region.sh Heaven dump > .tmp/heaven.txt; blender -b --factory-startup -P assets/blender/region_view.py -- .tmp/heaven.txt heaven [night]"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 from kit import *
-import re
 src, out, night = (sys.argv[sys.argv.index('--') + 1:] + [''])[:3]
 lin = lambda x: x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4
 fresh()
 def load(name):
-    d = ROOT / 'src/client/fx/meshes'; res = {}
-    for f in [d / f'{name}.luau', *sorted(d.glob(f'{name}_[0-9].luau'))]:
-        for m in re.finditer(r'\{ "(\w+)", "(\w)", ([-\d., ]+), "([A-Za-z0-9+/=]+)" \}', f.read_text()):
-            seg, mat, nums, b = m.groups(); num = [float(x) for x in nums.split(',')]; b = base64.b64decode(b); nv, nf, np_ = struct.unpack_from('<HHH', b); o = 6
-            pal = np.frombuffer(b, 'u1', np_ * 3, o).reshape(-1, 3) / 255; o += np_ * 3; q = np.frombuffer(b, '<i2', nv * 3, o).reshape(-1, 3) / 32000; o += nv * 6; F = np.frombuffer(b, '<u2', nf * 3, o).reshape(-1, 3); o += nf * 6; C = np.frombuffer(b, 'u1', nf * 3, o)
-            me = bpy.data.meshes.new(seg); me.from_pydata([tuple(v / 2) for v in q], [], F.tolist()); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', np.array([(*map(lin, pal[c]), 1) for c in C], 'f').ravel())
-            for p in me.polygons: p.use_smooth = True
-            me.materials.append(MATS(mat)); res.setdefault(seg, []).append((num[:3], num[3:6], me))
+    res = {}
+    for row in meshpack.load(name):
+        seg, mat = row.seg, row.mat; pal, q, F, C = meshpack.geometry(row.blob); pal = pal / 255
+        me = bpy.data.meshes.new(seg); me.from_pydata([tuple(v / 64000) for v in q], [], F.tolist()); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', np.array([(*map(lin, pal[c]), 1) for c in C.ravel()], 'f').ravel())
+        for p in me.polygons: p.use_smooth = True
+        me.materials.append(MATS(mat)); res.setdefault(seg, []).append((row.center.tolist(), row.size.tolist(), me))
     return res
 flat = {}
 def paint(c, glow):

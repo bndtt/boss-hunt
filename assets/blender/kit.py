@@ -1,10 +1,12 @@
 """Sculpting kit. Shapes are written in Roblox axes (x right, y up, facing -z, 1 unit = 1 stud) and exported as Luau mesh data."""
-import bpy, bmesh, math, random, base64, struct, pathlib, colorsys
+import bpy, bmesh, math, random, struct, pathlib, colorsys, sys
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion, noise
 from mathutils.bvhtree import BVHTree
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+if str(ROOT / 'tools') not in sys.path: sys.path.append(str(ROOT / 'tools'))
+import meshpack
 def B(v): return Vector((v[0], -v[2], v[1]))
 def R(v): return (v[0], v[2], -v[1])
 def rgb(h): h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) / 255 for i in (0, 2, 4))
@@ -173,26 +175,16 @@ class Asset:
         return s
     def tris(s): return sum(len(m['F']) for m in s.meshes)
     def export(s):
-        out = ['return {', '\tsegs = {']
+        segs, rows = [], []
         for n in s.order:
-            g = s.segs[n]; out.append('\t\t{ "%s", %s, %.3f, %.3f, %.3f },' % (n, '"%s"' % g['parent'] if g['parent'] else 'false', *g['pivot']))
-        out += ['\t},', '\tmeshes = {']; rows = []
+            g = s.segs[n]; segs.append('\t\t{ "%s", %s, %.3f, %.3f, %.3f },' % (n, '"%s"' % g['parent'] if g['parent'] else 'false', *g['pivot']))
         for m in s.meshes:
             q = np.round((m['V'] - m['c']) / (m['size'] / 2) * 32000).astype('<i2').tobytes(); f = np.array(m['F'], '<u2').tobytes(); c = np.array(m['C'], 'u1').tobytes(); p = bytes(x * 4 + 1 if x else 0 for t in m['pal'] for x in t)
             assert len(m['V']) < 65535
             blobd = struct.pack('<HHH', len(m['V']), len(m['F']), len(m['pal'])) + p + q + f + c
-            rows.append('\t\t{ "%s", "%s", %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, "%s" },' % (m['seg'], m['mat'], *m['c'], *m['size'], base64.b64encode(blobd).decode()))
-        d = ROOT / 'src/client/fx/meshes'
-        # not name*: exporting Scarab would delete ScarabSickle
-        for old in [d / (s.name + '.luau'), *d.glob(s.name + '_[0-9].luau')]: old.unlink(missing_ok=True)
-        files = [[]]
-        for r in rows:
-            if sum(map(len, files[-1])) + len(r) > 170000: files.append([])
-            files[-1].append(r)
-        assert len(files) < 10, f'{s.name} needs {len(files)} files; the tools read nine. Make it lighter.'
-        (d / (s.name + '.luau')).write_text('\n'.join(out + files[0] + ['\t},', '\tparts = %d,' % len(files), '}', '']))
-        for i, fr in enumerate(files[1:], 2): (d / f'{s.name}_{i}.luau').write_text('\n'.join(['return {', '\tmeshes = {'] + fr + ['\t},', '}', '']))
-        print(f'{s.name}: {s.tris()} tris, {len(s.meshes)} meshes, {sum(map(len, rows))//1024} KB in {len(files)} file(s)'); return s
+            rows.append(meshpack.Row(m['seg'], m['mat'], ', '.join('%.4f' % x for x in (*m['c'], *m['size'])), blobd))
+        files = meshpack.write(s.name, segs, rows)
+        print(f'{s.name}: {s.tris()} tris, {len(s.meshes)} meshes, {sum(map(len, files))//1024} KB in {len(files)} file(s)'); return s
     def to_scene(s, at=(0, 0, 0), scale=1, pose=None):
         objs = []
         for m in s.meshes:

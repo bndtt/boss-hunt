@@ -9,16 +9,15 @@
 These are counts and estimates, not measurements. See docs/performance.md for what they leave out.
 """
 import argparse
-import base64
 import collections
 import math
 import pathlib
 import re
-import struct
 import subprocess
 
+import meshpack
+
 HERE = pathlib.Path(__file__).resolve().parent.parent
-PIECE = re.compile(r'\{ "([^"]+)", "([a-z])", ([-\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+), "([A-Za-z0-9+/=]*)" \}')
 
 # Assumed sizes, for the estimates only. Roblox does not publish them.
 VERTEX_BYTES = 40
@@ -33,16 +32,12 @@ def models(root):
     found = {}
     for path in sorted((root / "src/client/fx/meshes").glob("*.luau")):
         asset = re.sub(r"_\d+$", "", path.stem)
-        for m in PIECE.finditer(path.read_text()):
-            raw = base64.b64decode(m[9])
-            nv, nf, np = struct.unpack_from("<HHH", raw)
-            at = 6 + np * 3 + nv * 6
-            index = struct.unpack_from(f"<{nf * 3}H", raw, at)
-            colour = raw[at + nf * 6 : at + nf * 9]
+        for row in meshpack.rows(path.read_text()):
+            _, _, index, colour = meshpack.geometry(row.blob)
             # a corner shared by two colours is stored twice
-            corners = len(set(zip(index, colour)))
+            corners = len(set(zip(index.ravel().tolist(), colour.ravel().tolist())))
             found.setdefault(asset, []).append(
-                {"file": path.stem, "seg": m[1], "look": m[2], "tris": nf, "verts": corners}
+                {"file": path.stem, "seg": row.seg, "look": row.mat, "tris": len(index), "verts": corners}
             )
     return found
 
@@ -67,8 +62,7 @@ def play(root, phone, build, measure):
         name = str(path.relative_to(root / "src"))[: -len(".luau")]
         arguments += [re.sub(r"\.client$", "", name), path.read_text()]
     for path in (root / "src/client/fx/meshes").glob("*.luau"):
-        count = iter(range(10**6))
-        text = re.sub(r'"[A-Za-z0-9+/=]{40,}"', lambda _: f'"{path.stem}#{next(count)}"', path.read_text())
+        text = meshpack.with_names(path.read_text(), lambda i: f"{path.stem}#{i}")
         arguments += [f"client/fx/meshes/{path.stem}", text]
     done = subprocess.run(
         [HERE / "tools/bin/luau", "tools/count_cost.luau", "-a", *arguments], cwd=HERE, capture_output=True, text=True

@@ -1,22 +1,18 @@
 """Draws what tools/world_dump.luau printed, with the real models and a few giants on the farms. Use tools/world_view.sh."""
-import sys, re, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from kit import *
 dump, out, view, lens = sys.argv[sys.argv.index('--') + 1:]
 fresh(); lin = lambda x: x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4
-ROW = re.compile(r'\{ "([^"]+)", "(\w)", ([-\d., ]+), "([^"]+)" \}')
 cache = {}
 def asset(name):
     if name in cache: return cache[name]
-    d, got = ROOT / 'src/client/fx/meshes', []
-    for f in [d / f'{name}.luau', *sorted(d.glob(name + '_[0-9].luau'))]:
-        for sg, mat, nums, data in ROW.findall(f.read_text()):
-            c = [float(x) for x in nums.split(',')]; b = base64.b64decode(data); nv, nf, np_ = struct.unpack_from('<HHH', b); at = 6
-            pal = np.frombuffer(b, 'u1', np_ * 3, at).reshape(-1, 3) / 255; at += np_ * 3; v = np.frombuffer(b, '<i2', nv * 3, at).reshape(-1, 3) / 64000; at += nv * 6
-            f_ = np.frombuffer(b, '<u2', nf * 3, at).reshape(-1, 3); at += nf * 6; col = np.frombuffer(b, 'u1', nf * 3, at)
-            me = bpy.data.meshes.new(sg); me.from_pydata([(x, -z, y) for x, y, z in v.tolist()], [], f_.tolist()); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
-            a.data.foreach_set('color', [x for i in col for x in (*[lin(q) for q in pal[i]], 1)])
-            for p in me.polygons: p.use_smooth = True
-            me.materials.append(MATS(mat if mat != 't' else 'm')); got.append((sg, c[:3], c[3:], me))
+    got = []
+    for row in meshpack.load(name):
+        pal, v, f, col = meshpack.geometry(row.blob); pal = pal / 255; mat = row.mat
+        me = bpy.data.meshes.new(row.seg); me.from_pydata([(x, -z, y) for x, y, z in (v / 64000).tolist()], [], f.tolist()); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+        a.data.foreach_set('color', [x for i in col.ravel() for x in (*[lin(q) for q in pal[i]], 1)])
+        for p in me.polygons: p.use_smooth = True
+        me.materials.append(MATS(mat if mat != 't' else 'm')); got.append((row.seg, row.center.tolist(), row.size.tolist(), me))
     cache[name] = got; return got
 plain = {}
 def simple(kind, color, glow):

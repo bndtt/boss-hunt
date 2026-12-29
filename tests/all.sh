@@ -15,5 +15,5 @@ line() {
 	printf '%s: %s\n' "$name" "$(printf '%s\n' "$out" | tail -1)"
 }
 for t in run dev save world attachments daily combined new_regions; do line $t tools/bin/luau "tests/$t.luau"; done
-for t in locked attack client daily fx layout music pad store together underwater walk; do line $t sh "tests/$t.sh"; done
+for t in locked attack client daily fx layout meshpack music pad store together underwater walk; do line $t sh "tests/$t.sh"; done
 exit $bad
