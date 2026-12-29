@@ -174,7 +174,7 @@ T([crown((x, y, z), (r, r * .5, r * .8), g_, i + 20, 30, 6, .3, 2) for i, (x, y,
 G_(nm, trace([[W0 + (W1 - W0) * v + Vector((math.sin(a) * r, 0, -math.cos(a) * r)) for a in (-.5, 0, .5)] for v, r in ((.1, 31), (.5, 37), (.9, 41))], tuple(W0.lerp(W1, .5)), [(.05, .86), (.2, .8), (.36, .86)], 3.0, GLO, 1.0)) if False else None
 for L in S.segs['openhand']['mats'].values(): # to one side, or its fingers grow out of the boss's head
     for sh in L:
-        for v in sh.bm.verts: v.co.x += 104
+        for v in sh.bm.verts: v.co.x -= 34
 
 # ---- the gate: two arms hold the lintel, and above it looks down one who fell asleep
 g = Asset('EdenGate').seg('frame', (0, 0, 0)).seg('doorR', (13, 0, 0)).seg('doorL', (-13, 0, 0)); GF = lambda *t, mt='m': A_('frame', *t, mt=mt, a=g)
