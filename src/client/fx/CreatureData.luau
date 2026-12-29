@@ -253,7 +253,7 @@ local info: Rows = {
 	Gyrath = { height = 31.5, radius = 11, long = 32, span = 17.4, base = 0.72, burst = Color3.fromRGB(255, 70, 190) },
 	Mercurial = { height = 37, radius = 7, long = 14, span = 28.6, base = 0.7, burst = Color3.fromRGB(150, 110, 255) },
 	Paragon = { height = 46.4, radius = 8, long = 30, span = 17, base = 0.64, burst = Color3.fromRGB(60, 215, 255) },
-	Axiom = { height = 66.5, radius = 18, long = 47, span = 46, base = 0.94, burst = Color3.fromRGB(220, 240, 255) },
+	Axiom = { height = 72.5, radius = 18, long = 47, span = 46, base = 0.94, burst = Color3.fromRGB(220, 240, 255) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },

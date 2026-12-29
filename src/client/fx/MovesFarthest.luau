@@ -1783,12 +1783,6 @@ return function(kit: any): { [string]: Move }
 			local open = 2 + late * 2 + think * 13 + w * 3
 			p.cheekR, p.cheekL = T(think * 0.8, 0, 0) * A(0, -open, open * 0.35), T(-think * 0.8, 0, 0) * A(0, open, -open * 0.35)
 			p.hornR, p.hornL = A(late * 1.3 - lean * 5, 0, late * 1.6 - think * 5 + lean * 4 - w * 3), A(late * 1.3 - lean * 5, 0, -late * 1.6 + think * 5 - lean * 4 + w * 3)
-			for i, name in { "ideaA", "ideaB", "ideaC" } do
-				local a, b = t * (0.5 + i * 0.09) + i * 2.1, t * 0.6 + i * 1.7
-				local near = think * (3.5 + i)
-				p[name .. "R"] = float * T(cos(a) * 1.6 - near, sin(b) * 2.0 + s, sin(a) * 1.4) * A(sin(a) * 16, 0, cos(b) * 14)
-				p[name .. "L"] = float * T(-cos(a + 0.8) * 1.6 + near, sin(b + 1.3) * 2.0 + s, sin(a + 0.8) * 1.4) * A(sin(a + 0.8) * 16, 0, -cos(b + 1.3) * 14)
-			end
 			p.handR = T(think * 2 + sin(t * 0.7) * 0.8, breath * 1.4 + think * 9 + lean * 2 + s * 2, -lean * 4 - s * 3) * A(lean * 14 - think * 9 + sin(t * 1.0) * 5 - w * 7, sin(t * 0.6) * 7 + think * 11, sin(t * 0.8) * 5 - think * 8)
 			p.handL = T(-think * 2 - sin(t * 0.7 + 1) * 0.8, sin(t * 0.8 + 1.2) * 1.4 + think * 9 + lean * 2 - s * 2, -lean * 4 + s * 3) * A(lean * 14 - think * 9 + sin(t * 1.0 + 1.4) * 5 - w * 7, sin(t * 0.6 + 2) * 7 - think * 11, -sin(t * 0.8 + 1) * 5 + think * 8)
 			p.root = A(sin(t * 0.7 - 1.2) * 3 + w * 9, sin(t * 0.33 - 1.4) * 5, sin(t * 0.6) * 3 - s * 5)

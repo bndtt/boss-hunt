@@ -1,13 +1,13 @@
 # Axiom, the boss of Xenith; read by creatures_xeno2.py. Everything that lives here is one of its thoughts: along the insides of its two horns burn the colours of all five.
 # From straight ahead it is a bowl with a flame in it: two horns that rise from its shoulders, and between them the head with one spire.
-a = Asset('Axiom').seg('body', (0, 26, 0)).seg('head', (0, 35, -2), 'body').seg('spire', (0, 46, -1), 'head').seg2('cheek', (6.4, 41, -3), 'head').seg2('horn', (5, 25, 1), 'body').seg('root', (0, 13, 1), 'body').seg2('hand', (21, 11, -14)).seg('orbit', (0, 5, 0))
+a = Asset('Axiom').seg('body', (0, 26, 0)).seg('head', (0, 38, -2), 'body').seg('spire', (0, 56, -1), 'head').seg2('cheek', (8.5, 48.5, -4), 'head').seg2('horn', (5, 25, 1), 'body').seg('root', (0, 13, 1), 'body').seg2('hand', (21, 11, -14)).seg('orbit', (0, 5, 0))
 DUS, DUSL, DUSD = enamel('#10104a', '#4a3cb0'), enamel('#201c74', '#7060d8'), enamel('#08082c', '#2c2470'); CPG, CPGD = _t('#94683c', '#fce4b8'), _t('#6c4828', '#d0ac7c')
 HUES = [(LIM, LIML), ('#0a9c5c', '#2cd498'), (CYA, CYAL), (VIO, VIOL), (MAG, MAGL), ('#d84c10', '#f88c40'), (GLO, GLOL)]
 hue = lambda u: HUES[min(6, max(0, int(u * 7)))]
 WHT, WHTL = '#8cc8e0', '#d8f0f8'
 # ---- the body: a bud that hangs, wrapped in long petals
 SP = Limb([(0, 34, 1.6), (0, 29, 1.8), (0, 23, 1.2), (0, 16, .8), (0, 10, 1.0), (0, 6, 1.4)], [4.0, 7.2, 7.4, 4.8, 2.4, 1.0], (1, 0, 0), 1, 18); a.add('body', skin_(SP, 0, .8, 12, DUS, 18), 'c')
-a.add('body', ball((0, 33.5, 1.4), (6.4, 3.2, 5.6), PRLD, None, 2))
+a.add('body', ball((0, 33.5, 1.4), (6.4, 3.2, 5.6), PRLD, None, 2)); a.add('body', tube([(0, 32, 1.4), (0, 37, .8), (0, 42, -1)], [4.6, 3.6, 3.8], DUS, 12, 5, 1, (1, 0, 0)), 'c')
 def petal(ang, u0, u1, w, k0, k1, col, flare=0.0, n=6):
     R_ = []
     for i in range(n): t = i / (n - 1); u = u0 + (u1 - u0) * t; ww = w * (math.sin(math.pi * (.2 + .78 * t)) ** .8 if i else .62); R_.append([ring_at(SP, u, math.radians(ang + q_ * ww), k0 + (k1 - k0) * t - .03 * abs(q_)) + out_at(SP, u, math.radians(ang)) * flare * t ** 3 for q_ in (-1, -.5, 0, .5, 1)])
@@ -31,7 +31,7 @@ for i in range(11):
     u = .13 + .072 * i; h_ = hue(i / 10.99); r_ = 1.45 * (1.12 - .62 * u); O_ = organs([(ring_at(HN, u, math.radians(212), 1.04), out_at(HN, u, math.radians(212)), r_, 1.35, HN.frame(u)[0])], h_[0]); two(a, 'horn', O_); two(a, 'horn', organs([(ring_at(HN, u, math.radians(212), 1.04) + out_at(HN, u, math.radians(212)) * r_ * .3, out_at(HN, u, math.radians(212)), r_ * .5, 1.35, HN.frame(u)[0])], h_[1])[1:])
 for i, (u, L) in enumerate(((.24, 5.0), (.36, 7.0), (.48, 8.4), (.60, 7.6), (.72, 5.6))): n = out_at(HN, u, 0); P_ = ring_at(HN, u, 0, .9); t = HN.frame(u)[0]; two(a, 'horn', scythe([P_, P_ + (n * .55 + t * .4) * L, P_ + (n * .72 + t * 1.15) * L], [L * .30, L * .26, .05], (0, .05, -1), .7, (DUSL, PRLL, CPG), -1, 5))
 # ---- the head
-HM, HA, HS = rot(-9, 0, 0), Vector((0, 38.5, -4.2)), 1.12; H, X = head_of(a, 'head', HM, HA, HS)
+HM, HA, HS = rot(-8, 0, 0), Vector((0, 45.0, -5.4)), 1.48; H, X = head_of(a, 'head', HM, HA, HS)
 rw = lambda y, *p, back=3.4: [(x, y + dy, z) for x, z, dy in p] + [(0, y, back)]
 FA = [rw(12.4, (0, -1.4, 1.8), (.7, -1.5, 1.4), (1.9, -1.0, .6), (2.9, .3, 0), (2.4, 2.0, .2)), rw(8.6, (0, -3.2, .2), (.9, -3.8, 0), (2.8, -3.0, -.2), (4.4, -.9, .3), (3.8, 2.4, .4)), rw(4.6, (0, -3.8, -1.2), (.8, -5.2, -1.3), (2.6, -5.0, -.2), (5.2, -2.2, 1.9), (4.8, 2.2, 1.8)), rw(3.0, (0, -3.8, -.8), (.75, -4.9, -.9), (2.2, -3.8, -.4), (4.7, -1.6, 1.6), (4.6, 2.2, 1.6)),
       rw(.2, (0, -3.8, 0), (.7, -5.2, -.2), (2.0, -4.5, -.7), (4.4, -2.0, .3), (4.1, 2.0, .6)), rw(-3.4, (0, -3.7, 0), (.7, -5.1, 0), (2.0, -4.3, 0), (3.7, -2.3, .5), (3.1, 1.6, .4)), rw(-7.6, (0, -3.3, .6), (.7, -4.6, 0), (1.7, -3.9, 0), (2.7, -2.3, .5), (2.0, .8, .3), back=2.0), rw(-12.6, (0, -2.9, 3.6), (1.0, -3.6, 0), (1.35, -3.2, .5), (1.4, -2.6, 1.4), (1.0, -1.8, 2), back=-1.2)]
@@ -49,9 +49,9 @@ for y0, dx, w, L in ((0, 0, 1.0, 1.0), (2.2, 1.7, .8, .84), (4.4, 3.2, .62, .66)
     for s, mt in scythe(P, [1.0 * w, 2.7 * w, 2.4 * w, .06], (.75, 0, -.65), .6, ((PRLL, PRL, PRLD)[int(dx > 0) + int(dx > 2)], PRLL, CPG), -1, 9): CK(s, mt)
 CK(tube([(4.6, 6.4, -1.0), (5.1, 2.0, -2.0), (4.4, -3.0, -2.6), (2.6, -9.0, -3.0)], [.1, .32, .3, .05], VIOL, 5, 10), 'g')
 # the spire, and four blades that rise with it
-SR = Limb([(0, 48.0, -2.4), (0, 53.0, .8), (0, 59.0, 2.2), (0, 66.5, .4)], [3.9, 3.3, 2.0, .06], (1, 0, 0), .8, 10); a.add('spire', skin_(SR, 0, 1, 10, DUS, 10), 'c'); [a.add('spire', s) for u in (0, .17, .34, .51, .68) for s in plate_(SR, u, u + .2, 118, 1.06, .22, PRLL, CPG, 8, .16, saw=.2, at=0)]
+SR = Limb([(0, 56.5, -3.4), (0, 61.0, .2), (0, 66.0, 1.8), (0, 72.5, .2)], [4.6, 3.9, 2.3, .06], (1, 0, 0), .8, 10); a.add('spire', skin_(SR, 0, 1, 10, DUS, 10), 'c'); [a.add('spire', s) for u in (0, .17, .34, .51, .68) for s in plate_(SR, u, u + .2, 118, 1.06, .22, PRLL, CPG, 8, .16, saw=.2, at=0)]
 for q_ in (1, -1):
-    for x, y, dx, L in ((2.4, 47.4, .30, 12.5), (4.0, 45.6, .62, 9.6)): D = Vector((q_ * dx, 1, .14)).normalized(); P_ = Vector((q_ * x, y, -.6)); one(a, 'spire', scythe([P_ - D, P_ + D * L * .45 + Vector((q_ * 1.0, 0, .4)), P_ + D * L + Vector((-q_ * .6, 0, -.6))], [1.0, 1.7, .05], (.1 * q_, 0, -1), .5, (PRL, PRLL, CPG), q_, 6))
+    for x, y, dx, L in ((3.6, 57.0, .34, 12.0), (6.2, 54.6, .66, 9.6)): D = Vector((q_ * dx, 1, .14)).normalized(); P_ = Vector((q_ * x, y, -1.4)); one(a, 'spire', scythe([P_ - D, P_ + D * L * .45 + Vector((q_ * 1.0, 0, .4)), P_ + D * L + Vector((-q_ * .6, 0, -.6))], [1.3, 2.1, .05], (.1 * q_, 0, -1), .6, (PRL, PRLL, CPG), q_, 6))
 # ---- its hands hang in the air on their own: three fingers and a thumb, long and patient
 def hand3(sg):
     W = Vector((20, 12.5, -15)); T = lambda s, mt='m': [a.add2(sg, moved(x, rot(-14, 12, -10), tuple(W), 1.6), q_) for x, q_ in flat(s, mt)]
@@ -62,9 +62,6 @@ def hand3(sg):
         T(tube(P, [.56, .52, .44, .3], DUSL, 7, 7, 1, (1, 0, .1)), 'c'); T([ball(tuple(P[k]), .66 - .06 * k, CPG, None, 1) for k in (1, 2)]); D = (P[3] - P[2]).normalized(); T(tube([P[3] - D * .5, P[3] + D * 1.1 + Vector((0, 0, -.2)), P[3] + D * 2.4 + Vector((0, 0, -.9))], [.42, .32, .02], PRLL, 6, 5))
     T(organs([((0, 1.9, -1.05), (0, 0, -1), .75)], WHT))
 hand3('hand')
-# ---- five thoughts on their way from the horns to the head
-for nm, (x, y, z), k, i in (('ideaA', (17.5, 43.5, -4.5), 1.25, 1), ('ideaB', (24.0, 50.0, -5.5), 1.0, 3), ('ideaC', (14.5, 54.0, -4.0), .85, 5)):
-    a.seg2(nm, (x, y, z)); two(a, nm, lathe([(.02, 2.5 * k), (1.25 * k, .3 * k), (.02, -2.5 * k)], hue(i / 6.99)[0], 4, (x, y, z), None, 20), mt='g'); two(a, nm, ring(2.6 * k, .24 * k, CPG, (x, y, z), rot(24, 0, 22), 18, 4), [spike((x + q_ * 2.5 * k * math.cos(math.radians(22)), y + q_ * 2.5 * k * math.sin(math.radians(22)), z), (q_ * math.cos(math.radians(22)), q_ * math.sin(math.radians(22)), 0), 1.5 * k, .4 * k, PRLL, 4) for q_ in (1, -1)])
 # ---- what it lifted without noticing
 for i in range(12):
     an = i / 12 * math.tau + .2; r_ = 16.5 + 2.6 * math.sin(i * 2.4); a.add('orbit', rock((math.cos(an) * r_, 3.4 + 1.6 * math.sin(i * 1.9), math.sin(an) * r_), (3.4 + (i % 3) * 1.0, 2.4 + (i % 2) * 1.2, 3.0), (_t('#0c4850', '#3c9c94'), _t('#143c5c', '#4884a4'))[i % 2], i, 11, rot(i * 31, i * 47, 0)))
