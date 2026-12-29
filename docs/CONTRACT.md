@@ -65,6 +65,7 @@ Crimson Pass: `GaleReaper`, `Hellwheel`, `StormTengu`, `ThunderNue`, `SilkWidow`
 Leviathan Trench: `Gloomfang`, `Emberfist`, `Nightmantle`, `Dreadhelm`, `Siren` (shown as Abyss Siren), boss `Leviathan`.
 Kaiju Bay: `Reefjaw`, `Faultmaw`, `Venomlash`, `Stormweaver`, `Cindercrag`, boss `Harbinger`.
 Labyrinth: `Argus`, `Gorgon`, `Chimera`, `Hundredhand`, `Minotaur`, boss `LastTitan`.
+Nightspire: `Stonewrath`, `Umbra`, `Dirge`, `Oathbane`, `Vespera`, boss `Evernight`.
 Weapons, in order: `JadeSaber`, `SunSpear`, `ThunderHammer`, `JinguBang`, `ScarabSickle`, `StormRing`, `Dragonmaw`, `DragonScythe`, `TideTrident`, `AbyssAnchor`, `CloudFan`, `StarBow`. Scenes of the last four are in `fx/strikes/`.
 Rarity is a number 1-7: Normal, Uncommon, Rare, Epic, Legendary, Mythical, Celestial.
 Size is a number 1-4: Normal, Big, Giant, Colossal.
