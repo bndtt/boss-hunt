@@ -77,11 +77,13 @@ def window():
     for c in json.loads(subprocess.check_output(['hyprctl', 'clients', '-j'])):
         if c['title'].endswith('Roblox Studio') and c['class'] != 'kitty' and c['size'][0] > 600: return c
 def trim(path):
-    """On the virtual screen Studio leaves a black strip below its status bar; without it every script's crop fits again."""
+    """On the virtual screen Studio leaves a black strip below its status bar or to its right; without them every script's crop fits again."""
     w, h = map(int, subprocess.check_output(['magick', 'identify', '-format', '%w %h', path]).split())
     rows = subprocess.check_output(['magick', path, '-colorspace', 'gray', '-resize', f'1x{h}!', '-depth', '8', 'gray:-'])
     low = max((y for y, v in enumerate(rows) if v > 2), default=h - 1) + 1
-    if h - low > 4: subprocess.run(['magick', path, '-crop', f'{w}x{low}+0+0', '+repage', path], check=True)
+    cols = subprocess.check_output(['magick', path, '-colorspace', 'gray', '-resize', f'{w}x1!', '-depth', '8', 'gray:-'])
+    right = max((x for x, v in enumerate(cols) if v > 2), default=w - 1) + 1
+    if h - low > 4 or w - right > 4: subprocess.run(['magick', path, '-crop', f'{right}x{low}+0+0', '+repage', path], check=True)
 def shot(path):
     if not any(m.get('dpmsStatus') and not m.get('disabled') for m in json.loads(subprocess.check_output(['hyprctl', 'monitors', '-j']))):
         raise SystemExit('no lit monitor: no screenshot')
