@@ -21,7 +21,7 @@ if want('Hundredhand'):
     ARMS = [('A', (4.6, 13.4, -3.0), (10.4, 21.0, -8.8), (12.0, 6.4, -15.4), -38), ('B', (5.4, 13.6, .8), (13.6, 21.8, .6), (18.6, 6.4, -.6), -84), ('C', (4.6, 13.6, 4.4), (10.8, 21.2, 9.8), (13.6, 6.4, 16.0), -140)]
     for k, s0, el, wr, yaw in ARMS:
         s0, el, wr = Vector(s0), Vector(el), Vector(wr); h.seg2('leg' + k, tuple(s0)); ow = (wr - s0); ow.y = 0; ow.normalize(); U_ = Limb([s0, s0.lerp(el, .5) + UP * .5, el], [1.9, 1.9, 1.3], V3, 1, 8); FO = Limb([el, el.lerp(wr, .35) + ow * .5, wr], [1.35, 1.75, .95], V3, 1, 8)
-        joint('leg' + k, s0, 1.75); casing('leg' + k, U_, .14, .84); joint('leg' + k, el, 1.35); casing('leg' + k, FO, .10, .80); two2(h, 'leg' + k, [skin_(FO, .8, 1, 1, BRZ, 8, .8), spike(el + UP * .6, ow * .45 + UP, 3.6, .75, BRZL, 5)] + blade([el.lerp(wr, .12) + ow * 1.5, el.lerp(wr, .36) + ow * 2.3, el.lerp(wr, .66) + ow * 1.5], [.5, 1.3, .05], ow.cross(UP), .2, (BRZD, BRZ, BRZL), -1))
+        joint('leg' + k, s0, 1.75); casing('leg' + k, U_, .14, .84); joint('leg' + k, el, 1.35); casing('leg' + k, FO, .10, .80); two2(h, 'leg' + k, [skin_(FO, .8, 1, 1, PATD, 8, .8), spike(el + UP * .6, ow * .45 + UP, 3.6, .75, BRZL, 5)] + blade([el.lerp(wr, .12) + ow * 1.5, el.lerp(wr, .36) + ow * 2.3, el.lerp(wr, .66) + ow * 1.5], [.5, 1.3, .05], ow.cross(UP), .2, (BRZD, BRZ, BRZL), -1))
         M = rot(0, yaw, 0) @ rot(-128, 0, 0); two2(h, 'leg' + k, [moved(s, M, tuple(wr), 1.7) for s in hand(HC_, ((-34, 42), (-38, 44), (-34, 42), (-26, 40)), (52, -6, 26), 17, BRZL, 5, 3, 1.05, .9, fine=False)])
     # the gate it stole: two columns, a beam, a gable with the sign of the maze, and one door that still hangs on
     G = lambda s, mt='m': h.add('gate', s, mt)
