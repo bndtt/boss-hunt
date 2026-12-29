@@ -3,7 +3,7 @@
 Updated 2026-12-26, end of the session. Rules: `CLAUDE.md`. Design: wiki `boss-hunt`.
 
 ## Your job now
-**No new regions for now.** Artemis stopped them on 2026-12-26, when region 39 was finished. 34 regions (6 to 39) are built and locked, nothing is half done, and nobody is building any more. New ones start only when Artemis asks for them; everything a builder needs is then under "Ideas for later regions" and in `docs/new_region.md`.
+**Regions are being built again** (Artemis, 2026-12-28): cooler ones, a super epic one now and then, more than eight, two builders at once, on the branch `regions-next`. Rules, themes and the hold on Studio: `docs/new_region.md`, "Now". 34 regions (6 to 39) are on `main`, built and locked. **Regions 40 and up have not been in Studio yet:** when Artemis frees it, photograph each one, fix the light, then bring `regions-next` into `main`.
 
 What comes now stands under "Next steps, in order". First of all it is Artemis' turn: play, and say what is good and what isn't.
 
