@@ -218,6 +218,12 @@ local info: Rows = {
 	Siegetail = { height = 22, radius = 8, long = 30, span = 12, base = 0.95, burst = Color3.fromRGB(255, 60, 40) },
 	Grovestrider = { height = 30, radius = 9, long = 25, span = 12.7, base = 0.96, burst = Color3.fromRGB(255, 200, 60) },
 	Heartwood = { height = 66, radius = 16, long = 38, span = 33, burst = Color3.fromRGB(60, 240, 210) },
+	GaleReaper = { height = 20.5, radius = 5, long = 25, span = 12.5, base = 0.85, burst = Color3.fromRGB(120, 235, 215) },
+	Hellwheel = { height = 22.4, radius = 6, span = 11, base = 0.88, burst = Color3.fromRGB(110, 120, 255) },
+	StormTengu = { height = 30, radius = 5, long = 20, span = 23.6, base = 0.8, burst = Color3.fromRGB(255, 80, 60) },
+	ThunderNue = { height = 32, radius = 8, long = 34, span = 15, base = 0.84, burst = Color3.fromRGB(255, 210, 60) },
+	SilkWidow = { height = 42, radius = 12, long = 36, span = 20, base = 0.78, burst = Color3.fromRGB(200, 110, 255) },
+	BoneShogun = { height = 73, radius = 20, long = 56, span = 41, base = 0.92, burst = Color3.fromRGB(90, 150, 255) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -446,5 +452,11 @@ local gait: Rows = {
 	Siegetail = { leg = 8.4, swing = 17 },
 	Grovestrider = { leg = 16.8, swing = 12 },
 	Heartwood = { leg = 18.2, swing = 14 },
+	GaleReaper = { stride = 34 },
+	Hellwheel = { stride = 47 },
+	StormTengu = { stride = 36 },
+	ThunderNue = { leg = 12.6, swing = 18 },
+	SilkWidow = { leg = 15, swing = 13 },
+	BoneShogun = { leg = 34, swing = 9, bend = -1 },
 }
 return { info = info, gait = gait }

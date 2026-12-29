@@ -12,6 +12,7 @@ local STORM = {
 }
 -- a gallop: both front paws almost together, then both hind paws
 local BOUND = { { "legFL", 0 }, { "legFR", 0.7 }, { "legBL", math.pi }, { "legBR", math.pi + 0.7 } }
+local EIGHT = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legDL", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi }, { "legDR", math.pi } }
 local SIX = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi } }
 
 -- 0 outside from..to, a soft hill between them.
@@ -1007,6 +1008,126 @@ return function(kit: any): { [string]: Move }
 			p.armL = A(think * 31 + roar * 10 + breath * 1.2 + s * 17, think * -9, -roar * 17 - think * 5 - 1 - after * 0.9)
 			p.foreL = A(think * 46 + roar * 17 + 2 + breath * 1.6 + w * 8 + s * 5, 0, -roar * 6)
 			p.handL = A(think * (8 + sin(t * 1.4) * 13) - roar * 12 + after * 3, think * 13, sin(t * 0.7 + 1) * 4)
+			return bob, 0
+		end,
+		GaleReaper = function(t, w, p, g)
+			-- never stands still: it circles in its own whirlwind, crosses its blades, and then it is somewhere else
+			local calm = 1 - w
+			local round = t * 0.09 % 1
+			local cross, spread = hold(round, 0.14, 0.4, 8) * calm, hold(round, 0.6, 0.86, 8) * calm
+			local sway, late = sin(t * 1.5), sin(t * 1.5 - 0.8)
+			local lunge = calm * sin(t * 1.5) * 0.3 + w * sin(g * 2)
+			p.windA, p.windB, p.windC = A(0, t * 176 % 360, 0), A(0, t * 196 % 360, 0), A(0, t * 158 % 360, 0)
+			p.body = T(sin(t * 0.75) * 0.8 * calm, sway * 0.35, 0) * A(-w * 13 + lunge * 2, sin(t * 0.75) * 8 * calm, sin(t * 0.75 - 0.6) * 5 * calm + w * sin(g) * 5)
+			p.chest = A(late * 2.5 - w * 9 + spread * 7 - cross * 4, sin(t * 0.75 - 0.5) * 8 * calm, sin(t * 0.75 - 1) * 4)
+			p.head = A(w * 19 - spread * 8 + cross * 3 - late * 2, sin(t * 0.75 - 0.9) * -12 * calm, sin(t * 1.1) * 5 * calm)
+			p.jaw = A(6 - spread * 14 - math.max(0, sin(t * 2.7)) * 4 - w * 6, 0, 0)
+			local slash = w * sin(g * 2) * 11
+			p.armR, p.armL = A(-spread * 6 + w * 12 + slash, cross * 15 - spread * 9, spread * 13 - cross * 9 + sway * 3), A(-spread * 6 + w * 12 - slash, -cross * 15 + spread * 9, -spread * 13 + cross * 9 - sway * 3)
+			p.bladeR, p.bladeL = A(w * 14 + late * 3 + slash, cross * 13, spread * 11 - cross * 7 + late * 4), A(w * 14 + late * 3 - slash, -cross * 13, -spread * 11 + cross * 7 - late * 4)
+			p.scarf = A(sin(t * 2.3) * 5 + w * 17, sin(t * 1.7) * 8, 0)
+			p.scarfB = A(sin(t * 2.3 - 1) * 8 + w * 5, sin(t * 1.7 - 1) * 12, 0)
+			p.tail = A(sin(t * 1.3) * 6 + w * 8, sin(t * 1.9) * 10, 0)
+			p.tailB = A(sin(t * 1.3 - 0.9) * 9 - w * 15, sin(t * 1.9 - 0.9) * 14, 0)
+			return 0.3 + sway * 0.2, 0
+		end,
+		Hellwheel = function(t, w, p, g)
+			-- the wheel never stops. The guardian on it hasn't blinked in six hundred years, but it does laugh
+			local calm = 1 - w
+			local round = t * 0.085 % 1
+			local laugh, glare = hold(round, 0.58, 0.86, 8) * calm, hold(round, 0.1, 0.4, 7) * calm
+			local shake = sin(t * 9) * laugh
+			local float = sin(t * 1.4)
+			p.body = T(0, float * 0.35 + math.abs(shake) * 0.25, 0) * A(-3 + glare * 8 - laugh * 5 + sin(t * 0.8) * 2, sin(t * 0.5) * 14 * calm + w * 44, sin(t * 0.7) * 4 * calm + w * sin(g) * 3)
+			p.wheel = A(0, 0, -(t * 62 + math.deg(g)) % 360)
+			p.face = A(glare * 4 - laugh * 6, sin(t * 0.5 - 0.5) * 8 * calm - w * 17, shake * 2 + sin(t * 0.9) * 3)
+			p.jaw = A(3 - laugh * (13 + sin(t * 9) * 4) - math.max(0, sin(t * 1.1)) ^ 6 * 9 - w * 9, 0, 0)
+			local frown = glare * 7 - laugh * 6 + sin(t * 0.8) * 1.5
+			p.browR, p.browL = A(0, 0, frown), A(0, 0, -frown)
+			p.beard = A(sin(t * 2.6) * 7 - w * 10, sin(t * 1.9) * 6, sin(t * 2.1) * 5)
+			return 0.9, 0
+		end,
+		StormTengu = function(t, w, p, g)
+			-- hangs in the air as if there were a floor. When he sweeps the fan, something falls over on the next mountain
+			local calm = 1 - w
+			local round = t * 0.07 % 1
+			local fan, stand = hold(round, 0.16, 0.44, 8) * calm, hold(round, 0.62, 0.88, 6) * calm
+			local beat = calm * sin(t * 1.9) + w * sin(g * 2)
+			local late = calm * sin(t * 1.9 - 0.9) + w * sin(g * 2 - 0.9)
+			local gust = sin(t * 3.4) * fan
+			p.body = T(sin(t * 0.6) * 0.4 * calm, -beat * 0.35, 0) * A(-w * 21 + stand * 3 + late, sin(t * 0.45) * 6 * calm - gust * 4, sin(t * 0.6 - 0.5) * 3 * calm + w * sin(g) * 3)
+			p.torso = A(late * 1.5 + stand * 4 - w * 4, -gust * 9, gust * 3)
+			p.head = A(w * 21 - stand * 7 + fan * 4 - late, sin(t * 0.55) * 13 * calm * (1 - fan) + gust * 5, sin(t * 0.8) * 4 * calm)
+			p.mane = A(sin(t * 1.7) * 5 - w * 9, sin(t * 1.3) * 6, 0)
+			p.armR, p.armL = A(stand * 13 - w * 12 + late * 2, 0, stand * 9 + beat * 2), A(fan * 15 - w * 7 + late * 2, 0, -fan * 12 - beat * 2 - stand * 5)
+			p.foreR, p.foreL = A(stand * 9 + late * 2, 0, 0), A(fan * 11 + late * 2, gust * 14, 0)
+			p.spear = A(-stand * 14 + w * 30 - late * 2, 0, -stand * 9 + w * 8 - beat)
+			p.fan = A(-fan * 9 + gust * 10, gust * 19, gust * 8 + sin(t * 1.2) * 4)
+			p.wingR, p.wingL = A(late * -3, beat * -5 - w * 13 + stand * 9, beat * 12 + stand * 7 - 3), A(late * -3, beat * 5 + w * 13 - stand * 9, -beat * 12 - stand * 7 + 3)
+			p.wingBR, p.wingBL = A(0, w * -7, late * 13 + stand * 7 - 4), A(0, w * 7, -late * 13 - stand * 7 + 4)
+			p.thighR, p.thighL = A(-w * 22 + sin(t * 1.2) * 4 + beat, 0, 0), A(-w * 9 + sin(t * 1.2 - 1.2) * 5 + beat, 0, 0)
+			p.calfR, p.calfL = A(sin(t * 1.2 - 0.7) * 6 - w * 9, 0, 0), A(sin(t * 1.2 - 1.9) * 7 - w * 15, 0, 0)
+			p.coat = A(late * 5 - w * 17, sin(t * 0.9) * 5, 0)
+			return 3 + sin(t * 0.8) * 0.5 * calm, 0
+		end,
+		ThunderNue = function(t, w, p, g)
+			-- the face watches you. The snake watches whatever the face has missed
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("ThunderNue", PAIRS, w, g, p)
+			local round = t * 0.065 % 1
+			local roar, crouch = hold(round, 0.56, 0.82, 7) * calm, hold(round, 0.1, 0.42, 6) * calm
+			local breath = sin(t * 1.3)
+			p.body = T(0, breath * 0.1 - crouch * 0.6, 0) * A(-crouch * 3 + roar * 2.5 + breath * 0.5 + w * sin(g * 2) * 1.4, s * 2, s * 1.8)
+			p.neck = A(roar * 7 - crouch * 4 + breath - w * (3 - sin(g * 2 - 0.5) * 3), sin(t * 0.55) * 8 * calm * (1 - roar), 0)
+			p.head = A(roar * 9 + crouch * 5 + breath * 1.2 + w * (2 + sin(g * 2 - 1) * 2), sin(t * 0.55 - 0.5) * 11 * calm * (1 - roar), crouch * sin(t * 1.1) * 11 + sin(t * 0.7) * 3 * calm)
+			p.jaw = A(2 - roar * 17 - math.max(0, breath) * 3 - w * 4, 0, roar * sin(t * 11) * 0.8)
+			p.mane = A(breath * 1.5 + roar * 4 + w * sin(g * 2 - 1.1) * 3, 0, sin(t * 0.9) * 2 + roar * sin(t * 11) * 0.9)
+			p.back = A(breath + roar * 3 + w * sin(g * 2 - 1.5) * 2, 0, -s * 2)
+			local strike = hold(t * 0.13 % 1, 0.7, 0.92, 12) * calm
+			p.tailA = A(sin(t * 0.8) * 3 - strike * 6 - w * 2, sin(t * 0.7) * 7 - s * 5, sin(t * 0.6) * 4)
+			p.tailB = A(sin(t * 0.8 - 0.7) * 4 - strike * 9, sin(t * 0.7 - 0.7) * 11 - w * sin(g - 0.7) * 7, sin(t * 0.6 - 0.7) * 6)
+			p.snake = A(sin(t * 0.8 - 1.4) * 7 + strike * 5 - w * 4, sin(t * 0.7 - 1.4) * 19 * (1 - strike), sin(t * 1.5) * 5)
+			p.snakeJaw = A(9 - strike * 21 - math.max(0, sin(t * 2.1)) ^ 4 * 8, 0, 0)
+			return bob, 0
+		end,
+		SilkWidow = function(t, w, p, g)
+			-- eight legs hurry so that everything above the sash can stand perfectly still
+			local calm = 1 - w
+			crawl("SilkWidow", EIGHT, w, g, p)
+			for i, item in EIGHT do
+				local side = if item[1]:sub(-1) == "R" then 1 else -1
+				p[item[1]] = (p[item[1]] or CFrame.identity) * A(0, 0, side * math.max(0, sin(t * 0.9 + i * 2.4)) ^ 7 * 7 * calm)
+			end
+			local round = t * 0.06 % 1
+			local cast, listen = hold(round, 0.56, 0.84, 7) * calm, hold(round, 0.1, 0.4, 6) * calm
+			local breath, late = sin(t * 1.1), sin(t * 1.1 - 0.8)
+			p.body = T(0, breath * 0.15 - cast * 0.5, 0) * A(-cast * 2, sin(t * 0.4) * 3 * calm, w * sin(g) * 1)
+			p.belly = A(late * 3 + cast * 9 + w * sin(g * 2) * 2, sin(t * 0.7) * 4, 0)
+			p.torso = A(breath * 1.2 - cast * 9 + listen * 3, sin(t * 0.4 - 0.4) * 6 * calm, listen * 5)
+			p.head = A(-cast * 5 + late * 1.5, sin(t * 0.4 - 0.8) * 12 * calm * (1 - cast), listen * 13 + sin(t * 0.7) * 2)
+			p.hair = A(late * 2 + cast * 6 - w * 7, 0, -listen * 6 + sin(t * 0.9) * 2)
+			p.armR, p.armL = A(cast * 5 + breath, 0, cast * 5 + breath * 1.6), A(cast * 5 + breath, 0, -cast * 5 - breath * 1.6)
+			p.foreR, p.foreL = A(-cast * 13 + late * 2, 0, cast * 4 + late * 2), A(-cast * 13 + late * 2, 0, -cast * 4 - late * 2)
+			p.web = T(0, breath * 0.12, -cast * 1.8) * A(-cast * 7 + late, 0, sin(t * 0.6) * 5)
+			return 0.2, 0
+		end,
+		BoneShogun = function(t, w, p, g)
+			-- pulls himself forward by his hands, and the ground comes with him. He is still looking for whoever gave the order
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("BoneShogun", TWO, w, g, p)
+			local round = t * 0.045 % 1
+			local roar, search = hold(round, 0.54, 0.82, 7) * calm, hold(round, 0.08, 0.42, 6) * calm
+			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.8)
+			p.body = T(0, breath * 0.3 - roar * 0.5, 0) * A(breath * 0.8 + roar * 4 - search * 2 + w * (sin(g * 2) * 1.8 - 1), s * 5, -s * 2.5)
+			p.neck = A(late * 1.2 - search * 4 + roar * 5, search * sin(t * 0.7) * 13 - s * 3, s * 1.5)
+			p.head = A(late * 1.5 - search * 5 + roar * 9 + w * (sin(g * 2 - 0.8) * 2 + 1), search * sin(t * 0.7 - 0.5) * 13 - s * 2 + sin(t * 0.3) * 4 * calm * (1 - search) * (1 - roar), search * sin(t * 0.7 - 0.9) * 7 + roar * sin(t * 1.9) * 2)
+			local clack = math.max(0, sin(t * 7)) * hold(t * 0.11 % 1, 0.3, 0.46, 10) * calm
+			p.jaw = A(1 - roar * 21 - clack * 5 - math.max(0, breath) * 3 - w * 4, 0, 0)
+			p.eye = T(0, sin(t * 5) * 0.12, 0) * A(0, 0, sin(t * 3.1) * 6 + s * 3)
+			p.heart = T(0, breath * 0.4 + roar * 0.8, 0) * A(sin(t * 1.7) * 2, sin(t * 0.9) * 7, sin(t * 1.3) * 2)
+			p.flagR, p.flagL = A(sin(t * 1.1) * 3 + roar * 4, sin(t * 1.4) * 5, s * -2 + sin(t * 0.9) * 2), A(sin(t * 1.1 + 1) * 3 + roar * 4, sin(t * 1.4 + 1) * 5, s * -2 + sin(t * 0.9 + 1) * 2)
+			p.guardR, p.guardL = A(0, 0, 1 + breath * 1.2 + roar * 5 + s * 2), A(0, 0, -1 - breath * 1.2 - roar * 5 + s * 2)
+			p.ground = T(0, -bob * 0.6, 0) * A(0, s * 2, 0)
 			return bob, 0
 		end,
 	}
