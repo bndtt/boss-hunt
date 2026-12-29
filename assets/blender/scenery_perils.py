@@ -20,7 +20,7 @@ PIN, PINL = _t('#0c2c2c', '#2c6458'), _t('#164440', '#408070')
 WOOD, AMB, AMBL = _t('#241c28', '#5c4854'), '#b85c08', '#d0780c'
 
 # ---- snow in the air, on rock, on trees
-SNW = _t('#7088ac', '#ccd8e6', .40)
+SNW = _t('#6480a8', '#bccbe0', .40)
 def flakes(n, x, y, z, r, seed, col='#b4c8dc'):
     q = Q(seed); F = []
     for _ in range(n): c = Vector((q.uniform(*x), q.uniform(*y), q.uniform(*z))); k = r * q.uniform(.7, 1.4); a = q.uniform(0, 6); u_, v_ = Vector((math.cos(a), .3, math.sin(a))) * k, Vector((-.3 * math.cos(a), 1, -.3 * math.sin(a))) * k; F += [facing([c - u_, c - v_, c + u_, c + v_], s * u_.cross(v_)) for s in (1, -1)]
@@ -29,10 +29,12 @@ def icicles(P, seed=1, L=(1.0, 2.6), r=.22): q = Q(seed); return [lathe([(.02, -
 def ridge_ribs(X): # rows of round tiles on the roof of the wall, two triangles each
     P = [(-3.25, 15.8), (-.2, 17.65), (2.6, 20.4)]; return _shape([facing([Vector((x - .35, y0, z0)), Vector((x + .35, y0, z0)), Vector((x + .35, y1, z1)), Vector((x - .35, y1, z1))], (0, 1, -1)) for x in [X[0] + 1.33 + 2.66 * i for i in range(20)] for (z0, y0), (z1, y1) in zip(P, P[1:])], BLKL)
 def drift(at, w, d, h, seed=1): return rock((at[0], at[1] - h * .1, at[2]), (w, h, d), SNOW, seed, 14, None, 30)
-def peak(x, z, w, h, seed, y0=-3.0, line=.46, col=(RK, RKD), n=7, lean=0.0):
+def peak(x, z, w, h, seed, y0=-3.0, line=.46, col=(RK, RKD), n=7, lean=0.0, wide=999):
     """A mountain drawn with a broad brush: steep, split into faces, snow from `line` of its height on."""
     q = Q(seed); R_ = []; V = ((0, 1.0), (.26, .74), (.48, .50), (.70, .27), (.90, .09))
     for v, k in V: R_.append([Vector((x + lean * w * v + math.cos(a) * w * .5 * k * r, y0 + v * h * (1 + (0 if v == 0 else .07 * (r - 1) * 5)), z + math.sin(a) * w * .36 * k * r)) for i in range(n) for a, r in ((i / n * math.tau + seed, q.uniform(.74, 1.2) if i % 2 else q.uniform(.95, 1.28)),)])
+    for r_ in R_:
+        for p in r_: p.x = max(-wide, min(wide, p.x))
     T_ = Vector((x + lean * w, y0 + h, z)); F = [[], [], []]
     for j, (A, B1) in enumerate(zip(R_, R_[1:])):
         for i in range(n):
@@ -162,7 +164,7 @@ for nm, sd in (('cliffR', 3), ('cliffS', 11)):
     # the beam with the bells: it runs on into the next piece and the next, as far as the road goes
     ZB = -6.4; A_(nm, box((0, 14.2, ZB), (53.2, .9, 1.0), LAC), box((0, 15.0, ZB), (53.2, .5, 1.5), BLK), box((0, 15.4, ZB), (53.2, .35, 1.4), SNOW), [box((x, 6.8, ZB), (1.0, 14.2, 1.0), LAC) for x in (-13.3, 13.3)], [box((x, .7, ZB), (2.2, 1.8, 2.2), STN) for x in (-13.3, 13.3)], [box((x, 14.2, ZB), (1.5, 1.3, 1.5), BRZL) for x in (-13.3, 13.3)], [lbell((x, 13.0, ZB), r, h_) for x, r, h_ in [(-13.3 + 26.6 * j + dx, *((1.75, 5.0) if k_ == 0 else (1.4, 4.0) if k_ == 1 else (1.1, 3.1))) for j in (0, 1) for dx, k_ in ((-9.6, 1), (-5.2, 0), (5.2, 0), (9.6, 1))] if abs(x) < 26])
     A_(nm, *([beast((0, 9.8, -1.6), rot(4, 0, 0), 1.75, False, AMB, 1, OLD, 3, False), icicles([(-1.6, 8.0, -6.2), (0, 7.8, -6.8), (1.4, 8.0, -6.3)], 3, (2.2, 5.0), .42)] if R_ else [brazier((0, -.2, -5.8), 1.6, 5)]))
-    A_(nm, peak(-15 if R_ else 9, 15, 36, 34 if R_ else 42, sd, line=.56), peak(13 if R_ else -17, 17, 32, 43 if R_ else 31, sd + 4, line=.62, col=(RKL, RK)), flakes(16, (-26, 26), (18, 58), (-14, 8), .42, sd))
+    A_(nm, peak(-13 if R_ else 10, 17, 32, 34 if R_ else 42, sd, line=.56, wide=26.4), peak(13 if R_ else -15, 18, 29, 43 if R_ else 31, sd + 4, line=.62, col=(RKL, RK), wide=26.4), flakes(16, (-26, 26), (18, 58), (-14, 8), .42, sd))
 nm = seg('ledgeR'); A_(nm, box((0, 2.0, .5), (26.6, 5.2, 1.8), OLD), box((0, 4.8, .3), (26.8, .7, 2.6), BRZ), box((0, 5.35, .4), (26.7, .5, 2.2), SNOW), box((0, .2, -.5), (26.7, 1.0, .9), STND), [flange([(x, .8, -.4), (x, 4.4, -.4)], (0, 0, -1), .6, 3, .22, BRZL) for x in (-8.87, 0, 8.87)], scrolls(lambda x, y: (x, 2.6 + y, -.42), (0, 0, -1), [(-11.1 + 4.43 * i, 0, 1.2, -math.pi / 2, 1 if i % 2 else -1) for i in range(6)], .22, BRZL, .24, 7), drift((-6.4, 5.4, .3), 4.0, 2.4, 1.0, 3), drift((7.0, 5.4, .4), 5.0, 2.3, .8, 7), icicles([(x, 4.5, -1.0) for x in (-10.4, -7.4, -4.2, 2.4, 5.4, 11.6)], 3, (.7, 1.7), .17))
 nm = seg('lampR'); A_(nm, box((0, .6, 0), (3.0, 1.4, 3.0), STND), pillar((0, 1.2, 0), (0, 1, 0), 5.0, .7, 7, LAC, OLD, BRZL)[:3], brazier((0, 5.6, 0), .95, 4), scrolls(lambda x, y: (x, 8.2 + y, -1.92), (0, 0, -1), [(q * .62, 0, .44, -math.pi / 2, q) for q in (1, -1)], .09, BRZL, .1, 7))
 def rail(x, tilt):
