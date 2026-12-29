@@ -65,6 +65,6 @@ bossf = pathlib.Path(__file__).parent / 'creatures_trench_boss.py'
 if bossf.exists(): exec(compile(bossf.read_text(), 'creatures_trench_boss.py', 'exec'))
 SIZES = dict(Dreadhelm=27, Siren=32, Leviathan=66)
 if 'try' in sys.argv:
-    for nm in [n for n in sys.argv[sys.argv.index('try') + 1:] if n in out]: view(nm, out[nm], SIZES[nm], 'fhqs', BG)
+    for nm in [n for n in sys.argv[sys.argv.index('try') + 1:] if n in out]: view(nm, out[nm], SIZES[nm], 'fhqs', BG, wide=.8 if nm == 'Leviathan' else 1.0)
     sys.exit()
 finish(out, SIZES, sys.argv, BG)
