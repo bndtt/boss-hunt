@@ -13,6 +13,8 @@ local STORM = {
 -- a gallop: both front paws almost together, then both hind paws
 local BOUND = { { "legFL", 0 }, { "legFR", 0.7 }, { "legBL", math.pi }, { "legBR", math.pi + 0.7 } }
 local EIGHT = { { "legAR", 0 }, { "legBL", 0 }, { "legCR", 0 }, { "legDL", 0 }, { "legAL", math.pi }, { "legBR", math.pi }, { "legCL", math.pi }, { "legDR", math.pi } }
+-- one leg in front, two behind it
+local TRIPOD = { { "legF", 0 }, { "legBR", math.pi }, { "legBL", math.pi } }
 local SPRAWL = { { "legFR", 0 }, { "legBL", 0 }, { "legFL", math.pi }, { "legBR", math.pi } }
 -- the centipede: each pair a little later than the one before it, left and right in turn
 local WAVE: { { any } } = {}
@@ -1661,6 +1663,137 @@ return function(kit: any): { [string]: Move }
 				p["bats" .. side] = T(q * (1 + sin(t * 0.8 + i) * 1.4), sin(t * 0.6 + i * 2) * 1.8 + seize * 4, 0) * A(sin(t * 0.7 + i) * 5, sin(t * 0.5 + i) * 8, q * sin(t * 0.9 + i) * 5)
 			end
 			return 0.6 + sin(t * 0.5) * 0.4 * calm, 0
+		end,
+		Vyrax = function(t, w, p, g)
+			-- three legs, one bound: the front one lands, the two behind catch up. When it stands, its jaws open like doors, to smell you
+			local calm = 1 - w
+			local bob = legs("Vyrax", TRIPOD, w, g, p)
+			local round = t * 0.07 % 1
+			local gape, listen = hold(round, 0.56, 0.84, 7) * calm, hold(round, 0.1, 0.42, 7) * calm
+			local breath, pitch = sin(t * 1.6), w * sin(g)
+			p.body = T(0, breath * 0.08 - gape * 0.7, 0) * A(pitch * 4 - gape * 3 + breath * 0.5, 0, sin(t * 0.9) * 1.2 * calm)
+			p.rear = A(-pitch * 5 + gape * 4, sin(t * 0.8) * 3 * calm, 0)
+			p.neck = A(-pitch * 4 + breath * 1.2 - gape * 5, sin(t * 0.6) * 9 * calm * (1 - gape), 0)
+			p.head = A(-pitch * 3 + gape * 7 + sin(t * 1.6 - 0.8) * 1.5, sin(t * 0.6 - 0.5) * 13 * calm * (1 - gape), listen * sin(t * 1.2) * 14)
+			local open = gape * 17 - 9 * (1 - gape) + breath * 2 + w * (5 + pitch * 5) + gape * sin(t * 9) * 1.5
+			p.jawR, p.jawL = A(0, -open, 0), A(0, open, 0)
+			p.tailR = A(sin(t * 1.3) * 6 + pitch * 8 - gape * 8, sin(t * 1.0) * 9, sin(t * 1.1) * 5 + gape * 6)
+			p.tailL = A(sin(t * 1.3 + 1.6) * 6 + pitch * 8 - gape * 8, sin(t * 1.0 + 1.1) * 9, -sin(t * 1.1 + 0.8) * 5 - gape * 6)
+			return bob, 0
+		end,
+		Dawnbearer = function(t, w, p, g)
+			-- winds itself up, lets go, lands without a sound. The lights swing after it, and it counts them while it stands
+			local calm = 1 - w
+			local step = g / (2 * math.pi) % 1
+			local flying = step < HOP
+			local air = if flying then sin(step / HOP * math.pi) * w else 0
+			local low = if flying then 0 else sin((step - HOP) / (1 - HOP) * math.pi) * w
+			local push = (if flying then cos(step / HOP * math.pi) else -1 + (step - HOP) * 2 / (1 - HOP)) * w
+			local slide = (1 - HOP) / 2 * (gait.Dawnbearer.stride or 0) * push
+			local breath, late = sin(t * 1.3), sin(t * 1.3 - 0.8)
+			local round = t * 0.065 % 1
+			local count, rise = hold(round, 0.1, 0.46, 6) * calm, hold(round, 0.58, 0.86, 7) * calm
+			local coil = air * 0.8 - low * 0.75 + calm * breath * 0.12 + rise * 0.7
+			p.coilA = T(0, 0, slide) * A(0, sin(t * 0.5) * 6 * calm, 0)
+			p.coilB = T(0, coil, slide) * A(push * 2, -coil * 9, 0)
+			p.coilC = T(0, coil * 2.1, slide) * A(push * 4, -coil * 18, 0)
+			p.body = T(0, coil * 3.2, slide) * A(push * 6 - 2 * w + breath * 0.8, sin(t * 0.55) * 7 * calm, sin(t * 0.8) * 2 * calm)
+			p.head = A(-push * 5 + count * 6 - rise * 6 + late * 1.5, count * sin(t * 1.0) * 17, sin(t * 0.7) * 4 * calm)
+			p.hornR, p.hornL = A(-push * 4 + late, 0, late * 1.5 + rise * 7 - low * 6 + air * 4), A(-push * 4 + late, 0, -late * 1.5 - rise * 7 + low * 6 - air * 4)
+			p.lampAR, p.lampAL = A(push * 12 + sin(t * 1.5) * 6, 0, sin(t * 1.2) * 6), A(push * 12 + sin(t * 1.5 + 1) * 6, 0, sin(t * 1.2 + 1.4) * 6)
+			p.lampBR, p.lampBL = A(push * 15 + sin(t * 1.5 - 0.7) * 7, 0, sin(t * 1.2 - 0.6) * 7), A(push * 15 + sin(t * 1.5 + 0.4) * 7, 0, sin(t * 1.2 + 0.8) * 7)
+			p.child = T(0, late * 0.25 + rise * 1.1 - air * 0.3, 0) * A(sin(t * 1.1) * 5, sin(t * 0.8) * 14, sin(t * 0.9) * 6)
+			p.armR, p.armL = A(rise * 7 + breath * 1.5, 0, late * 1.2), A(rise * 7 + breath * 1.5, 0, -late * 1.2)
+			return air * 7.5, 0
+		end,
+		Gyrath = function(t, w, p, g)
+			-- the rings never stop and never touch. The eye stays on you, whatever turns round it; its lids close like a bite
+			local calm, s = 1 - w, sin(g)
+			local breath, late = sin(t * 1.1), sin(t * 1.1 - 0.8)
+			local round = t * 0.06 % 1
+			local stare, turn = hold(round, 0.56, 0.86, 7) * calm, hold(round, 0.1, 0.44, 5) * calm
+			local float = T(0, breath * 0.9 + w * sin(g * 2) * 0.8, 0)
+			p.body = float * A(-w * 9 + late * 2, sin(t * 0.5) * 12 * calm * (1 - stare), w * s * 9)
+			p.eye = A(sin(t * 0.9) * 5 * (1 - stare), (sin(t * 0.7) * 9 + turn * sin(t * 1.7) * 6) * calm, 0)
+			local blink = math.max(0, sin(t * 0.8)) ^ 40 * 22 - stare * 11 + sin(t * 1.4) * 2 + w * 5
+			p.lidU, p.lidD = A(-blink, 0, 0), A(blink * 0.8, 0, 0)
+			local function spin(name: string, tilt: CFrame, angle: number, swayX: number, swayY: number)
+				p[name] = float * A(swayX, swayY, 0) * tilt * A(0, angle % 360, 0) * tilt:Inverse()
+			end
+			spin("ringA", A(-27, 0, 12), t * 46, sin(t * 0.6) * 9 - w * 6 + stare * 7, sin(t * 0.4) * 12)
+			spin("ringB", A(70, 0, 0) * A(0, 0, 30), -t * 64, late * 8 + w * s * 8, sin(t * 0.7) * 22 + turn * 14)
+			spin("ringC", A(76, 0, 0) * A(0, 0, -38), t * 82, breath * 9, -sin(t * 0.8 + 1) * 26 - turn * 16)
+			return 0, 0
+		end,
+		Mercurial = function(t, w, p, g)
+			-- opens and folds like a screen, and for a moment the whole planet is in it, in eight pieces
+			local calm = 1 - w
+			local beat = calm * sin(t * 1.5) * 0.6 + w * sin(g * 2)
+			local lag = calm * sin(t * 1.5 - 0.7) * 0.6 + w * sin(g * 2 - 0.7)
+			local tail = calm * sin(t * 1.5 - 1.5) * 0.6 + w * sin(g * 2 - 1.5)
+			local round = t * 0.06 % 1
+			local shut, show = hold(round, 0.1, 0.42, 6) * calm, hold(round, 0.56, 0.86, 7) * calm
+			p.body = T(0, -lag * 1.1, 0) * A(-w * 13 + show * 4 + lag * 2, sin(t * 0.5) * 9 * calm, w * sin(g) * 9 + sin(t * 0.7) * 3 * calm)
+			p.head = A(w * 11 - show * 7 - lag * 2 + shut * 6, sin(t * 0.5 - 0.6) * 13 * calm, sin(t * 0.8) * 5 * calm - w * sin(g) * 6)
+			local fold, lift = 7 + shut * 27 - show * 8 + beat * 9, -beat * 12 + show * 7 - shut * 5
+			p.wingR, p.wingL = A(0, -fold, lift), A(0, fold, -lift)
+			local second = 1.7 * (fold - 7) + lag * 5
+			p.foldR, p.foldL = A(0, second, -lag * 6), A(0, -second, lag * 6)
+			local third = 1.5 * (fold - 7) + tail * 7
+			p.tipR, p.tipL = A(0, -third, -tail * 6), A(0, third, tail * 6)
+			p.lowR, p.lowL = A(0, -fold * 0.7, -lag * 8 + show * 5), A(0, fold * 0.7, lag * 8 - show * 5)
+			p.lowBR, p.lowBL = A(0, second * 0.7, -tail * 6), A(0, -second * 0.7, tail * 6)
+			p.armR = A(sin(t * 1.2) * 6 + show * 11 - w * 16, 0, sin(t * 0.9) * 5 + show * 9)
+			p.armL = A(sin(t * 1.2 + 1.3) * 6 + show * 11 - w * 16, 0, -sin(t * 0.9 + 1) * 5 - show * 9)
+			p.tailA = A(-w * 15 + tail * 6, sin(t * 0.9) * 6, sin(t * 0.8) * 6 + w * sin(g - 0.8) * 7)
+			p.tailB = A(-w * 13 + sin(t * 1.5 - 2.2) * 7, sin(t * 0.9 - 0.7) * 8, sin(t * 0.8 - 0.8) * 9 + w * sin(g - 1.6) * 9)
+			return 0, 0
+		end,
+		Paragon = function(t, w, p, g)
+			-- before every duel it bows. It has bowed eleven thousand times
+			local calm, s = 1 - w, w * sweep(g)
+			local bob = legs("Paragon", TWO, w, g, p)
+			local round = t * 0.055 % 1
+			local bow, guard = hold(round, 0.1, 0.4, 6) * calm, hold(round, 0.54, 0.86, 6) * calm
+			local breath, late = sin(t * 1.3), sin(t * 1.3 - 0.8)
+			p.body = T(0, breath * 0.08 - bow * 0.3, 0) * A(-w * 4 - bow * 4, s * 5, w * sin(g) * 1.5)
+			p.chest = A(breath * 1.3 - bow * 11 + guard * 3 - w * 5, -s * 10 + guard * sin(t * 0.8) * 8, 0)
+			p.core = T(0, late * 0.25, 0) * A(0, t * 60 % 360, 0)
+			p.head = A(-bow * 8 + w * 7 + late * 1.5, sin(t * 0.5) * 12 * calm * (1 - bow) * (1 - guard) + s * 5, guard * sin(t * 0.8 - 0.4) * 5)
+			p.armUR = A(-s * 9 + bow * 9 + breath * 2, guard * 9, breath * 2 + guard * 9 - bow * 13)
+			p.armUL = A(s * 9 + bow * 9 + breath * 2, -guard * 9, -breath * 2 - guard * 9 + bow * 13)
+			p.armDR = A(s * 13 - late * 2 + guard * 10, -guard * 8 + bow * 9, late * 2 + guard * 6)
+			p.armDL = A(-s * 13 - late * 2 + guard * 10, guard * 8 - bow * 9, -late * 2 - guard * 6)
+			p.bladeUR, p.bladeUL = A(guard * sin(t * 1.5) * 15 - w * 9 + late * 2, 0, bow * 17 + guard * 7), A(-guard * sin(t * 1.5) * 15 - w * 9 + late * 2, 0, -bow * 17 - guard * 7)
+			p.bladeDR, p.bladeDL = A(guard * 13 + sin(t * 0.9) * 4 + w * 9, guard * sin(t * 1.5 + 1) * 14, bow * 11), A(guard * 13 + sin(t * 0.9 + 1) * 4 + w * 9, guard * sin(t * 1.5 + 1) * 14, -bow * 11)
+			p.tailA = A(sin(t * 0.9) * 3 + w * 6 - bow * 5, sin(t * 0.8) * 9 - s * 9, 0)
+			p.tailB = A(sin(t * 0.9 - 0.8) * 5 + w * 4, sin(t * 0.8 - 0.8) * 13 - w * sin(g - 0.8) * 10, 0)
+			return bob, 0
+		end,
+		Axiom = function(t, w, p, g)
+			-- it doesn't come nearer. It thinks that it is nearer, and then it is
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.042 % 1
+			local think, lean = hold(round, 0.52, 0.86, 6) * calm, hold(round, 0.08, 0.42, 5) * calm
+			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.9)
+			local float = T(0, 1.2 + breath * 1.0 + think * 1.6, 0)
+			p.body = float * A(-w * 5 - lean * 4 + late * 0.6, sin(t * 0.33) * 3 * calm + s * 3, s * 3)
+			p.head = A(late * 1.4 - lean * 5 + think * 5 + w * 4, sin(t * 0.33 - 0.6) * 9 * calm * (1 - think), sin(t * 0.41) * 3 * calm)
+			p.spire = T(0, think * 1.2, 0) * A(late - think * 2, 0, 0)
+			local open = 2 + late * 2 + think * 13 + w * 3
+			p.cheekR, p.cheekL = T(think * 0.8, 0, 0) * A(0, -open, open * 0.35), T(-think * 0.8, 0, 0) * A(0, open, -open * 0.35)
+			p.hornR, p.hornL = A(late * 1.3 - lean * 5, 0, late * 1.6 - think * 5 + lean * 4 - w * 3), A(late * 1.3 - lean * 5, 0, -late * 1.6 + think * 5 - lean * 4 + w * 3)
+			for i, name in { "ideaA", "ideaB", "ideaC" } do
+				local a, b = t * (0.5 + i * 0.09) + i * 2.1, t * 0.6 + i * 1.7
+				local near = think * (3.5 + i)
+				p[name .. "R"] = float * T(cos(a) * 1.6 - near, sin(b) * 2.0 + s, sin(a) * 1.4) * A(sin(a) * 16, 0, cos(b) * 14)
+				p[name .. "L"] = float * T(-cos(a + 0.8) * 1.6 + near, sin(b + 1.3) * 2.0 + s, sin(a + 0.8) * 1.4) * A(sin(a + 0.8) * 16, 0, -cos(b + 1.3) * 14)
+			end
+			p.handR = T(think * 2 + sin(t * 0.7) * 0.8, breath * 1.4 + think * 9 + lean * 2 + s * 2, -lean * 4 - s * 3) * A(lean * 14 - think * 9 + sin(t * 1.0) * 5 - w * 7, sin(t * 0.6) * 7 + think * 11, sin(t * 0.8) * 5 - think * 8)
+			p.handL = T(-think * 2 - sin(t * 0.7 + 1) * 0.8, sin(t * 0.8 + 1.2) * 1.4 + think * 9 + lean * 2 - s * 2, -lean * 4 + s * 3) * A(lean * 14 - think * 9 + sin(t * 1.0 + 1.4) * 5 - w * 7, sin(t * 0.6 + 2) * 7 - think * 11, -sin(t * 0.8 + 1) * 5 + think * 8)
+			p.root = A(sin(t * 0.7 - 1.2) * 3 + w * 9, sin(t * 0.33 - 1.4) * 5, sin(t * 0.6) * 3 - s * 5)
+			p.orbit = T(0, late * 0.7 + think * 1.5, 0) * A(0, t * 7 % 360, 0)
+			return 0, 0
 		end,
 	}
 end

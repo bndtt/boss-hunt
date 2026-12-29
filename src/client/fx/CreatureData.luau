@@ -248,6 +248,12 @@ local info: Rows = {
 	Oathbane = { height = 48, radius = 8, long = 52, span = 18.5, base = 0.74, burst = Color3.fromRGB(70, 240, 150) },
 	Vespera = { height = 39, radius = 12, long = 33, span = 17, base = 0.84, burst = Color3.fromRGB(255, 80, 120) },
 	Evernight = { height = 70, radius = 20, long = 68, span = 44, base = 0.95, burst = Color3.fromRGB(170, 190, 255) },
+	Vyrax = { height = 26.6, radius = 6, long = 32, span = 12.8, base = 0.68, burst = Color3.fromRGB(150, 235, 40) },
+	Dawnbearer = { height = 33.4, radius = 7, long = 15, span = 18.2, base = 0.66, burst = Color3.fromRGB(255, 180, 60) },
+	Gyrath = { height = 31.5, radius = 11, long = 32, span = 17.4, base = 0.72, burst = Color3.fromRGB(255, 70, 190) },
+	Mercurial = { height = 37, radius = 7, long = 14, span = 28.6, base = 0.7, burst = Color3.fromRGB(150, 110, 255) },
+	Paragon = { height = 46.4, radius = 8, long = 30, span = 17, base = 0.64, burst = Color3.fromRGB(60, 215, 255) },
+	Axiom = { height = 66.5, radius = 18, long = 47, span = 46, base = 0.94, burst = Color3.fromRGB(220, 240, 255) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -506,5 +512,11 @@ local gait: Rows = {
 	Oathbane = { leg = 13, swing = 18 },
 	Vespera = { stride = 30 },
 	Evernight = { stride = 42 },
+	Vyrax = { leg = 10.4, swing = 20 },
+	Dawnbearer = { stride = 34 },
+	Gyrath = { stride = 46 },
+	Mercurial = { stride = 40 },
+	Paragon = { leg = 16.4, swing = 17 },
+	Axiom = { stride = 46 },
 }
 return { info = info, gait = gait }
