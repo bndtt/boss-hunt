@@ -16,6 +16,17 @@ Boss Hunt is a Roblox game in an anime-mythology style. You walk up one long mou
 - **How Artemis feels about it now (2026-12-25):** "I feel like the animations and monsters feel really cool, but I think there's not enough to do in the game." **This is the biggest open problem. Judge every idea by whether it fixes this.**
 - **Fast release**, then new regions and events as updates.
 
+**Tested and liked (2026-12-28):** a small Studio demo in which creatures differ *before* the strike. A large one gives twice the strength when absorbed, a golden one twice the gold on the farm, and the soul's rarity stays a surprise. It is not in the normal game yet.
+
+**Approved by Artemis (2026-12-28), not built. Each is tried as a small demo first:**
+- What comes next is visible but locked: a dark shape, so players wonder what it is.
+- Every weapon has a power of its own instead of only more damage.
+- Every region has one simple rule of its own.
+- Legendary and better creatures grow with their owner and never become useless.
+- The soul book also collects variants and gives rewards.
+- Super-rare bosses with few copies in the whole world. Roblox forbids selling items for real money, so they are won and traded only inside the game.
+- Trading, once saving is on.
+
 ## The core loop
 1. **Find a creature.** Herds roam the road. A creature's tag shows whether you can win, need a timed hit, or are too weak.
 2. **Strike once.** Damage = power x weapon x timing. Tap = 1x, good timing 1.15x, perfect timing 1.5x. If the damage reaches the creature's health, you win. If not, nothing is lost.
