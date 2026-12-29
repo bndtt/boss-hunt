@@ -1903,5 +1903,145 @@ return function(kit: any): { [string]: Move }
 			p.tailB = A(sin(t * 0.55 - 0.8) * 5 - roar * 7, 0, sin(t * 0.62 - 0.8) * 6 + w * sin(g - 1) * 7 + roar * 6)
 			return 0, 0
 		end,
+		Vitriol = function(t, w, p, g)
+			-- lies flat and looks bored. Then the fan flies open, and everything behind it is green light
+			local calm, s = 1 - w, w * sin(g)
+			crawl("Vitriol", SPRAWL, w, g, p)
+			local round = t * 0.075 % 1
+			local show, creep = hold(round, 0.54, 0.84, 12) * calm, hold(round, 0.08, 0.42, 6) * calm
+			local breath, late = sin(t * 1.4), sin(t * 1.4 - 0.8)
+			p.body = T(0, breath * 0.07 - creep * 0.9 + show * 0.5, 0) * A(show * 3 - creep * 1.5, s * 7, -s * 2)
+			p.hips = A(-show * 2, -s * 12 + sin(t * 0.7) * 3 * calm, 0)
+			p.neck = A(show * 4 - creep * 4 + breath, sin(t * 0.6) * 10 * calm * (1 - show) - s * 6, 0)
+			p.head = A(-show * 3 + creep * 5 + late * 1.2, sin(t * 0.6 - 0.6) * 14 * calm * (1 - show) - s * 6, creep * sin(t * 1.1) * 9)
+			p.jaw = A(3 - math.max(0, breath) * 2 - show * 13 - show * sin(t * 11) * 1.4 - w * 4, 0, 0)
+			local fold = w * 0.55 + calm * (0.92 + 0.05 * late) * (1 - hold(round, 0.54, 0.84, 12))
+			p.tailA = A(-show * 5 + late * 1.6 + w * 3, sin(t * 0.8) * 7 * calm + s * 9, 0)
+			p.tailB = A(-show * 6 + sin(t * 1.4 - 1.4) * 2.2 + w * 4, sin(t * 0.8 - 0.8) * 9 * calm + w * sin(g - 0.8) * 11, show * sin(t * 2.2) * 5)
+			p.fan = A(0, 0, sin(t * 1.7) * 1.5)
+			local shake = show * sin(t * 9) * 1.2
+			p.fanAR, p.fanAL = A(0, 0, fold * 17 + shake), A(0, 0, -fold * 17 - shake)
+			p.fanBR, p.fanBL = A(0, 0, fold * 36 - shake), A(0, 0, -fold * 36 + shake)
+			p.fanCR, p.fanCL = A(0, 0, fold * 54 + shake), A(0, 0, -fold * 54 - shake)
+			return 0, 0
+		end,
+		Deepthorn = function(t, w, p, g)
+			-- swims through the ground with both arms. When it rests, the rose round its neck opens as wide as it can
+			local calm, s, c = 1 - w, w * sin(g), w * cos(g)
+			local round = t * 0.055 % 1
+			local bloom, doze = hold(round, 0.52, 0.86, 5) * calm, hold(round, 0.06, 0.42, 4) * calm
+			local breath, late = sin(t * 1.0), sin(t * 1.0 - 0.8)
+			p.body = T(0, breath * 0.2 - doze * 0.8 + bloom * 0.7 + w * sin(g * 2) * 0.5, 0) * A(breath * 0.7 - w * 4 + bloom * 2, s * 5, s * 3)
+			p.neck = A(late * 1.3 + bloom * 5 - doze * 5 + w * (3 + sin(g * 2 - 0.6) * 2), sin(t * 0.45) * 8 * calm * (1 - bloom) - s * 6, 0)
+			p.neckB = A(late * 1.4 + bloom * 3 - doze * 4, sin(t * 0.45 - 0.4) * 7 * calm * (1 - bloom) - s * 4, 0)
+			p.head = A(late * 1.2 + bloom * 3 - doze * 3, sin(t * 0.45 - 0.8) * 9 * calm * (1 - bloom) - s * 4, sin(t * 0.6) * 4 * calm * (1 - doze))
+			p.jaw = A(6 - math.max(0, late) * 4 - bloom * 11 + doze * 5, 0, 0)
+			local shut = 9 + late * 3 + doze * 17 + w * 9 - bloom * 14
+			p.petT = A(-shut, 0, 0)
+			p.petAR, p.petAL = A(-shut * 0.7, shut * 0.7, 0), A(-shut * 0.7, -shut * 0.7, 0)
+			p.petBR, p.petBL = A(0, shut, 0), A(0, -shut, 0)
+			p.petCR, p.petCL = A(shut * 0.5, shut * 0.6, 0), A(shut * 0.5, -shut * 0.6, 0)
+			p.armR = A(s * 9 - doze * 3 + breath, s * 17, math.max(0, c) * 15 + bloom * 3)
+			p.armL = A(-s * 9 - doze * 3 + breath, s * 17, -math.max(0, -c) * 15 - bloom * 3)
+			p.foreR, p.foreL = A(math.max(0, c) * 16 + bloom * 4, s * 8, 0), A(math.max(0, -c) * 16 + bloom * 4, s * 8, 0)
+			p.arch = T(0, sin(t * 0.9) * 0.6 * calm + w * sin(g * 2 - 1.4) * 2.2, 0) * A(0, sin(t * 0.5) * 3 * calm, w * sin(g - 1) * 5)
+			p.tail = T(0, sin(t * 0.9 - 1.2) * 0.5 * calm + w * sin(g * 2 - 2.6) * 1.8, 0) * A(late * 3, sin(t * 0.7) * 12 * calm + w * sin(g - 1.6) * 14, sin(t * 0.8) * 6)
+			return 0, 0
+		end,
+		Moonveil = function(t, w, p, g)
+			-- rocks like a cradle and makes no sound. Now and then it bites its own tail, and for a moment the moon is full
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.05 % 1
+			local full = hold(round, 0.5, 0.86, 4) * calm
+			local function drift(late: number): number
+				return calm * sin(t * 0.9 - late) + w * sin(g - late)
+			end
+			p.body = T(0, drift(0) * 1.3 + 0.6, 0) * A(-w * 7 + drift(0.6) * 2, sin(t * 0.4) * 10 * calm * (1 - full) + w * 13 + s * 5, drift(0.4) * 6 - w * 5)
+			p.neckA = A(drift(0.8) * 3, drift(1.0) * 5, drift(0.9) * 4 - full * 9)
+			p.neckB = A(drift(1.4) * 3 - full * 3, drift(1.6) * 6, drift(1.5) * 4 - full * 11)
+			p.head = A(drift(2.0) * 4 - full * 2, sin(t * 0.4 - 0.8) * 13 * calm * (1 - full) - w * 9, sin(t * 0.55) * 11 * calm * (1 - full) + full * 15 + s * 5)
+			p.tailA = A(-drift(0.8) * 3, -drift(1.0) * 6, -drift(0.9) * 5 + full * 8)
+			p.tailB = A(-drift(1.5) * 4, -drift(1.7) * 9, -drift(1.6) * 7 + full * 10)
+			p.tailC = A(-drift(2.2) * 6, -drift(2.4) * 13, -drift(2.3) * 10 + full * 12)
+			return 0, 0
+		end,
+		Fourwind = function(t, w, p, g)
+			-- two pairs of wings, one up while the other is down. It hangs in the wind like a kite, folds up, falls, and catches itself
+			local calm = 1 - w
+			local function beat(late: number): number
+				return calm * sin(t * 2.6 - late) + w * sin(g * 2 - late)
+			end
+			local round = t * 0.07 % 1
+			local fall, catch = hold(round, 0.5, 0.64, 10) * calm, hold(round, 0.66, 0.82, 9) * calm
+			local look = sin(t * 0.7)
+			p.body = T(0, 4 - beat(0.9) * 1.2 - fall * 3.4 + catch * 1.6, -fall * 1.5) * A(-w * 15 - fall * 13 + catch * 9 + beat(1.2) * 1.5, look * 5 * calm, w * sin(g) * 9 + sin(t * 0.9) * 3 * calm)
+			p.neck = A(-w * 7 - fall * 9 + catch * 5 - beat(1.4) * 1.6, look * 8 * calm * (1 - fall), 0)
+			p.neckB = A(-w * 5 - fall * 4 + catch * 6 - beat(2.0) * 1.8, sin(t * 0.7 - 0.4) * 9 * calm * (1 - fall) - w * sin(g) * 4, 0)
+			p.head = A(w * 20 + fall * 19 - catch * 12 + sin(t * 1.1) * 2, sin(t * 0.7 - 0.8) * 12 * calm * (1 - fall), sin(t * 0.8) * 7 * calm - w * sin(g) * 6)
+			p.jaw = A(9 - catch * 13 - math.max(0, sin(t * 0.9)) * 5, 0, 0)
+			local up, lag = beat(0) * 13 - 3, beat(0.9) * 12
+			local tuck = fall * 13
+			p.upR, p.upL = A(0, beat(1.5) * 7 - tuck, up + tuck * 0.6 + catch * 6), A(0, -beat(1.5) * 7 + tuck, -up - tuck * 0.6 - catch * 6)
+			p.upBR, p.upBL = A(0, lag * 0.6 - tuck, lag + tuck), A(0, -lag * 0.6 + tuck, -lag - tuck)
+			local low, slow = beat(math.pi) * 11 + 2, beat(math.pi + 0.9) * 11
+			p.lowR, p.lowL = A(0, beat(math.pi + 1.5) * 6 - tuck * 0.8, low - tuck * 0.6 - catch * 5), A(0, -beat(math.pi + 1.5) * 6 + tuck * 0.8, -low + tuck * 0.6 + catch * 5)
+			p.lowBR, p.lowBL = A(0, slow * 0.5, slow - tuck), A(0, -slow * 0.5, -slow + tuck)
+			local grab = catch * 17 - fall * 9 - w * 13
+			p.clawR, p.clawL = A(grab + sin(t * 1.3) * 4, 0, 3 + catch * 6), A(grab + sin(t * 1.3 + 1.2) * 4, 0, -3 - catch * 6)
+			p.tailA = A(beat(1.8) * 5 + w * 8 + fall * 9, sin(t * 0.9) * 7 * calm + w * sin(g - 0.6) * 9, 0)
+			p.tailB = A(beat(2.6) * 7 + catch * 10, sin(t * 0.9 - 0.9) * 10 * calm + w * sin(g - 1.4) * 12, w * sin(g) * 8)
+			return 0, 0
+		end,
+		Anvilhorn = function(t, w, p, g)
+			-- lowers its head, lifts the hammer, and strikes itself on the brow. It isn't finished yet, and it never will be
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Anvilhorn", PAIRS, w, g, p)
+			local round = t * 0.07 % 1
+			local ready = hold(round, 0.44, 0.66, 9)
+			local blow = hold(round, 0.622, 0.70, 38)
+			local spray = hold(round, 0.636, 0.668, 70) * calm
+			local ring = math.clamp((round - 0.64) * 12, 0, 1) * math.clamp((0.8 - round) * 7, 0, 1) * calm
+			local cock = (ready * (1 - blow)) * calm
+			local hit = blow * calm
+			local breath, late = sin(t * 1.2), sin(t * 1.2 - 0.8)
+			p.body = T(0, breath * 0.08 - hit * 0.5, 0) * A(breath * 0.4 - cock * 1.5 - hit * 1.2 + w * sin(g * 2) * 1.6, s * 2, s * 2.4)
+			p.neck = A(cock * 3 - hit * 1 - w * 5 + late, sin(t * 0.5) * 7 * calm * (1 - ready), 0)
+			p.neckB = A(cock * 1 - hit * 1 - w * 3 + late * 1.2, sin(t * 0.5 - 0.4) * 8 * calm * (1 - ready) - s * 3, 0)
+			p.head = A(cock * 1 - hit * 2 + late * 1.4 + w * (4 + sin(g * 2 - 0.6) * 3), sin(t * 0.5 - 0.8) * 8 * calm * (1 - ready) - s * 3, ring * sin(t * 23) * 1.2 + sin(t * 0.7) * 3 * calm * (1 - ready))
+			p.jaw = A(5 - math.max(0, breath) * 5 - w * 5 + cock * 6 - ring * 11, 0, 0)
+			p.spark = T(0, spray * 2.6, -spray * 1.1)
+			local rattle = ring * sin(t * 27) * 1.8
+			p.wingR = A(breath * 1.5, -cock * 6 + s * 3, late * 2 - cock * 5 + ring * 5 - w * 5)
+			p.wingL = A(breath * 1.5, cock * 6 + s * 3, -late * 2 + cock * 5 - ring * 5 + w * 5)
+			p.bladesR = A(0, late * 3 - cock * 9 + ring * 6, late * 3 - cock * 12 + ring * 8 + rattle + s * 4)
+			p.bladesL = A(0, -late * 3 + cock * 9 - ring * 6, -late * 3 + cock * 12 - ring * 8 - rattle + s * 4)
+			p.tailA = A(cock * 4 - hit * 2 + sin(t * 0.9) * 1.5 + w * sin(g * 2 - 0.8) * 2, sin(t * 0.6) * 5 * calm * (1 - ready) - s * 5, 0)
+			p.tailB = A(cock * 12 - hit * 3 + sin(t * 0.9 - 0.7) * 2 + w * (5 + sin(g * 2 - 1.4) * 3), sin(t * 0.6 - 0.7) * 7 * calm * (1 - ready) - w * sin(g - 0.7) * 7, 0)
+			p.hammer = A(-cock * 7 + hit * 2, 0, w * sin(g - 1.2) * 6 + sin(t * 0.8) * 3 * calm * (1 - ready))
+			return bob, 0
+		end,
+		Aurumbra = function(t, w, p, g)
+			-- counts her eggs. Then she remembers that you are there, lifts her head, and the light behind her wings goes out
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Aurumbra", PAIRS, w, g, p)
+			local round = t * 0.042 % 1
+			local count, rear = hold(round, 0.06, 0.4, 5) * calm, hold(round, 0.52, 0.84, 6) * calm
+			local breath, late = sin(t * 0.8), sin(t * 0.8 - 0.8)
+			p.body = T(0, breath * 0.2 + rear * 0.6, 0) * A(rear * 1.5 + breath * 0.4 + w * sin(g * 2) * 0.9, s * 1.5, s * 1.4)
+			p.chest = A(breath * 0.9 + rear * 2.5 - count * 1.5, -s * 1.5, 0)
+			p.neckA = A(late * 1.2 + rear * 5 - count * 4 - w * 2, sin(t * 0.32) * 4 * calm * (1 - rear) + count * sin(t * 0.9) * 3 - s * 2, 0)
+			p.neckB = A(late * 1.4 + rear * 4 - count * 3 + w * sin(g * 2 - 0.6) * 1.5, sin(t * 0.32 - 0.4) * 5 * calm * (1 - rear) + count * sin(t * 0.9 - 0.4) * 5 - s * 2, 0)
+			p.head = A(late * 1.2 - rear * 5 - count * 5 + w * 2, sin(t * 0.32 - 0.8) * 6 * calm * (1 - rear) + count * sin(t * 0.9 - 0.8) * 7 - s * 2, count * sin(t * 0.9 - 1.2) * 4 + sin(t * 0.45) * 2 * calm)
+			p.jaw = A(6 - math.max(0, late) * 4 - rear * 9 - rear * sin(t * 8) * 0.8 + count * 4 - w * 3, 0, 0)
+			local spread, air = rear * 8 + late * 1.8 - count * 3, sin(t * 0.8 - 1.5) * 2 + w * sin(g * 2 - 0.9) * 2.5
+			p.wingR, p.wingL = A(late * 1.2, rear * 7 - 2 + air, spread * 0.6 + w * 2), A(late * 1.2, -rear * 7 + 2 - air, -spread * 0.6 - w * 2)
+			p.fanR, p.fanL = A(0, air * 1.4 + rear * 4, spread * 0.7 + air), A(0, -air * 1.4 - rear * 4, -spread * 0.7 - air)
+			p.tailA = A(0, sin(t * 0.5) * 3 * calm - s * 3, 0)
+			p.tailB = A(0, sin(t * 0.5 - 0.8) * 5 * calm - w * sin(g - 0.8) * 5, 0)
+			p.tailC = A(sin(t * 0.7) * 2 + rear * 6, sin(t * 0.5 - 1.6) * 7 * calm - w * sin(g - 1.6) * 7, sin(t * 0.6) * 3)
+			-- the eggs stay where they are; they sink into the ground when she leaves
+			p.nest = T(0, -w * 11, 0)
+			return bob, 0
+		end,
 	}
 end

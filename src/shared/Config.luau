@@ -297,6 +297,12 @@ local Config = {
 		{ id = "Drowngrasp", name = "Drowngrasp", hp = 4.2e96, absorb = 4.2e79, gold = 8e35 },
 		{ id = "Emberglass", name = "Emberglass", hp = 9.6e96, absorb = 1.75e80, gold = 1.04e36 },
 		{ id = "Worldbearer", name = "Worldbearer", hp = 2.6e97, absorb = 4.2e80, gold = 1.56e36 },
+		{ id = "Vitriol", name = "Vitriol", hp = 3.6e97, absorb = 4.4e80, gold = 2e36 },
+		{ id = "Deepthorn", name = "Deepthorn", hp = 9.8e97, absorb = 7.3e80, gold = 2.6e36 },
+		{ id = "Moonveil", name = "Moonveil", hp = 2.2e98, absorb = 1.16e81, gold = 3.4e36 },
+		{ id = "Fourwind", name = "Fourwind", hp = 4e98, absorb = 1.86e81, gold = 4.5e36 },
+		{ id = "Anvilhorn", name = "Anvilhorn", hp = 9.2e98, absorb = 7.8e81, gold = 5.8e36 },
+		{ id = "Aurumbra", name = "Aurumbra", hp = 2.5e99, absorb = 1.88e82, gold = 8.7e36 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -595,6 +601,12 @@ local Config = {
 			power = 1.46e79,
 			species = { "Smokehowl", "HollowKing", "Razorveil", "Drowngrasp", "Emberglass" },
 			boss = "Worldbearer",
+		},
+		{
+			id = "Wyrm",
+			power = 6.3e80,
+			species = { "Vitriol", "Deepthorn", "Moonveil", "Fourwind", "Anvilhorn" },
+			boss = "Aurumbra",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

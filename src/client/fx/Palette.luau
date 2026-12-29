@@ -309,5 +309,11 @@ Palette.soul = {
 	Drowngrasp = { asset = "SoulPlumeglass", scale = 0.8, sway = true },
 	Emberglass = { asset = "SoulPlumeglass", scale = 0.8, sway = true },
 	Worldbearer = { asset = "SoulFirstShore", scale = 0.72, sway = true },
+	Vitriol = { asset = "SoulLastClutch", scale = 0.8, sway = true },
+	Deepthorn = { asset = "SoulLastClutch", scale = 0.8, sway = true },
+	Moonveil = { asset = "SoulLastClutch", scale = 0.8, sway = true },
+	Fourwind = { asset = "SoulLastClutch", scale = 0.8, sway = true },
+	Anvilhorn = { asset = "SoulLastClutch", scale = 0.8, sway = true },
+	Aurumbra = { asset = "SoulMotherflame", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

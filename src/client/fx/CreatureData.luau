@@ -260,6 +260,12 @@ local info: Rows = {
 	Drowngrasp = { height = 47, radius = 8, long = 40, span = 10.4, base = 0.68, burst = Color3.fromRGB(70, 200, 240) },
 	Emberglass = { height = 56.4, radius = 9, long = 25, span = 23, base = 0.64, burst = Color3.fromRGB(255, 110, 30) },
 	Worldbearer = { height = 71.4, radius = 20, long = 100, span = 46, base = 0.9, burst = Color3.fromRGB(60, 220, 150) },
+	Vitriol = { height = 28.4, radius = 7, long = 35, span = 13.5, base = 0.7, burst = Color3.fromRGB(70, 230, 180) },
+	Deepthorn = { height = 32.2, radius = 12, long = 52, span = 17.4, base = 0.66, burst = Color3.fromRGB(250, 110, 150) },
+	Moonveil = { height = 44, radius = 9, long = 33, span = 19.6, base = 0.58, burst = Color3.fromRGB(160, 170, 255) },
+	Fourwind = { height = 43.1, radius = 8, long = 50, span = 30.6, base = 0.66, burst = Color3.fromRGB(110, 150, 230) },
+	Anvilhorn = { height = 36.1, radius = 11, long = 44, span = 22.8, base = 0.82, burst = Color3.fromRGB(255, 130, 40) },
+	Aurumbra = { height = 72.7, radius = 20, long = 88, span = 55.8, base = 0.94, burst = Color3.fromRGB(255, 180, 70) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -530,5 +536,11 @@ local gait: Rows = {
 	Drowngrasp = { leg = 11.4, swing = 20 },
 	Emberglass = { leg = 16.2, swing = 18 },
 	Worldbearer = { leg = 13.4, swing = 11 },
+	Vitriol = { leg = 7, swing = 19 },
+	Deepthorn = { stride = 26 },
+	Moonveil = { stride = 42 },
+	Fourwind = { stride = 48 },
+	Anvilhorn = { leg = 12.6, swing = 15 },
+	Aurumbra = { leg = 26, swing = 12 },
 }
 return { info = info, gait = gait }
