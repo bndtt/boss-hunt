@@ -11,7 +11,7 @@ end
 
 -- Where each of the meshes in an unpacked file starts.
 function MeshPack.starts(from: buffer, count: number): { number }
-	local starts: { number }, at = table.create(count), 0
+	local starts, at = table.create(count, 0), 0
 	for i = 1, count do
 		starts[i] = at
 		at += 6 + buffer.readu16(from, at) * 6 + buffer.readu16(from, at + 2) * 9 + buffer.readu16(from, at + 4) * 3
