@@ -117,5 +117,5 @@ def pane(P, look, light=VIO, h=0.0, tilt=0.0, rim=.32, th=.3, seed=1, back=None,
             if len(rest) > 2: up, rest = cut(rest, o + m * d * H, m); len(up) > 2 and F[i].append(f(up, e))
         if len(rest) > 2: F[4].append(f(rest, e))
     for i in range(len(P)): j = (i + 1) % len(P); R_ += [facing([P[i] + n * th * .3, P[j] + n * th * .3, I[j] + n * (th / 2 + .06), I[i] + n * (th / 2 + .06)], n), facing([P[i] - n * th * .3, P[j] - n * th * .3, I[j] - n * (th / 2 + .06), I[i] - n * (th / 2 + .06)], -n), facing([P[i] + n * th * .3, P[j] + n * th * .3, P[j] - n * th * .3, P[i] - n * th * .3], (P[i] + P[j]) / 2 - c)]
-    dim = lambda t: (lambda p, n, t=t: tuple(x * .5 for x in t(p, n))); hind = [(_shape([facing([v - n * (th + .1) for v in p_], -n) for p_ in x], dim(t)), 'c') for x, t in zip(F, MIRT) if x] if facets and not back else [(_shape([facing([v - n * th / 2 for v in I], -n)], back or INDD), 'm')]
+    dim = lambda t: (lambda p, n, t=t: tuple(x * q_ for x, q_ in zip(t(p, n), (.30, .36, .72)))); hind = [(_shape([facing([v - n * (th + .1) for v in p_], -n) for p_ in x], dim(t)), 'c') for x, t in zip(F, MIRT) if x] if facets and not back else [(_shape([facing([v - n * th / 2 for v in I], -n)], back or INDD), 'm')]
     return [(_shape(x, t), 'c') for x, t in zip(F, MIRT) if x] + hind + [(_shape(R_, light or CHR), 'g' if light else 'm')]
