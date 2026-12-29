@@ -291,6 +291,12 @@ local Config = {
 		{ id = "Mercurial", name = "Mercurial", hp = 4.3e94, absorb = 9.3e77, gold = 1.43e35 },
 		{ id = "Paragon", name = "Paragon", hp = 9.9e94, absorb = 3.9e78, gold = 1.86e35 },
 		{ id = "Axiom", name = "Axiom", hp = 2.7e95, absorb = 9.4e78, gold = 2.8e35 },
+		{ id = "Smokehowl", name = "Smokehowl", hp = 3.8e95, absorb = 9.9e78, gold = 3.6e35 },
+		{ id = "HollowKing", name = "Hollow King", hp = 1.02e96, absorb = 1.63e79, gold = 4.7e35 },
+		{ id = "Razorveil", name = "Razorveil", hp = 2.2e96, absorb = 2.6e79, gold = 6.2e35 },
+		{ id = "Drowngrasp", name = "Drowngrasp", hp = 4.2e96, absorb = 4.2e79, gold = 8e35 },
+		{ id = "Emberglass", name = "Emberglass", hp = 9.6e96, absorb = 1.75e80, gold = 1.04e36 },
+		{ id = "Worldbearer", name = "Worldbearer", hp = 2.6e97, absorb = 4.2e80, gold = 1.56e36 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -583,6 +589,12 @@ local Config = {
 			power = 3.4e77,
 			species = { "Vyrax", "Dawnbearer", "Gyrath", "Mercurial", "Paragon" },
 			boss = "Axiom",
+		},
+		{
+			id = "Obsidian",
+			power = 1.46e79,
+			species = { "Smokehowl", "HollowKing", "Razorveil", "Drowngrasp", "Emberglass" },
+			boss = "Worldbearer",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

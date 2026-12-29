@@ -303,5 +303,11 @@ Palette.soul = {
 	Mercurial = { asset = "SoulSkyseed", scale = 0.8, sway = true },
 	Paragon = { asset = "SoulSkyseed", scale = 0.8, sway = true },
 	Axiom = { asset = "SoulFirstThought", scale = 0.72, sway = true },
+	Smokehowl = { asset = "SoulPlumeglass", scale = 0.8, sway = true },
+	HollowKing = { asset = "SoulPlumeglass", scale = 0.8, sway = true },
+	Razorveil = { asset = "SoulPlumeglass", scale = 0.8, sway = true },
+	Drowngrasp = { asset = "SoulPlumeglass", scale = 0.8, sway = true },
+	Emberglass = { asset = "SoulPlumeglass", scale = 0.8, sway = true },
+	Worldbearer = { asset = "SoulFirstShore", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
