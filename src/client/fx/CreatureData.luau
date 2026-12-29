@@ -214,10 +214,10 @@ local info: Rows = {
 	Fenrir = { height = 66, radius = 20, long = 95, span = 43, base = 0.94, burst = Color3.fromRGB(255, 160, 50) },
 	Briarclaw = { height = 14, radius = 4, long = 23, span = 5.4, base = 0.95, burst = Color3.fromRGB(255, 130, 40) },
 	Veilwing = { height = 14.5, radius = 5, long = 28, span = 16, base = 0.86, burst = Color3.fromRGB(90, 160, 255) },
-	IvoryFang = { height = 15.7, radius = 4.6, long = 27, burst = Color3.fromRGB(200, 90, 255) },
+	IvoryFang = { height = 13.4, radius = 4.6, long = 27, burst = Color3.fromRGB(200, 90, 255) },
 	Siegetail = { height = 22, radius = 8, long = 30, span = 12, base = 0.95, burst = Color3.fromRGB(255, 60, 40) },
 	Grovestrider = { height = 30, radius = 9, long = 25, span = 12.7, base = 0.96, burst = Color3.fromRGB(255, 200, 60) },
-	Heartwood = { height = 65, radius = 16, long = 34, span = 31, burst = Color3.fromRGB(60, 240, 210) },
+	Heartwood = { height = 66, radius = 16, long = 38, span = 33, burst = Color3.fromRGB(60, 240, 210) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -445,6 +445,6 @@ local gait: Rows = {
 	IvoryFang = { leg = 8, swing = 20 },
 	Siegetail = { leg = 8.4, swing = 17 },
 	Grovestrider = { leg = 16.8, swing = 12 },
-	Heartwood = { leg = 18.9, swing = 14 },
+	Heartwood = { leg = 18.2, swing = 14 },
 }
 return { info = info, gait = gait }

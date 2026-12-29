@@ -940,7 +940,7 @@ return function(kit: any): { [string]: Move }
 			local crouch, snarl = hold(round, 0.1, 0.46, 6) * calm, hold(round, 0.58, 0.84, 8) * calm
 			local breath = sin(t * 1.3)
 			local down = crouch * 0.75 - breath * 0.06
-			p.body = T(0, -down - w * 0.25, 0) * A(-crouch * 3 + breath * 0.5 + snarl * 2, 0, s * 1.8)
+			p.body = T(0, -down - 0.3 - w * 0.25, 0) * A(-2 - crouch * 4 + breath * 0.5 + snarl * 2, 0, s * 1.8)
 			p.head = T(0, -crouch * 0.5 - bob * 0.6, 0) * A(crouch * 4 + snarl * 6 - breath * 0.7 + w * 3, sin(t * 0.42) * 14 * calm * (1 - crouch) * (1 - snarl) + snarl * sin(t * 13) * 0.6, crouch * sin(t * 0.9) * 4 - s * 1.8)
 			p.jaw = A(-1 - snarl * 15 - math.max(0, breath) * 2 - w * 3, 0, 0)
 			-- the shoulder over the leg that carries the weight stands higher
@@ -998,7 +998,7 @@ return function(kit: any): { [string]: Move }
 			local pulse = math.max(0, sin(t * 1.6)) ^ 3 + math.max(0, sin(t * 1.6 - 0.75)) ^ 3 * 0.6
 			p.heart = T(0, breath * 0.1, -0.7 * pulse - roar * 0.9) * A(0, 0, t * 14 % 360)
 			p.head = A(after * 1.3 - think * 9 + roar * 7 + w * (2 + sin(g * 2 - 0.8) * 1.2), think * 15 + sin(t * 0.36) * 9 * calm * (1 - think) * (1 - roar) + s * 6, -think * 5 + roar * sin(t * 2.3) * 2)
-			p.jaw = A(-1 - roar * (13 + sin(t * 8) * 1.5) - math.max(0, breath) * 2, 0, 0)
+			p.jaw = A(-4 - roar * (12 + sin(t * 8) * 1.5) - math.max(0, breath) * 3, 0, 0)
 			p.crown = A(after * 0.9 + roar * 3 + w * sin(g * 2 - 1.2) * 1.2, 0, sin(t * 0.5) * 1.1 * calm - s * 1.5)
 			p.crownR, p.crownL = A(sin(t * 0.7) * 1.5, 0, after * 1.7 + roar * 6), A(sin(t * 0.7 + 0.8) * 1.5, 0, -after * 1.7 - roar * 6)
 			p.armR = A(roar * 13 + breath * 1.2 - s * 17, 0, roar * 19 + 1 + after * 0.9)
