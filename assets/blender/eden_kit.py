@@ -133,9 +133,8 @@ def blade(pts, w, th=.16, face=(1, 0, 0), col=IVOL, edge=BRAL, glow=None, n=12, 
     for i, (a, b) in enumerate(zip(G, G[1:])):
         for j in range(4): q = outward([[a[j], a[(j + 1) % 4], b[(j + 1) % 4], b[j]]], (a[0] + a[2] + b[0] + b[2]) / 4)[0]; q = [x for k, x in enumerate(q) if (x - q[k - 1]).length > 1e-4]; len(q) > 2 and F[tones[j]].append(q)
         if glow and .06 < (i + .5) / n < .8:
-            for sg in (1, -1): W = lambda g, e: (g[1] if sg > 0 else g[3]) - g[5] * g[6] * (.22 if e else .04) + g[4] * sg * .04; F[2].append(outward([[W(a, 0), W(a, 1), W(b, 1), W(b, 0)]], (a[0] + b[0]) / 2 - g_(sg, a[4]) * 5)[0])
+            for sg in (1, -1): W = lambda g, e: (g[1] if sg > 0 else g[3]) - g[5] * g[6] * (.22 if e else .04) + g[4] * sg * .04; F[2].append(outward([[W(a, 0), W(a, 1), W(b, 1), W(b, 0)]], (a[0] + b[0]) / 2 - a[4] * sg * 5)[0])
     F[0].append(outward([list(G[0][:4])], P[1])[0]); return [(_shape(F[0], col), 'm'), (_shape(F[1], edge), 'c')] + ([(_shape(F[2], glow), 'g')] if glow else [])
-def g_(s, v): return v * s
 def joint(at, axis, r, w, col=DARK, hub=BRA, seg=12):
     """A drum with a brass ring round it, the axle along `axis`. [(shape, material)...]"""
     m = turn_to(axis); h = w / 2; return [(lathe([(.02, -h), (r * .7, -h), (r, -h + r * .24), (r, h - r * .24), (r * .7, h), (.02, h)], col, seg, tuple(at), m, 30), 'm'), (lathe([(r * .62, -h - r * .1), (r * .62, h + r * .1), (r * .34, h + r * .14), (.02, h - r * .04), (.02, -h + r * .04), (r * .34, -h - r * .14)], hub, seg, tuple(at), m, 30), 'c')]
