@@ -267,5 +267,11 @@ Palette.soul = {
 	Siegetail = { asset = "SoulIronseed", scale = 0.8, sway = true },
 	Grovestrider = { asset = "SoulIronseed", scale = 0.8, sway = true },
 	Heartwood = { asset = "SoulHeartwood", scale = 0.72, sway = true },
+	GaleReaper = { asset = "SoulKabuto", scale = 0.8, sway = true },
+	Hellwheel = { asset = "SoulKabuto", scale = 0.8, sway = true },
+	StormTengu = { asset = "SoulKabuto", scale = 0.8, sway = true },
+	ThunderNue = { asset = "SoulKabuto", scale = 0.8, sway = true },
+	SilkWidow = { asset = "SoulKabuto", scale = 0.8, sway = true },
+	BoneShogun = { asset = "SoulBonefist", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette

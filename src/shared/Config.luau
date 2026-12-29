@@ -255,6 +255,12 @@ local Config = {
 		{ id = "Siegetail", name = "Siegetail", hp = 5.4e82, absorb = 1.2e68, gold = 4.8e30 },
 		{ id = "Grovestrider", name = "Grovestrider", hp = 1.24e83, absorb = 5e68, gold = 6.2e30 },
 		{ id = "Heartwood", name = "Heartwood", hp = 3.3e83, absorb = 1.21e69, gold = 9.3e30 },
+		{ id = "GaleReaper", name = "Gale Reaper", hp = 4.6e83, absorb = 1.27e69, gold = 1.21e31 },
+		{ id = "Hellwheel", name = "Hellwheel", hp = 1.25e84, absorb = 2.1e69, gold = 1.57e31 },
+		{ id = "StormTengu", name = "Storm Tengu", hp = 2.7e84, absorb = 3.4e69, gold = 2e31 },
+		{ id = "ThunderNue", name = "Thunder Nue", hp = 5.1e84, absorb = 5.4e69, gold = 2.7e31 },
+		{ id = "SilkWidow", name = "Silk Widow", hp = 1.17e85, absorb = 2.3e70, gold = 3.5e31 },
+		{ id = "BoneShogun", name = "Bone Shogun", hp = 3.2e85, absorb = 5.4e70, gold = 5.2e31 },
 	},
 
 	-- only open regions, in road order: each opens when the boss before it is beaten. species is weakest first: the
@@ -511,6 +517,12 @@ local Config = {
 			power = 5.4e67,
 			species = { "Briarclaw", "Veilwing", "IvoryFang", "Siegetail", "Grovestrider" },
 			boss = "Heartwood",
+		},
+		{
+			id = "Crimson",
+			power = 2.3e69,
+			species = { "GaleReaper", "Hellwheel", "StormTengu", "ThunderNue", "SilkWidow" },
+			boss = "BoneShogun",
 		},
 	} :: { { id: string, species: { string }, boss: string, reward: string?, power: number? } },
 

@@ -5,17 +5,17 @@ local rgb = Color3.fromRGB
 return {
 	asset = "CrimsonScenery",
 	steps = {
-		{ tall = { "banT", "odaT", "banT" }, low = { "swordL", "sword2L", "helmL", "swordL", "arrowL", "sword2L", "tateL" }, big = { "moundB", "bowB" } },
-		{ tall = { "mapleT", "toroT", "mapleT" }, low = { "toroL", "leafL", "rockL", "sword2L", "stumpL" }, big = { "oldB", "wallB" } },
-		{ tall = { "postT", "arrowT", "postT" }, low = { "plankL", "coilL", "bambL", "slateL", "swordL", "leafL" }, big = { "ropeB", "fallB" } },
-		{ tall = { "rackT", "drumT", "rackT" }, low = { "armorL", "fanL", "drumL", "fireL", "helmL", "tateL" }, big = { "campB", "cartB" } },
-		{ tall = { "webT", "fireT", "webT" }, low = { "wispL", "ghostL", "cocoL", "boneL", "sword2L", "wispL" }, big = { "handB", "silkB" } },
+		{ tall = { "bladeT", "odaT", "banT" }, low = { "swordL", "sword2L", "swordL", "helmL", "sword2L", "swordL", "tateL", "arrowL" }, big = { "moundB", "bowB" } },
+		{ tall = { "mapleT", "bladeT", "toroT" }, low = { "toroL", "swordL", "leafL", "sword2L", "rockL", "stumpL" }, big = { "oldB", "wallB" } },
+		{ tall = { "postT", "bladeT", "arrowT" }, low = { "swordL", "plankL", "bambL", "sword2L", "slateL", "coilL" }, big = { "ropeB", "fallB" } },
+		{ tall = { "rackT", "bladeT", "drumT" }, low = { "armorL", "sword2L", "fanL", "swordL", "drumL", "fireL" }, big = { "campB", "cartB" } },
+		{ tall = { "webT", "bladeT", "fireT" }, low = { "wispL", "swordL", "ghostL", "sword2L", "cocoL", "boneL" }, big = { "handB", "silkB" } },
 	},
 	cliffs = { "cliffR", "cliffS" },
 	ledge = "ledgeR",
 	lamp = "lampR",
 	far = { "farpeak", "farsword", "farpeak", "farban" },
-	small = 20,
+	small = 26,
 	flat = {
 		"swordL", "sword2L", "helmL", "arrowL", "tateL", "toroL", "leafL", "rockL", "stumpL", "plankL", "coilL", "bambL", "slateL", "fanL", "drumL", "armorL", "fireL",
 		"wispL", "ghostL", "cocoL", "boneL", "farpeak", "farsword", "farban", "mountain", "cliffR", "cliffS",
