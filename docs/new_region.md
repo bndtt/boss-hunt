@@ -25,6 +25,17 @@ How regions 6 to 39 were made on 2026-12-25 and 26, one after the other, and reg
 | **super epic, built** (49) | **Wyrmspine** (`Wyrm`) | the golden hour: blue high up, amber and coral low, over warm bone and cream clouds | a mountain range that is the backbone of the first dragon. Six dragons, no two built alike (storm, crystal, thorn, iron, moon); look at regions 3, 4 and 22 for the ones we have; boss: the mother of them all |
 | cool, **built** (48) | **Obsidian Temple** (`Obsidian`) | an emerald night, nearly black to one side, full of warm fire bowls | step pyramids of black glass, jade water, feathers and gold: jaguar warrior, obsidian butterfly, a mask on roots; boss: the caiman that carries the earth. No sun with rays, nothing that looks like an altar |
 
+**Next themes** (planned 2026-12-29, not discussed with Artemis; ideas from Artemis go first):
+
+| | Theme | Light | Direction, not a prescription |
+|---|---|---|---|
+| cool | **Four Perils** (`Perils`) | first snow over bronze and red lacquer, silver-white sky, ink-blue mountains | the monsters of the oldest Chinese legends, locked into a bronze palace: green patina, vessels as large as houses, chains with bells. Hundun without a face, winged tiger Qiongqi, a snake that swallows elephants; boss: Taotie, the mouth that devours everything |
+| cool | **Brass City** (`Brass`) | a desert night full of lamps and stars, brass and deep turquoise | a city of brass from the tales of the thousand and one nights: genies of smoke and fire, the giant bird Roc, living carpets, lamp towers; no buildings or signs of a religion |
+| **super epic** | **Worldforge** (`Forge`) | black iron before a sun that is being made, white-gold and deep blue | the forge where stars and legendary weapons are made: beasts that are living weapons; boss: the smith, with a star on the anvil |
+| cool | **Wild Hunt** (`Hunt`) | a racing moonlit sky, silver-green ghosts over a black forest | the ghostly hunt of Celtic legend that rides through the clouds: beasts of mist, antlers and cold light; boss: the master of the hunt |
+| cool | **Venommire** (`Mire`) | sulphur-yellow dawn over a poisonous swamp | basilisk, bog witch, a flower that hunts, a leech knight; beautiful and deadly colours; boss: the king of the basilisks |
+| cool | **Eclipse Sands** (`Eclipse`) | black sand under an endless eclipse, everything edged in gold | a riddle desert of sphinxes, jackal guards without gods, sand sharks of glass; boss: the sphinx who swallowed the day |
+
 Two builders work at the same time: before choosing an animal look into the other one's branch too. Bodies seen often are listed in `HANDOFF.md` under "Seen often already"; in a cooler form an animal may come back after about ten regions.
 
 A region = 5 creatures and a boss with walks, one shared soul and one boss soul, scenery for five steps, a gate, light, ground colours, first numbers. Weapons come later (Artemis).
