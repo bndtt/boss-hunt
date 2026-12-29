@@ -97,7 +97,7 @@ nm = seg('glassB'); A_(nm, rock((0, .6, 0), (18, 4.4, 9), RK, 14, 20), sponge((-
 
 # ---- step 4, the city. Nobody knows who lived here; the lights in its windows are not lamps
 def lancet(w, h): return [(-w, 0), (w, 0), (w * 1.1, h * .55), (.6 * w, h * .84), (0, h), (-.6 * w, h * .84), (-w * 1.1, h * .55)]
-def tower(at, r, h, tiers=3, seg_=10, m=None, lit=.5, seed=1, top='crown', col=STO, win=2, glow=AQUA, back=True):
+def tower(at, r, h, tiers=3, seg_=10, m=None, lit=.5, seed=1, top='crown', col=STO, win=2, glow=AQUA, back=True, dark=True):
     """A round tower of storeys, each a little narrower, with ribs of bronze and windows like the eye of a fish."""
     at, m = Vector(at), m or I3; q = random.Random(seed); o, F, D = [], [], []; W = lambda a, rr, y: at + m @ Vector((math.cos(a) * rr, y, math.sin(a) * rr)); y = 0
     for i in range(tiers):
@@ -109,7 +109,7 @@ def tower(at, r, h, tiers=3, seg_=10, m=None, lit=.5, seed=1, top='crown', col=S
                 u = .2 + j * .4 if win > 1 and not i else .3; rr = (r0 + (r1 - r0) * u) * 1.012 * math.cos(math.pi / seg_); hw, wh = r0 * .13, hh * (.26 if win > 1 and not i else .42); n_ = m @ Vector((math.cos(a), 0, math.sin(a))); sd = m @ Vector((-math.sin(a), 0, math.cos(a))); P = [at + m @ Vector((math.cos(a) * rr, y + hh * u, math.sin(a) * rr)) + sd * x_ + m @ UP * y_ + n_ * .12 for x_, y_ in lancet(hw, wh)]; (F if q.random() < lit else D).append(facing(P, n_))
         y += hh
     if F: o.append((_shape(F, glow), 'g'))
-    if D: o.append(_shape(D, PIT))
+    if D and dark: o.append(_shape(D, PIT))
     rr = r * (1 - .17 * (tiers - 1)) * .9
     if top == 'crown': o += [tube([W(a, rr, y - .2), W(a, rr * 1.35, y + rr * .9), W(a, rr * .7, y + rr * (2.2 if k % 2 else 1.7))], [rr * .2, rr * .17, .04], VERL if k % 2 else VER, 4, 5) for k, a in enumerate([j / 7 * math.tau for j in range(7)]) if (k + seed) % 5]
     elif top == 'dome': o += [lathe([(rr * 1.02, y), (rr * .98, y + rr * .5), (rr * .7, y + rr * 1.0), (rr * .24, y + rr * 1.45), (.05, y + rr * 2.3)], VER, seg_, tuple(at), m, 18)]
@@ -164,10 +164,10 @@ LVC = [P3('#1c3060', '#4068a4', '#80acd4'), P3('#142250', '#2c4c88', '#5484b4'),
 for nm, sd, hy in (('cliffR', 3, 25.5), ('cliffS', 11, 18.6)):
     seg(nm); q = random.Random(sd); L = Limb([(-26.9, 19, 8.4), (-20, 19.3, 8.3), (0, hy, 7.2), (20, 19.3, 8.3), (26.9, 19, 8.4)], [10.4, 10.5, 11.0, 10.5, 10.4], (0, 0, 1), 1, 12); A2_ = [math.radians(a) for a in range(-80, 191, 27)] # with up = z, 90 degrees looks at the road or away from it
     sg_ = 1 if out_at(L, .5, math.radians(90)).z < 0 else -1; AN = [sg_ * math.radians(a) for a in (-30, 0, 30, 60, 90, 120, 150)] if out_at(L, .5, 0).y > 0 else [math.pi - sg_ * math.radians(a) for a in (-30, 0, 30, 60, 90, 120, 150)]
-    A_(nm, grid([[ring_at(L, i / 8, a, .98) for a in AN] for i in range(9)], LVS_, 60, around=(0, 18, 9))); rows, per = 12, 5; TL = []
+    A_(nm, grid([[ring_at(L, i / 8, a, .98) for a in AN] for i in range(9)], LVS_, 60, around=(0, 18, 9))); A_(nm, [_shape([facing([ring_at(L, u, a, .98) for a in AN], (e, 0, 0))], BASD) for u, e in ((0, -1), (1, 1))]); rows, per = 12, 5; TL = []
     for i in range(rows): # scales as long as a boat
         u = (i + .15) / rows; t = L.frame(u)[0]; r_ = L.r(u)
-        for j in range(per): a = AN[0] + (AN[-1] - AN[0]) * (j + .55 + (.5 if i % 2 else 0) - .1) / per; n_ = out_at(L, u, a); TL.append((L.pos(u) + n_ * r_ * .95 - t * 1.2, t + n_ * .16, n_, 7.4, 6.4, -.05, 2 if (i * 2 + j) % 7 == 0 else (i + j) % 2, .2))
+        for j in range(per): a = AN[0] + (AN[-1] - AN[0]) * (j + .55 + (.5 if i % 2 else 0) - .1) / per; n_ = out_at(L, u, a); TL.append((L.pos(u) + n_ * r_ * .95 - t * 1.2, t + n_ * .16, n_, 7.4 if i < rows - 1 else 4.6, 6.4, -.05, 2 if (i * 2 + j) % 7 == 0 else (i + j) % 2, .2))
     A_(nm, locks(TL, LVC, 40, False)); aT = AN[1]
     for i, u in enumerate((.1, .3, .5, .7, .9)):
         p = ring_at(L, u, aT, .92); h = (9.5, 7.5, 11, 8, 9)[(i + sd) % 5]; A_(nm, tube([p, p + Vector((1.2, h * .55, 0)), p + Vector((4.2, h, 0))], [1.2, .9, .06], HRNC, 5, 4, .6, (0, 0, 1), 26))
@@ -176,7 +176,7 @@ for nm, sd, hy in (('cliffR', 3, 25.5), ('cliffS', 11, 18.6)):
     A_(nm, [rock((x, 3.4 + dy, 1.8 + dz), (w, h, 13), c, sd + i, 15, rot(0, q.uniform(-14, 14), 0)) for i, (x, dy, dz, w, h, c) in enumerate(((-18, 0, 0, 21, 15, RK), (-3, -1, -1.4, 19, 12, RKD), (13, .6, .4, 19, 16, RK), (23, -1.2, -.8, 13, 12, RKL)))], bits(9, (-26, 26), (28, 76), (-30, 14), .42, sd))
     if nm == 'cliffR': A_(nm, [worm((-9 + 1.5 * i, 7.0, -5.2 - .3 * (i % 2)), (-.12 + .1 * i, 1, -.25), 5.4 + 1.2 * math.sin(i * 2), .42, i) for i in range(4)]); A_(nm, lightcones([((16.4, 10.8, -5.8), .5), ((18.4, 9.6, -6.0), .36)], LAMP))
     else: A_(nm, chimney((-16, 6.0, -4.2), 10.0, 1.4, 7, 5, 4)); A_(nm, lightcones([((8.4, 10.0, -5.6), .4), ((10.6, 11.2, -5.2), .5)], AQUAL))
-nm = seg('ledgeR'); A_(nm, [lathe([(1.75, -.4), (1.75, 4.6 + .5 * math.sin(i * 2.4)), (.02, 4.8 + .5 * math.sin(i * 2.4))], (BAS, RKD, RK)[i % 3], 6, (-12.6 + 2.8 * i, 0, .3 + .2 * (i % 2)), rot(0, 15 * i, 0), 20) for i in range(10)], box((0, 5.1, .4), (26.8, .7, 2.6), RKL, None, 0)); A_(nm, organs([(( -11.2 + 5.6 * i, 3.1 + .3 * (i % 2), -1.55), (0, .1, -1), .34) for i in range(5)], AQUA, seg=5)); A_(nm, [worm((x, 1.2, -1.5), (.1 * s, 1, -.3), 2.0, .16, i) for i, (x, s) in enumerate(((-8.4, -1), (-7.9, 1), (2.8, 1)))])
+nm = seg('ledgeR'); A_(nm, [lathe([(1.75, -.4), (1.75, 4.6 + .5 * math.sin(i * 2.4)), (.02, 4.8 + .5 * math.sin(i * 2.4))], (BAS, RKD, RK)[i % 3], 6, (-12.6 + 2.8 * i, 0, .3 + .2 * (i % 2)), rot(0, 15 * i, 0), 20) for i in range(10)], box((0, 5.1, .4), (26.8, .7, 2.6), RKL, None, 0)); A_(nm, organs([(( -11.2 + 5.6 * i, 3.1 + .3 * (i % 2), -1.55), (0, .1, -1), .34) for i in range(5)], AQUA, seg=5))
 nm = seg('lampR'); A_(nm, rock((0, .3, 0), (3.2, 1.8, 3.0), RKD, 5, 12), tube([(0, .4, 0), (.7, 5.4, .5), (.2, 10.6, .4), (-.1, 11.8, -1.2), (0, 10.2, -2.0)], [.52, .4, .3, .22, .16], _t('#2c3858', '#6c80a8'), 6, 12, 1, (1, 0, 0)), locks([(Vector((math.cos(a) * .4, 9.7, -2 + math.sin(a) * .4)), (math.cos(a), -.8, math.sin(a)), (math.cos(a), .6, math.sin(a)), 2.5, .9, -.34, i % 2, .3) for i, a in enumerate([k / 6 * math.tau for k in range(6)])], [LVC[0], LVC[2]]), [tube([(math.cos(a) * .8, .4, math.sin(a) * .8), (math.cos(a) * 1.7, 1.6, math.sin(a) * 1.7), (math.cos(a) * 1.3, 3.0, math.sin(a) * 1.3)], [.3, .24, .03], _t('#2c3858', '#6c80a8'), 5, 4) for a in (.4, 2.5, 4.6)]); G_(nm, lathe([(.02, 1.3), (.8, .9), (1.2, 0), (.9, -1.0), (.02, -1.7)], LAMP, 8, (0, 8.6, -2.0)))
 def rail(x, tilt):
     for q in (1, -1): A_('stairs', [rib([(q * x, y - .6, z), (q * (x + .9), y + 1.6, z), (q * (x + .7), y + 3.6, z), (q * (x - .3), y + 5.2, z), (q * (x - 1.2), y + 5.8, z)], .44, BNE, 6, 5, (0, 0, 1)) for y, z in ((.2, .6), (1.7, -3.4), (3.2, -7.4), (4.7, -11.4), (6.2, -15.4))], tube([(q * (x + .5), 2.0, 1.0), (q * (x + .5), 5.0, -7.4), (q * (x + .5), 8.0, -15.8)], [.24] * 3, VER, 5, 2))
@@ -184,7 +184,7 @@ region_kit.stairs(S, ('#243c58', '#4c7090'), ('#4c4030', '#a08c60'), ('#1e2c40',
 
 # ---- far off, in the dark
 nm = seg('farspire'); FR = _t('#1c3444', '#3c6478'); A_(nm, [loft([[Vector((x + math.cos(a) * r * k, y, z + math.sin(a) * r * k)) for a, k in [(i / 7 * math.tau + sd, 1 + .24 * math.sin(i * 2.4 + sd + y)) for i in range(7)]] for y, r in ((0, R0), (h * .3, R0 * .7), (h * .62, R0 * .5), (h * .86, R0 * .3), (h, .4))], FR, 14) for x, z, R0, h, sd in ((0, 0, 9, 64, 1), (-8, 3, 7, 40, 2), (8, -2, 7, 50, 3))], bits(10, (-26, 26), (20, 86), (-26, 26), .5, 5)); G_(nm, organs([((math.cos(a) * r, y, math.sin(a) * r), (math.cos(a), 0, math.sin(a)), .55) for a, r, y in ((0, 5.4, 26), (1.4, 5.0, 33), (2.6, 4.8, 41), (4.0, 5.2, 29), (5.2, 4.6, 44), (3.3, 3.4, 52))], AQUA, seg=5)[1][0])
-nm = seg('farcity'); FS = _t('#243850', '#4c6884'); [A_(nm, tower((x, -2, z), r, h, t, 7, None, .55, sd, top, FS, 1)) for x, z, r, h, t, sd, top in ((0, 0, 6.2, 52, 3, 1, 'crown'), (-9, 3, 4.4, 34, 2, 2, 'dome'), (9, -2, 4.6, 40, 3, 3, 'broken'))]; A_(nm, bits(9, (-26, 26), (20, 86), (-26, 26), .5, 8))
+nm = seg('farcity'); FS = _t('#243850', '#4c6884'); [A_(nm, tower((x, -2, z), r, h, t, 7, None, .6, sd, top, FS, 1, dark=False)) for x, z, r, h, t, sd, top in ((0, 0, 6.2, 52, 3, 1, 'crown'), (-9, 3, 4.4, 34, 2, 2, 'dome'), (9, -2, 4.6, 40, 3, 3, 'broken'))]; A_(nm, bits(9, (-26, 26), (20, 86), (-26, 26), .5, 8))
 nm = seg('fardrift') # a chain of lights that drifts by, longer than a ship
 P = [(-10, 74, 3), (-4, 62, -4), (6, 56, 2), (2, 44, 5), (-6, 34, 0), (0, 24, -3)]; LD = Limb(P, [1.0, 1.1, 1.1, .9, .7, .3], (.1, 0, 1), 1, 6); A_(nm, tube(P, [1.1, 1.2, 1.1, .9, .7, .1], _t('#2c5470', '#5c94ac'), 6, 20), rod((-10, 74, 3), (-10, 110, 3), .1, GLSD, 3), [lathe([(.02, 3), (2.2, 2.2), (3.2, 0), (2.4, -2), (.02, -1)], _t('#2c5470', '#6ca8bc'), 8, P[0])], [tube([LD.pos(u), LD.pos(u) - UP * h * .5 + Vector((1, 0, 0)), LD.pos(u) - UP * h], [.22, .18, .05], _t('#2c5470', '#5c94ac'), 3, 3) for u, h in ((.1, 12), (.24, 9), (.38, 14), (.52, 10), (.66, 12), (.8, 8))], bits(10, (-24, 24), (20, 88), (-24, 24), .5, 9)); A_(nm, lightcones([(tuple(LD.pos(u) - UP * h), .7) for u, h in ((.1, 12), (.24, 9), (.38, 14), (.52, 10), (.66, 12), (.8, 8))] + [(tuple(LD.pos(u) + UP * 1.0), .6) for u in (.06, .2, .34, .48, .62, .76, .9)], ROSE))
 

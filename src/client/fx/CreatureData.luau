@@ -224,6 +224,12 @@ local info: Rows = {
 	ThunderNue = { height = 32, radius = 8, long = 34, span = 15, base = 0.84, burst = Color3.fromRGB(255, 210, 60) },
 	SilkWidow = { height = 42, radius = 12, long = 36, span = 20, base = 0.78, burst = Color3.fromRGB(200, 110, 255) },
 	BoneShogun = { height = 73, radius = 20, long = 56, span = 41, base = 0.92, burst = Color3.fromRGB(90, 150, 255) },
+	Gloomfang = { height = 21, radius = 5, long = 42, span = 11.4, base = 0.8, burst = Color3.fromRGB(170, 240, 50) },
+	Emberfist = { height = 21, radius = 6, long = 35, span = 11.4, base = 0.9, burst = Color3.fromRGB(255, 140, 40) },
+	Nightmantle = { height = 27.6, radius = 8, long = 17, span = 16.5, base = 0.8, burst = Color3.fromRGB(80, 160, 255) },
+	Dreadhelm = { height = 28, radius = 9, long = 47, span = 14.6, base = 0.84, burst = Color3.fromRGB(255, 60, 50) },
+	Siren = { height = 35, radius = 8, long = 20, span = 17.7, base = 0.86, burst = Color3.fromRGB(255, 90, 180) },
+	Leviathan = { height = 65, radius = 20, long = 80, span = 56, base = 0.94, burst = Color3.fromRGB(70, 235, 200) },
 }
 local gait: Rows = {
 	CandleImp = { leg = 2.1, swing = 28 },
@@ -458,5 +464,11 @@ local gait: Rows = {
 	ThunderNue = { leg = 12.6, swing = 18 },
 	SilkWidow = { leg = 15, swing = 13 },
 	BoneShogun = { leg = 34, swing = 9, bend = -1 },
+	Gloomfang = { stride = 30 },
+	Emberfist = { leg = 6.2, swing = 19 },
+	Nightmantle = { stride = 26 },
+	Dreadhelm = { leg = 10.6, swing = 17, bend = -1 },
+	Siren = { stride = 32 },
+	Leviathan = { stride = 44 },
 }
 return { info = info, gait = gait }

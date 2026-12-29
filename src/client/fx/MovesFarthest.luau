@@ -1130,5 +1130,131 @@ return function(kit: any): { [string]: Move }
 			p.ground = T(0, -bob * 0.6, 0) * A(0, s * 2, 0)
 			return bob, 0
 		end,
+		Gloomfang = function(t, w, p, g)
+			-- hangs in the water like an eel and lets its lure swing. Whoever follows the light sees the jaws come together
+			local calm = 1 - w
+			local round = t * 0.07 % 1
+			local bite, stalk = hold(round, 0.62, 0.76, 13) * calm, hold(round, 0.1, 0.6, 5) * calm
+			local function swim(lag: number): number
+				return calm * sin(t * 1.5 - lag) + w * sin(g - lag) * 1.35
+			end
+			local breath = sin(t * 1.1)
+			p.body = T(swim(0.6) * 0.35, breath * 0.25, -bite * 1.6) * A(-stalk * 4 + w * sin(g * 2) * 1.5, swim(0) * -5, swim(0.4) * 4)
+			p.bodyB = A(sin(t * 0.9 - 0.6) * 3 * calm, swim(1.1) * 10, 0)
+			p.bodyC = A(sin(t * 0.9 - 1.3) * 5 * calm, swim(2.0) * 15, 0)
+			p.tail = A(sin(t * 0.9 - 2) * 6 * calm, swim(2.9) * 19, 0)
+			p.head = A(stalk * 3 - bite * 5 + breath * 1.4 - w * 3, swim(0) * 6 + sin(t * 0.45) * 8 * calm * (1 - bite), swim(0.2) * -3)
+			p.jaw = A(bite * 33 + math.max(0, breath) * 5 + w * (7 + sin(g * 2) * 4), 0, 0)
+			p.lure = A(sin(t * 1.3 - 0.8) * 6 - w * 12 + bite * 8, swim(-0.4) * 9 + stalk * sin(t * 2.1) * 9, swim(0.6) * 5)
+			local row = calm * sin(t * 1.7 - 0.7) + w * sin(g * 2 - 0.7)
+			p.finR, p.finL = A(row * 7, w * -20 - row * 6, row * 9 + stalk * 7), A(row * 7, w * 20 + row * 6, -row * 9 - stalk * 7)
+			return 1.4 + sin(t * 0.8) * 0.6, 0
+		end,
+		Emberfist = function(t, w, p, g)
+			-- looks at everything with one eye at a time, then boxes the water: left, left, right
+			crawl("Emberfist", SIX, w, g, p)
+			local calm, s = 1 - w, w * sin(g)
+			local round = t * 0.075 % 1
+			local guard = hold(round, 0.44, 0.92, 9) * calm
+			local left = (wave(round, 0.5, 0.6) + wave(round, 0.6, 0.7)) * calm
+			local right = wave(round, 0.72, 0.85) * calm
+			local breath = sin(t * 1.3)
+			p.body = T(0, breath * 0.1 + w * math.abs(cos(g)) * 0.15, 0) * A(-guard * 1.5, sin(t * 0.4) * 4 * calm * (1 - guard), s * 1.5)
+			p.chest = A(breath * 1.2 + guard * 4 - (left + right) * 5, (left - right) * -7 + sin(t * 0.55) * 7 * calm * (1 - guard) - s * 4, 0)
+			p.head = A(-breath * 1.2 - guard * 4, sin(t * 0.55 - 0.6) * 10 * calm * (1 - guard) + s * 4, sin(t * 0.7) * 4 * calm)
+			p.eyeR = A(sin(t * 0.63) * 13 * (1 - guard), sin(t * 0.47) * 20 * (1 - guard), sin(t * 0.8) * 7)
+			p.eyeL = A(sin(t * 0.52 + 2) * 13 * (1 - guard), sin(t * 0.71 + 1) * 20 * (1 - guard), sin(t * 0.66 + 1) * 7)
+			local flick = sin(t * 1.9)
+			p.paddleR, p.paddleL = A(flick * 3, -guard * 12 + flick * 5, guard * 9 + s * 4), A(sin(t * 1.9 + 1) * 3, guard * 12 - sin(t * 1.9 + 1) * 5, -guard * 9 + s * 4)
+			p.armR = A(guard * 6 - right * 34 + breath * 2 + w * sin(g) * 5, right * 6, 0)
+			p.armL = A(guard * 6 - left * 34 + sin(t * 1.3 + 0.5) * 2 - w * sin(g) * 5, -left * 6, 0)
+			p.fistR = A(-guard * 9 + right * 54 + sin(t * 1.3 - 0.7) * 3 + w * sin(g - 0.6) * 6, 0, 0)
+			p.fistL = A(-guard * 9 + left * 54 + sin(t * 1.3 - 0.2) * 3 - w * sin(g - 0.6) * 6, 0, 0)
+			p.belly = A(breath * 2 + guard * 3 + w * sin(g * 2 - 0.5) * 2, sin(t * 0.8) * 5 * calm + s * 5, 0)
+			p.tail = A(sin(t * 1.3 - 0.8) * 4 + guard * 9 + w * sin(g * 2 - 1.1) * 4, sin(t * 0.8 - 0.8) * 8 * calm + w * sin(g - 0.8) * 8, 0)
+			return 0, 0
+		end,
+		Nightmantle = function(t, w, p, g)
+			-- drifts with slow beats of its cloak. Now and then it wraps itself up until only the lights are left, and throws the cloak open
+			local calm = 1 - w
+			local round = t * 0.06 % 1
+			local wrap, show = hold(round, 0.3, 0.58, 8) * calm, hold(round, 0.6, 0.9, 7) * calm
+			local function beat(lag: number): number
+				return calm * sin(t * 1.4 - lag) * (1 - wrap) + w * sin(g - lag) * 1.4
+			end
+			local fold, late = 9 + beat(0) * 9 + wrap * 28 - show * 14 + w * 8, 7 + beat(0.9) * 12 + wrap * 26 - show * 16 + w * 10
+			p.body = T(0, -beat(0.5) * 0.5, 0) * A(-w * 13 + show * 6 - wrap * 5 + beat(0.8) * 2, sin(t * 0.4) * 8 * calm * (1 - show), sin(t * 0.5) * 4)
+			p.cloakR, p.cloakL = A(0, fold, -wrap * 9), A(0, -fold, wrap * 9)
+			p.hemR, p.hemL = A(0, late, sin(t * 1.1) * 3), A(0, -late, sin(t * 1.1 + 1) * 3)
+			p.cloakBR, p.cloakBL = A(fold * 0.8, 0, wrap * 5), A(fold * 0.8, 0, -wrap * 5)
+			p.hemBR, p.hemBL = A(late * 0.9, 0, sin(t * 1.3) * 4), A(late * 0.9, 0, sin(t * 1.3 + 1.4) * 4)
+			p.hood = A(sin(t * 0.7) * 2.5 + w * 6 - show * 4, 0, sin(t * 0.5 - 0.6) * 4)
+			p.hoodB = A(sin(t * 0.7 - 0.9) * 5 + w * 8 - show * 7, 0, sin(t * 0.5 - 1.3) * 8)
+			local row = calm * sin(t * 2.1) + w * sin(g * 2)
+			p.earR, p.earL = A(0, -row * 9, row * 10 + show * 8), A(0, row * 9, -row * 10 - show * 8)
+			p.beak = A(0, 0, sin(t * 0.8) * 12)
+			return 1.8 + sin(t * 0.6) * 0.8 * calm - beat(0.3) * 0.4, 0
+		end,
+		Dreadhelm = function(t, w, p, g)
+			-- heavy as a gate. It lifts its head, opens its mouth and brings the two blades together
+			local calm, s = 1 - w, w * sin(g)
+			local bob = legs("Dreadhelm", PAIRS, w, g, p)
+			local round = t * 0.06 % 1
+			local gape, clap = hold(round, 0.42, 0.72, 7) * calm, hold(round, 0.7, 0.84, 14) * calm
+			local breath = sin(t * 0.95)
+			p.body = T(0, breath * 0.12 - clap * 0.3, 0) * A(breath * 0.7 + gape * 3 - clap * 1.5 + w * sin(g * 2) * 1.4, s * 2, s * 2.2)
+			p.head = A(breath * 1.4 + gape * 9 - clap * 6 + w * (sin(g * 2 - 0.6) * 3 - 2), sin(t * 0.42) * 11 * calm * (1 - gape) * (1 - clap) - s * 3, gape * sin(t * 2.2) * 2)
+			p.jaw = A(3 - gape * 11 + clap * 21 - math.max(0, breath) * 4 - w * 3, 0, 0)
+			p.back = A(breath * -1.2, sin(t * 0.7) * 5 * calm - s * 7, 0)
+			p.tail = A(sin(t * 0.6) * 3, sin(t * 0.7 - 0.8) * 9 * calm - w * sin(g - 0.7) * 11, 0)
+			p.fluke = A(0, sin(t * 0.7 - 1.6) * 13 * calm - w * sin(g - 1.4) * 15, 0)
+			return bob, 0
+		end,
+		Siren = function(t, w, p, g)
+			-- holds up her light and looks past it at you. When she sings, every ray stands on end
+			local calm = 1 - w
+			local round = t * 0.055 % 1
+			local sing, call = hold(round, 0.55, 0.86, 7) * calm, hold(round, 0.08, 0.48, 6) * calm
+			local function flow(lag: number): number
+				return calm * sin(t * 1.15 - lag) + w * sin(g - lag) * 1.4
+			end
+			local breath = sin(t * 0.9)
+			p.body = T(flow(0.8) * 0.3, breath * 0.25, 0) * A(-w * 14 + sing * 3 + flow(0) * 1.5, sin(t * 0.38) * 8 * calm, flow(0.4) * 2.5)
+			p.chest = A(breath * 1.6 + sing * 6 + w * 4, flow(0.2) * 3, -flow(0.3) * 2)
+			p.head = A(-3 + sing * 8 + call * 3 + w * 8, sin(t * 0.38 - 0.7) * 12 * calm * (1 - sing), call * 8 + sin(t * 0.7) * 3 * (1 - sing))
+			p.mane = A(-sing * 9 + sin(t * 1.3) * 3 + w * 8, 0, sin(t * 0.9) * 2 + sing * sin(t * 5) * 1.2)
+			p.armR = A(call * 9 + breath * 2, 0, call * 7 + sing * 6)
+			p.foreR = A(sin(t * 0.8) * 5 + call * 8, sin(t * 0.6) * 6, 0)
+			p.armL = A(sing * 16 + breath * 2 - w * 10, 0, -sing * 14 - flow(0.5) * 3)
+			p.foreL = A(call * (12 + sin(t * 2.2) * 9) + sing * 9 - w * 8, sin(t * 0.7 + 1) * 6, 0)
+			local open, late = flow(0.9) * 5 + sing * 12 - w * 16, flow(1.6) * 7 + sing * 9 - w * 20
+			p.veilR, p.veilL = A(flow(1.2) * 3, -w * 22, open), A(flow(1.2) * 3, w * 22, -open)
+			p.veilBR, p.veilBL = A(flow(1.7) * 4, -w * 20, late), A(flow(1.7) * 4, w * 20, -late)
+			p.tailA = A(flow(1.2) * 5 + w * 12, flow(0.9) * 4, 0)
+			p.tailB = A(flow(1.9) * 6, flow(1.7) * 8, 0)
+			p.tailC = A(flow(2.6) * 5, flow(2.4) * 12, 0)
+			p.fan = A(flow(3.2) * 10, flow(3.1) * 14, 0)
+			return 1.6 + sin(t * 0.7) * 0.8, 0
+		end,
+		Leviathan = function(t, w, p, g)
+			-- the head hardly moves. Behind it, one arch after the other, the rest of him goes on swimming
+			local calm = 1 - w
+			local round = t * 0.045 % 1
+			local roar, stare = hold(round, 0.54, 0.84, 6) * calm, hold(round, 0.08, 0.44, 6) * calm
+			local function deep(lag: number): number
+				return calm * sin(t * 0.7 - lag) + w * sin(g - lag)
+			end
+			local breath, after = sin(t * 0.7), sin(t * 0.7 - 0.8)
+			p.neck = T(0, roar * 1.5 - stare * 2, 0) * A(after * 1.2 + roar * 5 - stare * 4 + deep(0) * 1, sin(t * 0.31) * 5 * calm * (1 - roar), deep(0.5) * 1.5)
+			p.head = A(after * 1.3 + roar * 8 + stare * 2 - w * 2, sin(t * 0.31 - 0.6) * 9 * calm * (1 - roar), sin(t * 0.43) * 3 * calm + roar * sin(t * 1.9) * 2)
+			local spread = roar * 13 - stare * 7 + math.max(0, breath) * 3 + w * 4
+			p.jawR, p.jawL = A(5 - roar * 12 + stare * 5 - breath * 1.5, spread * 0.5, spread), A(5 - roar * 12 + stare * 5 - breath * 1.5, -spread * 0.5, -spread)
+			p.crown = A(-roar * 3 + after, 0, 0)
+			p.archA = T(0, deep(1.0) * 4, 0) * A(deep(1.6) * 3, deep(1.2) * 2, deep(1.9) * 2)
+			p.archB = T(0, deep(2.4) * 5, 0) * A(deep(3.0) * 3, deep(2.6) * 2, deep(3.3) * 2)
+			p.archC = T(0, deep(3.8) * 4.5, 0) * A(deep(4.4) * 3, 0, deep(4.7) * 2)
+			p.fluke = T(0, deep(5.2) * 5, 0) * A(deep(5.6) * 6, deep(5.0) * 7, deep(6.2) * 9 + roar * 8)
+			return 0, 0
+		end,
 	}
 end

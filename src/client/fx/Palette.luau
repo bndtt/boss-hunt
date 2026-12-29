@@ -273,5 +273,11 @@ Palette.soul = {
 	ThunderNue = { asset = "SoulKabuto", scale = 0.8, sway = true },
 	SilkWidow = { asset = "SoulKabuto", scale = 0.8, sway = true },
 	BoneShogun = { asset = "SoulBonefist", scale = 0.72, sway = true },
+	Gloomfang = { asset = "SoulFalsePearl", scale = 0.8, sway = true },
+	Emberfist = { asset = "SoulFalsePearl", scale = 0.8, sway = true },
+	Nightmantle = { asset = "SoulFalsePearl", scale = 0.8, sway = true },
+	Dreadhelm = { asset = "SoulFalsePearl", scale = 0.8, sway = true },
+	Siren = { asset = "SoulFalsePearl", scale = 0.8, sway = true },
+	Leviathan = { asset = "SoulLeviathan", scale = 0.72, sway = true },
 } :: { [string]: { asset: string, scale: number, sway: boolean? } }
 return Palette
