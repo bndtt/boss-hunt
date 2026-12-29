@@ -23,5 +23,5 @@ return {
 	stairs = "stairs",
 	behind = { seg = "openhand", back = 250, up = -1, scale = 1.25 },
 	gate = { asset = "EdenGate", lit = rgb(120, 255, 225) },
-	mood = { sky = "paper", ambient = rgb(158, 158, 150), outdoor = rgb(154, 156, 148), air = rgb(122, 176, 164), decay = rgb(255, 236, 196), haze = 2.4, density = 0.27, clock = 8.8, brightness = 1.25 },
+	mood = { sky = "paper", ambient = rgb(162, 156, 148), outdoor = rgb(158, 154, 148), air = rgb(134, 188, 208), decay = rgb(255, 206, 136), haze = 2.25, density = 0.26, clock = 7.8, brightness = 1.35 },
 }

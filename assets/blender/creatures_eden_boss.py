@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------ Heartwood (boss): the last colossus fell on a seed. It took nine hundred years, and then the tree stood up, and the colossus with it
 h = Asset('Heartwood').seg('pelvis', (0, 21, 1)).seg('torso', (0, 23, 1), 'pelvis').seg('heart', (0, 30, -8), 'torso').seg('crown', (0, 38, 4), 'torso').seg('crownR', (9, 42, 4), 'crown').seg('crownL', (-9, 42, 4), 'crown').seg('head', (0, 40, -5), 'torso').seg('jaw', (0, 39.4, -9.5), 'head')
 h.seg('armR', (13.5, 37.5, -.5), 'torso').seg('foreR', (20.5, 25.5, -1.5), 'armR').seg('handR', (22.5, 11.5, -6.5), 'foreR').seg('armL', (-13.5, 37.5, -.5), 'torso').seg('foreL', (-21, 25, -1.5), 'armL').seg('handL', (-23, 11, -6.5), 'foreL').seg2('leg', (6.6, 20.0, 1.6)).seg2('shin', (8.8, 11.6, -2.6), 'leg')
-SAP, SAPL = '#08b8a0', '#50f0d0'
+SAP, SAPL = '#069c88', '#34d4b8'
 HB = lambda sg, L: [both2(h, sg, sh, mt) for sh, mt in L]
 gn = lambda P, R_, col=BARK, seg=8, n=12, star=.13, tw=2.4: tube(P, R_, col, seg, n, 1, (.1, .05, 1), 28, tw, star)
 # hips and legs
