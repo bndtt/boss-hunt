@@ -7,7 +7,10 @@ from chart_kit import resize
 from hedge_kit import Green, leaves, leafy
 from world_kit import Limb
 V3 = (0, 0, 1); I3 = Matrix.Identity(3); UP = Vector((0, 1, 0)); FW = Vector((0, 0, -1))
-IVO, IVOL, IVOD = _t('#8c8278', '#e8dcc6'), _t('#a89c8c', '#f4e8d2'), _t('#64646a', '#b4b0a8')
+IVO, IVOL, IVOD = _t('#7c7268', '#d6c8b0'), _t('#948878', '#e4d6be'), _t('#5a5a62', '#a8a49c')
+# the second colour of each machine: (dark, light) for plates that lie side by side
+FIRE, SEA, VIOLET = (_t('#84280a', '#e06424'), _t('#a03c10', '#f48440')), (_t('#0c2c60', '#2c6cb4'), _t('#183f7c', '#4c90d0')), (_t('#34186c', '#8450c8'), _t('#482888', '#a474e0'))
+CRIM, WOODS, PETROL = (_t('#680c18', '#c42c34'), _t('#841824', '#dc4c48')), (_t('#0c3c2c', '#348058'), _t('#185440', '#549c70')), (_t('#0c2c38', '#2c6c7c'), _t('#184250', '#448c98'))
 DARK, DARKL, DARKD = _t('#141c28', '#44566a'), _t('#2a3a4a', '#6c8496'), _t('#0c121c', '#26323f')
 BRA, BRAD, BRAL = _t('#7c4408', '#e8ac3c'), _t('#56300a', '#b07c28'), _t('#a8680e', '#ffd070')
 BARK, BARKD, BARKL = grain('#43362e', '#96785c', 1.2), grain('#2c2623', '#66513f', 1.2), grain('#6a5442', '#bc9c78', 1.2)
@@ -40,7 +43,7 @@ def _grid(rows, us, vs, lin=False):
         return .5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
     return [[at_i(c, u) for c in C] for u in us]
 def _tones(cols): return [(lambda p, n, k, f=(c if callable(c) else (lambda p, n, c=rgb(c): c)): f(p, n)) for c in cols]
-def armor(rows, inside, col=IVO, trim=BRA, th=.22, nu=6, nv=4, rim=.14, back=DARK, seams=(), lin=False, hard=26, tone=None):
+def armor(rows, inside, col=IVO, trim=BRA, th=.22, nu=6, nv=4, rim=.14, back=DARK, seams=(), lin=False, hard=26, tone=None, col2=IVOD):
     """A curved plate through rows[i][j], its outside away from the point `inside`; a rim in another colour runs all round it.
     seams = [('u' or 'v', where 0..1)...]: dark joints between two panels. tone(i, j) = 1 for a second colour (IVOD)."""
     P = [[Vector(p) for p in r] for r in rows]; m = len(P[0]); Lu = sum((a[m // 2] - b[m // 2]).length for a, b in zip(P, P[1:])); Lv = sum((a - b).length for a, b in zip(P[len(P) // 2], P[len(P) // 2][1:])); eu, ev = min(.3, rim / Lu), min(.3, rim / Lv)
@@ -69,7 +72,7 @@ def armor(rows, inside, col=IVO, trim=BRA, th=.22, nu=6, nv=4, rim=.14, back=DAR
             face([T[i][j], T[i][j + 1], T[i + 1][j + 1], T[i + 1][j]], c, o); back and face([U[i][j], U[i][j + 1], U[i + 1][j + 1], U[i + 1][j]], 2, -o)
     for L, w in (([(i, 0) for i in range(a)], (0, 1)), ([(i, b - 1) for i in range(a)], (0, -1)), ([(0, j) for j in range(b)], (1, 0)), ([(a - 1, j) for j in range(b)], (-1, 0))):
         for (i, j), (i2, j2) in zip(L, L[1:]): face([T[i][j], T[i2][j2], U[i2][j2], U[i][j]], 1, G[i][j] - G[i + w[0]][j + w[1]])
-    bm.normal_update(); s = Shape(bm, col, hard); s.pal = _tones([col, trim, back or DARK, INK, IVOD]); return s
+    bm.normal_update(); s = Shape(bm, col, hard); s.pal = _tones([col, trim, back or DARK, INK, col2]); return s
 def trace(rows, inside, uv, w, col, lift=.3, lin=False):
     """A line of light on an armour plate: uv = the points of its way as (u, v) on the patch rows. For material 'g'."""
     P = []; N = []; e = .01
